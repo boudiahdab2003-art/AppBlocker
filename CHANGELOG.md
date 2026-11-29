@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.201
+- Blocking Status first, Insights in words, Profile grouped (no PIN/detox/12 steps), coach note for the psychologist, Tide for new installs (invariants 119-124)
+
 ## v1.200
 - Tide block screen with breathing rings (his pick); cover reaches the top edge (invariant 118)
 
