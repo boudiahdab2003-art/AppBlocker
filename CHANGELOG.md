@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.200
+- Tide block screen with breathing rings (his pick); cover reaches the top edge (invariant 118)
+
 ## v1.199
 - Suggestions card always shows: turn Quick Block back on, Strict, protected line (invariant 117); switch-off report titles fixed (invariant 116)
 
