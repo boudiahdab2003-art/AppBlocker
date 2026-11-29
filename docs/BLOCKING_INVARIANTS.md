@@ -2495,6 +2495,14 @@ number.
     - Emulator a16: Tide cover with rings + cue (three phases captured with animations on), Ink unchanged and
       now full height, picker lists Tide and previews it. The picker stays locked during Strict (unchanged).
 
+119. **A new install starts on Tide + Focus; an updated one keeps its look.** 29 Nov 2026, his words "can you
+    make it the default for new installs too", and asked about the layout (the rings exist only in Focus),
+    "Tide + Focus". `SettingsStore.blockTheme`/`blockLayout` no longer carry a fixed default: with nothing
+    stored they call `BlockLookDefaults.settle`, which decides ONCE per install and writes it down — new
+    (`firstInstallTime == lastUpdateTime`) → tide/focus; updated, or unknown → the old midnight/editorial, so
+    nobody who already had the app finds a look they never picked after an update. A stored value, chosen or
+    settled, is never overwritten. `BlockLookDefaultsTest` (4).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

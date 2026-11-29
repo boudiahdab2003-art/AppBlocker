@@ -307,19 +307,37 @@ object SettingsStore {
     fun setAppIcon(context: Context, value: String) =
         prefs(context).edit().putString("app_icon", value).apply()
 
-    /** Which block-screen look is active (Profile ▸ Block screen). Ids in [BlockThemes]. */
+    const val KEY_BLOCK_THEME = "block_theme"
+    const val KEY_BLOCK_LAYOUT = "block_layout"
+
+    /**
+     * Which block-screen look is active (Profile ▸ Block screen). Ids in [BlockThemes].
+     *
+     * Never chosen yet: settled once by [BlockLookDefaults] (invariant 119) — Tide + Focus on a new
+     * install, the old Midnight + Editorial on an install that was only updated, so nobody who
+     * already had the app finds a look they never picked.
+     */
     fun blockTheme(context: Context): String =
-        prefs(context).getString("block_theme", "midnight") ?: "midnight"
+        prefs(context).getString(KEY_BLOCK_THEME, null) ?: BlockLookDefaults.settle(context).theme
 
     fun setBlockTheme(context: Context, value: String) =
-        prefs(context).edit().putString("block_theme", value).apply()
+        prefs(context).edit().putString(KEY_BLOCK_THEME, value).apply()
 
-    /** Which block-screen layout is active (Profile ▸ Block screen). Ids in [BlockLayouts]. */
+    /** Which block-screen layout is active (Profile ▸ Block screen). Ids in [BlockLayouts].
+     *  Never chosen yet: see [blockTheme]. */
     fun blockLayout(context: Context): String =
-        prefs(context).getString("block_layout", "editorial") ?: "editorial"
+        prefs(context).getString(KEY_BLOCK_LAYOUT, null) ?: BlockLookDefaults.settle(context).layout
 
     fun setBlockLayout(context: Context, value: String) =
-        prefs(context).edit().putString("block_layout", value).apply()
+        prefs(context).edit().putString(KEY_BLOCK_LAYOUT, value).apply()
+
+    /** True once a look or layout is stored, chosen or settled. For [BlockLookDefaults] only. */
+    internal fun hasBlockTheme(context: Context): Boolean = prefs(context).contains(KEY_BLOCK_THEME)
+    internal fun hasBlockLayout(context: Context): Boolean = prefs(context).contains(KEY_BLOCK_LAYOUT)
+
+    /** The stored values as they are, without settling a default. For [BlockLookDefaults] only. */
+    internal fun blockThemeStored(context: Context): String? = prefs(context).getString(KEY_BLOCK_THEME, null)
+    internal fun blockLayoutStored(context: Context): String? = prefs(context).getString(KEY_BLOCK_LAYOUT, null)
 
     /** The block screen's element order/visibility/alignment, encoded by [BlockArrangement].
      *  Null = untouched, so each layout keeps its own arrangement. */

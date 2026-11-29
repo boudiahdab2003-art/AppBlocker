@@ -13,6 +13,10 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.201", "Nov 29, 2026", "Tide for everyone new", listOf(
+        "**New installs now start with Tide in the Focus layout,** as you asked: the calm sea-blue block screen with the breathing rings.",
+        "**If you already have AppBlocker, nothing changes on its own.** Your block screen stays as you set it; anyone who never picked a look keeps the one they've always had.",
+    )),
     VersionLog("1.200", "Nov 29, 2026", "A calmer block screen", listOf(
         "**A new look for the block screen: Tide,** the one you picked. Calm, deep sea-blue, and in the Focus layout rings around the app slowly breathe in and out. Breathe with them while the urge passes; the words under the rings follow your breath.",
         "**On Tide the blocked app's colours are toned down,** because the bright colours are part of what pulls you in.",
