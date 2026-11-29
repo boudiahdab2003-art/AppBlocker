@@ -40,6 +40,15 @@ object BlockThemes {
          *  Only the original theme does; on a gradient or a light backdrop a second gradient
          *  fights the first. Data rather than a special case on [id]. */
         val accentGradientEnd: Int? = null,
+        /**
+         * When set, rings in this colour breathe around the app's icon, with a line under them that
+         * follows the breath (invariant 118, "Tide"). Only the layouts that centre the app carry the
+         * rings (Focus); everywhere else this theme is just its colours.
+         */
+        val breathColor: Int? = null,
+        /** How much of the blocked app's own colour its icon keeps: 1 = all of it. Colour is part
+         *  of an app's pull, so a calm theme can take some of it away. */
+        val iconSaturation: Float = 1f,
     )
 
     private const val WHITE = 0xFFFFFFFF.toInt()
@@ -62,7 +71,7 @@ object BlockThemes {
         BlockTheme(
             id = "aurora",
             label = "Aurora",
-            blurb = "The full brand gradient, edge to edge. The boldest of the four.",
+            blurb = "The full brand gradient, edge to edge. The boldest of them all.",
             backgroundRes = R.drawable.overlay_bg_aurora,
             primaryText = WHITE,
             secondaryText = 0xFFE2E0FF.toInt(),
@@ -95,6 +104,22 @@ object BlockThemes {
             button = 0xFFFFFFFF.toInt(),
             buttonText = 0xFF000000.toInt(),
         ),
+        // 29 Nov 2026, his pick from three looks drawn side by side (invariant 118). Deep water,
+        // because an urge is a wave that rises and passes; teal moonlight, because it is calm.
+        BlockTheme(
+            id = "tide",
+            label = "Tide",
+            blurb = "Calm, deep sea-blue. With Focus, rings around the app breathe in and out so you can breathe with them.",
+            backgroundRes = R.drawable.overlay_bg_tide,
+            primaryText = 0xFFEAF7F6.toInt(),
+            secondaryText = 0xFF7FD8D1.toInt(),
+            accent = 0xFF5DB5AE.toInt(),
+            badge = 0xFF13525C.toInt(),
+            button = 0xFFDDF4F1.toInt(),
+            buttonText = 0xFF05303A.toInt(),
+            breathColor = 0xFF7FD8D1.toInt(),
+            iconSaturation = 0.35f,
+        ),
     )
 
     /** The chosen theme, falling back to the first if the stored id is unknown (e.g. a theme
@@ -110,5 +135,6 @@ internal fun BlockThemes.BlockTheme.backdropSolid(): Int = when (id) {
     "paper" -> 0xFFF4F7FC.toInt()
     "ink" -> 0xFF000000.toInt()
     "aurora" -> 0xFF4E6BFF.toInt() // mid-point of the gradient, for anywhere that needs one colour
+    "tide" -> 0xFF052231.toInt() // the deep water at the middle of its gradient
     else -> 0xFF090B10.toInt()
 }

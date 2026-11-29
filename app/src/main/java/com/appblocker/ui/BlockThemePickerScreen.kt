@@ -776,7 +776,10 @@ private fun BlockScreenPreview(
             // recreate the view rather than try to re-render a different layout's widgets.
             key(layoutRes) {
                 AndroidView(
-                    factory = { ctx -> LayoutInflater.from(ctx).inflate(layoutRes, null) },
+                    factory = { ctx ->
+                        LayoutInflater.from(ctx).inflate(layoutRes, null)
+                            .also { BlockScreenRenderer.prepareIcon(ctx, it) }
+                    },
                     update = { v ->
                         // themeId/arrangement are read so this re-runs when either changes; the
                         // renderer itself reads the saved values, which the picker writes on tap.

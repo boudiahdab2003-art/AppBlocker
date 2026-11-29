@@ -3,7 +3,6 @@ package com.appblocker.service
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.LinearGradient
-import android.graphics.Outline
 import android.graphics.PixelFormat
 import android.graphics.Shader
 import android.os.Build
@@ -15,7 +14,6 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
@@ -186,6 +184,13 @@ internal class BlockOverlay(private val context: Context) {
             // Faded in and out by the window manager itself. A cover that is cut in and cut out
             // again a moment later is a flash, whatever the reason it went up for.
             params.windowAnimations = R.style.BlockCoverWindow
+            // Edge to edge, the camera's strip included (invariant 118). Left at the default, a
+            // phone with a camera cut-out laid the cover out BELOW that strip: on the Android 16
+            // emulator, 29 Nov 2026, YouTube's own logo showed through above the cover. Every
+            // layout keeps 72dp+ of top padding, so nothing of ours lands under the camera.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                CoverWindow.cutoutMode(Build.VERSION.SDK_INT)?.let { mode -> params.layoutInDisplayCutoutMode = mode }
+            }
             windowManager.addView(it, params)
             view = it
             // Fits the quote before it is drawn: a frame that would overflow is skipped, the
@@ -357,17 +362,8 @@ internal class BlockOverlay(private val context: Context) {
                 hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
             }
 
-            // Clip the app icon to a circle — the icon-art PNGs are full-bleed squares,
-            // and this matches how the icon picker (and most launchers) present icons.
-            it.findViewById<ImageView>(R.id.overlay_icon)?.apply {
-                clipToOutline = true
-                foreground = context.getDrawable(R.drawable.overlay_icon_ring)
-                outlineProvider = object : ViewOutlineProvider() {
-                    override fun getOutline(view: View, outline: Outline) {
-                        outline.setOval(0, 0, view.width, view.height)
-                    }
-                }
-            }
+            // The icon in its circle, shared with the picker's preview (invariant 118).
+            BlockScreenRenderer.prepareIcon(context, it)
         }
 
     private companion object {
@@ -406,4 +402,17 @@ internal object CoverHold {
      */
     fun waitMs(holdUntilMs: Long, nowMs: Long, force: Boolean): Long =
         if (force || holdUntilMs <= 0L) 0L else (holdUntilMs - nowMs).coerceIn(0L, NOTICE_MS)
+}
+
+/**
+ * **The cover reaches the top edge** (invariant 118). Pure, so the choice is tested rather than
+ * trusted: ALWAYS where it exists (Android 11+), SHORT_EDGES on Android 9-10 (the cut-out is on a
+ * short edge in portrait), nothing before 9, which has no cut-out API at all.
+ */
+internal object CoverWindow {
+    fun cutoutMode(sdk: Int): Int? = when {
+        sdk >= 30 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        sdk >= 28 -> WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        else -> null
+    }
 }

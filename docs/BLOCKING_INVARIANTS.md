@@ -2473,7 +2473,27 @@ number.
     - Report key `suggest` = `<rows>/<candidates> <source>` (`coach`/`rules`/`fallback`/`none`/`error`), or
       `never` when the card has not drawn since install.
     `SmartSuggestionsTest` (7 new), `CoachUpgradeTest` (1 new; the wire set now has five), `BugReportTest` (1);
-    10 mutations red (scratchpad `prove_v1199b.py`).
+    11 mutations red (scratchpad `prove_v1199b.py`).
+
+118. **"Tide": a block screen that breathes, and a cover that reaches the top edge.** 29 Nov 2026, his ask
+    "can you update the style of the blocking screen" (the cover, not the Blocking tab). Three looks were drawn
+    side by side next to his real Ink + Focus screen (scratchpad `v1199/mock/looks.html`): Ink refined /
+    Tide / First light. His pick: **Tide**. (A streak on the cover was ruled out before drawing: his counter
+    lives only inside the counter screen, see the recovery notes.)
+    - `BlockThemes` "tide": deep-water backdrop `overlay_bg_tide.xml` (one teal glow where the rings sit),
+      teal kicker/author, pale-teal "Got it", `breathColor` (rings) and `iconSaturation` 0.35 (an app's colour
+      is part of its pull). Every other theme: no breath, saturation 1 (`BlockScreenTideTest` pins that).
+    - `ui/BreathingRingsView` in Focus only (`overlay_breath`, GONE by default; the icon sits in a frame that
+      wraps it exactly when the rings are gone): 10 s breath, 4 in / 6 out, eased (`breathAt`, pure, tested
+      for no jumps); the cue line follows it ("Breathe in…" / "Breathe out… it passes."); runs only while
+      visible in an attached window; animations off → a still frame and "Breathe slowly. The urge passes."
+    - Edge to edge: `layoutInDisplayCutoutMode` ALWAYS (API 30+, SHORT_EDGES on 28-29, `CoverWindow`). Seen on
+      the Android 16 AVD: with the default mode the cover started below the camera strip and YouTube's logo
+      showed above it. All layouts keep 56dp+ top padding (tested).
+    - The icon's circle clip moved into `BlockScreenRenderer.prepareIcon`, used by the cover AND the picker's
+      preview (the preview drew our mark as a dark square on Tide's rings).
+    - Emulator a16: Tide cover with rings + cue (three phases captured with animations on), Ink unchanged and
+      now full height, picker lists Tide and previews it. The picker stays locked during Strict (unchanged).
 
 ## Device quirks these invariants exist for
 

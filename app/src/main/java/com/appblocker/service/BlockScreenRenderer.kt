@@ -1,10 +1,14 @@
 package com.appblocker.service
 
 import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Outline
 import android.view.Gravity
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -13,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.appblocker.R
 import com.appblocker.data.BlockArrangement
 import com.appblocker.data.BlockThemes
+import com.appblocker.ui.BreathingRingsView
 
 /**
  * Paints a chosen look and arrangement onto an inflated block-screen layout.
@@ -59,7 +64,62 @@ internal object BlockScreenRenderer {
             background = ContextCompat.getDrawable(context, R.drawable.overlay_btn)?.mutate()
                 ?.apply { if (!t.gradientButton) setTint(t.button) }
         }
+        applyBreath(context, v, t)
+        // Some of the app's own colour taken away where the theme asks (Tide). Set on the view, not
+        // the bitmap, so it holds for every icon this reused cover shows; CLEARED for the others,
+        // or a theme picked after Tide would keep its grey icon.
+        v.findViewById<ImageView>(R.id.overlay_icon)?.colorFilter =
+            if (t.iconSaturation >= 1f) null
+            else ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(t.iconSaturation) })
         return t
+    }
+
+    /**
+     * Clips the app icon to a circle — the icon-art PNGs are full-bleed squares, and this matches
+     * how the icon picker (and most launchers) present icons. Once per inflation.
+     *
+     * Here rather than in [BlockOverlay] since 29 Nov 2026 (invariant 118): only the real cover did
+     * it, so the picker's preview, which calls itself "the real block screen", drew our mark as a
+     * dark square — sitting on Tide's round breathing rings, the one place it could not be missed.
+     */
+    fun prepareIcon(context: Context, v: View) {
+        v.findViewById<ImageView>(R.id.overlay_icon)?.apply {
+            clipToOutline = true
+            foreground = ContextCompat.getDrawable(context, R.drawable.overlay_icon_ring)
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setOval(0, 0, view.width, view.height)
+                }
+            }
+        }
+    }
+
+    /**
+     * The breathing rings and the line under them (invariant 118). Shown only by a theme with a
+     * [BlockThemes.BlockTheme.breathColor], and only in a layout that has them (Focus); hidden
+     * otherwise, which also stops their animation (it runs only while visible).
+     */
+    private fun applyBreath(context: Context, v: View, t: BlockThemes.BlockTheme) {
+        val rings = v.findViewById<BreathingRingsView>(R.id.overlay_breath) ?: return
+        val cue = v.findViewById<TextView>(R.id.overlay_breath_cue)
+        val color = t.breathColor
+        if (color == null) {
+            rings.visibility = View.GONE
+            cue?.visibility = View.GONE
+            return
+        }
+        rings.color = color
+        rings.cue = cue
+        rings.inhaleText = context.getString(R.string.block_breathe_in)
+        rings.exhaleText = context.getString(R.string.block_breathe_out)
+        rings.stillText = context.getString(R.string.block_breathe_still)
+        cue?.apply {
+            setTextColor(t.secondaryText)
+            // Something true before the first breath begins, rather than a blank line.
+            if (text.isNullOrBlank()) text = context.getString(R.string.block_breathe_in)
+            visibility = View.VISIBLE
+        }
+        rings.visibility = View.VISIBLE
     }
 
     /**

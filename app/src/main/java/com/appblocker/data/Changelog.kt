@@ -13,6 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.200", "Nov 29, 2026", "A calmer block screen", listOf(
+        "**A new look for the block screen: Tide,** the one you picked. Calm, deep sea-blue, and in the Focus layout rings around the app slowly breathe in and out. Breathe with them while the urge passes; the words under the rings follow your breath.",
+        "**On Tide the blocked app's colours are toned down,** because the bright colours are part of what pulls you in.",
+        "**Fixed: the top of the screen showed through the block screen.** On phones with a camera hole, a strip of the blocked app (like YouTube's logo) stayed visible above the cover. Every look now covers the whole screen.",
+        "**The preview in Profile ▸ Block screen shows the icon in its circle,** exactly like the real block screen.",
+        "To switch: Profile ▸ Block screen ▸ Tide. It can't be changed while a Strict session is running.",
+    )),
     VersionLog("1.199", "Nov 29, 2026", "Suggestions you can always see", listOf(
         "**The suggestions card is always there now.** Before, it hid itself whenever it found no app to suggest — and because your social and video apps are already on your list, you never saw it at all.",
         "**When your apps are already blocked, it offers what still makes you stronger,** as you chose: ▶️ turn Quick Block back on while it is paused (it tells you how many apps are not being blocked), 🛡 Strict Mode for an hour (two in the evening), and in the evening a browser locked until morning. Your coach picks among them too.",

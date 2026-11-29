@@ -98,6 +98,10 @@
     <string name="coach_action_strict">🛡 Strict %1$s</string>
     <string name="coach_action_done">✅ %1$s</string>
     <string name="block_talk_to_coach">💬 Talk to coach</string>
+    <!-- Invariant 118: the line under the breathing rings of the Tide block screen. -->
+    <string name="block_breathe_in">Breathe in…</string>
+    <string name="block_breathe_out">Breathe out… it passes.</string>
+    <string name="block_breathe_still">Breathe slowly. The urge passes.</string>
     <string name="suggest_title">✨ Suggestions for you</string>
     <string name="suggest_by_coach">Picked by your coach</string>
     <string name="suggest_btn_lock">🔒 %1$s</string>

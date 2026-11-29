@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Tide" block-screen backdrop (invariant 118): deep water, darkest at the bottom, with one soft
+     teal glow where the breathing rings sit in the Focus layout (about a third of the way down). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#03141F"
+                android:centerColor="#062635"
+                android:centerY="0.42"
+                android:endColor="#01080C" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.31"
+                android:gradientRadius="48%p"
+                android:startColor="#4048C9C4"
+                android:endColor="#0003141F" />
+        </shape>
+    </item>
+</layer-list>
