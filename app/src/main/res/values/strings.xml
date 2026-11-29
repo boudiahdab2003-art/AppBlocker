@@ -116,6 +116,26 @@
     <string name="suggest_done_limit">✅ %1$d min/day</string>
     <string name="suggest_done_limit_now">✅ Done for today</string>
     <string name="suggest_limit_schedule_name">Daily limit · %1$s</string>
+    <!-- Invariants 121-122: Insights "Your day in words" and Profile "Grouped and short". -->
+    <string name="insights_kicker_today">Today so far</string>
+    <string name="insights_kicker_week">This week</string>
+    <string name="insights_kicker_trend">Last 30 days</string>
+    <string name="insights_more_than_usual">%1$s more than your usual day.</string>
+    <string name="insights_less_than_usual">%1$s less than your usual day.</string>
+    <string name="insights_same_as_usual">About the same as your usual day.</string>
+    <string name="insights_more_than_last_week">%1$s more than last week.</string>
+    <string name="insights_less_than_last_week">%1$s less than last week.</string>
+    <string name="insights_same_as_last_week">About the same as last week.</string>
+    <string name="insights_busiest_hour">Your busiest hour was %1$s.</string>
+    <string name="insights_daily_average_30">Your average day over the last 30 days.</string>
+    <string name="insights_wins">Today\'s wins</string>
+    <string name="insights_win_blocked">opens blocked</string>
+    <string name="insights_win_back">won back</string>
+    <string name="insights_win_strict">in Strict</string>
+    <string name="insights_more_details">More details</string>
+    <string name="insights_fewer_details">Fewer details</string>
+    <string name="profile_section_guides">Help &amp; guides</string>
+    <string name="profile_shortcut_guides">Guides</string>
     <!-- Invariant 120: the Blocking tab's status card, tiles and the coach card. -->
     <string name="hero_protected_title">You\'re protected</string>
     <string name="hero_qb_on">Quick Block is on</string>
@@ -392,7 +412,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="profile_appearance_title">Appearance</string>
     <string name="profile_appearance_subtitle">Theme: %1$s.</string>
     <string name="profile_grayscale_title">Black &amp; white screen</string>
-    <string name="profile_grayscale_subtitle">Turns the whole phone grey, so apps lose their pull. Not locked by Strict Mode.</string>
+    <string name="profile_grayscale_subtitle">Turns the whole phone grey, so apps lose their pull.</string>
     <string name="profile_grayscale_manual">AppBlocker needs the computer permission for this (the same one as the silent repair). Or switch it on yourself: Settings ▸ Accessibility ▸ Color correction ▸ Grayscale.</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -417,7 +437,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="profile_instructions_title">Instructions</string>
     <string name="profile_instructions_subtitle">How every feature works, explained in detail.</string>
     <string name="profile_diagnostics_title">What the blocker sees</string>
-    <string name="profile_diagnostics_subtitle">Why something isn\'t being blocked — browsers found, what it last looked at, and whether blocking is on.</string>
+    <string name="profile_diagnostics_subtitle">Why something isn\'t being blocked.</string>
     <string name="profile_detox_title">Dopamine detox guide</string>
     <string name="profile_detox_subtitle">Clear rules to reset your brain\'s reward system.</string>
     <string name="profile_scenarios_title">Scenarios</string>
@@ -427,7 +447,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="profile_changelog_title">What\'s new</string>
     <string name="profile_changelog_subtitle">Every version and what it changed.</string>
     <string name="profile_autoupdate_title">Update automatically</string>
-    <string name="profile_autoupdate_on">On. New versions install by themselves, on Wi-Fi, without asking. Blocking keeps running throughout.</string>
+    <string name="profile_autoupdate_on">On. New versions install by themselves on Wi-Fi.</string>
     <string name="profile_autoupdate_off">Off. You\'ll be told when an update is ready and install it yourself.</string>
     <string name="profile_privacy_title">Privacy policy</string>
     <string name="profile_privacy_subtitle">What the app stores, what it never sends, and what the AI Coach sees.</string>

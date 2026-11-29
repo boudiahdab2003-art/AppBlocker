@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Mood
@@ -72,6 +74,8 @@ fun InsightsScreen(
     val context = LocalContext.current
     var tab by rememberSaveable { mutableIntStateOf(0) } // 0 Day, 1 Week, 2 Trend
     var showMood by remember { mutableStateOf(false) }
+    // The fold (invariant 121): closed by default, remembered across tab switches and rotation.
+    var moreDetails by rememberSaveable { mutableStateOf(false) }
 
     // Rebuild the stats every time the tab is opened, so they're always current.
     LaunchedEffect(Unit) { vm.refresh() }
@@ -104,31 +108,20 @@ fun InsightsScreen(
             item { UsageAccessCard(context); Spacer(Modifier.padding(top = 8.dp)) }
         }
 
-        // Gradient hero: the headline number, its context, and today's key counters.
+        // "Your day in words" (invariant 121, his pick of three drawn directions): how the day went
+        // in a sentence, instead of a percentage against an average.
         item {
             Spacer(Modifier.padding(top = 8.dp))
-            InsightsHero(tab, state)
+            StoryHero(tab, state)
             Spacer(Modifier.padding(top = 20.dp))
         }
 
-        // Balance: screen time as a share of a 16h waking day.
-        if (state.usageAccess) {
+        // What the day's blocking won, not what it cost.
+        if (tab == 0) {
             item {
-                BalanceCard(tab, state)
+                TodaysWins(state)
                 Spacer(Modifier.padding(top = 24.dp))
             }
-        }
-
-        // Goals: measurable daily targets, tracked live with hit/miss history.
-        item {
-            GoalsCard(
-                goals = state.goals,
-                onAddGoal = { vm.addGoal(it) },
-                onRemoveGoal = { vm.removeGoal(it) },
-                onEnforce = onNewGoalSchedule,
-                onOpenCoach = onOpenCoach,
-            )
-            Spacer(Modifier.padding(top = 24.dp))
         }
 
         // Activity: the interactive chart + category split in one designed card.
@@ -174,20 +167,23 @@ fun InsightsScreen(
             Spacer(Modifier.padding(top = 24.dp))
         }
 
-        // Peak time (Day): the busiest hour of the day, as a labelled range.
-        if (tab == 0 && state.usageAccess && (state.hourly.maxOrNull() ?: 0) > 0) {
-            item {
-                PeakTimeCard(state)
-                Spacer(Modifier.padding(top = 24.dp))
+        // Where the time went: most used apps, straight under the chart.
+        item {
+            SectionCard(stringResource(R.string.insights_most_used), icon = Icons.Filled.BarChart) {
+                if (state.topApps.isEmpty()) {
+                    Text(
+                        stringResource(
+                            if (state.usageAccess) R.string.insights_no_usage
+                            else R.string.insights_needs_usage_access,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 12.dp))
+                } else {
+                    StatRows(state.topApps, vm)
+                }
             }
-        }
-
-        // Usage (Day): a Productive / Distracting / Neutral split of today's screen time.
-        if (tab == 0 && state.categories.isNotEmpty()) {
-            item {
-                UsageRollupCard(state)
-                Spacer(Modifier.padding(top = 24.dp))
-            }
+            Spacer(Modifier.padding(top = 24.dp))
         }
 
         // AI Coach: Gemini's daily read of the numbers above.
@@ -197,25 +193,20 @@ fun InsightsScreen(
             Spacer(Modifier.padding(top = 24.dp))
         }
 
-        // Patterns: weekday vs weekend
-        if (state.usageAccess && (state.weekdayAvg > 0 || state.weekendAvg > 0)) {
-            item { PatternsCard(state); Spacer(Modifier.padding(top = 24.dp)) }
+        // Goals: measurable daily targets, tracked live with hit/miss history.
+        item {
+            GoalsCard(
+                goals = state.goals,
+                onAddGoal = { vm.addGoal(it) },
+                onRemoveGoal = { vm.removeGoal(it) },
+                onEnforce = onNewGoalSchedule,
+                onOpenCoach = onOpenCoach,
+            )
+            Spacer(Modifier.padding(top = 24.dp))
         }
 
-        // Trending apps (week over week)
-        if (state.appTrends.isNotEmpty()) {
-            item {
-                SectionCard(
-                    stringResource(R.string.insights_trending),
-                    stringResource(R.string.insights_trending_body),
-                    icon = Icons.AutoMirrored.Filled.TrendingUp) {
-                    StatRows(state.appTrends, vm)
-                }
-                Spacer(Modifier.padding(top = 24.dp))
-            }
-        }
-
-        // Trend podiums: apps that lost / gained the most time vs last week.
+        // Trend podiums: apps that lost / gained the most time vs last week. They ARE the Trend
+        // tab, so they stay out of the fold below.
         if (tab == 2 && state.biggestDrops.isNotEmpty()) {
             item {
                 SectionCard(
@@ -239,107 +230,139 @@ fun InsightsScreen(
             }
         }
 
-        // Summary statistics (derived from today + the last-7-days array)
-        if (state.usageAccess && state.weekly.any { it > 0 }) {
-            item {
-                SummaryStats(state)
-                Spacer(Modifier.padding(top = 24.dp))
-            }
-        }
-
-        // Most used apps
+        // Everything else folds away (invariant 121): the page was about sixteen sections, several
+        // of them saying the same thing twice. Nothing is gone — one tap opens it.
         item {
-            SectionCard(stringResource(R.string.insights_most_used), icon = Icons.Filled.BarChart) {
-                if (state.topApps.isEmpty()) {
-                    Text(
-                        stringResource(
-                            if (state.usageAccess) R.string.insights_no_usage
-                            else R.string.insights_needs_usage_access,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 12.dp))
-                } else {
-                    StatRows(state.topApps, vm)
-                }
-            }
-        }
-
-        // Most opened apps (launch counts)
-        if (state.topOpens.isNotEmpty()) {
-            item {
-                Spacer(Modifier.padding(top = 24.dp))
-                SectionCard(stringResource(R.string.insights_most_opened),
-                    "${state.totalOpens} app opens today · tap an app for details",
-                    icon = Icons.Filled.TouchApp) {
-                    StatRows(state.topOpens, vm)
-                }
-            }
-        }
-
-        // Blocked-app attempts
-        item {
+            MoreDetailsToggle(open = moreDetails) { moreDetails = !moreDetails }
             Spacer(Modifier.padding(top = 24.dp))
-            SectionCard(stringResource(R.string.insights_blocked_opens), icon = Icons.Filled.Block) {
-                if (state.attempts.isEmpty()) {
-                    Text(stringResource(R.string.insights_no_blocks), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 12.dp))
-                } else {
-                    // Headline: what AppBlocker caught, without reading every row.
-                    Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${state.attemptsTodayTotal}× today",
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary)
-                        Text(" · ${state.attemptsAllTotal}× all time",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    InsetDivider()
-                    StatRows(state.attempts, vm)
-                }
-            }
         }
 
-        // Focus + Distractions tiles + Mood check-in close out the page (Day).
-        if (tab == 0 && state.usageAccess) {
+        if (moreDetails) {
+            // Balance: screen time as a share of a 16h waking day.
+            if (state.usageAccess) {
+                item {
+                    BalanceCard(tab, state)
+                    Spacer(Modifier.padding(top = 24.dp))
+                }
+            }
+
+            // Peak time (Day): the busiest hour of the day, as a labelled range.
+            if (tab == 0 && state.usageAccess && (state.hourly.maxOrNull() ?: 0) > 0) {
+                item {
+                    PeakTimeCard(state)
+                    Spacer(Modifier.padding(top = 24.dp))
+                }
+            }
+
+            // Usage (Day): a Productive / Distracting / Neutral split of today's screen time.
+            if (tab == 0 && state.categories.isNotEmpty()) {
+                item {
+                    UsageRollupCard(state)
+                    Spacer(Modifier.padding(top = 24.dp))
+                }
+            }
+
+            // Patterns: weekday vs weekend
+            if (state.usageAccess && (state.weekdayAvg > 0 || state.weekendAvg > 0)) {
+                item { PatternsCard(state); Spacer(Modifier.padding(top = 24.dp)) }
+            }
+
+            // Trending apps (week over week)
+            if (state.appTrends.isNotEmpty()) {
+                item {
+                    SectionCard(
+                        stringResource(R.string.insights_trending),
+                        stringResource(R.string.insights_trending_body),
+                        icon = Icons.AutoMirrored.Filled.TrendingUp) {
+                        StatRows(state.appTrends, vm)
+                    }
+                    Spacer(Modifier.padding(top = 24.dp))
+                }
+            }
+
+            // Summary statistics (derived from today + the last-7-days array)
+            if (state.usageAccess && state.weekly.any { it > 0 }) {
+                item {
+                    SummaryStats(state)
+                    Spacer(Modifier.padding(top = 24.dp))
+                }
+            }
+
+            // Most opened apps (launch counts)
+            if (state.topOpens.isNotEmpty()) {
+                item {
+                    SectionCard(stringResource(R.string.insights_most_opened),
+                        "${state.totalOpens} app opens today · tap an app for details",
+                        icon = Icons.Filled.TouchApp) {
+                        StatRows(state.topOpens, vm)
+                    }
+                    Spacer(Modifier.padding(top = 24.dp))
+                }
+            }
+
+            // Blocked-app attempts
             item {
-                Spacer(Modifier.padding(top = 24.dp))
-                Text(stringResource(R.string.insights_focus), style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                Spacer(Modifier.padding(top = 8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    StatTile(
-                        stringResource(R.string.insights_longest_focus),
-                        InsightsViewModel.fmt(state.longestFocusMin),
-                        Icons.Filled.CenterFocusStrong, Modifier.weight(1f))
-                    StatTile(
-                        stringResource(R.string.insights_continuous_use),
-                        InsightsViewModel.fmt(state.continuousUseMin),
-                        Icons.Filled.Smartphone, Modifier.weight(1f))
+                SectionCard(stringResource(R.string.insights_blocked_opens), icon = Icons.Filled.Block) {
+                    if (state.attempts.isEmpty()) {
+                        Text(stringResource(R.string.insights_no_blocks), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 12.dp))
+                    } else {
+                        // Headline: what AppBlocker caught, without reading every row.
+                        Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${state.attemptsTodayTotal}× today",
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary)
+                            Text(" · ${state.attemptsAllTotal}× all time",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        InsetDivider()
+                        StatRows(state.attempts, vm)
+                    }
                 }
-                Spacer(Modifier.padding(top = 24.dp))
+            }
 
-                Text(stringResource(R.string.insights_distractions), style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                Spacer(Modifier.padding(top = 8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    StatTile(
-                        stringResource(R.string.insights_notifications),
-                        if (state.notificationAccess) "${state.notificationsToday}×" else "—",
-                        Icons.Filled.Notifications, Modifier.weight(1f),
-                        onClick = if (state.notificationAccess) null else {
-                            { openNotificationAccess(context) }
-                        },
-                    )
-                    StatTile(
-                        stringResource(R.string.insights_pickups),
-                        "${state.unlocksToday}×",
-                        Icons.Filled.PhoneAndroid, Modifier.weight(1f))
+            // Focus + Distractions tiles + Mood check-in close out the page (Day).
+            if (tab == 0 && state.usageAccess) {
+                item {
+                    Spacer(Modifier.padding(top = 24.dp))
+                    Text(stringResource(R.string.insights_focus), style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                    Spacer(Modifier.padding(top = 8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        StatTile(
+                            stringResource(R.string.insights_longest_focus),
+                            InsightsViewModel.fmt(state.longestFocusMin),
+                            Icons.Filled.CenterFocusStrong, Modifier.weight(1f))
+                        StatTile(
+                            stringResource(R.string.insights_continuous_use),
+                            InsightsViewModel.fmt(state.continuousUseMin),
+                            Icons.Filled.Smartphone, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.padding(top = 24.dp))
+
+                    Text(stringResource(R.string.insights_distractions), style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                    Spacer(Modifier.padding(top = 8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        StatTile(
+                            stringResource(R.string.insights_notifications),
+                            if (state.notificationAccess) "${state.notificationsToday}×" else "—",
+                            Icons.Filled.Notifications, Modifier.weight(1f),
+                            onClick = if (state.notificationAccess) null else {
+                                { openNotificationAccess(context) }
+                            },
+                        )
+                        StatTile(
+                            stringResource(R.string.insights_pickups),
+                            "${state.unlocksToday}×",
+                            Icons.Filled.PhoneAndroid, Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.padding(top = 24.dp))
+
+                    MoodCard(state) { showMood = true }
                 }
-                Spacer(Modifier.padding(top = 24.dp))
-
-                MoodCard(state) { showMood = true }
             }
         }
         item { Spacer(Modifier.padding(top = 24.dp)) }
@@ -359,87 +382,29 @@ fun InsightsScreen(
 
 }
 
-/** The AI Coach panel: Gemini-written tips from today's aggregate stats. Styled as the page's
- *  special card — gradient icon + gradient border — so the AI feature stands out. */
 
-
+/** "More details" / "Fewer details": opens and closes the sections folded under the main story
+ *  (invariant 121). */
 @Composable
-internal fun InsightsHero(tab: Int, state: InsightsState) {
-    val minutes = when (tab) {
-        0 -> state.screenMinutes
-        1 -> state.weekMinutes
-        else -> state.monthAvg
-    }
-    // Comparison baseline per tab: Day vs the 7-day average, Week/Trend vs last week.
-    val (baseline, baselineLabel) = when (tab) {
-        0 -> (if (state.weekly.isNotEmpty()) state.weekly.sum() / state.weekly.size else 0) to
-            stringResource(R.string.insights_vs_average)
-        else -> state.lastWeekMin to stringResource(R.string.insights_vs_last_week)
-    }
-    val compared = if (tab == 0) state.screenMinutes else state.thisWeekMin
-    Column(
+private fun MoreDetailsToggle(open: Boolean, onToggle: () -> Unit) {
+    Row(
         Modifier.fillMaxWidth()
-            .softGlow(RoundedCornerShape(24.dp), elevation = 12.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(AppGradients.accent)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
+            .clickable(onClick = onToggle)
+            .padding(vertical = 14.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(InsightsViewModel.fmt(minutes), fontSize = 52.sp, fontWeight = FontWeight.Bold,
-            color = Color.White)
         Text(
-            stringResource(
-                if (tab == 2) R.string.insights_30_day_average
-                else R.string.insights_screen_time,
-            ),
-            style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.8f))
-        if (baseline > 0) {
-            val pct = ((compared - baseline) * 100f / baseline).roundToInt()
-            val up = pct >= 0
-            Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.18f))
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(if (up) "▲" else "▼", style = MaterialTheme.typography.labelLarge,
-                    color = if (up) Color(0xFFFFB4AB) else Color(0xFF7BE8A8))
-                Spacer(Modifier.width(5.dp))
-                Text("${abs(pct)}% $baselineLabel", style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold, color = Color.White)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HeroChip(
-                "${state.unlocksToday}",
-                stringResource(R.string.insights_unlocks_today), Modifier.weight(1f),
-            )
-            HeroChip(
-                "${state.attemptsTodayTotal}",
-                stringResource(R.string.insights_blocks_today), Modifier.weight(1f),
-            )
-            HeroChip(
-                InsightsViewModel.fmt(state.strictMinutes),
-                stringResource(R.string.insights_strict_time), Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-/** One translucent number chip in the hero (same language as the Profile header). */
-
-
-@Composable
-internal fun HeroChip(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.14f))
-            .padding(vertical = 10.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-            color = Color.White)
-        Text(label, style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+            stringResource(if (open) R.string.insights_fewer_details else R.string.insights_more_details),
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(6.dp))
+        Icon(
+            if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }

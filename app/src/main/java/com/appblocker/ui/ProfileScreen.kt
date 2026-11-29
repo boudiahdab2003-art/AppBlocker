@@ -69,6 +69,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -279,10 +285,14 @@ fun ProfileScreen(
     }
 
     // Cap the content width on wide screens (tablets) so cards don't stretch edge-to-edge.
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    // Where "Help & guides" starts, in scroll pixels, for the Guides shortcut.
+    var guidesY by remember { mutableStateOf(0) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
         Modifier.pageWidth()
-            .verticalScroll(rememberScrollState()).padding(16.dp)
+            .verticalScroll(scroll).padding(16.dp)
     ) {
         ProfileHeader(
             name = userName,
@@ -290,9 +300,6 @@ fun ProfileScreen(
             protectionOk = protectionStatus.ok,
             statusText = protectionStatus.text,
             fixable = protectionStatus.fixable,
-            appsBlocked = appsBlocked,
-            schedules = schedules.size,
-            blocksToday = blocksToday,
             onEditName = onOpenAccount,
             onFix = {
                 when {
@@ -315,48 +322,15 @@ fun ProfileScreen(
             }
         }
 
-        SectionTitle(stringResource(R.string.profile_section_you))
-        SettingCard {
-            ProfileRow(
-                icon = Icons.Filled.Person,
-                title = stringResource(R.string.profile_your_profile),
-                subtitle = if (DisplayName.isSet(userName)) {
-                    stringResource(R.string.profile_your_profile_set, DisplayName.display(userName))
-                } else {
-                    stringResource(R.string.profile_your_profile_unset)
-                },
-                chevron = true,
-                // A name is not a protection setting, so Strict Mode has no reason to freeze it.
-                enabled = true,
-                onClick = onOpenAccount,
-            )
-        }
-
-        SectionTitle(stringResource(R.string.profile_section_recovery))
-        SettingCard {
-            ProfileRow(
-                icon = Icons.Filled.Timelapse,
-                title = stringResource(R.string.profile_counter_title),
-                // Deliberately does NOT print the number. The owner asked for it to live on its
-                // own screen and nowhere else — he goes and looks at it, it does not come and
-                // find him on a bad day.
-                subtitle = stringResource(R.string.profile_counter_subtitle),
-                chevron = true,
-                // Not locked during Strict. Nothing here makes blocking weaker: the count is an
-                // honest record, and refusing to let someone keep it honest protects nothing.
-                enabled = true,
-                onClick = onOpenCounter,
-            )
-            Divider()
-            ProfileRow(
-                icon = Icons.Filled.Create,
-                title = stringResource(R.string.profile_journal_title),
-                subtitle = stringResource(R.string.profile_journal_subtitle),
-                chevron = true,
-                enabled = true,
-                onClick = onOpenJournal,
-            )
-        }
+        // "Grouped and short" (invariant 122, his pick of three drawn directions): the places he
+        // goes, as four big shortcuts. The counter keeps its rule — a way in, never its number.
+        Spacer(Modifier.height(14.dp))
+        ProfileShortcuts(
+            onCounter = onOpenCounter,
+            onJournal = onOpenJournal,
+            onGuides = { scope.launch { scroll.animateScrollTo(guidesY) } },
+            onWhatsNew = onOpenChangelog,
+        )
 
         SectionTitle(stringResource(R.string.profile_section_protection))
         // Only appears when the blocker has actually swallowed something. These errors were being
@@ -604,6 +578,21 @@ fun ProfileScreen(
             }
         }
 
+        // The family filter is protection, not "about" (invariant 122).
+        SettingCard {
+            ProfileRow(
+                icon = Icons.Filled.Shield,
+                title = stringResource(R.string.profile_netdns_title),
+                subtitle = stringResource(
+                    if (netFiltering) R.string.profile_netdns_subtitle_on
+                    else R.string.profile_netdns_subtitle_off,
+                ),
+                chevron = true,
+                enabled = true,
+                onClick = onOpenNetworkFilter,
+            )
+        }
+
         SectionTitle(stringResource(R.string.profile_section_appearance))
         SettingCard {
             ProfileRow(
@@ -689,34 +678,12 @@ fun ProfileScreen(
             )
         }
 
-        SectionTitle(stringResource(R.string.profile_section_about))
+        // Help & guides (invariant 122): out of About, where they sat between the version and the
+        // privacy policy. The Guides shortcut at the top scrolls here.
+        Box(Modifier.onGloballyPositioned { guidesY = it.positionInParent().y.toInt() }) {
+            SectionTitle(stringResource(R.string.profile_section_guides))
+        }
         SettingCard {
-            val sub = when {
-                !Dist.SELF_UPDATE -> stringResource(R.string.profile_update_play)
-                else -> when (val s = updateState) {
-                    is UpdateState.Checking -> stringResource(R.string.profile_update_checking)
-                    is UpdateState.UpToDate -> stringResource(R.string.profile_update_current)
-                    is UpdateState.Available ->
-                        stringResource(R.string.profile_update_available, s.release.version)
-                    is UpdateState.Downloading ->
-                        stringResource(R.string.profile_update_downloading, s.percent.toString())
-                    is UpdateState.Error -> stringResource(R.string.profile_update_retry, s.message)
-                    else -> stringResource(R.string.profile_update_check)
-                }
-            }
-            ProfileRow(
-                icon = Icons.Filled.Info,
-                title = stringResource(R.string.profile_version_title, appVersion(context)),
-                subtitle = sub,
-                enabled = Dist.SELF_UPDATE && updateState !is UpdateState.Downloading,
-                onClick = {
-                    when (val s = updateState) {
-                        is UpdateState.Available -> updateVm.downloadAndInstall(s.release)
-                        else -> updateVm.check()
-                    }
-                },
-            )
-            Divider()
             ProfileRow(
                 icon = Icons.AutoMirrored.Filled.MenuBook,
                 title = stringResource(R.string.profile_instructions_title),
@@ -724,18 +691,6 @@ fun ProfileScreen(
                 chevron = true,
                 enabled = true,
                 onClick = onOpenInstructions,
-            )
-            Divider()
-            ProfileRow(
-                icon = Icons.Filled.Shield,
-                title = stringResource(R.string.profile_netdns_title),
-                subtitle = stringResource(
-                    if (netFiltering) R.string.profile_netdns_subtitle_on
-                    else R.string.profile_netdns_subtitle_off,
-                ),
-                chevron = true,
-                enabled = true,
-                onClick = onOpenNetworkFilter,
             )
             Divider()
             ProfileRow(
@@ -773,14 +728,34 @@ fun ProfileScreen(
                 enabled = true,
                 onClick = onOpenSteps,
             )
-            Divider()
+        }
+
+        SectionTitle(stringResource(R.string.profile_section_about))
+        SettingCard {
+            val sub = when {
+                !Dist.SELF_UPDATE -> stringResource(R.string.profile_update_play)
+                else -> when (val s = updateState) {
+                    is UpdateState.Checking -> stringResource(R.string.profile_update_checking)
+                    is UpdateState.UpToDate -> stringResource(R.string.profile_update_current)
+                    is UpdateState.Available ->
+                        stringResource(R.string.profile_update_available, s.release.version)
+                    is UpdateState.Downloading ->
+                        stringResource(R.string.profile_update_downloading, s.percent.toString())
+                    is UpdateState.Error -> stringResource(R.string.profile_update_retry, s.message)
+                    else -> stringResource(R.string.profile_update_check)
+                }
+            }
             ProfileRow(
-                icon = Icons.Filled.History,
-                title = stringResource(R.string.profile_changelog_title),
-                subtitle = stringResource(R.string.profile_changelog_subtitle),
-                chevron = true,
-                enabled = true,
-                onClick = onOpenChangelog,
+                icon = Icons.Filled.Info,
+                title = stringResource(R.string.profile_version_title, appVersion(context)),
+                subtitle = sub,
+                enabled = Dist.SELF_UPDATE && updateState !is UpdateState.Downloading,
+                onClick = {
+                    when (val s = updateState) {
+                        is UpdateState.Available -> updateVm.downloadAndInstall(s.release)
+                        else -> updateVm.check()
+                    }
+                },
             )
             if (Dist.SELF_UPDATE) {
                 Divider()
@@ -995,9 +970,6 @@ private fun ProfileHeader(
     protectionOk: Boolean,
     statusText: String,
     fixable: Boolean,
-    appsBlocked: Int,
-    schedules: Int,
-    blocksToday: Int,
     onEditName: () -> Unit,
     onFix: () -> Unit,
 ) {
@@ -1048,21 +1020,6 @@ private fun ProfileHeader(
                 Text(statusText,
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                     color = Color.White)
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroStat(
-                    "$appsBlocked", stringResource(R.string.profile_stat_apps), Modifier.weight(1f),
-                )
-                HeroStat(
-                    "$schedules",
-                    pluralStringResource(R.plurals.profile_stat_schedules, schedules),
-                    Modifier.weight(1f),
-                )
-                HeroStat(
-                    "$blocksToday", stringResource(R.string.profile_stat_blocks),
-                    Modifier.weight(1f),
-                )
             }
         }
     }
@@ -1209,13 +1166,35 @@ private fun ProfileRow(
         }
         if (badge != null) {
             Spacer(Modifier.width(10.dp))
-            StatusPill(badge)
+            SwitchLook(badge)
         }
         if (chevron) {
             Spacer(Modifier.width(6.dp))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
         }
+    }
+}
+
+/**
+ * The On/Off state drawn as a switch (invariant 122). Only the drawing changed: a tap still goes to
+ * the row's own handler — which, for Prevent uninstall and the guard, still means the typed gate
+ * and the wait before anything is lowered.
+ */
+@Composable
+private fun SwitchLook(on: Boolean) {
+    val label = stringResource(if (on) R.string.profile_status_on else R.string.profile_status_off)
+    Box(
+        Modifier.size(width = 46.dp, height = 28.dp).clip(RoundedCornerShape(50))
+            .background(
+                if (on) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+            )
+            .semantics { stateDescription = label }
+            .padding(3.dp),
+        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
+        Box(Modifier.size(22.dp).clip(CircleShape).background(Color.White))
     }
 }
 

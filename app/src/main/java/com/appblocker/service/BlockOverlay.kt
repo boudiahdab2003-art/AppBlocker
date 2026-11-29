@@ -22,6 +22,7 @@ import android.widget.TextView
 import com.appblocker.R
 import com.appblocker.data.AppIcons
 import com.appblocker.data.AttemptCounter
+import com.appblocker.data.Reclaimed
 import com.appblocker.data.BlockArrangement
 import com.appblocker.data.BlockLayouts
 import com.appblocker.data.BlockThemes
@@ -227,7 +228,7 @@ internal class BlockOverlay(private val context: Context) {
         v.findViewById<TextView>(R.id.overlay_subtitle)?.text = message
         // Masthead: every dodged open counts as ~3 minutes of life back.
         v.findViewById<TextView>(R.id.overlay_stat_number)?.text =
-            (AttemptCounter.totalToday(context) * MINUTES_PER_DODGE).toString()
+            Reclaimed.minutes(AttemptCounter.totalToday(context)).toString()
         // Fresh motivation every time a NEW block appears (the view is reused across blocks).
         val quoteView = v.findViewById<TextView>(R.id.overlay_quote)
         if (quoteView != null && (freshBlock || quoteView.text.isNullOrBlank())) {
@@ -368,10 +369,6 @@ internal class BlockOverlay(private val context: Context) {
 
     private companion object {
         const val TAG = "AppBlocker"
-
-        // Average minutes of scrolling one dodged open would have cost — powers the
-        // "minutes reclaimed today" masthead on the cover.
-        const val MINUTES_PER_DODGE = 3
 
         const val ENTRANCE_RISE_DP = 14f
 

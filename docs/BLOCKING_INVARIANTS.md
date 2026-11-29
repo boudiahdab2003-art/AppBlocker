@@ -2529,6 +2529,34 @@ number.
       (6), 7 mutations red (scratchpad `prove_v1201.py`). NOT released: his word "dont release until i tell
       you" (29 Nov).
 
+121. **Insights says how the day went in words ("Your day in words").** 29 Nov 2026, his ask "design the profile
+    page and insights also"; three directions per page drawn side by side next to the real pages (scratchpad
+    `v1199/mock/ip.html`). His pick for Insights: A.
+    - `ui/InsightsStory.kt` `StoryHero` replaces the hero that led with "632% vs your 7-day average": a kicker
+      (today so far / this week / last 30 days), the big number, and sentences — "N more/less than your usual
+      day" (`usualDayMinutes`: the days before today with any use; within `SAME_DAY_MIN` = "about the same"),
+      "Your busiest hour was …"; the Week tab compares with last week (`SAME_WEEK_MIN`).
+    - `TodaysWins`: opens blocked, time won back, minutes in Strict. "Won back" = `data/Reclaimed`
+      (3 min per blocked open) — now the ONE formula, also used by the block screen's masthead (it had its
+      own private copy).
+    - Order: story, wins, chart, most used apps, coach, goals (Trend's podiums stay visible); everything else
+      (balance, peak, usage split, patterns, trending, summary, most opened, blocked opens, focus and
+      distraction tiles, mood) folds under "More details" (`MoreDetailsToggle`, `rememberSaveable`). Nothing
+      was removed.
+
+122. **Profile, "Grouped and short".** Same ask and drawing; his pick: A.
+    - The hero keeps name, version, status and edit; the apps / schedules / blocks numbers are gone (the
+      Blocking tab shows them). `ui/ProfileShortcuts.kt`: Your counter, Journal, Guides, What's new as big
+      tiles — the counter is a way IN only, never its number (his recovery-screen rule). The You and Recovery
+      sections and the What's new row went into those tiles.
+    - "Help & guides" is its own section (Instructions, What the blocker sees, Detox guide, Scenarios, Twelve
+      Steps); the Guides tile scrolls to it (`guidesY`). The family filter moved from About to Protection.
+    - On/Off is drawn as a switch (`SwitchLook`, with a state description); the tap still goes to each row's
+      own handler, so Prevent uninstall and the guard keep their gates and waits. Three long static subtitles
+      shortened (black & white, what the blocker sees, auto-update on).
+    - `InsightsProfileRedesignTest` (7), 6 mutations red (scratchpad `prove_v1201b.py`). Emulator a16: both
+      pages light + dark, the fold opened, the Guides tile scrolled. NOT released (his word).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

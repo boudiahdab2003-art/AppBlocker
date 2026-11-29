@@ -136,6 +136,26 @@
     <string name="suggest_done_limit">✅ %1$d د/يوم</string>
     <string name="suggest_done_limit_now">✅ انتهى لليوم</string>
     <string name="suggest_limit_schedule_name">حد يومي · %1$s</string>
+    <!-- Invariants 121-122 -->
+    <string name="insights_kicker_today">اليوم حتى الآن</string>
+    <string name="insights_kicker_week">هذا الأسبوع</string>
+    <string name="insights_kicker_trend">آخر 30 يومًا</string>
+    <string name="insights_more_than_usual">%1$s أكثر من يومك المعتاد.</string>
+    <string name="insights_less_than_usual">%1$s أقل من يومك المعتاد.</string>
+    <string name="insights_same_as_usual">تقريبًا مثل يومك المعتاد.</string>
+    <string name="insights_more_than_last_week">%1$s أكثر من الأسبوع الماضي.</string>
+    <string name="insights_less_than_last_week">%1$s أقل من الأسبوع الماضي.</string>
+    <string name="insights_same_as_last_week">تقريبًا مثل الأسبوع الماضي.</string>
+    <string name="insights_busiest_hour">أكثر ساعة استخدامًا كانت %1$s.</string>
+    <string name="insights_daily_average_30">متوسط يومك خلال آخر 30 يومًا.</string>
+    <string name="insights_wins">انتصارات اليوم</string>
+    <string name="insights_win_blocked">مرة حُظر فيها الفتح</string>
+    <string name="insights_win_back">وقت استعدته</string>
+    <string name="insights_win_strict">في الوضع الصارم</string>
+    <string name="insights_more_details">تفاصيل أكثر</string>
+    <string name="insights_fewer_details">تفاصيل أقل</string>
+    <string name="profile_section_guides">مساعدة وأدلة</string>
+    <string name="profile_shortcut_guides">الأدلة</string>
     <!-- Invariant 120 -->
     <string name="hero_protected_title">أنت محمي</string>
     <string name="hero_qb_on">الحظر السريع يعمل</string>
@@ -461,7 +481,7 @@
     <string name="profile_appearance_title">المظهر</string>
     <string name="profile_appearance_subtitle">السمة: %1$s.</string>
     <string name="profile_grayscale_title">شاشة بالأبيض والأسود</string>
-    <string name="profile_grayscale_subtitle">يجعل الهاتف كله رماديًا فتفقد التطبيقات جاذبيتها. لا يقفله الوضع الصارم.</string>
+    <string name="profile_grayscale_subtitle">يجعل الهاتف كله رماديًا فتفقد التطبيقات جاذبيتها.</string>
     <string name="profile_grayscale_manual">يحتاج AppBlocker إلى إذن الكمبيوتر لهذا (نفس إذن الإصلاح الصامت). أو فعّله بنفسك: الإعدادات ◂ إمكانية الوصول ◂ تصحيح الألوان ◂ تدرّج الرمادي.</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
@@ -486,7 +506,7 @@
     <string name="profile_instructions_title">الشرح</string>
     <string name="profile_instructions_subtitle">كيف تعمل كل ميزة، مشروحة بالتفصيل.</string>
     <string name="profile_diagnostics_title">ما الذي يراه الحاظر</string>
-    <string name="profile_diagnostics_subtitle">لماذا لا يُحظر شيء ما — المتصفحات التي عُثر عليها، وآخر ما قرأه، وهل الحظر يعمل.</string>
+    <string name="profile_diagnostics_subtitle">لماذا لا يُحظر شيء ما.</string>
     <string name="profile_detox_title">دليل تنظيف الدوبامين</string>
     <string name="profile_detox_subtitle">قواعد واضحة لإعادة ضبط نظام المكافأة في دماغك.</string>
     <string name="profile_scenarios_title">مواقف</string>
@@ -496,7 +516,7 @@
     <string name="profile_changelog_title">الجديد</string>
     <string name="profile_changelog_subtitle">كل إصدار وما الذي غيّره.</string>
     <string name="profile_autoupdate_title">التحديث تلقائيًا</string>
-    <string name="profile_autoupdate_on">مُفعَّل. تُثبَّت الإصدارات الجديدة من تلقاء نفسها، عبر Wi-Fi، دون سؤال. ويستمر الحظر في العمل طوال ذلك.</string>
+    <string name="profile_autoupdate_on">مُفعَّل. تُثبَّت الإصدارات الجديدة من تلقاء نفسها عبر Wi-Fi.</string>
     <string name="profile_autoupdate_off">مُعطَّل. ستُخبَر عندما يجهز تحديث وتُثبّته بنفسك.</string>
     <string name="profile_privacy_title">سياسة الخصوصية</string>
     <string name="profile_privacy_subtitle">ما الذي يحفظه التطبيق، وما الذي لا يرسله أبدًا، وما الذي يراه المدرّب الذكي.</string>
