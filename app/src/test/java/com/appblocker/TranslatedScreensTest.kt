@@ -18,7 +18,7 @@ import java.io.File
  *
  * So this is a ratchet rather than a ban. `english_literals_baseline.txt` lists the English still in
  * translated screens today. A literal that is not on it fails the build, and so does a baseline line
- * whose literal has gone — the list may only ever shrink. The six screens the owner chose to keep in
+ * whose literal has gone — the list may only ever shrink. The screens the owner chose to keep in
  * English (each wrapped in `EnglishOnly` at its `AppRoot` call site) and the two files that only feed
  * them are not scanned.
  */
@@ -26,7 +26,7 @@ class TranslatedScreensTest {
 
     private val englishOnly = setOf(
         "ChangelogScreen.kt", "InstructionsScreen.kt", "DiagnosticsScreen.kt",
-        "DopamineDetoxScreen.kt", "ScenariosScreen.kt", "TwelveStepsScreen.kt",
+        "ScenariosScreen.kt",
         // The content of the English-only guides above, used by nothing else.
         "Scenarios.kt", "GuideComponents.kt",
     )

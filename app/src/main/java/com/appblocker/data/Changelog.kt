@@ -13,7 +13,7 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.201", "Nov 29, 2026", "Clearer Blocking, Insights and Profile pages", listOf(
+    VersionLog("1.201", "Nov 29, 2026", "Clearer pages, and a note for your psychologist", listOf(
         "**The Blocking page now opens with one big card that says, in words, whether you're protected,** as you chose. When Quick Block is on it lists your apps, words and the 18+ filter; when it's paused the card turns orange and says how many apps aren't being blocked.",
         "**The big buttons make you stronger:** Strict Mode (an hour, two in the evening), Timer and Pomodoro — and \"Turn it back on\" while Quick Block is paused. Pausing is still one tap, as small text at the bottom of the card.",
         "**During Strict the card shows when it ends,** with a button to add an hour.",
@@ -21,6 +21,8 @@ val changelog: List<VersionLog> = listOf(
         "**Suggestions sit under the card, side by side,** and never repeat its buttons. When there's nothing to suggest, your coach is one tap away.",
         "**Insights now tells you how your day went in words** — like \"29 min more than your usual day\" and your busiest hour — instead of a percentage. Under it: today's wins (opens blocked, time won back, time in Strict), the chart, your top apps, the coach and your goals. Everything else is one tap away under \"More details\".",
         "**Profile is shorter and grouped:** your name and status at the top, four big shortcuts (your counter, journal, guides and what's new), switches you can see at a glance, and the guides together in one place. Your counter still never shows its number outside its own screen.",
+        "**New in your coach: \"What to tell my psychologist\".** One tap and your coach writes a short note about your week in your own words — what went well, what was hard, what you noticed and what you'd like to work on — ready to copy or share. It only uses what the coach already sees; your journal stays private.",
+        "**Profile is lighter, as you asked:** the PIN, the Dopamine detox guide (with its three truths) and the Twelve Steps are gone. If a PIN was set before, you can still remove it.",
         "**New installs now start with Tide in the Focus layout,** the calm block screen with the breathing rings. If you already have AppBlocker, nothing changes on its own.",
     )),
     VersionLog("1.200", "Nov 29, 2026", "A calmer block screen", listOf(

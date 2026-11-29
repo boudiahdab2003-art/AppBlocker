@@ -2555,7 +2555,29 @@ number.
       own handler, so Prevent uninstall and the guard keep their gates and waits. Three long static subtitles
       shortened (black & white, what the blocker sees, auto-update on).
     - `InsightsProfileRedesignTest` (7), 6 mutations red (scratchpad `prove_v1201b.py`). Emulator a16: both
-      pages light + dark, the fold opened, the Guides tile scrolled. NOT released (his word).
+      pages light + dark, the fold opened, the Guides tile scrolled.
+
+123. **Profile trimmed: no PIN to set, no Dopamine detox guide, no Twelve Steps.** 29 Nov 2026, his words "Remove
+    the pin from profile page and all the unnecessary things dopamine detox and the 3 principles and the 12 SA".
+    "The 3 principles" = the detox guide's opening "Three truths to hold" (Buddhism's three marks), gone with
+    it. `DopamineDetoxScreen.kt` and `TwelveStepsScreen.kt` deleted, their overlays and Profile rows removed;
+    Scenarios (the hard-moment guides) were not named and stay. No row sets or changes a PIN any more; a PIN
+    set before keeps its "Remove PIN" row (inside `if (pinSet)`) and the lock screen keeps asking for it until
+    removed — nobody is left behind a lock with no way out. The coach's feature list and the Instructions no
+    longer mention the removed screens or the PIN. `ProfileTrimTest` (2).
+
+124. **"What to tell my psychologist" in the AI Coach.** 29 Nov 2026, his words "Add an option to the ai coach to
+    tell me what should i say to my psychologist about this week". A button under the urge button
+    (`PsychButton`) sends `coach_psych_message` in `ChatMode.PSYCHOLOGIST` (`ChatMsg.KIND_PSYCH`; a retry keeps
+    the mode). `AiCoach.PSYCHOLOGIST_MODE`: a first-person note from the data the coach already gets (the week,
+    the counter's relapse dates and urge times, goals, what he told it) — never invented events, never the
+    journal, no explicit content, no shame; headings ending in a colon ("This week in short:", "What went
+    well:", "What was hard:", "What I noticed:", "What I'd like to work on:"), under 220 words, ending with a
+    question for the psychologist; suggestions "Write it in German" / "Make it shorter". Goals, profile and
+    advice are applied only in NORMAL mode now (an urge reply and a note change nothing). The note gets Copy
+    and Share chips (`plainNote` strips the bold markers). Emulator a16: note generated through the proxy in
+    about 8 s, headings bold after the colon rule, Copy and Share shown. `CoachPsychologistTest` (4); 6
+    mutations red for 123-124 (scratchpad `prove_v1201c.py`).
 
 ## Device quirks these invariants exist for
 

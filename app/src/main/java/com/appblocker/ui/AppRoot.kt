@@ -81,9 +81,7 @@ private sealed interface Overlay {
     data object Diagnostics : Overlay
     data object Repair : Overlay
     data object NetworkFilterSetup : Overlay
-    data object DetoxGuide : Overlay
     data object Scenarios : Overlay
-    data object TwelveSteps : Overlay
     data object IconPicker : Overlay
     data object CleanCounter : Overlay
     /** [startDay] opens straight onto one day — the counter's "write about today". */
@@ -231,12 +229,8 @@ fun AppRoot(
                 RepairScreen(onBack = { overlay = null })
             is Overlay.NetworkFilterSetup ->
                 NetworkFilterScreen(onBack = { overlay = null })
-            is Overlay.DetoxGuide ->
-                EnglishOnly { DopamineDetoxScreen(onBack = { overlay = null }) }
             is Overlay.Scenarios ->
                 EnglishOnly { ScenariosScreen(onBack = { overlay = null }) }
-            is Overlay.TwelveSteps ->
-                EnglishOnly { TwelveStepsScreen(onBack = { overlay = null }) }
             is Overlay.IconPicker ->
                 IconPickerScreen(onBack = { overlay = null })
             is Overlay.CleanCounter ->
@@ -278,9 +272,7 @@ fun AppRoot(
                 onOpenDiagnostics = { overlay = Overlay.Diagnostics },
                 onOpenRepair = { overlay = Overlay.Repair },
                 onOpenNetworkFilter = { overlay = Overlay.NetworkFilterSetup },
-                onOpenDetox = { overlay = Overlay.DetoxGuide },
                 onOpenScenarios = { overlay = Overlay.Scenarios },
-                onOpenSteps = { overlay = Overlay.TwelveSteps },
                 onOpenIconPicker = { overlay = Overlay.IconPicker },
                 onOpenBlockThemePicker = { overlay = Overlay.BlockThemePicker },
                 onOpenCounter = { overlay = Overlay.CleanCounter },
@@ -457,9 +449,7 @@ private fun MainScaffold(
     onOpenDiagnostics: () -> Unit,
     onOpenRepair: () -> Unit,
     onOpenNetworkFilter: () -> Unit,
-    onOpenDetox: () -> Unit,
     onOpenScenarios: () -> Unit,
-    onOpenSteps: () -> Unit,
     onOpenIconPicker: () -> Unit,
     onOpenBlockThemePicker: () -> Unit,
     onOpenCounter: () -> Unit,
@@ -540,9 +530,7 @@ private fun MainScaffold(
                     onOpenDiagnostics = onOpenDiagnostics,
                     onOpenNetworkFilter = onOpenNetworkFilter,
                     onOpenRepair = onOpenRepair,
-                    onOpenDetox = onOpenDetox,
                     onOpenScenarios = onOpenScenarios,
-                    onOpenSteps = onOpenSteps,
                     onOpenIconPicker = onOpenIconPicker,
                     onOpenBlockThemePicker = onOpenBlockThemePicker,
                     onOpenCounter = onOpenCounter,

@@ -40,6 +40,10 @@ data class ChatMsg(
 
         /** Opened from the block screen's "Talk to coach". */
         const val KIND_BLOCKED = "blocked"
+
+        /** "What to tell my psychologist" (invariant 124): his request, and the coach's note — the
+         *  screen offers Copy and Share under the note. */
+        const val KIND_PSYCH = "psych"
     }
 }
 
@@ -57,6 +61,10 @@ enum class ChatMode {
 
     /** The 🆘 "I have an urge" button (invariant 114): immediate, calm, short, no numbers. */
     URGE,
+
+    /** "What to tell my psychologist" (invariant 124): a short first-person note about the week, for
+     *  his therapy session. Built from the same data as every reply — never the journal. */
+    PSYCHOLOGIST,
 }
 
 /** A reply the provider refused to give (its own safety filter), told apart from a broken one. */
@@ -336,11 +344,36 @@ object AiCoach {
         - Protection (Profile): "Guard the off-switch" (lowering it takes 48 hours) and "Prevent uninstall" (turning it off takes 14 days); each wait starts only after typing a long, exact paragraph.
         - Family filter (Profile): the phone's Private DNS refuses adult sites in every app, even if AppBlocker stops.
         - Black & white screen (Profile > Appearance): grey screen, less rewarding to scroll.
-        - Recovery (Profile): Your counter (days clean, best streak), Journal (private — the coach never sees it), Scenarios (guides for hard moments: relapse, focus, sleep), The Twelve Steps, Dopamine detox guide.
+        - Recovery (Profile): Your counter (days clean, best streak), Journal (private — the coach never sees it), Scenarios (guides for hard moments: relapse, focus, sleep).
         - Insights tab: screen time charts, the daily mood check-in, goals with streaks, and this AI Coach.
         - Always blocked, no switch: Gemini's temporary chat and instructions page, Google's Discover news feed, Ultra battery saver, and at 5% battery or less (unplugged) every app except calls and messages.
         - Every block screen has "Talk to coach", which opens this chat.
+        - "What to tell my psychologist" (a button in this chat): a short note about the week for the user's therapy session, to copy or share.
     """.trimIndent()
+
+    /**
+     * **"What to tell my psychologist"** (invariant 124). 29 Nov 2026, his ask: "Add an option to the ai
+     * coach to tell me what should i say to my psychologist about this week". A note in HIS voice,
+     * built only from what the coach is already given — the week's numbers, the counter's relapse
+     * dates and urge times (his 26 Nov choice), goals, what he told the coach. Never the journal:
+     * it stays on the phone, as it always has.
+     */
+    internal const val PSYCHOLOGIST_MODE =
+        "PSYCHOLOGIST MODE — the user wants to know what to tell their psychologist about this past week. " +
+            "Write a short note they can read out or show in the session, in the FIRST PERSON as the user " +
+            "(\"This week I...\"), built only from the data above — the last 7 days, the recovery counter's " +
+            "relapse dates and urge times, their goals — and what you know about them. Never invent an event " +
+            "the data does not show; if the week is thin, say so honestly. Use these short headings, each on " +
+            "its own line ENDING WITH A COLON (so the app shows them as headings), each followed by one to " +
+            "three sentences: \"This week in short\", \"What went well\", \"What was hard\", " +
+            "\"What I noticed\", \"What I'd like to work on\". In \"What was hard\" name slips and urges " +
+            "plainly and without shame — the day and rough time is enough. Everyday words: say \"my phone " +
+            "blocker\" rather than feature names, no percentages, and only the few numbers that matter (hours a " +
+            "day, how many urges). Never mention or hint at explicit content or sites — say \"urges\" and " +
+            "\"relapse\". The journal is private and you never see it; never ask for it. Keep the whole note " +
+            "under 220 words. End with one line: a question they could ask their psychologist. Make the " +
+            "suggestions \"Write it in German\" and \"Make it shorter\". No \"goals\", \"profile\", " +
+            "\"advice\" or \"actions\" fields in this reply."
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -625,6 +658,10 @@ object AiCoach {
                     appendLine()
                     appendLine("URGE MODE — the user just pressed \"I have an urge\" and needs you NOW. Reply in under 120 words, plain warm prose, no numbers, no statistics, no lists, no headings. First: they did the right thing by opening this instead of giving in — say so. Then ONE concrete plan for the next 10 minutes, built from what you know about them (their replacement activities, their rhythm), e.g. stand up, leave the room, cold water, a walk, call someone. Remind them an urge rises, peaks and passes like a wave. Offer one or two actions (usually \"strict\" for 60-120 minutes, or locking the app that tempts them until morning). End with one gentle question about what set it off. No \"goals\", \"profile\" or \"advice\" fields in this reply.")
                 }
+                if (mode == ChatMode.PSYCHOLOGIST) {
+                    appendLine()
+                    appendLine(PSYCHOLOGIST_MODE)
+                }
             }
 
             // Gemini wants contents to start with a user turn; drop any leading model greeting.
@@ -670,9 +707,10 @@ object AiCoach {
                     salvaged = salvageReply(raw)
                     val obj = JSONObject(raw)
                     val reply = obj.getString("reply").trim()
-                    // An urge reply is a moment, not a planning session: whatever it says about
+                    // An urge reply is a moment, not a planning session, and a note for his
+                    // psychologist is a summary, not a conversation: whatever either says about
                     // goals, profile or advice is not applied.
-                    if (mode != ChatMode.URGE) {
+                    if (mode == ChatMode.NORMAL) {
                         obj.optJSONArray("goals")?.let { g -> applyGoalUpdate(ctx, g) }
                         obj.optJSONObject("profile")?.let { pr ->
                             runCatching { CoachProfile.merge(ctx, pr) }

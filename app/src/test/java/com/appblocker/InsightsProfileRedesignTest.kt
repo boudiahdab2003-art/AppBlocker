@@ -88,7 +88,7 @@ class InsightsProfileRedesignTest {
         val guides = profile.indexOf("R.string.profile_section_guides")
         val about = profile.indexOf("SectionTitle(stringResource(R.string.profile_section_about))")
         assertTrue(guides in 1 until about)
-        for (row in listOf("profile_instructions_title", "profile_diagnostics_title", "profile_detox_title", "profile_scenarios_title", "profile_steps_title")) {
+        for (row in listOf("profile_instructions_title", "profile_diagnostics_title", "profile_scenarios_title")) {
             assertTrue("$row under Help & guides", profile.indexOf(row) in guides until about)
         }
         val protection = profile.indexOf("SectionTitle(stringResource(R.string.profile_section_protection))")

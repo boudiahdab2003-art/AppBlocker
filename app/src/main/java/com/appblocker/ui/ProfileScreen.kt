@@ -153,9 +153,7 @@ fun ProfileScreen(
     onOpenDiagnostics: () -> Unit = {},
     onOpenNetworkFilter: () -> Unit = {},
     onOpenRepair: () -> Unit = {},
-    onOpenDetox: () -> Unit = {},
     onOpenScenarios: () -> Unit = {},
-    onOpenSteps: () -> Unit = {},
     onOpenIconPicker: () -> Unit = {},
     onOpenBlockThemePicker: () -> Unit = {},
     onOpenCounter: () -> Unit = {},
@@ -198,7 +196,6 @@ fun ProfileScreen(
     // Swallowed-error report, re-read on resume like the rest of this screen's live state.
     var healthErrors by remember(resumeTick) { mutableStateOf(ServiceHealth.errorCount(context)) }
     val healthError = remember(resumeTick) { ServiceHealth.lastError(context) }
-    var showSetPin by remember { mutableStateOf(false) }
     // Plain read, not a MutableState: the name is now edited on its own full-screen page, and
     // opening an overlay unmounts this scaffold (see the gate note in AppRoot), so coming back
     // re-runs this `remember` and picks the new name up. resumeTick covers the rest.
@@ -397,21 +394,10 @@ fun ProfileScreen(
             }
         }
         SettingCard {
-            ProfileRow(
-                icon = Icons.Filled.Lock,
-                title = stringResource(
-                    if (pinSet) R.string.profile_pin_change else R.string.profile_pin_set,
-                ),
-                subtitle = stringResource(
-                    if (pinSet) R.string.profile_pin_on else R.string.profile_pin_off,
-                ),
-                badge = pinSet,
-                chevron = true,
-                enabled = !locked,
-                onClick = { showSetPin = true },
-            )
+            // The PIN is gone from Profile (invariant 123, his word "Remove the pin from profile
+            // page"): no way to set or change one. A PIN set before keeps its Remove row, so nobody
+            // is left behind a lock with no way out of it.
             if (pinSet) {
-                Divider()
                 ProfileRow(
                     icon = Icons.Filled.Delete,
                     title = stringResource(R.string.profile_pin_remove),
@@ -421,8 +407,8 @@ fun ProfileScreen(
                     enabled = !locked,
                     onClick = { PinStore.clear(context); pinSet = false },
                 )
+                Divider()
             }
-            Divider()
             ProfileRow(
                 icon = Icons.Filled.Shield,
                 title = stringResource(R.string.profile_uninstall_title),
@@ -703,30 +689,12 @@ fun ProfileScreen(
             )
             Divider()
             ProfileRow(
-                icon = Icons.Filled.SelfImprovement,
-                title = stringResource(R.string.profile_detox_title),
-                subtitle = stringResource(R.string.profile_detox_subtitle),
-                chevron = true,
-                enabled = true,
-                onClick = onOpenDetox,
-            )
-            Divider()
-            ProfileRow(
                 icon = Icons.Filled.Bolt,
                 title = stringResource(R.string.profile_scenarios_title),
                 subtitle = stringResource(R.string.profile_scenarios_subtitle),
                 chevron = true,
                 enabled = true,
                 onClick = onOpenScenarios,
-            )
-            Divider()
-            ProfileRow(
-                icon = Icons.Filled.Diversity3,
-                title = stringResource(R.string.profile_steps_title),
-                subtitle = stringResource(R.string.profile_steps_subtitle),
-                chevron = true,
-                enabled = true,
-                onClick = onOpenSteps,
             )
         }
 
@@ -832,12 +800,6 @@ fun ProfileScreen(
     }
     }
 
-    if (showSetPin) {
-        SetPinDialog(
-            onSet = { pin -> PinStore.set(context, pin); pinSet = true; showSetPin = false },
-            onDismiss = { showSetPin = false },
-        )
-    }
     if (showReport) {
         ReportProblemSheet(
             onDismiss = { showReport = false },

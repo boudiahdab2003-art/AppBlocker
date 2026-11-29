@@ -446,7 +446,7 @@ private val TOPICS = listOf(
                 "place in it you write in your own words.",
             "Neither ever leaves this phone — not in a bug report, not in the report your " +
                 "phone sends about itself, and not to the AI Coach, which is told nothing about " +
-                "either of them. If a PIN is set, both are already behind it.",
+                "either of them.",
         ),
         points = listOf(
             "Your counter" to
@@ -483,16 +483,6 @@ private val TOPICS = listOf(
                 "the phone dies mid-sentence. Empty a day completely and the day is removed " +
                 "instead of sitting in the list as a date with nothing on it. Entries are kept " +
                 "forever — unlike the mood check-in, nothing here is ever pruned.",
-        ),
-    ),
-    Topic(
-        icon = Icons.Filled.Password,
-        title = "PIN lock",
-        summary = "Lock AppBlocker itself.",
-        paragraphs = listOf(
-            "Set a PIN under Profile ▸ Protection and AppBlocker asks for it every time it " +
-                "opens — so nobody (including a weaker moment of you) can quietly loosen your " +
-                "blocks. Remove or change it from the same place.",
         ),
     ),
     Topic(

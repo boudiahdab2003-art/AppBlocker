@@ -108,6 +108,8 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
                     _messages.value = _messages.value + ChatMsg(
                         "model", outcome.reply.reply, outcome.reply.actions,
                         at = System.currentTimeMillis(),
+                        // A note for his psychologist gets Copy and Share under it.
+                        kind = if (mode == ChatMode.PSYCHOLOGIST) ChatMsg.KIND_PSYCH else null,
                     )
                     AiCoach.saveChat(ctx, _messages.value)
                     _goals.value = Goals.all(ctx)
@@ -140,7 +142,11 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
         if (list.lastOrNull()?.kind != ChatMsg.KIND_ERROR) return
         val lastUser = list.lastOrNull { it.role == "user" } ?: return
         _messages.value = list.dropLast(1)
-        val mode = if (lastUser.kind == ChatMsg.KIND_URGE) ChatMode.URGE else ChatMode.NORMAL
+        val mode = when (lastUser.kind) {
+            ChatMsg.KIND_URGE -> ChatMode.URGE
+            ChatMsg.KIND_PSYCH -> ChatMode.PSYCHOLOGIST
+            else -> ChatMode.NORMAL
+        }
         request(lastUser.text, mode)
     }
 
@@ -164,6 +170,16 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
             at = now + 1, kind = ChatMsg.KIND_URGE,
         )
         request(text, ChatMode.URGE)
+    }
+
+    /**
+     * **"What to tell my psychologist"** (invariant 124): one tap asks the coach for a short note
+     * about this week, in his own voice, to bring to his session. Same data as every reply — never
+     * the journal.
+     */
+    fun psychologistNote() {
+        if (_sending.value) return
+        send(words.get(R.string.coach_psych_message), ChatMode.PSYCHOLOGIST, kind = ChatMsg.KIND_PSYCH)
     }
 
     /**

@@ -1,5 +1,9 @@
 package com.appblocker.ui
 
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -145,6 +149,10 @@ fun CoachChatScreen(
                     if (msg.actions.isNotEmpty()) {
                         ActionChips(msg, applied, onTap = { a -> vm.applyAction(msg, a) })
                     }
+                    // A note for his psychologist is meant to leave the chat: copy it, or share it.
+                    if (msg.role == "model" && msg.kind == ChatMsg.KIND_PSYCH) {
+                        NoteChips(msg.text)
+                    }
                     // "Try again" under a failure, while it is still the newest thing on screen.
                     if (msg.kind == ChatMsg.KIND_ERROR && i == messages.lastIndex && !sending) {
                         RetryChip(onTap = { vm.retry() })
@@ -175,6 +183,7 @@ fun CoachChatScreen(
 
         if (!sending) {
             UrgeButton(onTap = { vm.urge() })
+            PsychButton(onTap = { vm.psychologistNote() })
         }
         if (suggestions.isNotEmpty() && !sending) {
             SuggestionChips(suggestions, onTap = { vm.send(it) })
@@ -491,6 +500,66 @@ private fun UrgeButton(onTap: () -> Unit) {
     ) {
         Text(stringResource(R.string.coach_urge_button), style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+    }
+}
+
+/**
+ * **What to tell my psychologist** (invariant 124, his ask). Quieter than the urge button above it:
+ * this is for planning a session, not for a hard moment.
+ */
+@Composable
+private fun PsychButton(onTap: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+            .clickable(onClick = onTap)
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(stringResource(R.string.coach_psych_button), style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** The note's text as it should leave the app: the coach's **bold** markers taken out. Pure. */
+internal fun plainNote(text: String): String = text.replace("**", "").trim()
+
+/** Copy and Share under a note for his psychologist. Sharing is his tap, to the app he picks. */
+@Composable
+private fun NoteChips(text: String) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val copied = stringResource(R.string.coach_note_copied)
+    Row(
+        Modifier.padding(start = 32.dp, top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        NoteChip(stringResource(R.string.coach_note_copy)) {
+            clipboard.setText(AnnotatedString(plainNote(text)))
+            Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+        }
+        val shareTitle = stringResource(R.string.coach_note_share)
+        NoteChip(shareTitle) {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, plainNote(text))
+            }
+            runCatching { context.startActivity(Intent.createChooser(send, shareTitle)) }
+        }
+    }
+}
+
+@Composable
+private fun NoteChip(label: String, onTap: () -> Unit) {
+    Box(
+        Modifier.clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(onClick = onTap)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 
