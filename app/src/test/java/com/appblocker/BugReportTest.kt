@@ -332,6 +332,16 @@ class BugReportTest {
         assertFalse("### This outage" in b)
     }
 
+    /** Invariant 117: what the suggestions card showed has to reach the report to be read. */
+    @Test
+    fun `the suggestions card's summary survives sanitising`() {
+        val r = BugReport.fromOutage(
+            appVersion = "1.199", flavor = "github", androidSdk = 36, device = "x",
+            context = mapOf("outageAt" to "1", "suggest" to "2/0 fallback"), recentBlocks = emptyList(),
+        )
+        assertEquals("2/0 fallback", r.context["suggest"])
+    }
+
     @Test
     fun `a real outage is not a switch-off`() {
         assertFalse(outage(1_756_000_000L).isSwitchOff)

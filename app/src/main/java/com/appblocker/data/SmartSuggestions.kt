@@ -43,6 +43,13 @@ object SmartSuggestions {
 
     fun isNight(hour: Int): Boolean = hour >= NIGHT_FROM_HOUR || hour < NIGHT_UNTIL_HOUR
 
+    /** From this hour a browser lock or a lock until morning makes sense (measured 26 Nov 2026: at
+     *  14:10 the model offered to lock Chrome until 06:00 — sixteen hours of a study tool). */
+    const val EVENING_HOUR = 20
+
+    /** The evening rule both the coach's picks and [fallback] obey (invariants 115, 117). */
+    fun isEvening(hour: Int): Boolean = hour >= EVENING_HOUR || hour < NIGHT_UNTIL_HOUR
+
     /** Half the daily average, down to a quarter hour, kept within 15–60 minutes. */
     fun limitFor(weekAvgMinutes: Int): Int = ((weekAvgMinutes / 2) / 15 * 15).coerceIn(15, 60)
 
@@ -124,6 +131,57 @@ object SmartSuggestions {
             }
             .take(MAX)
             .toList()
+    }
+
+    // ---- v3 (invariant 117): moves that need no app ------------------------------------------------
+
+    /**
+     * What the card offers when no app is left to suggest — 29 Nov 2026, his words: "i didnt get any
+     * suggestions i havnt even seen them". His distracting apps were all on his list already, so
+     * [suggest] found nothing and the card drew nothing at all. His pick, "Stronger moves": the card
+     * always shows, and offers what still makes blocking stronger.
+     */
+    enum class Move { RESUME_QUICK_BLOCK, STRICT, BROWSER_TONIGHT }
+
+    data class General(
+        val move: Move,
+        /** Strict's length; 0 otherwise. */
+        val minutes: Int = 0,
+        /** The browser, for [Move.BROWSER_TONIGHT]; null otherwise. */
+        val pkg: String? = null,
+    )
+
+    const val STRICT_DAY_MINUTES = 60
+    const val STRICT_EVENING_MINUTES = 120
+
+    /**
+     * The moves that still strengthen blocking right now, most useful first, at most [MAX]. Pure.
+     *
+     * @param quickPaused Quick Block is paused, so its list is not enforced.
+     * @param quickConfigured Quick Block has something to enforce (`QuickBlockTileService.readState`).
+     * @param hasBlockedApps apps are on the block list — Strict blocks exactly those, so without any
+     *   it would lock nothing ("strict_nothing_to_lock").
+     * @param strictRunning a Strict session is running; another button for it would only confuse.
+     * @param browsers real browsers that could still take a lock, most used first.
+     */
+    fun fallback(
+        hour: Int,
+        quickPaused: Boolean,
+        quickConfigured: Boolean,
+        hasBlockedApps: Boolean,
+        strictRunning: Boolean,
+        browsers: List<String>,
+    ): List<General> {
+        val evening = isEvening(hour)
+        val out = ArrayList<General>()
+        // First: while it is paused, every app on his list is open. One tap shuts them all again.
+        if (quickPaused && quickConfigured) out += General(Move.RESUME_QUICK_BLOCK)
+        if (hasBlockedApps && !strictRunning) {
+            out += General(Move.STRICT, if (evening) STRICT_EVENING_MINUTES else STRICT_DAY_MINUTES)
+        }
+        // Browsers only from the evening: by day they are study and work (invariant 115).
+        if (evening) browsers.firstOrNull()?.let { out += General(Move.BROWSER_TONIGHT, pkg = it) }
+        return out.take(MAX)
     }
 
     /** Milliseconds from [hour]:[minute] until the next [MORNING_HOUR]:00 — tonight's lock. */

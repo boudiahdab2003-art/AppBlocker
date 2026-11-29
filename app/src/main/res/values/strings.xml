@@ -112,6 +112,21 @@
     <string name="suggest_done_limit">✅ %1$d min/day</string>
     <string name="suggest_done_limit_now">✅ Done for today</string>
     <string name="suggest_limit_schedule_name">Daily limit · %1$s</string>
+    <!-- Invariant 117: what the suggestions card offers when no app is left to suggest. -->
+    <string name="suggest_resume_title">Quick Block is paused</string>
+    <plurals name="suggest_reason_resume_apps">
+        <item quantity="one">%1$d app on its list is not blocked right now</item>
+        <item quantity="other">%1$d apps on its list are not blocked right now</item>
+    </plurals>
+    <string name="suggest_reason_resume">Its list is not being enforced right now</string>
+    <string name="suggest_btn_resume">▶️ Turn it back on</string>
+    <string name="suggest_done_resume">✅ Back on</string>
+    <string name="suggest_strict_title">Strict Mode</string>
+    <string name="suggest_reason_strict">Everything on your block list stays blocked until %1$s, with no way to stop it early</string>
+    <string name="suggest_reason_late">It is late, and late nights are the risky time</string>
+    <string name="suggest_all_set">✅ You are protected right now. Nothing more to add.</string>
+    <string name="suggest_nothing_yet">Nothing to suggest yet. Add the apps you want gone to Quick Block below.</string>
+    <string name="coach_action_resume">▶️ Turn Quick Block back on</string>
     <string name="block_instagram_title">Instagram is blocked</string>
     <string name="block_instagram_message">Instagram stays blocked on this phone, every day. You chose this, and there is no switch to undo it.</string>
     <string name="block_instagram_site_message">Instagram and the sites that show it are blocked on this phone, every day, in every browser.</string>

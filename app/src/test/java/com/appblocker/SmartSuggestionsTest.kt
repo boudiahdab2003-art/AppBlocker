@@ -188,6 +188,97 @@ class SmartSuggestionsTest {
         assertTrue(AiSuggestions.suitableNow(tonight, 1, browsers))
     }
 
+    // ---- v3 (invariant 117): "i didnt get any suggestions i havnt even seen them" -----------------------
+
+    private fun fallback(
+        hour: Int = 14,
+        quickPaused: Boolean = false,
+        quickConfigured: Boolean = true,
+        hasBlockedApps: Boolean = true,
+        strictRunning: Boolean = false,
+        browsers: List<String> = listOf("chrome"),
+    ) = SmartSuggestions.fallback(hour, quickPaused, quickConfigured, hasBlockedApps, strictRunning, browsers)
+
+    /** His phone on 29 Nov: Quick Block paused with 17 apps on it, no Strict, mid-morning. */
+    @Test
+    fun `with every app already handled, a paused Quick Block comes first`() {
+        val f = fallback(hour = 10, quickPaused = true)
+        assertEquals(listOf(SmartSuggestions.Move.RESUME_QUICK_BLOCK, SmartSuggestions.Move.STRICT), f.map { it.move })
+        assertEquals(SmartSuggestions.STRICT_DAY_MINUTES, f[1].minutes)
+    }
+
+    @Test
+    fun `nothing set up means nothing to turn back on, and Strict needs apps to lock`() {
+        assertEquals(listOf(SmartSuggestions.Move.STRICT), fallback(quickPaused = true, quickConfigured = false).map { it.move })
+        assertTrue(fallback(hasBlockedApps = false).isEmpty())
+    }
+
+    @Test
+    fun `no second Strict while one runs`() {
+        assertTrue(fallback(strictRunning = true).isEmpty())
+        assertEquals(listOf(SmartSuggestions.Move.RESUME_QUICK_BLOCK), fallback(quickPaused = true, strictRunning = true).map { it.move })
+    }
+
+    @Test
+    fun `the browser waits for the evening, and the evening gets a longer Strict`() {
+        assertTrue(fallback(hour = 19).none { it.move == SmartSuggestions.Move.BROWSER_TONIGHT })
+        val evening = fallback(hour = 21)
+        assertEquals(listOf(SmartSuggestions.Move.STRICT, SmartSuggestions.Move.BROWSER_TONIGHT), evening.map { it.move })
+        assertEquals(SmartSuggestions.STRICT_EVENING_MINUTES, evening[0].minutes)
+        assertEquals("chrome", evening[1].pkg)
+        assertEquals(SmartSuggestions.Move.BROWSER_TONIGHT, fallback(hour = 2, browsers = listOf("b1", "b2")).last().move)
+        assertTrue("no browser left to lock", fallback(hour = 23, browsers = emptyList()).none { it.pkg != null })
+        assertEquals(3, fallback(hour = 23, quickPaused = true).size)
+    }
+
+    @Test
+    fun `the coach's picks need the state they act on`() {
+        val resume = CoachActions.Action(CoachActions.Type.RESUME_QUICK_BLOCK)
+        val strict = CoachActions.Action(CoachActions.Type.STRICT, minutes = 60)
+        assertFalse(AiSuggestions.availableNow(resume, AiSuggestions.Moves(quickPausedApps = null)))
+        assertTrue(AiSuggestions.availableNow(resume, AiSuggestions.Moves(quickPausedApps = 17)))
+        assertFalse(AiSuggestions.availableNow(strict, AiSuggestions.Moves(hasBlockedApps = false)))
+        assertTrue(AiSuggestions.availableNow(strict, AiSuggestions.Moves()))
+        // Emulator, 29 Nov: the coach offered "8-Hour Strict ... until 21:40". Cached for two hours, it
+        // would have stayed on the card through the session it started.
+        assertFalse(AiSuggestions.availableNow(strict, AiSuggestions.Moves(strictRunning = true)))
+        assertFalse("a failed read offers nothing", AiSuggestions.Moves(hasBlockedApps = false).offerable)
+        assertTrue(AiSuggestions.Moves(quickPausedApps = 17, strictRunning = true).offerable)
+        assertFalse(AiSuggestions.Moves(strictRunning = true).offerable)
+    }
+
+    @Test
+    fun `with no candidates the coach is told what is left`() {
+        val prompt = AiSuggestions.prompt(
+            name = "the user", now = 1_800_000_000_000L, candidates = emptyList(),
+            recovery = "", profile = "", setup = "",
+            moves = AiSuggestions.Moves(quickPausedApps = 17),
+        )
+        assertTrue("CANDIDATES: none right now" in prompt)
+        assertTrue("the 17 apps on their Quick Block list are not being blocked at all right now" in prompt)
+        assertTrue("| {\"type\": \"resume_quick_block\"}}]}" in prompt)
+        assertTrue("{\"type\": \"strict\"} blocks every app" in prompt)
+        val notPaused = AiSuggestions.prompt("the user", 1_800_000_000_000L, emptyList(), "", "", "")
+        assertFalse("never offered while Quick Block is on", "resume_quick_block" in notPaused)
+    }
+
+    /** The bug itself: `if (rows.isEmpty()) return` drew no card at all on his phone. */
+    @Test
+    fun `the card always shows once it has read the phone`() {
+        val card = cardCode()
+        assertFalse("the card must not vanish when it has nothing", "rows.isEmpty()) return" in card)
+        assertTrue("R.string.suggest_all_set" in card && "R.string.suggest_nothing_yet" in card)
+        assertTrue("its own rows are topped up with the moves", "(ruleRows + fallbackRows)" in card)
+        assertTrue("the coach is asked with no app left", "g.candidates.isNotEmpty() || g.moves.offerable" in card)
+        assertTrue("AiSuggestions.refresh(context, g.candidates, g.moves)" in card)
+        assertTrue(".filter { AiSuggestions.availableNow(it.action, g.moves) }" in card)
+        assertTrue("a failed read is marked, not blank", "getOrElse { Gathered(failed = true) }" in card)
+        assertTrue("what it showed goes in the reports", "AiSuggestions.noteShown(context, summary(rows, g))" in card)
+        val gate = File(listOf("src", "app/src").map { "$it/main/java/com/appblocker/data/AiSuggestions.kt" }.first { File(it).isFile })
+            .readText().substringAfter("suspend fun refresh(").substringBefore("if (!AiCoach.coachAvailable")
+        assertFalse("refresh must not refuse an empty candidate list on its own", "if (candidates.isEmpty()) return null" in gate)
+    }
+
     @Test
     fun `the coach is told to target social media and to be specific`() {
         val prompt = AiSuggestions.prompt(

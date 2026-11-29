@@ -10,7 +10,8 @@ import java.util.Calendar
  * One place, so the two can never disagree about what "lock" or "limit" means:
  *  - a lock goes through [ItemLocks.lockFor], which lengthens and never shortens;
  *  - a daily limit already set is only ever lowered, never raised;
- *  - Strict is started or lengthened, never shortened ([StrictSessions]).
+ *  - Strict is started or lengthened, never shortened ([StrictSessions]);
+ *  - a paused Quick Block is only ever turned back on ([resumeQuickBlock]).
  * Nothing here removes, pauses or loosens anything, and nothing here should ever be made to.
  */
 object QuickActions {
@@ -54,4 +55,10 @@ object QuickActions {
 
     /** Starts Strict Mode for [minutes], or lengthens the running session by that much. */
     suspend fun strict(ctx: Context, minutes: Int) = StrictSessions.startOrExtend(ctx, minutes)
+
+    /**
+     * Turns a paused Quick Block back ON (invariant 117) — exactly what its own Start button does.
+     * One direction only: there is no way from here to pause it, and there must never be one.
+     */
+    fun resumeQuickBlock(ctx: Context) = SettingsStore.setQuickBlockPaused(ctx, false)
 }

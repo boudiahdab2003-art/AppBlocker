@@ -132,6 +132,25 @@
     <string name="suggest_done_limit">✅ %1$d د/يوم</string>
     <string name="suggest_done_limit_now">✅ انتهى لليوم</string>
     <string name="suggest_limit_schedule_name">حد يومي · %1$s</string>
+    <!-- Invariant 117 -->
+    <string name="suggest_resume_title">الحظر السريع متوقّف مؤقتًا</string>
+    <plurals name="suggest_reason_resume_apps">
+        <item quantity="zero">لا يُحظر الآن أي تطبيق من قائمته</item>
+        <item quantity="one">تطبيق واحد في قائمته غير محظور الآن</item>
+        <item quantity="two">تطبيقان في قائمته غير محظورين الآن</item>
+        <item quantity="few">%1$d تطبيقات في قائمته غير محظورة الآن</item>
+        <item quantity="many">%1$d تطبيقًا في قائمته غير محظور الآن</item>
+        <item quantity="other">%1$d تطبيق في قائمته غير محظور الآن</item>
+    </plurals>
+    <string name="suggest_reason_resume">قائمته غير مطبّقة الآن</string>
+    <string name="suggest_btn_resume">▶️ أعِد تشغيله</string>
+    <string name="suggest_done_resume">✅ عاد للعمل</string>
+    <string name="suggest_strict_title">الوضع الصارم</string>
+    <string name="suggest_reason_strict">كل ما في قائمة الحظر يبقى محظورًا حتى %1$s، ولا يمكن إيقافه قبل ذلك</string>
+    <string name="suggest_reason_late">الوقت متأخر، والليل هو الوقت الأصعب</string>
+    <string name="suggest_all_set">✅ أنت محمي الآن. لا شيء آخر يُضاف.</string>
+    <string name="suggest_nothing_yet">لا اقتراحات بعد. أضِف التطبيقات التي تريد حظرها إلى الحظر السريع أدناه.</string>
+    <string name="coach_action_resume">▶️ أعِد تشغيل الحظر السريع</string>
     <string name="block_instagram_title">إنستغرام محظور</string>
     <string name="block_instagram_message">يبقى إنستغرام محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>
     <string name="block_instagram_site_message">إنستغرام والمواقع التي تعرضه محظورة على هذا الهاتف، كل يوم، في كل متصفح.</string>

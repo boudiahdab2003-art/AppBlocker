@@ -2450,6 +2450,31 @@ number.
     literals); `reportSwitchOff` drops `LAST_OUTAGE_EPISODE_KEYS`. `BugReportTest` (5 new; 5 mutations red,
     scratchpad `prove_v1199.py`).
 
+117. **The suggestions card always shows; with no app left it offers the moves that need none.** 29 Nov 2026,
+    his words: "i didnt get any suggestions i havnt even seen them". `SuggestionsCard` ended in
+    `if (rows.isEmpty()) return`, and on his phone every distracting app was on his list already, so the card
+    never once drew. The same read found Quick Block PAUSED since about 26 Nov (`quickPaused true` in
+    #318-#322), i.e. his 17 apps blocked only during Strict. His picks: **"Stronger moves"** and, asked
+    whether Quick Block's Stop / tile should get a wait, **"Leave Stop as it is"** (never re-offer that).
+    - `SmartSuggestions.fallback` (pure): ▶️ turn Quick Block back on (paused AND set up, as
+      `QuickBlockTileService.readState`), 🛡 Strict 60 min by day / 120 from 20:00 (only with apps on the
+      block list - Strict locks exactly those - and not while one runs), a browser until morning from 20:00
+      only (`isEvening`, now the one evening rule; `AiSuggestions.EVENING_HOUR` is an alias). The card's own
+      rows are the app rules topped up with these, at most three.
+    - New strengthen-only `CoachActions.Type.RESUME_QUICK_BLOCK` → `QuickActions.resumeQuickBlock` = only
+      `setQuickBlockPaused(ctx, false)`, what its Start button does. The coach is asked even with no
+      candidates while something is offerable (`AiSuggestions.Moves`): told that Quick Block is paused and how
+      many apps are open, and the Strict state; `availableNow` drops resume unless paused and Strict unless
+      there are apps to lock and none is running (a cached answer can be two hours old; on the emulator the
+      coach offered "8-Hour Strict ... until 21:40", which mid-session would add 8 h and name a wrong time).
+    - Nothing left: the card says "✅ You are protected right now" (Strict running, or Quick Block on with a
+      list), else "Nothing to suggest yet". A failed read is `Gathered(failed = true)`, no longer
+      indistinguishable from an empty phone.
+    - Report key `suggest` = `<rows>/<candidates> <source>` (`coach`/`rules`/`fallback`/`none`/`error`), or
+      `never` when the card has not drawn since install.
+    `SmartSuggestionsTest` (7 new), `CoachUpgradeTest` (1 new; the wire set now has five), `BugReportTest` (1);
+    10 mutations red (scratchpad `prove_v1199b.py`).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

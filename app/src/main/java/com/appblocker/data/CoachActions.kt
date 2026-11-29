@@ -11,7 +11,9 @@ import org.json.JSONObject
  *
  * Every action **only strengthens** blocking and runs through [QuickActions], the same code the
  * smart suggestions use. There is no action that unlocks, pauses, shortens or removes anything —
- * and [parse] cannot produce one, whatever the model writes, because it only knows these four.
+ * and [parse] cannot produce one, whatever the model writes, because it only knows these five.
+ * The fifth, [Type.RESUME_QUICK_BLOCK] (invariant 117, 29 Nov 2026), only ever turns a paused
+ * Quick Block back ON — the same as its own Start button; nothing here can pause it.
  *
  * The model names apps by their label; [parse] resolves each to a real installed app and drops
  * anything it cannot resolve, anything essential, AppBlocker itself and apps that are always
@@ -24,7 +26,9 @@ object CoachActions {
         LOCK_APP("lock_app"),
         LOCK_TONIGHT("lock_until_morning"),
         DAILY_LIMIT("daily_limit"),
-        STRICT("strict");
+        STRICT("strict"),
+        /** Turns a paused Quick Block back on (invariant 117). No app, no minutes. */
+        RESUME_QUICK_BLOCK("resume_quick_block");
 
         companion object {
             fun of(wire: String?): Type? = entries.firstOrNull { it.wire == wire?.trim()?.lowercase() }
@@ -33,10 +37,10 @@ object CoachActions {
 
     data class Action(
         val type: Type,
-        /** The installed app it acts on; null for [Type.STRICT]. */
+        /** The installed app it acts on; null for [Type.STRICT] and [Type.RESUME_QUICK_BLOCK]. */
         val pkg: String? = null,
         val appLabel: String? = null,
-        /** Lock length, daily limit or Strict length; 0 for [Type.LOCK_TONIGHT]. */
+        /** Lock length, daily limit or Strict length; 0 for [Type.LOCK_TONIGHT] and [Type.RESUME_QUICK_BLOCK]. */
         val minutes: Int = 0,
     ) {
         /** Stable for the same button, so a tap stays remembered across restarts. */
@@ -64,6 +68,7 @@ object CoachActions {
             val minutes = o.optInt("minutes", 0)
             val action = when (type) {
                 Type.STRICT -> Action(type, minutes = minutes.coerceIn(STRICT_RANGE))
+                Type.RESUME_QUICK_BLOCK -> Action(type)
                 else -> {
                     val app = resolve(o.optString("app"), apps) ?: continue
                     if (!eligible(app.pkg)) continue
@@ -71,7 +76,7 @@ object CoachActions {
                         Type.LOCK_APP -> Action(type, app.pkg, app.label, minutes.coerceIn(LOCK_RANGE))
                         Type.LOCK_TONIGHT -> Action(type, app.pkg, app.label)
                         Type.DAILY_LIMIT -> Action(type, app.pkg, app.label, minutes.coerceIn(LIMIT_RANGE))
-                        Type.STRICT -> continue
+                        Type.STRICT, Type.RESUME_QUICK_BLOCK -> continue
                     }
                 }
             }
@@ -145,6 +150,7 @@ object CoachActions {
                 QuickActions.dailyLimit(ctx, it, limitScheduleName, a.minutes)
             }
             Type.STRICT -> QuickActions.strict(ctx, a.minutes)
+            Type.RESUME_QUICK_BLOCK -> QuickActions.resumeQuickBlock(ctx)
         }
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // Kept short: only recent buttons can still be on screen.

@@ -39,8 +39,10 @@ class CoachUpgradeTest {
 
     @Test
     fun `the coach can only offer actions that make blocking stronger`() {
+        // The fifth (invariant 117, 29 Nov 2026) turns a paused Quick Block back ON, and only that:
+        // `resume quick block only ever unpauses` below is what holds it to one direction.
         assertEquals(
-            setOf("lock_app", "lock_until_morning", "daily_limit", "strict"),
+            setOf("lock_app", "lock_until_morning", "daily_limit", "strict", "resume_quick_block"),
             Type.entries.map { it.wire }.toSet(),
         )
         for (t in Type.entries) {
@@ -53,6 +55,21 @@ class CoachUpgradeTest {
             apps, notPhone,
         )
         assertTrue("unknown types must be dropped: $parsed", parsed.isEmpty())
+    }
+
+    /** Invariant 117. Its own Start button is the only other writer of `false`; nothing here pauses. */
+    @Test
+    fun `resume quick block only ever unpauses`() {
+        val quick = source("data/QuickActions.kt").readText()
+        val body = quick.substringAfter("fun resumeQuickBlock(").substringBefore("\n}")
+        assertTrue("SettingsStore.setQuickBlockPaused(ctx, false)" in body)
+        assertFalse("QuickActions must never pause Quick Block", "setQuickBlockPaused(ctx, true)" in quick)
+        val actions = source("data/CoachActions.kt").readText()
+        assertTrue("Type.RESUME_QUICK_BLOCK -> QuickActions.resumeQuickBlock(ctx)" in actions)
+        val parsed = CoachActions.parse(
+            JSONArray("""[{"type":"resume_quick_block","app":"YouTube","minutes":90}]"""), apps, notPhone,
+        )
+        assertEquals(listOf(CoachActions.Action(Type.RESUME_QUICK_BLOCK)), parsed)
     }
 
     @Test

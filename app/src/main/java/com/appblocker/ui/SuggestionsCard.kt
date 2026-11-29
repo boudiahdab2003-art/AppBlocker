@@ -48,8 +48,10 @@ import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.ItemLocks
 import com.appblocker.data.LaunchCounter
 import com.appblocker.data.ScheduleType
+import com.appblocker.data.SettingsStore
 import com.appblocker.data.SmartSuggestions
 import com.appblocker.data.SmartSuggestions.Action
+import com.appblocker.data.StrictSessions
 import com.appblocker.service.InstagramBan
 import com.appblocker.service.LowBatteryLock
 import com.appblocker.service.UsageTracker
@@ -82,6 +84,13 @@ import java.util.Calendar
  *
  * Still the v1 rules: **no undo** — a tap applies at once and nothing here removes anything — and
  * every action only ever makes blocking stronger ([CoachActions] / QuickActions).
+ *
+ * **v3 (invariant 117). "i didnt get any suggestions i havnt even seen them"** (29 Nov 2026): the
+ * card drew NOTHING when it found nothing to suggest, and on his phone every distracting app was on
+ * his list already, so it never once appeared. His pick, "Stronger moves": the card always shows.
+ * With no app left it offers what still strengthens blocking ([SmartSuggestions.fallback]): turning
+ * a paused Quick Block back on, Strict, a browser locked for the night — the coach picks among them
+ * too — and when even those are spent it says he is protected, in words.
  */
 @Composable
 fun SuggestionsCard(resumeTick: Int) {
@@ -89,6 +98,9 @@ fun SuggestionsCard(resumeTick: Int) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val apps by InstalledAppsRepository.apps.collectAsState()
     var rows by remember { mutableStateOf<List<SuggestRow>>(emptyList()) }
+    // Until the first read is in, nothing is known, and "protected" would be a guess.
+    var loaded by remember { mutableStateOf(false) }
+    var protectedNow by remember { mutableStateOf(false) }
     // What was tapped this visit, so the button says what it did instead of vanishing.
     val done = remember { mutableStateMapOf<String, String>() }
 
@@ -103,23 +115,33 @@ fun SuggestionsCard(resumeTick: Int) {
                 val cached = AiSuggestions.cached(context)
                 val fresh = cached != null && AiSuggestions.isFresh(cached.first, now)
                 val fromCoach = if (cached != null && fresh) coachRows(cached.second, cached.first, g) else emptyList()
-                rows = fromCoach.ifEmpty { g.ruleRows }
+                rows = fromCoach.ifEmpty { g.ownRows }
+                protectedNow = g.protectedNow
+                loaded = true
+                AiSuggestions.noteShown(context, summary(rows, g))
                 // Ask the coach when its answer is stale — not more than every half hour, so an
-                // offline evening does not mean a request every five minutes.
-                if (!fresh && g.candidates.isNotEmpty() && now - lastAiAttemptAt > AI_RETRY_MS) {
+                // offline evening does not mean a request every five minutes. With no app left it is
+                // still asked: it picks among the moves that need none (invariant 117).
+                if (!fresh && (g.candidates.isNotEmpty() || g.moves.offerable) &&
+                    now - lastAiAttemptAt > AI_RETRY_MS
+                ) {
                     lastAiAttemptAt = now
-                    val raw = withContext(Dispatchers.IO) { AiSuggestions.refresh(context, g.candidates) }
+                    val raw = withContext(Dispatchers.IO) { AiSuggestions.refresh(context, g.candidates, g.moves) }
                     if (raw != null) {
                         val picked = coachRows(raw, System.currentTimeMillis(), g)
-                        if (picked.isNotEmpty()) rows = picked
+                        if (picked.isNotEmpty()) {
+                            rows = picked
+                            AiSuggestions.noteShown(context, summary(rows, g))
+                        }
                     }
                 }
                 delay(REFRESH_MS)
             }
         }
     }
-    if (rows.isEmpty()) return
+    if (!loaded) return
     val byPkg = apps.associateBy { it.packageName }
+    val visible = rows.filter { r -> r.action.pkg == null || byPkg[r.action.pkg] != null }
 
     Card(
         Modifier.fillMaxWidth().softGlow(AppShapes.card, elevation = 4.dp),
@@ -133,7 +155,7 @@ fun SuggestionsCard(resumeTick: Int) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
                 )
-                if (rows.any { it.fromCoach }) {
+                if (visible.any { it.fromCoach }) {
                     Text(
                         stringResource(R.string.suggest_by_coach),
                         style = MaterialTheme.typography.bodyMedium,
@@ -141,11 +163,19 @@ fun SuggestionsCard(resumeTick: Int) {
                     )
                 }
             }
-            for (r in rows) {
+            // Never an empty card and never no card (invariant 117): say where things stand.
+            if (visible.isEmpty()) {
+                Text(
+                    stringResource(if (protectedNow) R.string.suggest_all_set else R.string.suggest_nothing_yet),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            for (r in visible) {
                 val app = r.action.pkg?.let { byPkg[it] }
-                if (r.action.pkg != null && app == null) continue
                 SuggestionRow(
                     icon = app?.icon,
+                    glyph = glyphFor(r.action.type),
                     title = r.title,
                     reason = r.reason,
                     button = done[r.key] ?: buttonFor(context, r.action),
@@ -188,6 +218,8 @@ private data class SuggestRow(
 @Composable
 private fun SuggestionRow(
     icon: android.graphics.Bitmap?,
+    /** Drawn when there is no app logo: Strict's shield, Quick Block's play sign. */
+    glyph: String,
     title: String,
     reason: String,
     button: String,
@@ -206,8 +238,8 @@ private fun SuggestionRow(
             if (icon != null) {
                 Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(40.dp))
             } else {
-                // Strict Mode has no app: its own shield.
-                Text("🛡", style = MaterialTheme.typography.titleLarge)
+                // No app (Strict, Quick Block): its own sign.
+                Text(glyph, style = MaterialTheme.typography.titleLarge)
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -263,9 +295,16 @@ private fun buttonFor(c: Context, a: CoachActions.Action): String = when (a.type
     CoachActions.Type.LOCK_TONIGHT -> c.getString(R.string.suggest_btn_tonight, morningLabel())
     CoachActions.Type.DAILY_LIMIT -> c.getString(R.string.suggest_btn_limit, a.minutes)
     CoachActions.Type.STRICT -> c.getString(R.string.suggest_btn_strict, CoachActions.lengthLabel(a.minutes))
+    CoachActions.Type.RESUME_QUICK_BLOCK -> c.getString(R.string.suggest_btn_resume)
+}
+
+private fun glyphFor(t: CoachActions.Type): String = when (t) {
+    CoachActions.Type.RESUME_QUICK_BLOCK -> "▶️"
+    else -> "🛡"
 }
 
 private fun doneFor(c: Context, r: SuggestRow): String = when (r.action.type) {
+    CoachActions.Type.RESUME_QUICK_BLOCK -> c.getString(R.string.suggest_done_resume)
     CoachActions.Type.LOCK_TONIGHT -> c.getString(R.string.suggest_done_locked, morningLabel())
     CoachActions.Type.LOCK_APP, CoachActions.Type.STRICT -> c.getString(
         R.string.suggest_done_locked,
@@ -286,13 +325,39 @@ private fun clockLabel(at: Long): String {
     return "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
 }
 
-/** What the card knows about the phone right now: the candidates and the rules' own picks. */
+/**
+ * What the card knows about the phone right now: the candidates, the rules' own picks, and the
+ * moves that need no app (invariant 117). A failed read is marked [failed] — it used to look exactly
+ * like a phone with nothing to suggest, which is how the card could be blank for a reason nobody saw.
+ */
 private class Gathered(
-    val candidates: List<AiSuggestions.Candidate>,
-    val ruleRows: List<SuggestRow>,
-    val apps: List<CoachActions.App>,
-    val today: Map<String, Int>,
-)
+    val candidates: List<AiSuggestions.Candidate> = emptyList(),
+    val ruleRows: List<SuggestRow> = emptyList(),
+    val fallbackRows: List<SuggestRow> = emptyList(),
+    val apps: List<CoachActions.App> = emptyList(),
+    val today: Map<String, Int> = emptyMap(),
+    /** Nothing offerable on a failed read, so it never asks the coach about a phone it could not read. */
+    val moves: AiSuggestions.Moves = AiSuggestions.Moves(hasBlockedApps = false),
+    /** Strict is running, or Quick Block is on with something to enforce. */
+    val protectedNow: Boolean = false,
+    val failed: Boolean = false,
+) {
+    /** The card's own rows: the app picks first, topped up with the moves that need no app. */
+    val ownRows: List<SuggestRow>
+        get() = (ruleRows + fallbackRows).distinctBy { it.action.id }.take(SmartSuggestions.MAX)
+}
+
+/** For the reports: `<rows>/<candidates> <source>` — see [AiSuggestions.noteShown]. */
+private fun summary(rows: List<SuggestRow>, g: Gathered): String {
+    val source = when {
+        g.failed -> "error"
+        rows.isEmpty() -> "none"
+        rows.any { it.fromCoach } -> "coach"
+        rows.any { it.key.startsWith("rule|") } -> "rules"
+        else -> "fallback"
+    }
+    return "${rows.size}/${g.candidates.size} $source"
+}
 
 /** The coach's picks in [raw], re-checked against [g] — an app locked or blocked since is dropped. */
 private fun coachRows(raw: String, fetchedAt: Long, g: Gathered): List<SuggestRow> {
@@ -303,6 +368,8 @@ private fun coachRows(raw: String, fetchedAt: Long, g: Gathered): List<SuggestRo
     return AiSuggestions.parse(raw, g.apps) { it in allowed }
         .filter { AiSuggestions.suitableNow(it.action, hour, browsers) }
         .filter { AiSuggestions.worthIt(it.action, it.action.pkg?.let { p -> byPkg[p] }) }
+        // "Turn Quick Block back on" only while it is paused; Strict only with something to lock.
+        .filter { AiSuggestions.availableNow(it.action, g.moves) }
         .map { pick ->
         SuggestRow(
             key = "ai|" + fetchedAt + "|" + pick.action.id,
@@ -372,8 +439,87 @@ private suspend fun gather(context: Context): Gathered = runCatching {
         today = today, weekTotal = week, hour = hour,
         eligible = { it in usableSet }, limits = limits, browsers = browsers,
     ).map { s -> ruleRow(context, s, labels[s.pkg] ?: s.pkg) }
-    Gathered(candidates, ruleRows, installed.map { CoachActions.App(it.packageName, it.label) }, today)
-}.getOrDefault(Gathered(emptyList(), emptyList(), emptyList(), emptyMap()))
+
+    // --- invariant 117: the moves that need no app ---
+    // Quick Block as its own tile reads it (QuickBlockTileService.readState): paused, and set up.
+    val quickPaused = SettingsStore.quickBlockPaused(context)
+    val allowlist = SettingsStore.quickBlockAllowlist(context)
+    val quickConfigured = if (allowlist) {
+        rules.any { it.isAllowed }
+    } else {
+        blocked.isNotEmpty() || db.blockedKeywordDao().getAll().first().isNotEmpty()
+    }
+    val strictLeftMs = StrictSessions.remainingMs(context)
+    val strictRunning = strictLeftMs > 0L
+    val moves = AiSuggestions.Moves(
+        quickPausedApps = if (quickPaused && quickConfigured) (if (allowlist) 0 else blocked.size) else null,
+        strictRunning = strictRunning,
+        strictLeftMinutes = ((strictLeftMs + 59_999L) / 60_000L).toInt(),
+        hasBlockedApps = blocked.isNotEmpty(),
+    )
+    // Browsers that could still take tonight's lock: used this week, not essential, not locked, and
+    // not on a block list that is being enforced right now. Most used first.
+    val quickEnforcing = strictRunning || !quickPaused
+    val lockableBrowsers = installed.map { it.packageName }
+        .filter { p ->
+            p in browsers && p !in essential && p !in locked && !(quickEnforcing && p in blocked) &&
+                ((today[p] ?: 0) > 0 || (week[p] ?: 0) > 0)
+        }
+        .sortedWith(compareByDescending<String> { (today[it] ?: 0) * 2 + (week[it] ?: 0) / 7 }.thenBy { it })
+    val fallbackRows = SmartSuggestions.fallback(
+        hour = hour,
+        quickPaused = quickPaused,
+        quickConfigured = quickConfigured,
+        hasBlockedApps = blocked.isNotEmpty(),
+        strictRunning = strictRunning,
+        browsers = lockableBrowsers,
+    ).map { generalRow(context, it, labels, today, moves) }
+    Gathered(
+        candidates = candidates,
+        ruleRows = ruleRows,
+        fallbackRows = fallbackRows,
+        apps = installed.map { CoachActions.App(it.packageName, it.label) },
+        today = today,
+        moves = moves,
+        protectedNow = strictRunning || (quickConfigured && !quickPaused),
+    )
+}.getOrElse { Gathered(failed = true) }
+
+/** A move that needs no app, as a row (invariant 117). */
+private fun generalRow(
+    c: Context,
+    m: SmartSuggestions.General,
+    labels: Map<String, String>,
+    today: Map<String, Int>,
+    moves: AiSuggestions.Moves,
+): SuggestRow {
+    val label = m.pkg?.let { labels[it] ?: it }.orEmpty()
+    val action = when (m.move) {
+        SmartSuggestions.Move.RESUME_QUICK_BLOCK -> CoachActions.Action(CoachActions.Type.RESUME_QUICK_BLOCK)
+        SmartSuggestions.Move.STRICT -> CoachActions.Action(CoachActions.Type.STRICT, minutes = m.minutes)
+        SmartSuggestions.Move.BROWSER_TONIGHT -> CoachActions.Action(CoachActions.Type.LOCK_TONIGHT, m.pkg, label)
+    }
+    val minutesToday = m.pkg?.let { today[it] } ?: 0
+    val title = when (m.move) {
+        SmartSuggestions.Move.RESUME_QUICK_BLOCK -> c.getString(R.string.suggest_resume_title)
+        SmartSuggestions.Move.STRICT -> c.getString(R.string.suggest_strict_title)
+        SmartSuggestions.Move.BROWSER_TONIGHT -> label
+    }
+    val reason = when (m.move) {
+        SmartSuggestions.Move.RESUME_QUICK_BLOCK -> moves.quickPausedApps?.takeIf { it > 0 }
+            ?.let { c.resources.getQuantityString(R.plurals.suggest_reason_resume_apps, it, it) }
+            ?: c.getString(R.string.suggest_reason_resume)
+        SmartSuggestions.Move.STRICT -> c.getString(
+            R.string.suggest_reason_strict, clockLabel(System.currentTimeMillis() + m.minutes * 60_000L),
+        )
+        SmartSuggestions.Move.BROWSER_TONIGHT -> if (minutesToday > 0) {
+            c.getString(R.string.suggest_reason_night, minutesText(minutesToday))
+        } else {
+            c.getString(R.string.suggest_reason_late)
+        }
+    }
+    return SuggestRow("fallback|${action.id}", title, reason, action, minutesToday, fromCoach = false)
+}
 
 /** A rule pick as a row — the rules stand in while there is no fresh coach answer. */
 private fun ruleRow(c: Context, s: SmartSuggestions.Suggestion, label: String): SuggestRow {

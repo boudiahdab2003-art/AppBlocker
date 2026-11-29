@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import com.appblocker.BuildConfig
 import com.appblocker.data.AiCoach
+import com.appblocker.data.AiSuggestions
 import com.appblocker.data.BugReport
 import com.appblocker.data.AttemptCounter
 import com.appblocker.data.BlockLayouts
@@ -359,6 +360,9 @@ object BugReportSender {
         field("usageAccess") { hasUsageAccess(ctx).toString() }
         field("batteryFree") { isIgnoringBattery(ctx).toString() }
         field("quickPaused") { SettingsStore.quickBlockPaused(ctx).toString() }
+        // What the suggestions card last showed (invariant 117): `<rows>/<candidates> <source>`, or
+        // `never`. Until 29 Nov 2026 nothing said whether it had ever drawn a row — it had not.
+        field("suggest") { AiSuggestions.lastShown(ctx) ?: "never" }
         field("allowlist") { SettingsStore.quickBlockAllowlist(ctx).toString() }
         // "Switched on" and "still working" are different facts, and this is the number that
         // separates them: how long since the watcher last saw ANY event. A report saying blocking

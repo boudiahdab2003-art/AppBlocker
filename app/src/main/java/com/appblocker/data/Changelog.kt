@@ -13,6 +13,12 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.199", "Nov 29, 2026", "Suggestions you can always see", listOf(
+        "**The suggestions card is always there now.** Before, it hid itself whenever it found no app to suggest — and because your social and video apps are already on your list, you never saw it at all.",
+        "**When your apps are already blocked, it offers what still makes you stronger,** as you chose: ▶️ turn Quick Block back on while it is paused (it tells you how many apps are not being blocked), 🛡 Strict Mode for an hour (two in the evening), and in the evening a browser locked until morning. Your coach picks among them too.",
+        "**When there is nothing more to add, it says so** — \"You are protected right now\" — instead of disappearing.",
+        "**Fixed: some automatic reports had the wrong title.** When AppBlocker switched itself back on after the phone restarted, the report was named after an old stoppage. It now says what really happened. Only the reports changed; blocking was never affected.",
+    )),
     VersionLog("1.198", "Nov 27, 2026", "Suggestions that actually understand you", listOf(
         "**Your coach now picks the suggestions,** as you chose. It looks at your week, your streak, the hours that are risky for you and what you told it, and writes up to three buttons, each with a real reason — like \"You logged an urge at 23:11 — lock Chrome until morning\". They refresh every couple of hours.",
         "**Only the apps that pull you in:** social media, videos, games and browsers. Never WhatsApp, Telegram, Messages, Maps, banking, school or work apps.",

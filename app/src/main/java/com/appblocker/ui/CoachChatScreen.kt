@@ -452,6 +452,7 @@ private fun actionLabel(a: CoachActions.Action): String {
             stringResource(R.string.coach_action_limit, app, a.minutes)
         CoachActions.Type.STRICT ->
             stringResource(R.string.coach_action_strict, CoachActions.lengthLabel(a.minutes))
+        CoachActions.Type.RESUME_QUICK_BLOCK -> stringResource(R.string.coach_action_resume)
     }
 }
 

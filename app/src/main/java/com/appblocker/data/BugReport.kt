@@ -1077,6 +1077,9 @@ data class BugReport(
             // Enforcement state at the moment of the report.
             "quickPaused",
             "allowlist",
+            // What the suggestions card last showed (invariant 117): counts and our own words, e.g.
+            // `2/0 fallback`; `never` when it has never been drawn on this install.
+            "suggest",
             // When he pressed Send, in whole seconds. **[dedupeKey] reads this** — it is what makes
             // one send different from the next now that the text box is optional and two blank
             // reports are otherwise identical. Load-bearing, not descriptive; see `outageAt`.
