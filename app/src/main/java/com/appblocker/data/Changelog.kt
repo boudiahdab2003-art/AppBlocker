@@ -13,9 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.201", "Nov 29, 2026", "Tide for everyone new", listOf(
-        "**New installs now start with Tide in the Focus layout,** as you asked: the calm sea-blue block screen with the breathing rings.",
-        "**If you already have AppBlocker, nothing changes on its own.** Your block screen stays as you set it; anyone who never picked a look keeps the one they've always had.",
+    VersionLog("1.201", "Nov 29, 2026", "A clearer Blocking page", listOf(
+        "**The Blocking page now opens with one big card that says, in words, whether you're protected,** as you chose. When Quick Block is on it lists your apps, words and the 18+ filter; when it's paused the card turns orange and says how many apps aren't being blocked.",
+        "**The big buttons make you stronger:** Strict Mode (an hour, two in the evening), Timer and Pomodoro — and \"Turn it back on\" while Quick Block is paused. Pausing is still one tap, as small text at the bottom of the card.",
+        "**During Strict the card shows when it ends,** with a button to add an hour.",
+        "**Your blocking at a glance:** four tiles with big numbers — apps blocked, blocked words, locks running and schedules on. Tap one to change it.",
+        "**Suggestions sit under the card, side by side,** and never repeat its buttons. When there's nothing to suggest, your coach is one tap away.",
+        "**New installs now start with Tide in the Focus layout,** the calm block screen with the breathing rings. If you already have AppBlocker, nothing changes on its own.",
     )),
     VersionLog("1.200", "Nov 29, 2026", "A calmer block screen", listOf(
         "**A new look for the block screen: Tide,** the one you picked. Calm, deep sea-blue, and in the Focus layout rings around the app slowly breathe in and out. Breathe with them while the urge passes; the words under the rings follow your breath.",

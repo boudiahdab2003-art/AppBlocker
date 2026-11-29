@@ -4,6 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,18 +99,23 @@ import java.util.Calendar
  * too — and when even those are spent it says he is protected, in words.
  */
 @Composable
-fun SuggestionsCard(resumeTick: Int) {
+fun SuggestionsCard(
+    resumeTick: Int,
+    onOpenCoach: () -> Unit = {},
+    /** Changes when Strict starts or ends or Quick Block is paused or resumed — taps on the status
+     *  card above — so these rows follow at once instead of at the next five-minute look. */
+    stateKey: Any? = null,
+) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val apps by InstalledAppsRepository.apps.collectAsState()
     var rows by remember { mutableStateOf<List<SuggestRow>>(emptyList()) }
-    // Until the first read is in, nothing is known, and "protected" would be a guess.
+    // Until the first read is in, nothing is known.
     var loaded by remember { mutableStateOf(false) }
-    var protectedNow by remember { mutableStateOf(false) }
     // What was tapped this visit, so the button says what it did instead of vanishing.
     val done = remember { mutableStateMapOf<String, String>() }
 
-    LaunchedEffect(resumeTick, apps.size) {
+    LaunchedEffect(resumeTick, apps.size, stateKey) {
         // Again every few minutes while the tab stays open: the night starts at 22:00 and today's
         // minutes keep growing, neither of which brings a resume. Only while the app is on screen —
         // a stopped activity keeps its composition, and this must not poll from behind.
@@ -116,7 +127,6 @@ fun SuggestionsCard(resumeTick: Int) {
                 val fresh = cached != null && AiSuggestions.isFresh(cached.first, now)
                 val fromCoach = if (cached != null && fresh) coachRows(cached.second, cached.first, g) else emptyList()
                 rows = fromCoach.ifEmpty { g.ownRows }
-                protectedNow = g.protectedNow
                 loaded = true
                 AiSuggestions.noteShown(context, summary(rows, g))
                 // Ask the coach when its answer is stale — not more than every half hour, so an
@@ -143,66 +153,90 @@ fun SuggestionsCard(resumeTick: Int) {
     val byPkg = apps.associateBy { it.packageName }
     val visible = rows.filter { r -> r.action.pkg == null || byPkg[r.action.pkg] != null }
 
-    Card(
-        Modifier.fillMaxWidth().softGlow(AppShapes.card, elevation = 4.dp),
-        shape = AppShapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column {
-                Text(
-                    stringResource(R.string.suggest_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
-                )
-                if (visible.any { it.fromCoach }) {
-                    Text(
-                        stringResource(R.string.suggest_by_coach),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    // A section of its own under the status card since invariant 120: a title, then one card per
+    // suggestion — side by side, to swipe through, when there are several.
+    // The "picked by your coach" line sits UNDER the title: beside it, the title broke over two lines.
+    Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 10.dp)) {
+        Text(
+            stringResource(R.string.suggest_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground,
+        )
+        if (visible.any { it.fromCoach }) {
+            Text(
+                stringResource(R.string.suggest_by_coach),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+    val rowFor: @Composable (SuggestRow) -> Unit = { r ->
+        val app = r.action.pkg?.let { byPkg[it] }
+        SuggestionRow(
+            icon = app?.icon,
+            glyph = glyphFor(r.action.type),
+            title = r.title,
+            reason = r.reason,
+            button = done[r.key] ?: buttonFor(context, r.action),
+            applied = r.key in done,
+            onTap = {
+                if (r.key in done) return@SuggestionRow
+                done[r.key] = doneFor(context, r)
+                // Not the screen's scope: leaving the tab the moment after the tap disposes
+                // this card and cancels that scope, and the button would have said ✅ for a
+                // lock that was never saved. If saving fails, the ✅ is taken back.
+                val label = app?.label ?: r.action.appLabel.orEmpty()
+                applyScope.launch {
+                    val ok = runCatching {
+                        CoachActions.apply(
+                            context.applicationContext, r.action,
+                            context.getString(R.string.suggest_limit_schedule_name, label), r.key,
+                        )
+                    }.isSuccess
+                    if (!ok) withContext(Dispatchers.Main) { done.remove(r.key) }
                 }
-            }
-            // Never an empty card and never no card (invariant 117): say where things stand.
-            if (visible.isEmpty()) {
-                Text(
-                    stringResource(if (protectedNow) R.string.suggest_all_set else R.string.suggest_nothing_yet),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            for (r in visible) {
-                val app = r.action.pkg?.let { byPkg[it] }
-                SuggestionRow(
-                    icon = app?.icon,
-                    glyph = glyphFor(r.action.type),
-                    title = r.title,
-                    reason = r.reason,
-                    button = done[r.key] ?: buttonFor(context, r.action),
-                    applied = r.key in done,
-                    onTap = {
-                        if (r.key in done) return@SuggestionRow
-                        done[r.key] = doneFor(context, r)
-                        // Not the screen's scope: leaving the tab the moment after the tap disposes
-                        // this card and cancels that scope, and the button would have said ✅ for a
-                        // lock that was never saved. If saving fails, the ✅ is taken back.
-                        val label = app?.label ?: r.action.appLabel.orEmpty()
-                        applyScope.launch {
-                            val ok = runCatching {
-                                CoachActions.apply(
-                                    context.applicationContext, r.action,
-                                    context.getString(R.string.suggest_limit_schedule_name, label), r.key,
-                                )
-                            }.isSuccess
-                            if (!ok) withContext(Dispatchers.Main) { done.remove(r.key) }
-                        }
-                    },
-                )
-            }
+            },
+        )
+    }
+    when {
+        // Never no section (invariant 117). The status card above already holds Strict and "Turn
+        // it back on"; when nothing else is worth a button, the coach is one tap away instead.
+        visible.isEmpty() -> SuggestionShell(Modifier.fillMaxWidth()) {
+            SuggestionRow(
+                icon = null, glyph = "💬",
+                title = stringResource(R.string.suggest_ask_coach_title),
+                reason = stringResource(R.string.suggest_ask_coach_body),
+                button = stringResource(R.string.block_talk_to_coach),
+                applied = false,
+                onTap = onOpenCoach,
+            )
+        }
+        visible.size == 1 -> SuggestionShell(Modifier.fillMaxWidth()) { rowFor(visible.first()) }
+        else -> Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            for (r in visible) SuggestionShell(Modifier.width(SUGGESTION_CARD_WIDTH).fillMaxHeight()) { rowFor(r) }
         }
     }
     Spacer(Modifier.padding(top = 24.dp))
 }
+
+/** One suggestion's card. */
+@Composable
+private fun SuggestionShell(modifier: Modifier, content: @Composable () -> Unit) {
+    Card(
+        modifier.softGlow(AppShapes.card, elevation = 4.dp),
+        shape = AppShapes.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+    ) {
+        Box(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** Wide enough for a reason of two or three lines; narrow enough that the next card peeks in. */
+private val SUGGESTION_CARD_WIDTH = 284.dp
 
 /** One row: from the coach (v2) or from the rules while there is no fresh coach answer. */
 private data class SuggestRow(
@@ -338,8 +372,6 @@ private class Gathered(
     val today: Map<String, Int> = emptyMap(),
     /** Nothing offerable on a failed read, so it never asks the coach about a phone it could not read. */
     val moves: AiSuggestions.Moves = AiSuggestions.Moves(hasBlockedApps = false),
-    /** Strict is running, or Quick Block is on with something to enforce. */
-    val protectedNow: Boolean = false,
     val failed: Boolean = false,
 ) {
     /** The card's own rows: the app picks first, topped up with the moves that need no app. */
@@ -370,6 +402,8 @@ private fun coachRows(raw: String, fetchedAt: Long, g: Gathered): List<SuggestRo
         .filter { AiSuggestions.worthIt(it.action, it.action.pkg?.let { p -> byPkg[p] }) }
         // "Turn Quick Block back on" only while it is paused; Strict only with something to lock.
         .filter { AiSuggestions.availableNow(it.action, g.moves) }
+        // The status card above is where "Turn it back on" lives (invariant 120): not twice.
+        .filter { it.action.type !in HERO_TYPES }
         .map { pick ->
         SuggestRow(
             key = "ai|" + fetchedAt + "|" + pick.action.id,
@@ -473,7 +507,11 @@ private suspend fun gather(context: Context): Gathered = runCatching {
         hasBlockedApps = blocked.isNotEmpty(),
         strictRunning = strictRunning,
         browsers = lockableBrowsers,
-    ).map { generalRow(context, it, labels, today, moves) }
+    )
+        // Not twice on one page (invariant 120): the status card above always holds "Turn it back
+        // on" while Quick Block is paused, and Strict whenever it is not.
+        .filter { m -> !heroOffers(m.move, quickPaused) }
+        .map { generalRow(context, it, labels, today, moves) }
     Gathered(
         candidates = candidates,
         ruleRows = ruleRows,
@@ -481,9 +519,23 @@ private suspend fun gather(context: Context): Gathered = runCatching {
         apps = installed.map { CoachActions.App(it.packageName, it.label) },
         today = today,
         moves = moves,
-        protectedNow = strictRunning || (quickConfigured && !quickPaused),
     )
 }.getOrElse { Gathered(failed = true) }
+
+/**
+ * Whether the status card above already offers [move] (invariant 120), so the suggestions do not
+ * repeat it: "Turn it back on" always lives there, and Strict does whenever Quick Block is not
+ * paused (paused, the card's big button is "Turn it back on" and Strict stays a suggestion). Pure.
+ */
+internal fun heroOffers(move: SmartSuggestions.Move, quickPaused: Boolean): Boolean = when (move) {
+    SmartSuggestions.Move.RESUME_QUICK_BLOCK -> true
+    SmartSuggestions.Move.STRICT -> !quickPaused
+    SmartSuggestions.Move.BROWSER_TONIGHT -> false
+}
+
+/** The coach's picks the status card already offers in the same words (invariant 120). Its Strict
+ *  picks stay: they come with their own length and reason. */
+private val HERO_TYPES = setOf(CoachActions.Type.RESUME_QUICK_BLOCK)
 
 /** A move that needs no app, as a row (invariant 117). */
 private fun generalRow(

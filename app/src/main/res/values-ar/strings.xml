@@ -136,6 +136,42 @@
     <string name="suggest_done_limit">✅ %1$d د/يوم</string>
     <string name="suggest_done_limit_now">✅ انتهى لليوم</string>
     <string name="suggest_limit_schedule_name">حد يومي · %1$s</string>
+    <!-- Invariant 120 -->
+    <string name="hero_protected_title">أنت محمي</string>
+    <string name="hero_qb_on">الحظر السريع يعمل</string>
+    <plurals name="hero_apps">
+        <item quantity="zero">لا تطبيقات</item>
+        <item quantity="one">تطبيق واحد</item>
+        <item quantity="two">تطبيقان</item>
+        <item quantity="few">%1$d تطبيقات</item>
+        <item quantity="many">%1$d تطبيقًا</item>
+        <item quantity="other">%1$d تطبيق</item>
+    </plurals>
+    <plurals name="hero_words">
+        <item quantity="zero">لا كلمات</item>
+        <item quantity="one">كلمة واحدة</item>
+        <item quantity="two">كلمتان</item>
+        <item quantity="few">%1$d كلمات</item>
+        <item quantity="many">%1$d كلمة</item>
+        <item quantity="other">%1$d كلمة</item>
+    </plurals>
+    <string name="hero_adult">فلتر +18</string>
+    <string name="hero_strict_title">الوضع الصارم حتى %1$s</string>
+    <string name="hero_strict_body">لا يمكن فتح شيء من قائمتك حتى ينتهي.</string>
+    <string name="hero_strict_add">🛡 أضِف %1$s</string>
+    <string name="hero_strict_started">الوضع الصارم يعمل حتى %1$s</string>
+    <string name="hero_session_body">الحظر السريع يعمل حتى ينتهي.</string>
+    <string name="hero_setup_title">جهّز الحظر</string>
+    <string name="hero_setup_body">اختر التطبيقات والكلمات التي تريد التخلّص منها.</string>
+    <string name="hero_pause">أوقِف الحظر السريع مؤقتًا</string>
+    <string name="hero_stop_session">أوقِف المؤقّت</string>
+    <string name="blocking_your_blocking">حظرك</string>
+    <string name="tile_apps">تطبيقات محظورة</string>
+    <string name="tile_apps_allowed">تطبيقات مسموحة</string>
+    <string name="tile_locks">أقفال تعمل</string>
+    <string name="tile_schedules">جداول مفعّلة</string>
+    <string name="suggest_ask_coach_title">تريد فكرة لهذه اللحظة؟</string>
+    <string name="suggest_ask_coach_body">يستطيع مدرّبك النظر في أسبوعك واقتراح واحدة.</string>
     <!-- Invariant 117 -->
     <string name="suggest_resume_title">الحظر السريع متوقّف مؤقتًا</string>
     <plurals name="suggest_reason_resume_apps">
@@ -152,8 +188,6 @@
     <string name="suggest_strict_title">الوضع الصارم</string>
     <string name="suggest_reason_strict">كل ما في قائمة الحظر يبقى محظورًا حتى %1$s، ولا يمكن إيقافه قبل ذلك</string>
     <string name="suggest_reason_late">الوقت متأخر، والليل هو الوقت الأصعب</string>
-    <string name="suggest_all_set">✅ أنت محمي الآن. لا شيء آخر يُضاف.</string>
-    <string name="suggest_nothing_yet">لا اقتراحات بعد. أضِف التطبيقات التي تريد حظرها إلى الحظر السريع أدناه.</string>
     <string name="coach_action_resume">▶️ أعِد تشغيل الحظر السريع</string>
     <string name="block_instagram_title">إنستغرام محظور</string>
     <string name="block_instagram_message">يبقى إنستغرام محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>

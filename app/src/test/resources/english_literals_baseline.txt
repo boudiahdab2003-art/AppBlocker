@@ -57,7 +57,6 @@ BlockingSchedules.kt|Delete this schedule?
 BlockingSchedules.kt|Wi-Fi: ${s.wifiSsid}
 BlockingSchedules.kt|Within ${s.radiusMeters} m
 BlockingSchedules.kt|“${schedule.name}” — ${scheduleSummary(schedule)}. This can't be undone.
-BlockingScreen.kt|Stop
 BlockingScreen.kt|Time
 CleanCounterScreen.kt|EEEE, d MMMM yyyy 'at' h:mm a
 CleanCounterScreen.kt|UTC

@@ -2503,6 +2503,32 @@ number.
     nobody who already had the app finds a look they never picked after an update. A stored value, chosen or
     settled, is never overwritten. `BlockLookDefaultsTest` (4).
 
+120. **The Blocking tab says first, in words, whether he is protected ("Status first").** 29 Nov 2026, his ask
+    "start improve the blocking page in the app design"; three directions drawn side by side in light and dark
+    next to the real tab (scratchpad `v1199/mock/tab.html`: Status first / Tide / Clean & clear). His pick: A.
+    - `ui/StatusHero.kt` replaces the Quick Block card (whose biggest button was Stop, described by unlabelled
+      icons). `heroStateOf` (pure): Strict first, then a Timer/Pomodoro session, then Setup / Paused /
+      Protected. Protected (accent gradient): "You're protected", "Quick Block is on" + "N apps · N words · 18+
+      filter"; big button Strict 1 h (2 h from 20:00, `heroStrictMinutes`), Timer + Pomodoro, "Pause Quick
+      Block" as small text (`HeroLink`). Paused (amber→rose): how many apps are open, big button "Turn it back
+      on". Strict (indigo): "Strict until HH:MM", "Add 1 h"; pause only for an allowlist (invariant 97).
+      Strict taps run in `heroScope`, never the screen's scope. Tap anywhere else = the Quick Block editor.
+    - `ui/BlockingTiles.kt` "Your blocking": apps blocked/allowed, blocked words, locks running (apps + words),
+      schedules on — big number + word; replaces the Blocked words and Locks cards. Schedules scrolls to "New
+      schedule" (`NEW_SCHEDULE_INDEX`).
+    - Suggestions became their own section under the card (title, "Picked by your coach" under it, one card or
+      a swipeable row of 284dp cards). Nothing twice on one page: `heroOffers` drops the fallback's resume
+      always and its Strict unless Quick Block is paused; coach `resume_quick_block` picks dropped
+      (`HERO_TYPES`); the coach's own Strict picks stay. Invariant 117's "always shows" now reads: the card
+      above always holds the strong moves, and an empty suggestions section offers the coach ("Want an idea
+      for right now?" → Talk to coach); the "protected / nothing yet" lines and their strings are gone.
+      `stateKey` (Strict on/off, Quick Block pause) re-reads the suggestions at once — on the emulator the
+      coach's "Strict 15 h" stayed under a running Strict until the next 5-min look.
+    - Emulator a16: protected light + dark, paused (pause link → orange card → "Turn it back on" → on again),
+      Strict (from the big button: "Strict until …", timer pill, coach Strict row gone). `BlockingHeroTest`
+      (6), 7 mutations red (scratchpad `prove_v1201.py`). NOT released: his word "dont release until i tell
+      you" (29 Nov).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

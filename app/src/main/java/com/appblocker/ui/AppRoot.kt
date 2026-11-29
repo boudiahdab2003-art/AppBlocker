@@ -515,6 +515,7 @@ private fun MainScaffold(
             stateHolder.SaveableStateProvider(current) {
             when (current) {
                 0 -> BlockingScreen(
+                    onOpenCoach = onOpenCoach,
                     onEditQuickBlock = onEditQuickBlock,
                     onOpenKeywords = onOpenKeywords,
                     onOpenLocks = onOpenLocks,

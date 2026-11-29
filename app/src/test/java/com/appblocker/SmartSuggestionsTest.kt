@@ -267,7 +267,10 @@ class SmartSuggestionsTest {
     fun `the card always shows once it has read the phone`() {
         val card = cardCode()
         assertFalse("the card must not vanish when it has nothing", "rows.isEmpty()) return" in card)
-        assertTrue("R.string.suggest_all_set" in card && "R.string.suggest_nothing_yet" in card)
+        assertFalse("visible.isEmpty()) return" in card)
+        // Since invariant 120 the status card above says "protected" or "paused" in words and holds
+        // Strict / "Turn it back on"; with nothing else worth a button, this offers the coach.
+        assertTrue("R.string.suggest_ask_coach_title" in card && "onTap = onOpenCoach" in card)
         assertTrue("its own rows are topped up with the moves", "(ruleRows + fallbackRows)" in card)
         assertTrue("the coach is asked with no app left", "g.candidates.isNotEmpty() || g.moves.offerable" in card)
         assertTrue("AiSuggestions.refresh(context, g.candidates, g.moves)" in card)

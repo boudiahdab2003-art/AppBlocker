@@ -22,6 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.appblocker.data.ItemLocks
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -87,6 +91,7 @@ fun BlockingScreen(
     onEditSchedule: (Schedule) -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenRepair: () -> Unit,
+    onOpenCoach: () -> Unit = {},
     vm: HomeViewModel = viewModel(),
     scheduleVm: ScheduleViewModel = viewModel(),
     focusVm: FocusViewModel = viewModel(),
@@ -122,7 +127,12 @@ fun BlockingScreen(
 
     // fillMaxHeight().pageWidth(), not fillMaxSize(): pageWidth sets the width only, so a list
     // that used fillMaxSize() would stop filling the screen vertically.
-    LazyColumn(Modifier.fillMaxHeight().pageWidth().padding(horizontal = 20.dp)) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LazyColumn(
+        Modifier.fillMaxHeight().pageWidth().padding(horizontal = 20.dp),
+        state = listState,
+    ) {
         item {
             Spacer(Modifier.padding(top = 16.dp))
             HomeHeader(
@@ -195,180 +205,72 @@ fun BlockingScreen(
             }
         }
 
-        // Smart suggestions (invariant 113): his pick, the top of the Blocking tab, above Quick
-        // Block. Draws nothing when there is nothing worth suggesting.
-        item { SuggestionsCard(resumeTick()) }
-
-        // Quick Block card
+        // "Status first" (invariant 120, his pick of three drawn directions): one card that says in
+        // words whether he is protected, with the moves that make blocking STRONGER as its big
+        // buttons. It replaces the Quick Block card, whose biggest button was Stop.
         item {
             var allowlist by remember { mutableStateOf(SettingsStore.quickBlockAllowlist(context)) }
             LaunchedEffect(perms, settingsChanged) { allowlist = SettingsStore.quickBlockAllowlist(context) }
             val configured = if (allowlist) appsAllowed > 0 else appsBlocked > 0 || keywords > 0
             var paused by remember { mutableStateOf(SettingsStore.quickBlockPaused(context)) }
             LaunchedEffect(perms, settingsChanged) { paused = SettingsStore.quickBlockPaused(context) }
-            val active = configured && !paused
-            Card(
-                Modifier.fillMaxWidth()
-                    .softGlow(AppShapes.card, elevation = if (active) 14.dp else 4.dp)
-                    .clickable { onEditQuickBlock() },
-                shape = AppShapes.card,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = if (active) BorderStroke(1.5.dp, AppGradients.accent) else null,
-            ) {
-                Column(Modifier.padding(22.dp)) {
-                    Text(stringResource(R.string.quick_block),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.padding(top = 14.dp))
-                    QuickBlockPill(apps = appsBlocked, words = keywords, adultOn = adultOn,
-                        dimmed = !active, allowlist = allowlist, allowed = appsAllowed)
-                    Spacer(Modifier.padding(top = 18.dp))
-                    when {
-                        !configured -> GradientButton(
-                            text = stringResource(R.string.quick_start),
-                            onClick = onEditQuickBlock,
-                        )
-                        session.active -> {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(26.dp).clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
-                                    contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Schedule, contentDescription = null,
-                                        tint = Color.White, modifier = Modifier.size(16.dp))
-                                }
-                                Spacer(Modifier.width(10.dp))
-                                Text("${session.label} ${fmtCountdown(session.remainingMillis)}",
-                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary)
-                            }
-                            Spacer(Modifier.padding(top = 14.dp))
-                            NeutralButton(Modifier.fillMaxWidth(), Icons.Filled.Stop, "Stop") {
-                                QuickSession.stop(context); tick = System.currentTimeMillis()
-                            }
-                        }
-                        paused -> {
-                            // Starting/strengthening is always allowed — even during Strict Mode.
-                            GradientButton(
-                                text = stringResource(R.string.quick_start),
-                                enabled = true, onClick = {
-                                SettingsStore.setQuickBlockPaused(context, false); paused = false
-                            })
-                            Spacer(Modifier.padding(top = 10.dp))
-                            Text(stringResource(R.string.quick_paused),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Spacer(Modifier.padding(top = 12.dp))
-                            TimerPomoRow(enabled = true, onTimer = { showTimer = true }, onPomo = { showPomo = true })
-                        }
-                        else -> {
-                            // In Allowlist mode Stop works during Strict too (invariant 97): Strict's
-                            // blocklist keeps blocking without Quick Block.
-                            NeutralButton(Modifier.fillMaxWidth(), Icons.Filled.Stop, "Stop", enabled = !focusActive || allowlist) {
-                                SettingsStore.setQuickBlockPaused(context, true); paused = true
-                            }
-                            Spacer(Modifier.padding(top = 14.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(26.dp).clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary),
-                                    contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Filled.Check, contentDescription = null,
-                                        tint = Color.White, modifier = Modifier.size(16.dp))
-                                }
-                                Spacer(Modifier.width(10.dp))
-                                Text(stringResource(R.string.quick_active),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.weight(1f))
-                                Text(stringResource(R.string.quick_tap_to_edit),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Spacer(Modifier.padding(top = 12.dp))
-                            TimerPomoRow(enabled = true, onTimer = { showTimer = true }, onPomo = { showPomo = true })
-                        }
-                    }
-                }
-            }
+            StatusHero(
+                state = heroStateOf(
+                    configured = configured,
+                    paused = paused,
+                    strictRemainingMs = if (focusActive) remaining else 0L,
+                    sessionActive = session.active,
+                    sessionLabel = session.label,
+                    sessionRemainingMs = session.remainingMillis,
+                    apps = appsBlocked,
+                    words = keywords,
+                    adult = adultOn,
+                    allowlist = allowlist,
+                    allowed = appsAllowed,
+                ),
+                onEdit = onEditQuickBlock,
+                // Starting/strengthening is always allowed — even during Strict Mode.
+                onResume = { SettingsStore.setQuickBlockPaused(context, false); paused = false },
+                // Only offered where the old Stop was enabled: never during Strict, except in
+                // Allowlist mode, where Strict's blocklist keeps blocking without it (invariant 97).
+                onPause = { SettingsStore.setQuickBlockPaused(context, true); paused = true },
+                onStopSession = { QuickSession.stop(context); tick = System.currentTimeMillis() },
+                onTimer = { showTimer = true },
+                onPomodoro = { showPomo = true },
+            )
             Spacer(Modifier.padding(top = 24.dp))
         }
 
-        // Blocked words card — its own discoverable entry point (the words were previously only
-        // reachable buried inside the Quick Block editor).
+        // Coach and rule suggestions (invariants 113/115/117), under the status card since 120:
+        // the card above already offers Strict and "Turn it back on", so this shows the rest.
         item {
-            Card(
-                Modifier.fillMaxWidth()
-                    .softGlow(AppShapes.card, elevation = 4.dp)
-                    .clickable { onOpenKeywords() },
-                shape = AppShapes.card,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Filled.Language, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.blocked_words),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(
-                            if (keywords == 0) stringResource(R.string.blocked_words_none)
-                            else pluralStringResource(
-                                R.plurals.blocked_words_count, keywords, keywords.toString(),
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Spacer(Modifier.padding(top = 24.dp))
+            SuggestionsCard(
+                resumeTick(), onOpenCoach = onOpenCoach,
+                stateKey = listOf(focusActive, settingsChanged),
+            )
         }
 
-        // Locks — one app or website locked for days, without Strict Mode (invariant 95).
+        // "Your blocking": apps, words, locks, schedules — a big number and a word each.
         item {
-            Card(
-                Modifier.fillMaxWidth()
-                    .softGlow(AppShapes.card, elevation = 4.dp)
-                    .clickable { onOpenLocks() },
-                shape = AppShapes.card,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Filled.Lock, contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.locks_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(R.string.locks_card_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            val locks = remember(perms, resumeTick()) {
+                runCatching {
+                    ItemLocks.remaining(context, ItemLocks.Kind.APP).size +
+                        ItemLocks.remaining(context, ItemLocks.Kind.WORD).size
+                }.getOrDefault(0)
             }
-            Spacer(Modifier.padding(top = 24.dp))
+            val allowlistNow = remember(perms, settingsChanged) { SettingsStore.quickBlockAllowlist(context) }
+            BlockingTiles(
+                apps = if (allowlistNow) appsAllowed else appsBlocked,
+                allowlist = allowlistNow,
+                words = keywords,
+                locks = locks,
+                schedules = schedules.count { it.enabled },
+                onApps = onEditQuickBlock,
+                onWords = onOpenKeywords,
+                onLocks = onOpenLocks,
+                onSchedules = { scope.launch { listState.animateScrollToItem(NEW_SCHEDULE_INDEX) } },
+            )
+            Spacer(Modifier.padding(top = 28.dp))
         }
 
         // New schedule
@@ -535,3 +437,6 @@ fun BlockingScreen(
     }
 }
 
+/** The "New schedule" section's place in the list: banners, status card, suggestions, tiles, then it.
+ *  The Schedules tile scrolls here. */
+private const val NEW_SCHEDULE_INDEX = 4
