@@ -711,7 +711,9 @@ object BugReportSender {
                     flavor = BuildConfig.FLAVOR,
                     androidSdk = Build.VERSION.SDK_INT,
                     device = describeDevice(),
-                    context = appContext(context, watch) + mapOf(
+                    // Minus the last outage's own keys (invariant 116): they describe a different,
+                    // older episode and titled three switch-offs "STOPPED for 120 min".
+                    context = (appContext(context, watch) - BugReport.LAST_OUTAGE_EPISODE_KEYS) + mapOf(
                         "outageAt" to "off${episode.startedAt / 1000}",
                         "offMin" to minutesOrUnknown(OffNotice.shownMs(episode.durationMs, episode.spanMs)),
                         "offHow" to episode.how,

@@ -149,6 +149,17 @@ data class BugReport(
      *  the same reason, as [isProfile]: no new field, so the queue's stored format is unchanged. */
     val isOutage: Boolean get() = where == OUTAGE_WHERE && errorClass == null && note == null
 
+    /**
+     * **An outage-shaped report that is really a switch-off** (invariant 116). `reportSwitchOff`
+     * files through [fromOutage] and keys `outageAt` as `off<start>`, which is the only mark it
+     * carries. Until 29 Nov 2026 nothing read that mark: the title was built from `outageMin` /
+     * `outagePreceded` / `outageDeaf`, which on a switch-off are the LAST OUTAGE ON RECORD (every
+     * report carries those), and its own `off*` keys were dropped by [sanitizeContext]. Reports
+     * #320–#322 were three switch-offs of 31, 74 and 244 min with 0 min of use, and all three were
+     * titled "STOPPED for 120 min — after nothing, still running": the 15 Nov outage, three times.
+     */
+    val isSwitchOff: Boolean get() = isOutage && context["outageAt"].orEmpty().startsWith("off")
+
     /** Typed and sent by the owner himself ([fromNote]) — the one kind never held back by
      *  [ReportConsent]: pressing Send is the answer. */
     val sentByOwner: Boolean get() = where == OWNER_WHERE
@@ -207,6 +218,12 @@ data class BugReport(
                 " — ${context["ongoingUsedMin"] ?: "?"} min of use${blockedPart("ongoingBlockedMin")}" +
                 ", the repair has not brought it back"
         }
+        // Before isOutage, which it is a case of: its own keys, never the last outage's.
+        isSwitchOff -> "[$appVersion$spaceTag] SWITCHED OFF for ${context["offMin"] ?: "?"} min" +
+            " — ${context["offHow"] ?: "?"}" +
+            (if (context["offEnded"] == OutageLog.EndedBy.SWITCHED_BACK_ON) ", switched itself back on"
+            else ", back by ${context["offEnded"] ?: "?"}") +
+            blockedPart("offBlockedMin")
         isOutage -> "[$appVersion$spaceTag] STOPPED for ${context["outageMin"] ?: "?"} min" +
             " — after ${context["outagePreceded"] ?: "?"}" +
             (if (context["outageDeaf"] == "true") ", still running" else ", process died") +
@@ -540,7 +557,7 @@ data class BugReport(
         appendLine("```")
     }
 
-    private fun outageBody(): String = buildString {
+    private fun outageBody(): String = if (isSwitchOff) switchOffBody() else buildString {
         // The first sentence is the one that gets read, so it follows how the stoppage ended. Report
         // #131 opened "has now come back" above a table reading `protection PAUSED` (invariant 78).
         when (context["outageEnded"]) {
@@ -597,6 +614,42 @@ data class BugReport(
         appendLine()
         appendLine("Newest first. The useful part is the **hole**: the last cover before blocking")
         appendLine("stopped and the first one after it came back. Same format as a fault report.")
+        appendLine()
+        appendLine("```")
+        if (recentBlocks.isEmpty()) {
+            appendLine("(none recorded)")
+        } else {
+            recentBlocks.forEach { appendLine(it) }
+        }
+        appendLine("```")
+    }
+
+    /**
+     * A switch-off's body (invariant 116). It must not borrow the outage body: that one opens on
+     * `outageDeaf`, which on a switch-off describes a different, older episode.
+     */
+    private fun switchOffBody(): String = buildString {
+        appendLine("**The Accessibility switch was found OFF, and the period is over.** This is not a")
+        appendLine("stoppage with the switch on: the switch itself read off. Nothing crashed, so the")
+        appendLine("app times it instead.")
+        appendLine()
+        appendLine("### This switch-off")
+        appendLine()
+        appendLine("| | |")
+        appendLine("|---|---|")
+        appendLine("| Device | $device |")
+        appendLine("| Android | SDK $androidSdk |")
+        appendLine("| Version | $appVersion ($flavor) |")
+        context.toSortedMap().forEach { (k, v) -> appendLine("| $k | `$v` |") }
+        appendLine()
+        appendLine("`offMin` is how long the switch was off, from the blocker's last sign of life.")
+        appendLine("`offHow` is the clue to who did it: **settings-open** looks like a hand,")
+        appendLine("**not-running** means it went off while nothing of ours ran (a restart, or a")
+        appendLine("force stop). `offEnded` **switched-back-on** is AppBlocker writing the switch")
+        appendLine("back on itself. `offBlockedMin` is minutes in blocked apps during it. Any")
+        appendLine("`outage*` key left in the table is a lifetime total, not this episode.")
+        appendLine()
+        appendLine("### Blocks either side of the gap")
         appendLine()
         appendLine("```")
         if (recentBlocks.isEmpty()) {
@@ -1066,6 +1119,14 @@ data class BugReport(
             // How many outages this install has finished, so one report carries the rate as well
             // as the episode.
             "outageCount",
+            // --- A switch-off that just ended (`reportSwitchOff`, invariants 103 + 116) ---
+            // Missing from this list until 29 Nov 2026, so every switch-off report arrived without
+            // a single fact about itself. Our own minutes and literals only.
+            "offMin",
+            "offHow",
+            "offKilledBy",
+            "offEnded",
+            "offBlockedMin",
             // --- A stoppage or pause still going on (see [OngoingReport], invariant 91) ---
             // `stopped` or `paused`, one of our own two literals.
             "ongoingKind",
@@ -1172,7 +1233,20 @@ data class BugReport(
          * The keys measured with [MAX_MEASURED_VALUE]. Every entry must also be on
          * [ALLOWED_CONTEXT_KEYS] - this set widens a ruler, it never admits a key.
          */
-        val MEASURED_CONTEXT_KEYS = setOf("blockSpeed")
+        val MEASURED_CONTEXT_KEYS = setOf(
+            "blockSpeed",
+            // Android's exit reason + our importance literal, e.g.
+            // `user-requested:force-stop@fg-service` (36): cut at 24 it lost the very word that names it.
+            "offKilledBy",
+        )
+
+        /**
+         * The keys every report carries about the LAST OUTAGE ON RECORD. A switch-off report must
+         * not carry them (invariant 116): beside its own `off*` keys they read as this episode.
+         */
+        val LAST_OUTAGE_EPISODE_KEYS = setOf(
+            "outageMin", "outageDetectMin", "outageDeaf", "outagePreceded", "outageDetectedBy",
+        )
 
         /**
          * Drops every key not on [ALLOWED_CONTEXT_KEYS] or [PROFILE_CONTEXT_KEYS] and truncates

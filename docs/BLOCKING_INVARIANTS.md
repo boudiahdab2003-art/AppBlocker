@@ -2437,6 +2437,19 @@ number.
     - Card: "Picked by your coach" under the title; the button sits under the reason (the reason was cut at three
       lines beside it). Emulator: two coach picks shown with full reasons; the senseless limit filtered out.
 
+116. **A switch-off report is titled and filled by its own episode.** 29 Nov 2026, found reading his reports:
+    #320-#322 were three switch-offs (27 Nov 31 min after a restart, 28 Nov 74 min after a restart, 29 Nov
+    244 min after a `LockScreenClean` force stop; 0 min of use each, all switched back on by AppBlocker) and
+    all three were titled "STOPPED for 120 min - after nothing, still running": the 15 Nov outage, read back
+    from the last-outage keys every report carries, while `reportSwitchOff`'s own `off*` keys were dropped by
+    `sanitizeContext` (never on `ALLOWED_CONTEXT_KEYS`). Since invariant 103 (8 Nov). Blocking was never
+    affected and the tracker reads the stoppage lines, not titles, so its counts were right.
+    Fix: `BugReport.isSwitchOff` (`outageAt` starts `off`) gets its own title ("SWITCHED OFF for N min -
+    <how>, switched itself back on, N min in blocked apps") and body (`switchOffBody`); `offMin` / `offHow` /
+    `offKilledBy` / `offEnded` / `offBlockedMin` allowed (`offKilledBy` measured at 120, it is our own
+    literals); `reportSwitchOff` drops `LAST_OUTAGE_EPISODE_KEYS`. `BugReportTest` (5 new; 5 mutations red,
+    scratchpad `prove_v1199.py`).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

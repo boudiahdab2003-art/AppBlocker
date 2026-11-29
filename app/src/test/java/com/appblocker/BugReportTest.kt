@@ -283,6 +283,73 @@ class BugReportTest {
         assertNotEquals(outage(1_756_000_000L).dedupeKey(), outage(1_756_600_000L).dedupeKey())
     }
 
+    // --- switch-offs (invariant 116): reports #320-#322 wore the 15 Nov outage's title ---
+
+    /** What `reportSwitchOff` builds, but with the stale last-outage keys left IN, as before the fix. */
+    private fun switchOff() = BugReport.fromOutage(
+        appVersion = "1.198",
+        flavor = "github",
+        androidSdk = 36,
+        device = "Xiaomi 25080RABDG",
+        context = mapOf(
+            "space" to "0",
+            "outageAt" to "off1795928896",
+            "outageMin" to "120",
+            "outageDeaf" to "true",
+            "outagePreceded" to "nothing",
+            "offMin" to "244",
+            "offHow" to "not-running",
+            "offKilledBy" to "user-requested:force-stop@fg-service",
+            "offEnded" to "switched-back-on",
+            "offBlockedMin" to "0",
+        ),
+        recentBlocks = emptyList(),
+    )
+
+    @Test
+    fun `a switch-off is titled by its own numbers, never the last outage's`() {
+        val r = switchOff()
+        assertTrue(r.isSwitchOff)
+        assertEquals(
+            "[1.198 · main space] SWITCHED OFF for 244 min — not-running, switched itself back on, 0 min in blocked apps",
+            r.title(),
+        )
+        assertFalse("STOPPED" in r.title())
+    }
+
+    @Test
+    fun `a switch-off's own keys survive sanitising, the exit reason whole`() {
+        val c = switchOff().context
+        listOf("offMin", "offHow", "offEnded", "offBlockedMin").forEach { assertTrue(it, it in c) }
+        assertEquals("user-requested:force-stop@fg-service", c["offKilledBy"])
+    }
+
+    @Test
+    fun `a switch-off's body does not open on the last outage's deafness`() {
+        val b = switchOff().body()
+        assertTrue("### This switch-off" in b)
+        assertFalse("outageDeaf: true" in b)
+        assertFalse("### This outage" in b)
+    }
+
+    @Test
+    fun `a real outage is not a switch-off`() {
+        assertFalse(outage(1_756_000_000L).isSwitchOff)
+        assertTrue(outage(1_756_000_000L).title().contains("STOPPED for 42 min"))
+    }
+
+    @Test
+    fun `the sender strips the last outage's keys from a switch-off`() {
+        val src = listOf("src", "app/src").map { java.io.File("$it/main/java/com/appblocker/service/BugReportSender.kt") }
+            .first { it.isFile }.readText()
+        val fn = src.substringAfter("fun reportSwitchOff(").substringBefore("\n    fun ")
+        assertTrue("- BugReport.LAST_OUTAGE_EPISODE_KEYS" in fn)
+        assertEquals(
+            setOf("outageMin", "outageDetectMin", "outageDeaf", "outagePreceded", "outageDetectedBy"),
+            BugReport.LAST_OUTAGE_EPISODE_KEYS,
+        )
+    }
+
     /** The same fact from the other side: the stamp has to survive the filter to be keyed on. */
     @Test
     fun `the stoppage start time survives sanitising`() {
