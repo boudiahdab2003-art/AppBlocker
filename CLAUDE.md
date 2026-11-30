@@ -235,7 +235,8 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   so a disabled bin never saw a Save that deleted a word added elsewhere. Put a new rule where the
   data changes, not where the user taps.
 - **Google Play Protect blocks a hand-install of the APK** (first seen 30 Nov 2026, his phone,
-  Germany): opening `AppBlocker.apk` from Downloads/Files/a browser gives "App blocked to protect
+  Germany, reinstalling in Second Space after he had uninstalled it there — a fresh install, so
+  it says nothing yet about self-updates): opening `AppBlocker.apk` from Downloads/Files/a browser gives "App blocked to protect
   your device", only "Got it". It is *enhanced fraud protection*: any sideloaded app that declares
   an accessibility service or notification listener is blocked — nothing in our code to fix. Ways
   through: `adb install -r AppBlocker.apk` from his PC (Xiaomi needs Developer options ▸ "Install
