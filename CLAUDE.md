@@ -234,6 +234,18 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   `AppListViewModel.commitQuickBlock`) rather than on the buttons: the editors stage their lists,
   so a disabled bin never saw a Save that deleted a word added elsewhere. Put a new rule where the
   data changes, not where the user taps.
+- **Google Play Protect blocks a hand-install of the APK** (first seen 30 Nov 2026, his phone,
+  Germany): opening `AppBlocker.apk` from Downloads/Files/a browser gives "App blocked to protect
+  your device", only "Got it". It is *enhanced fraud protection*: any sideloaded app that declares
+  an accessibility service or notification listener is blocked — nothing in our code to fix. Ways
+  through: `adb install -r AppBlocker.apk` from his PC (Xiaomi needs Developer options ▸ "Install
+  via USB"), `adb shell pm install-existing --user 10 com.appblocker` for Second Space, or Play
+  Store ▸ profile ▸ Play Protect ▸ ⚙ ▸ "Scan apps with Play Protect" off for the install and back
+  on after. **Unknown: whether it also refuses the silent self-update** (`SilentInstaller`). If it
+  does, nothing says so: `InstallResultReceiver` drops every status except success and
+  pending-user-action, and `AutoUpdateWorker` never retries a version it has tried. If he is stuck
+  on an old version, suspect this first. An uninstall/reinstall also loses the
+  `WRITE_SECURE_SETTINGS` grant.
 - **Dialog windows report zero insets while drawing edge-to-edge** on this device —
   never rely on inset modifiers inside a `Dialog`; capture
   `WindowInsets.safeDrawing` in the activity window's scope and pass it in

@@ -375,9 +375,21 @@ If the accessibility policy blocks us, we **don't give up** — we switch to
 **direct distribution**: sell the app as a **sideloaded download** (or via an
 alternative Android store) with **license keys** instead of Play Billing. This
 build can even keep the *stronger* protections (self-update, device-admin) that
-Play forbids. Less mainstream reach, **zero Google gatekeeping**, and the
+Play forbids. Less mainstream reach, and the
 faith/focus niche is comfortable sideloading exactly this kind of tool. A real,
 viable path — not a consolation prize.
+
+⚠️ **But not "zero Google gatekeeping" any more (seen 30 Nov 2026).** Google Play Protect's
+*enhanced fraud protection* blocked the owner's own phone (HyperOS, Germany) from installing the
+GitHub APK out of the Downloads app: "App blocked to protect your device — This app can request
+access to sensitive data", with only a "Got it" button. It blocks any app installed from a browser,
+messaging app or file manager that **declares** an accessibility service or a notification listener
+— AppBlocker declares both, and the accessibility service *is* the app. Google says it is "active in
+select markets" without listing them; it reached Germany by Nov 2026. So a stranger downloading a
+Plan B APK gets a hard block, not a warning. Ways round it all ask something of the buyer (switch
+Play Protect off for the install, or install over adb) or of us (Google's appeal form,
+support.google.com/googleplay/android-developer/contact/protectappeals). This makes Google Play the
+main road, and Plan B a road for the technically comfortable.
 
 ---
 
