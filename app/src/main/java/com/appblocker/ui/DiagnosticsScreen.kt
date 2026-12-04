@@ -315,6 +315,10 @@ private fun readSnapshot(context: Context): Snapshot {
     val unreadyBlind = SilenceLog.get(context, SilenceLog.UNREADY_BLIND)
     val shortsShut = SilenceLog.get(context, SilenceLog.SHORTS_EXIT_CLOSED)
     val shortsBlind = SilenceLog.get(context, SilenceLog.SHORTS_EXIT_BLIND)
+    val unlockCovers = SilenceLog.get(context, SilenceLog.UNLOCK_COVERS)
+    val recentsSeen = SilenceLog.get(context, SilenceLog.RECENTS_SEEN)
+    val recentsHid = SilenceLog.get(context, SilenceLog.RECENTS_HID)
+    val recentsOdd = SilenceLog.get(context, SilenceLog.RECENTS_ODD)
     val boot = DeviceBoot.count(context)
     val zoneLeft = SettingsStore.dangerZone(context)?.remaining(boot) ?: 0L
     val learned = SettingsStore.learnedDomains(context)
@@ -506,6 +510,45 @@ private fun readSnapshot(context: Context): Snapshot {
                 ),
             )
         }
+        // Invariant 125: the look right after an unlock. Counts covers it raised, not looks.
+        add(
+            Fact(
+                "Blocks put back the moment you unlocked: ${unlockCovers.today} today, " +
+                    "${unlockCovers.total} in total",
+                if (unlockCovers.total == 0) {
+                    "None yet. Each one would be a blocked app that was still open when the " +
+                        "screen went off — it used to stay uncovered after unlocking until you " +
+                        "touched it."
+                } else {
+                    "Each one is a blocked app that was still open when the screen went off. " +
+                        "Before this, it stayed uncovered after unlocking until you touched it."
+                },
+                good = null,
+            ),
+        )
+        // Invariant 126: Recents. Only Xiaomi's launcher is recognised; elsewhere this stays empty.
+        add(
+            Fact(
+                "Recents: ${recentsSeen.total} visits seen, pictures hidden in ${recentsHid.total}",
+                when {
+                    recentsOdd.total > 0 ->
+                        "${recentsOdd.total} times a blocked app's card could not be found around " +
+                            "its name, so its picture was not hidden. Send a report — and switch " +
+                            "on Blur app previews for it in the meantime (Settings > Home " +
+                            "screen > Arrange items in Recents)."
+                    recentsSeen.total == 0 ->
+                        "Not seen yet. On a Xiaomi phone this fills in once you open Recents; if " +
+                            "it stays at zero, the blocker cannot recognise Recents here — Blur " +
+                            "app previews still works (Settings > Home screen > Arrange items in " +
+                            "Recents)."
+                    else ->
+                        "While Recents is open, the cards of blocked apps — and of apps you left " +
+                            "with a block screen over them — are covered, so their last picture " +
+                            "does not show. Swiping the card away removes the picture for good."
+                },
+                good = if (recentsOdd.total > 0) false else null,
+            ),
+        )
     }
 
     val protection = buildList {

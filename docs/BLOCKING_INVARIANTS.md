@@ -2579,6 +2579,69 @@ number.
     about 8 s, headings bold after the colon rule, Copy and Share shown. `CoachPsychologistTest` (4); 6
     mutations red for 123-124 (scratchpad `prove_v1201c.py`).
 
+125. **The unlock is an event: what is in front is looked at straight away.** 4 Dec 2026, his words "when
+    instagram is blocked i can get through some seconds especially after switching between two spaces and i
+    can minimize all tabs and see what image i clicked it caused me to relapse". Two gaps; this is the first.
+    `onScreenOff` takes every cover down and empties `lastForegroundPkg` (on purpose: an unlock must never
+    flash a stale cover over Home), and `ACTION_USER_PRESENT` only counted the unlock. So a blocked app left
+    open under its cover was uncovered from the unlock until it sent an event — and Instagram showing one
+    tapped picture sends none until it is touched. The 15 Sep sweep had written exactly this down as "an
+    empty cache waits for one event; it does not miss one" (Not yet swept, below): the wait was the hole.
+    - `onUnlocked` → `unlockLookRunnable`: a look at 150 ms, then every 400 ms, four at most (`UnlockLook`,
+      pure). A readable, non-transient app that is not the cache → `onForegroundChanged(app, null)`, exactly
+      what its own window event would have done, with `eventArrivedAt = 0` so `BlockLatency` records nothing
+      for an interval nobody started. Keyguard, shade or an unreadable tree → look again. Our own window, or
+      an app an event already decided (the cache only refills from an event after the unlock) → stop. The
+      re-post is outside the guard (invariant 35); removed in `onScreenOff` and `onDestroy`.
+    - The web, Shorts and other scans are scheduled by that same call, so a blocked *page* left open in a
+      browser is read again at the unlock too, not at its next repaint.
+    - Counted by outcome, never by attempt (the `revives` lesson): `SilenceLog.UNLOCK_COVERS`, report
+      `unlockCovers` — a cover the look raised that was not up before it.
+    - **Not closed, and not closable from inside the app: the return from Second Space.** Android binds the
+      watcher only some seconds after he comes back (invariants 79, 83), and until then nothing of ours runs
+      at all. He was told so, and that removing the app from both spaces is the one thing that closes it —
+      his choice, offered once, not pressed.
+    `UnlockLookTest` (7).
+
+126. **Recents does not show what a cover hid.** Same report, then a screenshot of Recents (`com.miui.home`):
+    "I can see what i already opened from here". Android's picture of a task for Recents is taken from the
+    app's own window, **without our overlay**, so the card of every app that left the screen covered is a
+    picture of exactly what was blocked — and it stays until the app leaves the screen again uncovered. A
+    cover protects the moment; Recents kept the picture.
+    - **The primary answer is Xiaomi's, not ours:** Blur app previews (Settings ▸ Home screen ▸ Arrange items
+      in Recents ▸ Blur app previews, a switch per app and per space; Xiaomi's support pages give that path).
+      It works inside the launcher with no gap and nothing for us to get wrong.
+    - **The backstop, `RecentsShield`.** While Recents is on screen (`com.miui.home` in front with
+      `com.miui.home:id/clearAnimView` visible, or `com.miui.home.recents.RecentsActivity` as the window class
+      — both named by outside sources, **not read on his phone**), an opaque panel over the picture of every
+      card whose name (`RecentsScreen.key`/`names`) belongs to an app blocked right now for what it shows
+      (`blockReason` + `hidesFor`: never for the Allowlist, which would hide Recents itself, nor the 5 % lock)
+      or left with a cover over it (`RecentsTaint`). The card is found by shape (`cardFor`: 20-95 % of the
+      screen wide, 1.3× taller than wide, holding the name or starting just under it, smallest wins); the name
+      stays visible (`patchFor`), so he sees which card is hidden.
+    - `RecentsTaint` is noted at every real foreground change and at screen-off, **before** the cover comes
+      down, from the cover's own state (`BlockOverlay.ownerPkg`, `counterKey`, `isAppBlock`, and the new
+      `BlockOverlay.why`): a whole-app block, a page/word, a Short, the feed or a Gemini temporary chat
+      taints; the guard, a purchase sheet, the battery-saver menu, the Allowlist and the 5 % lock do not
+      (`coverTaints`). Leaving the app uncovered clears it — Android has just taken a new picture of
+      something we let him see. Package names in our own prefs, never in a report; 14 days, 30 apps.
+    - ⚠️ **`TYPE_ACCESSIBILITY_OVERLAY` + `FLAG_NOT_TOUCHABLE`, deliberately.** Android 12+ drops a touch that
+      passes through an opaque *application* overlay (untrusted-touch occlusion), which would freeze the card
+      under the panel; an accessibility service's overlay is trusted, so the card can still be swiped away
+      (which really deletes the picture) or opened (and covered there). Laid out in screen pixels: no inset
+      fitting, cut-out mode from `CoverWindow`.
+    - Read off the main thread (`recentsScanJob`, cancelled in `onScreenOff`). Throttled, not debounced: 100 ms
+      during a visit or after the launcher's window changes, 300 ms for its other events (a home-screen widget
+      talks all day), a 600 ms tick while panels are up; a sooner booking replaces a later one. **Any event at
+      all while a panel is up books a read**, so a panel never outlives Recents by more than one tick. The
+      hidden names are worked out on the main thread (they ask `blockReason`) at most every 3 s.
+    - **Fails open, and measured:** `SilenceLog.RECENTS_SEEN` / `RECENTS_HID` / `RECENTS_ODD`, report `recents`
+      ("12 seen 5 hid 0 odd"), and a row on "What the blocker sees". `none yet` after days of use on his phone
+      means the marker is wrong and nothing has ever run; `odd` means a blocked name was found with no card
+      shape around it and that picture showed. **Not covered by design:** the animation into Recents, before
+      its tree can be read. The OS blur covers that.
+    `RecentsScreenTest` (13), `RecentsTaintTest` (9); `SilenceLogTest` 9 → 13 counters.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground
@@ -2586,6 +2649,8 @@ number.
 - `rootInActiveWindow` can report **our own non-focusable cover** as the active window.
 - The notification shade, volume dialog and heads-up notifications genuinely become the active
   window while the user has not left the app.
+- Android's **Recents picture of an app is taken without our cover over it** (invariant 126), and
+  HyperOS's Recents is drawn by the launcher (`com.miui.home`), not by System UI.
 
 ### Quirks of phones that are *not* the owner's (14 Aug 2026)
 
@@ -3645,6 +3710,10 @@ enforcement.
     content-event branch of `handleEvent` adopts any package that differs from the cache once the
     active window confirms it, so the first repaint, scroll or keystroke after an unlock refills the
     cache through `onForegroundChanged`. An empty cache waits for one event; it does not miss one.
+    ⚠️ **Revisited 4 Dec 2026 — it was a hole, in time rather than in logic.** "Waits for one event"
+    is seconds of an uncovered blocked app when the app on screen is showing one still picture, which
+    sends nothing until it is touched. He relapsed through it. The unlock is now the event
+    (invariant 125).
   - **The one real finding was an instrument, not a decision:** the unbind record's `?: false`
     (invariant 70, same day).
 

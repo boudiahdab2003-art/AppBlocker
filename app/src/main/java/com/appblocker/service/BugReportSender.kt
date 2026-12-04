@@ -337,6 +337,20 @@ object BugReportSender {
             val blind = SilenceLog.get(ctx, SilenceLog.SHORTS_EXIT_BLIND).total
             if (shut == 0 && blind == 0) "none yet" else "$shut shut, $blind blind"
         }
+        // Invariant 125: covers raised by the look right after an unlock — a blocked app still open
+        // when the screen went off. The outcome, never the attempts.
+        field("unlockCovers") {
+            SilenceLog.get(ctx, SilenceLog.UNLOCK_COVERS).total.toString()
+        }
+        // Invariant 126: "12 seen 5 hid 0 odd" — Recents visits recognised, visits in which a
+        // card was hidden, visits in which a blocked name had no card around it. "none yet" on
+        // HyperOS after days of use means the Recents marker is wrong and nothing has ever run.
+        field("recents") {
+            val seen = SilenceLog.get(ctx, SilenceLog.RECENTS_SEEN).total
+            val hid = SilenceLog.get(ctx, SilenceLog.RECENTS_HID).total
+            val odd = SilenceLog.get(ctx, SilenceLog.RECENTS_ODD).total
+            if (seen == 0) "none yet" else "$seen seen $hid hid $odd odd"
+        }
         // The pull side of liveness. A non-zero streak in a report is the watcher saying, at the
         // moment the report was written, that it could not read a lit screen — which is the
         // "alive but deaf" case that used to take two hours to admit to.

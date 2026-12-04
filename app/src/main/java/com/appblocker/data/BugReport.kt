@@ -882,6 +882,11 @@ data class BugReport(
             // whether BACK closes YouTube's reel is unknowable from here and has to be measured
             // on his phone.
             "shortsExit",
+            // Invariants 125-126: counts of covers raised by the look after an unlock, and of
+            // Recents visits recognised / with a card hidden / with a blocked name left uncovered.
+            // Counts this app measured; no app name, no picture, nothing that was on the screen.
+            "unlockCovers",
+            "recents",
             // The watcher's own "can I still read the screen?" probe: a streak of consecutive
             // failures, and how many failures there have been in total. A count of a question the
             // app asked itself — it names nothing that was on the screen, only whether there was

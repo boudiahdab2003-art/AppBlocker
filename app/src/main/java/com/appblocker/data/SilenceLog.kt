@@ -131,10 +131,34 @@ object SilenceLog {
      *  means the reel markers or the BACK behaviour have moved and the exit needs re-reading. */
     const val SHORTS_EXIT_BLIND = "shorts_exit_blind"
 
+    /**
+     * **Covers raised by the look right after an unlock** (invariant 125) — a blocked app that was
+     * still open under its cover when the screen went off, and would have stayed uncovered after
+     * the unlock until it sent an event of its own. The outcome, not the attempt: a look that found
+     * nothing to cover counts nothing. Zero for weeks means that gap was never real on this phone.
+     */
+    const val UNLOCK_COVERS = "unlock_covers"
+
+    /**
+     * **Visits to Recents the app recognised** (invariant 126), HyperOS only. ⚠️ Zero on his phone
+     * after a few days of use means the marker [com.appblocker.service.RecentsScreen] looks for is
+     * not there, and the Recents cover has never once run — read this before the other two.
+     */
+    const val RECENTS_SEEN = "recents_seen"
+
+    /** Visits in which at least one card's picture was hidden. */
+    const val RECENTS_HID = "recents_hid"
+
+    /** Visits in which a blocked app's name was found with no card shape around it: the launcher's
+     *  layout is not what [com.appblocker.service.RecentsScreen.cardFor] expects, and that card was
+     *  shown. Anything but zero is a fault to look at. */
+    const val RECENTS_ODD = "recents_odd"
+
     val KINDS = listOf(
         DEAF_DISMISSALS, LATE_DECLINES, UNREADY_DECISIONS, UNREADY_BLIND, BLIND_LOOKS,
         BLIND_COVERS,
         SHORTS_EXIT_CLOSED, SHORTS_EXIT_BLIND, GRACE_RECOVERS,
+        UNLOCK_COVERS, RECENTS_SEEN, RECENTS_HID, RECENTS_ODD,
     )
 
     fun get(context: Context, kind: String): Count {

@@ -122,6 +122,16 @@ at all. They are never in the outage totals. Read `how=` first — `settings-ope
 hand; `screen-off`, `elsewhere` and `not-running` (off across a restart) are not the toggle — and
 `guard=true` means the accessibility page was being bounced at the time.
 
+**`recents` and `unlockCovers`** (v1.202, invariants 125-126, 4 Dec 2026, after a relapse through both
+gaps): `recents` = `N seen N hid N odd` — Recents visits recognised on HyperOS, visits in which a card's
+picture was covered, visits in which a blocked app's name had no card shape around it (that picture
+showed). **`none yet` after days of use means the marker (`com.miui.home:id/clearAnimView`) is wrong on his
+phone** and the Recents cover has never run; `odd` above zero means `RecentsScreen.cardFor` does not fit his
+launcher. Ask whether Xiaomi's **Blur app previews** is on (Settings ▸ Home screen ▸ Arrange items in Recents)
+before reading much into either — it is the primary fix, ours is the backstop. `unlockCovers` counts blocks
+the look right after an unlock put back (a blocked app still open when the screen went off). The gap after a
+**return from Second Space** is Android binding the watcher late; no field closes it, don't promise one.
+
 **Then send him to Profile ▸ "What the blocker sees"** (`ui/DiagnosticsScreen.kt`). It is the first
 tool for any "it blocked X" / "it didn't block Y" report: it names this phone's brand, the uninstall
 screen, whether the keep-alive deep link resolves, which apps count as browsers, and — separately —

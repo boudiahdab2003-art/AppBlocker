@@ -53,6 +53,7 @@ import com.appblocker.data.UninstallUnlock
 import com.appblocker.data.OwnSpace
 import com.appblocker.data.OwnUi
 import com.appblocker.data.QuickSession
+import com.appblocker.data.RecentsTaint
 import com.appblocker.data.Schedule
 import com.appblocker.data.ScheduleType
 import com.appblocker.data.OutageLog
@@ -619,6 +620,43 @@ class BlockerAccessibilityService : AccessibilityService() {
         guarded(applicationContext, "ultraScan") {
             ultraScanJob?.cancel()
             ultraScanJob = scope.launch { scanUltraRow() }
+        }
+    }
+
+    // What Recents keeps of a blocked screen (invariant 126): the panels over those cards.
+    private val recentsShield by lazy {
+        RecentsShield(this) { words.get(R.string.recents_shield_label) }
+    }
+    @Volatile private var recentsScanJob: Job? = null
+    /** When the booked read is due ([SystemClock.uptimeMillis], the handler's clock), or 0 when none
+     *  is. Reads are throttled, not debounced, so a Recents that never stops moving (a scroll) is
+     *  still read while it moves; a sooner booking replaces a later one, never the other way. */
+    private var recentsScanDueAt = 0L
+    private val recentsScanRunnable = Runnable {
+        guarded(applicationContext, "recentsScan") {
+            recentsScanDueAt = 0L
+            val hidden = recentsHiddenNames()
+            val windowClass = lastWindowClass
+            recentsScanJob?.cancel()
+            recentsScanJob = scope.launch { scanRecents(hidden, windowClass) }
+        }
+    }
+    /** The names of the apps whose Recents cards are hidden, worked out at most this often. */
+    private var recentsNames: Set<String>? = null
+    private var recentsNamesAt = 0L
+    /** One visit to Recents, for its three counters — each is counted once a visit. */
+    private var recentsVisit = false
+    private var recentsVisitHid = false
+    private var recentsVisitOdd = false
+
+    // The look at the screen right after an unlock (invariant 125, UnlockLook).
+    private var unlockLooks = 0
+    private val unlockLookRunnable = object : Runnable {
+        /** ⚠️ Re-posted OUTSIDE the guard (invariant 35): the decision is taken inside it. */
+        override fun run() {
+            var again = false
+            guarded(applicationContext, "unlockLook") { again = lookAfterUnlock() }
+            if (again) handler.postDelayed(this, UnlockLook.LOOK_EVERY_MS)
         }
     }
 
@@ -1371,6 +1409,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         // event that woke them, by which time later events have moved it on — so they carry their
         // own start instead. See [BlockLatency].
         eventArrivedAt = lastEventReceivedAt
+        // Recents (invariant 126): any event from the launcher that draws it, and every event at
+        // all while a panel is up — the one that says Recents has closed must take them down.
+        scheduleRecentsScan(pkg, event.eventType)
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ->
@@ -1533,6 +1574,9 @@ class BlockerAccessibilityService : AccessibilityService() {
             return
         }
         if (pkg != null && pkg != lastForegroundPkg) {
+            // The app being left has just had its Recents picture taken — with the cover over it
+            // or not (invariant 126). Before the assignment, while the cover still says whose it is.
+            noteRecentsPicture(lastForegroundPkg)
             lastForegroundPkg = pkg
             LaunchCounter.recordOpen(applicationContext, pkg) // for LAUNCH_COUNT
             // A host read in the app we just left says nothing about where we are now.
@@ -1832,6 +1876,111 @@ class BlockerAccessibilityService : AccessibilityService() {
                 }
             }, UltraSaver.CLOSE_GAP_MS)
         }
+    }
+
+    // --- Recents (invariant 126) ---
+
+    /**
+     * Books a read of Recents after an event from the launcher that draws it, and after **every**
+     * event while a panel is up: the event that says Recents has closed can come from any app, and
+     * it is the one that must take the panels down. On a phone whose launcher draws no Recents this
+     * is two comparisons per event and nothing else.
+     *
+     * Quick while a visit is on or the launcher's window has just changed; slower for the launcher's
+     * other events, because a home screen with a live widget talks all day long.
+     */
+    private fun scheduleRecentsScan(eventPkg: String?, eventType: Int) {
+        val showing = recentsShield.isShowing
+        if (!showing && !RecentsScreen.isRecentsHost(eventPkg)) return
+        val quick = showing || recentsVisit || eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        postRecentsScan(if (quick) RECENTS_SCAN_MS else RECENTS_IDLE_SCAN_MS)
+    }
+
+    private fun postRecentsScan(delayMs: Long) {
+        val due = SystemClock.uptimeMillis() + delayMs
+        if (recentsScanDueAt != 0L && recentsScanDueAt <= due) return
+        handler.removeCallbacks(recentsScanRunnable)
+        recentsScanDueAt = due
+        handler.postDelayed(recentsScanRunnable, delayMs)
+    }
+
+    /** Off the main thread: the read is an IPC per node. The panels go up on the main thread. */
+    private suspend fun scanRecents(hidden: Set<String>, windowClass: String?) {
+        val reading = if (recentsOnScreen(windowClass)) readRecentsCards(hidden) else RecentsReading.NOT_RECENTS
+        withContext(Dispatchers.Main) { applyRecents(reading) }
+    }
+
+    /** Puts up, moves or takes down the panels for one reading, and counts the visit once. */
+    private fun applyRecents(reading: RecentsReading) {
+        if (!reading.inRecents) {
+            recentsShield.remove()
+            recentsVisit = false
+            return
+        }
+        if (!recentsVisit) {
+            recentsVisit = true
+            recentsVisitHid = false
+            recentsVisitOdd = false
+            SilenceLog.record(applicationContext, SilenceLog.RECENTS_SEEN)
+        }
+        recentsShield.show(reading.patches)
+        if (reading.patches.isNotEmpty() && !recentsVisitHid) {
+            recentsVisitHid = true
+            SilenceLog.record(applicationContext, SilenceLog.RECENTS_HID)
+        }
+        if (reading.unshaped > 0 && !recentsVisitOdd) {
+            recentsVisitOdd = true
+            SilenceLog.record(applicationContext, SilenceLog.RECENTS_ODD)
+        }
+        // Recents can close with no event this watcher hears — a gesture the launcher animates by
+        // itself — so while it is open it is read on a timer as well, and a panel never outlives
+        // the screen it was for by more than one tick.
+        postRecentsScan(RECENTS_WATCH_MS)
+    }
+
+    /**
+     * The names, as Recents shows them, of every app whose card should be hidden: blocked right now
+     * for what is in it ([RecentsScreen.hidesFor]), or left with a cover over it ([RecentsTaint]).
+     * Main thread, because [blockReason] is asked; worked out at most every few seconds.
+     *
+     * Only the apps that could be blocked are asked: Instagram's, every app with a rule, an app
+     * locked by a word, and the browsers (the danger hour and the DNS guard block those without a
+     * rule). An app in none of those has nothing to block it.
+     */
+    private fun recentsHiddenNames(): Set<String> {
+        val now = stopwatchNow()
+        recentsNames?.let { if (now - recentsNamesAt < RECENTS_NAMES_TTL_MS) return it }
+        val tainted = RecentsTaint.packages(applicationContext)
+        val candidates = LinkedHashSet<String>().apply {
+            addAll(InstagramBan.KNOWN_PACKAGES)
+            addAll(rules.keys)
+            addAll(blockedSnapshot)
+            synchronized(keywordLockouts) { addAll(keywordLockouts.keys) }
+            addAll(browserPackages)
+            addAll(tainted)
+        }
+        val names = HashSet<String>()
+        for (p in candidates) {
+            if (p == packageName) continue
+            val hide = p in tainted || blockReason(p)?.let { RecentsScreen.hidesFor(it.why) } == true
+            if (hide) loadLabel(p)?.let(RecentsScreen::key)?.let(names::add)
+        }
+        recentsNames = names
+        recentsNamesAt = now
+        return names
+    }
+
+    /**
+     * [left] has just stopped being on screen — another app came to the front, or the screen went
+     * off — so Android has just taken the picture Recents will show of it. Remember whether a cover
+     * was over it at that moment ([RecentsTaint]).
+     */
+    private fun noteRecentsPicture(left: String?) {
+        if (left == null || left == packageName) return
+        val covered = overlay.isShowing && overlay.ownerPkg == left &&
+            RecentsScreen.coverTaints(overlay.why, overlay.counterKey, overlay.isAppBlock)
+        RecentsTaint.note(applicationContext, left, covered)
+        if (covered) recentsNames = null
     }
 
     // --- App blocking (unchanged behaviour) ---
@@ -2607,7 +2756,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 when (intent.action) {
-                    Intent.ACTION_USER_PRESENT -> UnlockCounter.recordUnlock(applicationContext)
+                    Intent.ACTION_USER_PRESENT -> onUnlocked()
                     Intent.ACTION_SCREEN_OFF -> onScreenOff()
                 }
             }
@@ -2656,10 +2805,20 @@ class BlockerAccessibilityService : AccessibilityService() {
         discoverScanJob?.cancel()
         handler.removeCallbacks(ultraScanRunnable)
         ultraScanJob?.cancel()
+        // Recents and the unlock look (invariants 125-126): nothing of either outlives the screen.
+        handler.removeCallbacks(recentsScanRunnable)
+        recentsScanDueAt = 0L
+        recentsScanJob?.cancel()
+        recentsShield.remove()
+        recentsVisit = false
+        handler.removeCallbacks(unlockLookRunnable)
         webScanQueuedAt = 0L
         // Stop trying to send a screened-off phone Home, and release the attempt dedup: the
         // next unlock starts clean, so a fresh open of the app is a fresh attempt.
         if (exiting()) finishExit(left = true)
+        // The screen going dark over an app is a picture taken too (invariant 126) — asked before
+        // the cover below comes down, while it still says whose it was.
+        noteRecentsPicture(lastForegroundPkg)
         if (overlay.isShowing) {
             lastBlockedPkg = null
             overlay.remove(now = true)
@@ -2667,6 +2826,40 @@ class BlockerAccessibilityService : AccessibilityService() {
         lastForegroundPkg = null
         lastWebText = null
         lastCheckedUrl = null
+    }
+
+    /**
+     * The phone has been unlocked: count it for Insights, and look at what is in front
+     * (invariant 125, [UnlockLook]). Screen-off took every cover down and forgot the app, so a
+     * blocked app left open stayed uncovered after the unlock until it sent an event of its own —
+     * and an app showing one still picture sends none.
+     */
+    private fun onUnlocked() {
+        UnlockCounter.recordUnlock(applicationContext)
+        unlockLooks = 0
+        handler.removeCallbacks(unlockLookRunnable)
+        handler.postDelayed(unlockLookRunnable, UnlockLook.FIRST_LOOK_MS)
+    }
+
+    /** One look after an unlock; true to look again. Inside [unlockLookRunnable]'s guard. */
+    private fun lookAfterUnlock(): Boolean {
+        unlockLooks++
+        val active = rootInActiveWindow?.packageName?.toString()
+        val step = UnlockLook.next(
+            active = active,
+            own = packageName,
+            lastForeground = lastForegroundPkg,
+            activeIsTransient = active != null && isTransientSurface(active),
+            look = unlockLooks,
+        )
+        if (step != UnlockLook.Step.DECIDE || active == null) return step == UnlockLook.Step.AGAIN
+        // No event started this, so there is no latency to record: BlockLatency skips a zero start.
+        eventArrivedAt = 0L
+        val coveredBefore = overlay.isShowing
+        onForegroundChanged(active, null)
+        // The outcome, not the attempt (the `revives` lesson): a cover this look put up.
+        if (!coveredBefore && overlay.isShowing) SilenceLog.record(applicationContext, SilenceLog.UNLOCK_COVERS)
+        return false
     }
 
     /** True if connected to Wi-Fi and (target empty = any, else SSID matches). */
@@ -3653,6 +3846,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             onCoach = ::onCoverCoach,
             freshBlock = fresh,
             minVisibleMs = minVisibleMs,
+            why = why,
         )
         if (!drawn) {
             startActivity(
@@ -4089,6 +4283,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(focusClearRunnable)
         handler.removeCallbacks(exitRunnable)
         handler.removeCallbacks(confirmForegroundRunnable)
+        handler.removeCallbacks(unlockLookRunnable)
+        handler.removeCallbacks(recentsScanRunnable)
         exitTarget = null
         // Stop location updates so they don't leak past the service (battery + privacy).
         stopLocationUpdates()
@@ -4106,6 +4302,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         batteryReceiver?.let { runCatching { unregisterReceiver(it) } }
         batteryReceiver = null
         overlay.remove(now = true)
+        runCatching { recentsShield.remove() }
         // Cancels every scan/exit job in one go — they are all launched on this scope, so there is
         // nothing to enumerate here and nothing that can be forgotten when a new one is added.
         // Screen-off is the case that has to name them individually, and CodeShapeTest checks it.
@@ -4198,6 +4395,14 @@ class BlockerAccessibilityService : AccessibilityService() {
         // How soon to re-read the window tree after rejecting an unconfirmed window-state
         // event, so a real app switch that lost the race still blocks promptly.
         private const val CONFIRM_MS = 200L
+
+        // Recents (invariant 126). A read after the launcher's window changes or during a visit;
+        // a slower one after its other events (a live widget talks all day); a tick while panels
+        // are up; and how long the list of hidden names is trusted.
+        private const val RECENTS_SCAN_MS = 100L
+        private const val RECENTS_IDLE_SCAN_MS = 300L
+        private const val RECENTS_WATCH_MS = 600L
+        private const val RECENTS_NAMES_TTL_MS = 3_000L
 
         // How long a read address stays believed once the toolbar has slid away (see
         // rememberedUrl). Long enough to cover reading a page, and bounded only as a backstop:

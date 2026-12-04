@@ -122,6 +122,15 @@ internal class BlockOverlay(private val context: Context) {
         private set
 
     /**
+     * Which rule raised the visible cover ([BlockWhy]), or null when nothing is up or the caller
+     * named none. Read by [RecentsScreen.coverTaints]: an app left under an Allowlist cover leaves
+     * a picture of an ordinary app, not of something blocked for what it shows (invariant 126).
+     */
+    @Volatile
+    var why: String? = null
+        private set
+
+    /**
      * Inflates the cover ahead of time (without attaching it) so the first block of a session
      * lands instantly instead of paying for inflation on the hot path.
      */
@@ -151,6 +160,8 @@ internal class BlockOverlay(private val context: Context) {
         /** How long this cover must stay up once shown — see [CoverHold]. 0 for every ordinary
          *  block, which stays until something takes it down. */
         minVisibleMs: Long = 0L,
+        /** Which rule raised it — see [why]. */
+        why: String? = null,
     ): Boolean = try {
         // A removal still waiting belongs to the cover this one replaces.
         handler.removeCallbacks(heldRemoval)
@@ -158,6 +169,7 @@ internal class BlockOverlay(private val context: Context) {
         this.counterKey = counterKey
         this.isAppBlock = isAppBlock
         this.ownerPkg = ownerPkg
+        this.why = why
         // The layout can be changed between blocks, and both `view` and `preInflated` outlive a
         // single block — so a cached view built from the previous choice has to go, or the new
         // one would not appear until the service restarted.
@@ -316,6 +328,7 @@ internal class BlockOverlay(private val context: Context) {
         view = null
         counterKey = null
         ownerPkg = null
+        why = null
         // Must be cleared too: the Strict-guard safety net checks isAppBlock on its own (no
         // isShowing beside it), so a value left over from the last app block made it a no-op
         // and could strand a "Locked during Strict Mode" cover.

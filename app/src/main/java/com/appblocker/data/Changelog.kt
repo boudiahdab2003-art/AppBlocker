@@ -13,6 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.202", "Dec 4, 2026", "No more seconds after unlocking, and Recents stays clean", listOf(
+        "**Fixed: a blocked app could be seen for a few seconds after unlocking.** When the screen goes off, the block screen is taken away. If a blocked app was still open, it stayed uncovered after you unlocked until you touched it — long enough to see a picture you had tapped. The blocker now looks at the screen the moment you unlock and puts the block straight back.",
+        "**Recents no longer shows what a block screen was hiding.** Android saves a picture of every app for Recents without the block screen on top, so a blocked app's card could show exactly what you had opened. On Xiaomi phones, while Recents is open, the cards of blocked apps — and of apps you left with a block screen over them — are now covered with a dark panel. You can still swipe the card away, which deletes the picture for good.",
+        "**For the strongest protection, also switch on Xiaomi's own blur:** Settings ▸ Home screen ▸ Arrange items in Recents ▸ Blur app previews, then turn it on for Instagram, your browsers and anything else you block. It works from the very first moment Recents opens. Do it in your second space too — each space has its own settings.",
+        "**One gap the app can't close:** right after you switch back from your second space, Android takes a few seconds to start the blocker again, and nothing can block before it does. Removing Instagram from both spaces is the only thing that closes that gap — that choice is yours.",
+        "Profile ▸ What the blocker sees now shows how many blocks were put back at unlock, and whether Recents was recognised on your phone.",
+    )),
     VersionLog("1.201", "Nov 29, 2026", "Clearer pages, and a note for your psychologist", listOf(
         "**The Blocking page now opens with one big card that says, in words, whether you're protected,** as you chose. When Quick Block is on it lists your apps, words and the 18+ filter; when it's paused the card turns orange and says how many apps aren't being blocked.",
         "**The big buttons make you stronger:** Strict Mode (an hour, two in the evening), Timer and Pomodoro — and \"Turn it back on\" while Quick Block is paused. Pausing is still one tap, as small text at the bottom of the card.",

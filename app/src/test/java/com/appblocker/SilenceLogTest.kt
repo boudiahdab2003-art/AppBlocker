@@ -50,7 +50,9 @@ class SilenceLogTest {
         // slips in unsurfaced, and it did its job for the two Shorts-exit counters and again for
         // UNREADY_BLIND on 5 Sep 2026 — bumped only after checking the new counter is read by both
         // the diagnostics screen and the report, which is the whole point of the registry.
-        assertEquals(9, SilenceLog.KINDS.size)
+        // 13 on 4 Dec 2026: UNLOCK_COVERS and the three Recents counters (invariants 125-126),
+        // read by DiagnosticsScreen's two new rows and the report's `unlockCovers` and `recents`.
+        assertEquals(13, SilenceLog.KINDS.size)
         assertEquals(SilenceLog.KINDS.toSet().size, SilenceLog.KINDS.size)
         assertTrue(SilenceLog.KINDS.all { it.isNotBlank() })
     }
