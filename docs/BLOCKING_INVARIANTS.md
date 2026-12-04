@@ -2634,7 +2634,8 @@ number.
       during a visit or after the launcher's window changes, 300 ms for its other events (a home-screen widget
       talks all day), a 600 ms tick while panels are up; a sooner booking replaces a later one. **Any event at
       all while a panel is up books a read**, so a panel never outlives Recents by more than one tick. The
-      hidden names are worked out on the main thread (they ask `blockReason`) at most every 3 s.
+      hidden names are worked out on the main thread (they ask `blockReason`), only once the clear-all
+      button has said Recents is open, and at most every 3 s — the home screen's chatter costs one look.
     - **Fails open, and measured:** `SilenceLog.RECENTS_SEEN` / `RECENTS_HID` / `RECENTS_ODD`, report `recents`
       ("12 seen 5 hid 0 odd"), and a row on "What the blocker sees". `none yet` after days of use on his phone
       means the marker is wrong and nothing has ever run; `odd` means a blocked name was found with no card

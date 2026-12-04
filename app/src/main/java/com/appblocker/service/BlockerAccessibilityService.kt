@@ -635,10 +635,9 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val recentsScanRunnable = Runnable {
         guarded(applicationContext, "recentsScan") {
             recentsScanDueAt = 0L
-            val hidden = recentsHiddenNames()
             val windowClass = lastWindowClass
             recentsScanJob?.cancel()
-            recentsScanJob = scope.launch { scanRecents(hidden, windowClass) }
+            recentsScanJob = scope.launch { scanRecents(windowClass) }
         }
     }
     /** The names of the apps whose Recents cards are hidden, worked out at most this often. */
@@ -1904,9 +1903,19 @@ class BlockerAccessibilityService : AccessibilityService() {
         handler.postDelayed(recentsScanRunnable, delayMs)
     }
 
-    /** Off the main thread: the read is an IPC per node. The panels go up on the main thread. */
-    private suspend fun scanRecents(hidden: Set<String>, windowClass: String?) {
-        val reading = if (recentsOnScreen(windowClass)) readRecentsCards(hidden) else RecentsReading.NOT_RECENTS
+    /**
+     * Off the main thread: the read is an IPC per node. Which apps to hide is asked on the main
+     * thread (it asks [blockReason]) and only once Recents is known to be on screen, so the home
+     * screen's chatter costs one look for the clear-all button and nothing more. The panels go up on
+     * the main thread.
+     */
+    private suspend fun scanRecents(windowClass: String?) {
+        val reading = if (recentsOnScreen(windowClass)) {
+            val hidden = withContext(Dispatchers.Main) { recentsHiddenNames() }
+            readRecentsCards(hidden)
+        } else {
+            RecentsReading.NOT_RECENTS
+        }
         withContext(Dispatchers.Main) { applyRecents(reading) }
     }
 
