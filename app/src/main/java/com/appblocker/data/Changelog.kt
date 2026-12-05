@@ -13,7 +13,7 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.202", "Dec 4, 2026", "No more seconds after unlocking, and Recents stays clean", listOf(
+    VersionLog("1.202", "Dec 5, 2026", "No more seconds after unlocking, and Recents stays clean", listOf(
         "**Fixed: a blocked app could be seen for a few seconds after unlocking.** When the screen goes off, the block screen is taken away. If a blocked app was still open, it stayed uncovered after you unlocked until you touched it — long enough to see a picture you had tapped. The blocker now looks at the screen the moment you unlock and puts the block straight back.",
         "**Recents no longer shows what a block screen was hiding.** Android saves a picture of every app for Recents without the block screen on top, so a blocked app's card could show exactly what you had opened. On Xiaomi phones, while Recents is open, the cards of blocked apps — and of apps you left with a block screen over them — are now covered with a dark panel. You can still swipe the card away, which deletes the picture for good.",
         "**For the strongest protection, also switch on Xiaomi's own blur:** Settings ▸ Home screen ▸ Arrange items in Recents ▸ Blur app previews, then turn it on for Instagram, your browsers and anything else you block. It works from the very first moment Recents opens. Do it in your second space too — each space has its own settings.",
