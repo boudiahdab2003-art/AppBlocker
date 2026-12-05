@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.202
+- A blocked app is covered again the moment you unlock, and on Xiaomi Recents no longer shows what a block screen was hiding (invariants 125-126). Tip: also switch on Blur app previews, in both spaces.
+
 ## v1.201
 - Blocking Status first, Insights in words, Profile grouped (no PIN/detox/12 steps), coach note for the psychologist, Tide for new installs (invariants 119-124)
 
