@@ -995,7 +995,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="words_skip_picker_title">Apps to skip</string>
     <string name="words_skip_desc">Blocked words are not looked for in the apps you tick, which saves battery. Browsers are always checked, YouTube Shorts stay blocked, and during a danger hour every app is checked again.</string>
     <string name="words_skip_strict">Strict Mode is on: you can take apps off this list, but not add them.</string>
-    <string name="words_skip_never">Social media, dating and AI chat apps (Reddit, X, TikTok, Telegram and the like) are always checked and can\'t be skipped, so they are not on this list.</string>
+    <string name="words_skip_never">Social media, dating and AI apps (Reddit, X, TikTok, Telegram, ChatGPT, Gemini and the like) are always checked and can\'t be skipped, so they are not on this list. Claude is the one AI app left out.</string>
     <string name="gate_adult_title">Turn off adult protection</string>
     <string name="gate_adult_blurb">This lowers your guard. Type the paragraph below — you can\'t paste it — before the clock runs out.</string>
     <string name="gate_adult_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the pack stays on for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
@@ -1047,7 +1047,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="editor_purchases_title">In-app purchases blocking</string>
     <string name="editor_purchases_desc">Blocks the Google Play purchase prompt in games and apps.</string>
     <string name="editor_browsers_title">Block unsupported browsers</string>
-    <string name="editor_browsers_desc">Blocks browsers we can\'t filter (e.g. Brave) so they can\'t bypass website blocking.</string>
+    <string name="editor_browsers_desc">Always on, and can\'t be turned off. A browser the app can\'t read is blocked outright, so it can\'t be used to get round website blocking.</string>
     <string name="editor_pick_allowed">Pick the apps that stay open. Everything else is blocked.</string>
     <string name="editor_pick_blocked">Pick the apps to block.</string>
     <string name="editor_search_apps">Search apps</string>

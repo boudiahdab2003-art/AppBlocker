@@ -13,11 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.203", "Dec 12, 2026", "Grok blocked for good, and social media always checked", listOf(
+    VersionLog("1.203", "Dec 12, 2026", "Grok and unreadable browsers blocked for good", listOf(
         "**Grok is now blocked on this phone completely, as you asked.** The Grok app, grok.com, xAI's website and Grok inside X's website, in every browser. Like Instagram, there is no switch to undo it.",
         "**One place it can't reach: the Grok tab inside the X app.** That screen is part of X itself. Blocking X closes it too. That choice is yours.",
-        "**Social media can no longer be left out of the word check.** Reddit, X, TikTok, Snapchat, Facebook, Telegram, Discord, dating apps, AI chat apps like Character.AI, and every other app your phone counts as social media are always checked for blocked words now. They are no longer offered under Blocked words ▸ Skip these apps, and any that were ticked there before have been taken off.",
-        "WhatsApp and YouTube stay on that list if you ticked them, and Spotify and Claude are still always left out, as you chose before.",
+        "**Social media and AI apps can no longer be left out of the word check.** Reddit, X, TikTok, Snapchat, Facebook, Telegram, Discord, dating apps, ChatGPT, Gemini, Copilot, Perplexity, DeepSeek, Character.AI and the other AI apps, and every other app your phone counts as social media are always checked for blocked words now. They are no longer offered under Blocked words ▸ Skip these apps, and any that were ticked there before have been taken off.",
+        "**Claude is the only AI app still left out, as you asked,** because you use it to build this app. WhatsApp and YouTube stay on that list if you ticked them, and Spotify is still always left out, as you chose before.",
+        "**Browsers the app can't read are now always blocked, as you asked.** \"Block unsupported browsers\" is no longer a switch: it is on for good, and nothing can turn it off. It was off on your phone until now, so a browser the app can't read was a way round every blocked site, Instagram and Grok included.",
+        "**Your usual browsers are not affected.** Chrome, Mi Browser, Brave, Firefox, Edge, Opera, Samsung Internet and the other browsers the app can read keep working, with blocked sites filtered as before. Profile ▸ What the blocker sees lists every browser on your phone and says which ones are blocked outright.",
         "**Fixed: uninstalling another app was blocked as if you were uninstalling AppBlocker.** On your home screen, the long-press menu is drawn on top of your app icons, and the guard read the AppBlocker icon next to another app's \"Uninstall\". Now it only reacts when the uninstall popup itself names AppBlocker. Removing AppBlocker is still blocked, and Prevent uninstall still stops it as before.",
     )),
     VersionLog("1.202", "Dec 5, 2026", "No more seconds after unlocking, and Recents stays clean", listOf(

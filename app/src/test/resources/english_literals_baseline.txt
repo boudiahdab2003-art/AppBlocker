@@ -193,7 +193,6 @@ TemplateCard.kt|It will also turn on:
 TemplateCard.kt|This will block
 TemplateEditorScreen.kt|Apps
 TemplateEditorScreen.kt|Apps you install later are blocked automatically.
-TemplateEditorScreen.kt|Blocks browsers we can't filter (e.g. Brave).
 TemplateEditorScreen.kt|Blocks the Google Play purchase prompt in games and apps.
 TemplateEditorScreen.kt|Choose what this template blocks. Nothing changes until you tap Save.
 TemplateEditorScreen.kt|Customise “${template.title}”
@@ -209,7 +208,6 @@ Templates.kt|Block adult sites
 Templates.kt|Block fun, keep tools
 Templates.kt|Block in-app purchases
 Templates.kt|Block the social feeds
-Templates.kt|Block unsupported browsers
 Templates.kt|Candy Crush
 Templates.kt|Clash of Clans
 Templates.kt|Deep Focus

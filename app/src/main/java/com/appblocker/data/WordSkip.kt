@@ -53,6 +53,10 @@ object WordSkip {
      * Instagram and Grok are covered by their bans ([neverSkipped]) — blocked outright, so the word
      * check is moot there, but the list still must not hold them.
      *
+     * **AI apps: only Claude may be skipped** — his words the same day, "The ai apps shouldnt be
+     * able to skip just claude because i use it for the app". Claude stays in [ALWAYS]; every other
+     * assistant is listed here.
+     *
      * ⚠️ **YouTube and WhatsApp are NOT here** — he named both himself on 10 Oct (invariant 87), and
      * YouTube Shorts stay blocked by their own scan. Do not add them without his word.
      */
@@ -77,6 +81,14 @@ object WordSkip {
         "com.okcupid.okcupid",
         // AI chat companions
         "ai.character.app", "com.Beauchamp.Messenger.external", "ai.replika.app",
+        // Every other AI assistant (12 Dec 2026, his words: "The ai apps shouldnt be able to skip
+        // just claude because i use it for the app"). Claude is in ALWAYS, the one exception.
+        // Gemini's screens run inside the Google app (`GeminiTempChat.PACKAGES`), so skipping
+        // the Google app would skip Gemini — and it is where Google searches happen too.
+        "com.google.android.googlequicksearchbox",
+        "com.openai.chatgpt", "com.google.android.apps.bard", "com.microsoft.copilot",
+        "ai.perplexity.app.android", "com.deepseek.chat", "com.poe.android", "ai.mistral.chat",
+        "ai.inflection.pi", "com.facebook.stella",
     )
 
     /**

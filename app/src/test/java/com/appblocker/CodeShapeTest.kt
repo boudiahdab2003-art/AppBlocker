@@ -2432,4 +2432,39 @@ class CodeShapeTest {
             Regex("autoSocialKeywords\\(\\)").findAll(body).count(),
         )
     }
+
+    // ---- invariant 130 -----------------------------------------------------------------------
+
+    /**
+     * **"Block unsupported browsers" has no switch, and no switch may come back.**
+     *
+     * His words on 12 Dec 2026: "the unsupported browsers should always be blocked i shouldnt be able
+     * to turn off the option". A setting that still exists can be written by something — a template, a
+     * restore, a toggle a later redesign brings back — so the rule is held where it is cheapest to
+     * break: nothing in the shipped code may read or write a preference for it, the decision may not
+     * take an input that could turn it off, and no template may carry it as an option.
+     */
+    @Test
+    fun `unsupported browsers have no switch`() {
+        val offenders = sourceTree().filter { f ->
+            val c = code(f.readText())
+            "blockUnsupportedBrowsers(" in c || "setBlockUnsupportedBrowsers(" in c ||
+                "\"block_unsupported_browsers\"" in c
+        }.map { it.name }
+        assertTrue("a setting for the unsupported-browser block is back in $offenders", offenders.isEmpty())
+
+        val decision = code(source("service/BlockDecision.kt").readText())
+        assertTrue(
+            "BlockInputs must not take anything that switches the unsupported-browser block off",
+            "unsupportedBrowserBlockingActive" !in decision,
+        )
+        assertTrue(
+            "the unsupported-browser branch must depend on nothing but isUnsupportedBrowser",
+            "if (i.isUnsupportedBrowser) {" in decision,
+        )
+        assertTrue(
+            "templates must not offer the unsupported-browser block as an option",
+            "UNSUPPORTED(" !in code(source("ui/Templates.kt").readText()),
+        )
+    }
 }

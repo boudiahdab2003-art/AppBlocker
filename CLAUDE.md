@@ -227,9 +227,14 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   `service/GrokBan.kt`): asked first in `decideBlock` and `checkUrl`. A new layer that lists or suggests
   apps must leave both out. The Grok tab inside the X app is X's screen and is not covered.
 - **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
-  social media, dating and AI chat apps are always read for words, whatever "Skip these apps" says. His
+  social media, dating and AI apps are always read for words, whatever "Skip these apps" says — Claude is
+  the one AI app left out (`ALWAYS`), because he builds this app with it. His
   words on 12 Dec 2026: "how did you forget all of this". Any new "leave this app out" list must start from
   that rule, not from "every app except browsers". WhatsApp and YouTube stay skippable — his own picks.
+- **Unsupported browsers are always blocked, no switch** (invariant 130, 12 Dec 2026): the setting is
+  gone, not forced on. A browser the app has never read is blocked outright and stays blocked (a blocked
+  browser is never read), so a browser he really uses must be in `KNOWN_READABLE_BROWSERS` or learned.
+  `CodeShapeTest` fails if a setting, input or template option for it comes back.
 - **The Allowlist and Usage limit schedules are outside Strict** (v1.180, invariant 97, his choice):
   switchable, editable and stoppable mid-session. What Strict guarantees is its **blocklist** — those
   apps and their websites stay blocked in both modes. Keep that check ahead of the Allowlist branch.

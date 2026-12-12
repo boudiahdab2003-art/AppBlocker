@@ -34,7 +34,6 @@ class BlockDecisionTest {
         isEssential: Boolean = false,
         schedules: List<Schedule> = emptyList(),
         isUnsupportedBrowser: Boolean = false,
-        unsupportedBrowserBlocking: Boolean = false,
         usedMinutes: Int = 0,
         opens: Int = 0,
         conditionMet: Boolean = false,
@@ -54,7 +53,6 @@ class BlockDecisionTest {
         isEssential = { isEssential },
         schedules = schedules,
         isUnsupportedBrowser = isUnsupportedBrowser,
-        unsupportedBrowserBlockingActive = { unsupportedBrowserBlocking },
         usedMinutesToday = { usedMinutes },
         opensToday = { opens },
         scheduleConditionMet = { conditionMet },
@@ -340,13 +338,31 @@ class BlockDecisionTest {
 
     // ---- unsupported browsers ---------------------------------------------------------------
 
-    @Test fun unfilterableBrowserIsBlockedOnlyWhileWordFilteringIsOn() {
-        assertNull(decideBlock(inputs(isUnsupportedBrowser = true, unsupportedBrowserBlocking = false)))
-        assertNotNull(decideBlock(inputs(isUnsupportedBrowser = true, unsupportedBrowserBlocking = true)))
+    /** Invariant 130: no switch, and no "only while something is being filtered" either. A browser
+     *  the app cannot read is blocked with every other input at its most permissive. */
+    @Test fun anUnfilterableBrowserIsAlwaysBlocked() {
+        assertEquals(BlockWhy.BROWSER, decideBlock(inputs(isUnsupportedBrowser = true))?.why)
+    }
+
+    /** Nothing in a mode lifts it: not a paused Quick Block, not Allowlist mode with it allowed. */
+    @Test fun noModeLiftsTheUnsupportedBrowserBlock() {
+        assertEquals(
+            BlockWhy.BROWSER,
+            decideBlock(inputs(isUnsupportedBrowser = true, quickEnforcing = false))?.why,
+        )
+        assertEquals(
+            BlockWhy.BROWSER,
+            decideBlock(
+                inputs(
+                    isUnsupportedBrowser = true, allowlistMode = true,
+                    rule = rule(blocked = false, allowed = true),
+                ),
+            )?.why,
+        )
     }
 
     @Test fun aFilterableBrowserIsLeftAlone() {
-        assertNull(decideBlock(inputs(isUnsupportedBrowser = false, unsupportedBrowserBlocking = true)))
+        assertNull(decideBlock(inputs(isUnsupportedBrowser = false)))
     }
 
     // ---- the ordinary case ------------------------------------------------------------------
@@ -405,7 +421,7 @@ class BlockDecisionTest {
         assertEquals(
             BlockWhy.BROWSER,
             decideBlock(
-                inputs(isUnsupportedBrowser = true, unsupportedBrowserBlocking = true),
+                inputs(isUnsupportedBrowser = true),
             )?.why,
         )
     }
@@ -417,7 +433,7 @@ class BlockDecisionTest {
             decideBlock(inputs(rule = rule())),
             decideBlock(inputs(strict = true, rule = rule())),
             decideBlock(inputs(allowlistMode = true)),
-            decideBlock(inputs(isUnsupportedBrowser = true, unsupportedBrowserBlocking = true)),
+            decideBlock(inputs(isUnsupportedBrowser = true)),
             decideBlock(inputs(schedules = listOf(schedule(ScheduleType.WIFI)), conditionMet = true)),
             decideBlock(
                 inputs(schedules = listOf(schedule(ScheduleType.LOCATION)), conditionMet = true),

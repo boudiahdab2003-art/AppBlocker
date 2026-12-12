@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.GetApp
 import androidx.compose.material.icons.filled.NoAdultContent
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingBasket
-import androidx.compose.material.icons.filled.Web
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -171,14 +170,12 @@ private fun QuickOption.iconFor(): ImageVector = when (this) {
     QuickOption.ADULT -> Icons.Filled.NoAdultContent
     QuickOption.ADD_NEW -> Icons.Filled.GetApp
     QuickOption.PURCHASES -> Icons.Filled.ShoppingBasket
-    QuickOption.UNSUPPORTED -> Icons.Filled.Web
 }
 
 private fun QuickOption.descFor(): String = when (this) {
     QuickOption.ADULT -> "Detects and blocks adult sites in your browsers."
     QuickOption.ADD_NEW -> "Apps you install later are blocked automatically."
     QuickOption.PURCHASES -> "Blocks the Google Play purchase prompt in games and apps."
-    QuickOption.UNSUPPORTED -> "Blocks browsers we can't filter (e.g. Brave)."
 }
 
 @Composable private fun Spacer4() = Spacer(Modifier.padding(top = 4.dp))

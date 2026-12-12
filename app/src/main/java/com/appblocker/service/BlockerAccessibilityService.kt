@@ -1954,8 +1954,10 @@ class BlockerAccessibilityService : AccessibilityService() {
      * Main thread, because [blockReason] is asked; worked out at most every few seconds.
      *
      * Only the apps that could be blocked are asked: Instagram's and Grok's, every app with a rule, an app
-     * locked by a word, and the browsers (the danger hour and the DNS guard block those without a
-     * rule). An app in none of those has nothing to block it.
+     * locked by a word, an app locked on its own (invariant 95 — the coach's "lock until morning" can
+     * lock an app that has no rule at all, and was missing here until 12 Dec 2026), and the browsers
+     * (the danger hour and the DNS guard block those without a rule). An app in none of those has
+     * nothing to block it.
      */
     private fun recentsHiddenNames(): Set<String> {
         val now = stopwatchNow()
@@ -1967,6 +1969,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             addAll(rules.keys)
             addAll(blockedSnapshot)
             synchronized(keywordLockouts) { addAll(keywordLockouts.keys) }
+            addAll(ItemLocks.locked(applicationContext, ItemLocks.Kind.APP))
             addAll(browserPackages)
             addAll(tainted)
         }
@@ -2581,10 +2584,6 @@ class BlockerAccessibilityService : AccessibilityService() {
                 isUnsupportedBrowser = isUnsupportedBrowser(
                     pkg, isRealBrowserPkg(pkg), SettingsStore.readableBrowsers(this),
                 ),
-                unsupportedBrowserBlockingActive = {
-                    SettingsStore.blockUnsupportedBrowsers(this) &&
-                        (activeKeywords().isNotEmpty() || adultPackOn || SettingsStore.blockAdult(this))
-                },
                 usedMinutesToday = { UsageTracker.usedMinutesToday(this, it) },
                 opensToday = { LaunchCounter.opensToday(this, it) },
                 scheduleConditionMet = { s ->

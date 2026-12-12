@@ -1074,7 +1074,7 @@
     <string name="words_skip_picker_title">التطبيقات المستثناة</string>
     <string name="words_skip_desc">لا يُبحث عن الكلمات المحظورة في التطبيقات التي تختارها، وهذا يوفّر البطارية. المتصفحات تُفحص دائمًا، ومقاطع YouTube Shorts تبقى محظورة، وفي ساعة الخطر يُفحص كل تطبيق من جديد.</string>
     <string name="words_skip_strict">الوضع الصارم مفعّل: يمكنك إزالة تطبيقات من هذه القائمة، لكن لا يمكنك إضافتها.</string>
-    <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والدردشة بالذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة.</string>
+    <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram وChatGPT وGemini) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة. Claude هو تطبيق الذكاء الاصطناعي الوحيد المستثنى.</string>
     <string name="gate_adult_title">إيقاف حماية البالغين</string>
     <string name="gate_adult_blurb">هذا يخفض حارسك. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
     <string name="gate_adult_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى الحزمة مُفعَّلة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
@@ -1126,7 +1126,7 @@
     <string name="editor_purchases_title">حظر عمليات الشراء داخل التطبيقات</string>
     <string name="editor_purchases_desc">يحظر نافذة الشراء من Google Play في الألعاب والتطبيقات.</string>
     <string name="editor_browsers_title">احظر المتصفحات غير المدعومة</string>
-    <string name="editor_browsers_desc">يحظر المتصفحات التي لا نستطيع فلترتها (مثل Brave) حتى لا تلتفّ على حظر المواقع.</string>
+    <string name="editor_browsers_desc">يعمل دائمًا ولا يمكن إيقافه. أي متصفح لا يستطيع التطبيق قراءته يُحظر بالكامل، حتى لا يُستخدم للالتفاف على حظر المواقع.</string>
     <string name="editor_pick_allowed">اختر التطبيقات التي تبقى مفتوحة. وكل ما عداها محظور.</string>
     <string name="editor_pick_blocked">اختر التطبيقات التي تريد حظرها.</string>
     <string name="editor_search_apps">ابحث في التطبيقات</string>

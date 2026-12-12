@@ -927,11 +927,9 @@ data class BugReport(
             // the list names apps he uses, and the number alone says whether word scanning is
             // narrower than scanEverywhere suggests.
             "scanSkips",
-            // Whether "block unsupported browsers" is on. A setting, not content — and the fact
-            // that decided a whole diagnosis: a screenshot of instagram.com unblocked in Mi
-            // Browser looked like a regression I had just shipped, and the answer to this one
-            // question reversed that. Asking the owner cost a round trip; the report should say.
-            "blockUnsupported",
+            // "blockUnsupported" was here: whether "block unsupported browsers" was on. It is always
+            // on now (invariant 130), so the field would say the same word every time. Reports from
+            // 1.203 on don't carry it; on an older report it still means what it said.
             "overlayPermission",
             "usageAccess",
             // How many of the fields above failed to read. Present only when non-zero, so a

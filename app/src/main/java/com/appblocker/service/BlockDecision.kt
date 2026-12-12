@@ -134,10 +134,9 @@ internal data class BlockInputs(
      *  A lambda because answering it reads the current keyboard from Settings. */
     val isEssential: () -> Boolean,
     val schedules: List<Schedule>,
-    /** This package is a browser, and one we cannot read the contents of. */
+    /** This package is a browser, and one we cannot read the contents of. Blocked whenever this is
+     *  true — there is no switch any more (invariant 130). */
     val isUnsupportedBrowser: Boolean,
-    /** "Block unsupported browsers" is on AND there is something to filter for. */
-    val unsupportedBrowserBlockingActive: () -> Boolean,
     val usedMinutesToday: (String) -> Int,
     val opensToday: (String) -> Int,
     /** Wi-Fi/location conditions — device state the service reads. */
@@ -331,9 +330,13 @@ internal fun decideBlock(i: BlockInputs): BlockReason? {
         if (reason != null) return reason
     }
 
-    // Unsupported browsers — if web filtering is on, block browsers we can't read so they
-    // can't be used to bypass website/keyword filtering (e.g. Brave). Chrome is filterable.
-    if (i.isUnsupportedBrowser && i.unsupportedBrowserBlockingActive()) {
+    // Unsupported browsers — always blocked, no switch and no "only while something is filtered"
+    // condition (invariant 130, 12 Dec 2026: "the unsupported browsers should always be blocked i
+    // shouldnt be able to turn off the option"). The old condition is gone with the switch on
+    // purpose: Instagram's and Grok's sites, and every blocked app's site, are read from the address
+    // bar, so there is always something an unreadable browser would get round. A browser this phone
+    // has read once ([isUnsupportedBrowser] is false for it) is filtered instead, as before.
+    if (i.isUnsupportedBrowser) {
         return BlockReason(
             i.words.get(R.string.block_browser_title),
             i.words.get(R.string.block_browser_message),

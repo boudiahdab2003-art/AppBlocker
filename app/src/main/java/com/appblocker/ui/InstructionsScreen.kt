@@ -334,8 +334,8 @@ private val TOPICS = listOf(
             "Unsupported browsers" to
                 "Blocked words are read from the page in any browser. Blocking a site because " +
                 "you blocked its app needs the address bar, which AppBlocker can read in most " +
-                "browsers but can't promise in all of them. Turn on \"Block unsupported " +
-                "browsers\" so an unreadable one can't be used as a loophole.",
+                "browsers but can't promise in all of them. So a browser it can't read is " +
+                "always blocked outright — there's no switch — and can't be used as a loophole.",
             "Auto site blocking" to
                 "Blocking a social app adds its domains and short links (fb.watch, redd.it, " +
                 "pin.it, t.co…) without you typing anything.",

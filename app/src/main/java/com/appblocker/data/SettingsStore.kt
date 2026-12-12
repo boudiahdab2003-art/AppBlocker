@@ -9,7 +9,6 @@ object SettingsStore {
     private const val KEY_BLOCK_ADULT = "block_adult"
     private const val KEY_ADD_NEW_APPS = "add_new_apps"
     private const val KEY_BLOCK_PURCHASES = "block_purchases"
-    private const val KEY_BLOCK_UNSUPPORTED = "block_unsupported_browsers"
     private const val KEY_BLOCK_YT_SHORTS = "block_youtube_shorts"
 
     private fun prefs(context: Context) =
@@ -108,11 +107,9 @@ object SettingsStore {
     fun setBlockPurchases(context: Context, value: Boolean) =
         prefs(context).edit().putBoolean(KEY_BLOCK_PURCHASES, value).apply()
 
-    fun blockUnsupportedBrowsers(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_BLOCK_UNSUPPORTED, false)
-
-    fun setBlockUnsupportedBrowsers(context: Context, value: Boolean) =
-        prefs(context).edit().putBoolean(KEY_BLOCK_UNSUPPORTED, value).apply()
+    // "Block unsupported browsers" has no setting any more: it is always on (invariant 130, his
+    // words on 12 Dec 2026). The old "block_unsupported_browsers" pref may still sit in a prefs file
+    // an older build wrote; nothing reads it, so it is inert. Do not bring a getter or setter back.
 
     private const val KEY_READABLE_BROWSERS = "readable_browsers"
 

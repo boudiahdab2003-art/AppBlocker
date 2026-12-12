@@ -117,6 +117,7 @@ class WordSkipTest {
         "com.reddit.frontpage", "com.twitter.android", "ai.x.grok", "com.zhiliaoapp.musically",
         "org.telegram.messenger", "com.discord", "com.snapchat.android", "com.tinder",
         "ai.character.app", "com.instagram.android", "com.instagram.barcelona",
+        "com.openai.chatgpt", "com.google.android.apps.bard", "com.microsoft.copilot",
     )
 
     /** 12 Dec 2026, his words: "reddit x grok and other social media how did you forget all of this". */
@@ -156,6 +157,18 @@ class WordSkipTest {
         assertFalse(WordSkip.mustBeChecked(claude, AppCategory.PRODUCTIVITY))
         // An ordinary app is still offered.
         assertFalse(WordSkip.mustBeChecked("com.example.notes", AppCategory.PRODUCTIVITY))
+    }
+
+    /** "The ai apps shouldnt be able to skip just claude because i use it for the app." */
+    @Test
+    fun `among the AI apps only Claude is left out`() {
+        assertTrue(WordSkip.skips(claude, emptySet(), isBrowser = false, dangerZoneOn = false))
+        assertFalse(WordSkip.neverSkipped(claude))
+        for (p in listOf("com.openai.chatgpt", "com.google.android.apps.bard", "com.google.android.googlequicksearchbox",
+            "ai.perplexity.app.android", "com.deepseek.chat")) {
+            assertFalse(p, WordSkip.skips(p, setOf(p), isBrowser = false, dangerZoneOn = false))
+            assertTrue(p, WordSkip.mustBeChecked(p, AppCategory.PRODUCTIVITY))
+        }
     }
 
     @Test

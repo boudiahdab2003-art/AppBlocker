@@ -2682,14 +2682,40 @@ number.
     media how did you forget all of this". Invariant 87's picker offered every app except browsers.
     - `WordSkip.NEVER` (Reddit + its third-party apps, X, TikTok, Snapchat, Facebook, Pinterest, Tumblr,
       Bluesky, Mastodon, LinkedIn, BeReal, VK, Twitch, Telegram ×4, Discord, Kik, six dating apps,
-      Character.AI, Chai, Replika) plus the Instagram and Grok bans = `neverSkipped`: `skips` answers no
+      Character.AI, Chai, Replika, and every other AI assistant — ChatGPT, Gemini, Copilot, Perplexity,
+      DeepSeek, Poe, Le Chat, Pi, Meta AI — his words the same day: "The ai apps shouldnt be able to skip
+      just claude because i use it for the app") plus the Instagram and Grok bans = `neverSkipped`: `skips` answers no
       for them even if stored, and `allowed` drops them on every write, Strict or not (a strengthening).
     - `mustBeChecked(pkg, category)` adds **any app the picker resolves as `SOCIAL` that is not in
       `MESSENGERS`** — so a feed nobody listed is still caught. The picker does not offer these; the Blocked
       words screen takes them off the stored list as soon as the app list has loaded.
     - **His own picks stand:** WhatsApp (a messenger) and YouTube (Entertainment; Shorts have their own
-      scan) stay skippable, Spotify and Claude stay `ALWAYS`. Do not add them to `NEVER` without his word.
+      scan) stay skippable, Spotify and Claude stay `ALWAYS` — **Claude is the only AI app that is.** Do not add them to `NEVER` without his word.
     `WordSkipTest` (+6).
+
+130. **A browser the app cannot read is always blocked outright — no switch.** 12 Dec 2026, his words:
+    "the unsupported browsers should always be blocked i shouldnt be able to turn off the option". His
+    1.202 report said `blockUnsupported false`: the switch had been off, so every browser outside the
+    readable lists was a way round every site block, Instagram's and Grok's included.
+    - **The setting is gone, not forced.** `SettingsStore` has no getter or setter (the old
+      `block_unsupported_browsers` pref is inert), `BlockInputs` lost `unsupportedBrowserBlockingActive`,
+      and `decideBlock`'s last branch is `if (i.isUnsupportedBrowser)` alone. Templates lost
+      `QuickOption.UNSUPPORTED` (a saved template naming it still loads: `fromKey` drops it). The editor
+      shows the row on and greyed out; Diagnostics says "always on"; the report field `blockUnsupported`
+      is gone (it would read `true` every time).
+    - **The old "only while something is filtered" condition went too, on purpose.** It made the switch
+      do nothing with no words and both adult filters off. Since invariants 112 and 128 there is always
+      something an unreadable browser gets round — instagram.com and grok.com are read from the address
+      bar — and so is every blocked app's site.
+    - **What it costs:** a browser in neither `KNOWN_READABLE_BROWSERS` nor this phone's learned list is
+      blocked for good, because a blocked browser is never read and so never learns. That was the known
+      price of the switch and is now the price of the rule; it is why the readable seed matters, and why
+      `isUnsupportedBrowser` asks `isRealBrowserPkg` (the strict set, invariant 13) — an ordinary app that
+      opens links must never land here. Profile ▸ "What the blocker sees" lists which browsers are blocked
+      outright. Mi Video stays blocked whatever is learned (invariant 98).
+    - `CodeShapeTest` "unsupported browsers have no switch" fails if a setting, an input or a template
+      option for it comes back; `BlockDecisionTest` asserts it holds with Quick Block paused and in
+      Allowlist mode with the browser allowed.
 
 ## Device quirks these invariants exist for
 

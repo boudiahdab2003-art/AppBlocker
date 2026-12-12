@@ -138,7 +138,6 @@ fun BlockEditorScreen(
     var adult by remember { mutableStateOf(SettingsStore.blockAdult(context)) }
     var addNew by remember { mutableStateOf(SettingsStore.addNewApps(context)) }
     var purchases by remember { mutableStateOf(SettingsStore.blockPurchases(context)) }
-    var unsupported by remember { mutableStateOf(SettingsStore.blockUnsupportedBrowsers(context)) }
     var ytShorts by remember { mutableStateOf(SettingsStore.blockYoutubeShorts(context)) }
 
     val ed = !strictActive // false locks "weakening" edits during Strict Mode
@@ -166,7 +165,6 @@ fun BlockEditorScreen(
         SettingsStore.setBlockAdult(context, adult)
         SettingsStore.setAddNewApps(context, addNew)
         SettingsStore.setBlockPurchases(context, purchases)
-        SettingsStore.setBlockUnsupportedBrowsers(context, unsupported)
         SettingsStore.setBlockYoutubeShorts(context, ytShorts)
         onBack()
     }
@@ -282,11 +280,12 @@ fun BlockEditorScreen(
                             stringResource(R.string.editor_purchases_title),
                             stringResource(R.string.editor_purchases_desc),
                             purchases, ed || !purchases) { purchases = it }
+                        // Always on, shown on and greyed out (invariant 130): no switch behind it.
                         ToggleRow(
                             Icons.Filled.Web,
                             stringResource(R.string.editor_browsers_title),
                             stringResource(R.string.editor_browsers_desc),
-                            unsupported, ed || !unsupported) { unsupported = it }
+                            checked = true, enabled = false) {}
                         Spacer(Modifier.padding(top = 16.dp))
                     }
                 }

@@ -214,17 +214,20 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                                                 "never actually been read on this phone. If " +
                                                 "blocked sites open here, this line is why. Visit " +
                                                 "a site in it and tap Refresh."
+                                        // Always blocked outright now (invariant 130), and a
+                                        // blocked browser is never read, so it stays that way.
                                         else ->
-                                            "$b — its address bar hasn't been read yet. Blocked " +
-                                                "words still work; blocked sites can't be caught " +
-                                                "until it has."
+                                            "$b — its address bar has never been read on this " +
+                                                "phone, so this browser is blocked outright. " +
+                                                "That can't be switched off."
                                     },
                                     good = when {
                                         b !in snapshot.realBrowsers -> null
                                         b in snapshot.confirmedReadable -> true
                                         // Not a fault and not health either: unproven.
                                         b in snapshot.assumedReadable -> null
-                                        else -> false
+                                        // Blocked, so not a hole; not health either.
+                                        else -> null
                                     },
                                 ),
                             )
@@ -279,7 +282,7 @@ private data class Snapshot(
     /** Seeded as readable ([KNOWN_READABLE_BROWSERS]) and never confirmed on this phone. */
     val assumedReadable: Set<String>,
     /** Those that are really browsers rather than apps that open their own links. Only these
-     *  can ever be blocked outright by the "block unsupported browsers" switch. */
+     *  can ever be blocked outright as an unsupported browser (always on, invariant 130). */
     val realBrowsers: Set<String>,
     val lastLook: List<Fact>,
     /** What the blocker declined to do — see [SilenceLog]. The only card here that is about
@@ -304,9 +307,6 @@ private fun readSnapshot(context: Context): Snapshot {
     val quickPaused = SettingsStore.quickBlockPaused(context)
     val session = QuickSession.state(context)
     val allowlist = SettingsStore.quickBlockAllowlist(context)
-    val pack = SettingsStore.adultWordsPack(context)
-    val adultSites = SettingsStore.blockAdult(context)
-    val unsupported = SettingsStore.blockUnsupportedBrowsers(context)
 
     val deaf = SilenceLog.get(context, SilenceLog.DEAF_DISMISSALS)
     val declines = SilenceLog.get(context, SilenceLog.LATE_DECLINES)
@@ -707,18 +707,12 @@ private fun readSnapshot(context: Context): Snapshot {
                 good = null,
             ),
         )
+        // No switch to report any more (invariant 130): always on, whatever else is set.
         add(
             Fact(
-                if (unsupported) "\"Block unsupported browsers\" is on"
-                else "\"Block unsupported browsers\" is off",
-                if (!unsupported) {
-                    "A browser the app can't read isn't blocked outright."
-                } else if (!pack && !adultSites) {
-                    "But it can't do anything: this switch only acts when there's something to " +
-                        "filter for, and both adult filters are off and you may have no words " +
-                        "of your own. That's why it can look like it's doing nothing."
-                } else "A browser the app can't read is blocked outright.",
-                good = if (unsupported && (pack || adultSites)) true else null,
+                "\"Block unsupported browsers\" is always on",
+                "A browser the app can't read is blocked outright. There is no switch for it.",
+                good = true,
             ),
         )
     }
@@ -747,8 +741,8 @@ private fun readSnapshot(context: Context): Snapshot {
                 ) else Fact(
                     "NOT treated as a browser",
                     "If this is a browser, that is the bug: no website filtering runs here at " +
-                        "all, and the \"block unsupported browsers\" switch can't act on it " +
-                        "either, because that check starts by asking the same question.",
+                        "all, and the unsupported-browser block can't act on it either, " +
+                        "because that check starts by asking the same question.",
                     good = false,
                 ),
             )

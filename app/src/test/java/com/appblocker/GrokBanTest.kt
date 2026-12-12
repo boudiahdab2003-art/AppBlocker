@@ -45,7 +45,6 @@ class GrokBanTest {
         isEssential = { isEssential },
         schedules = emptyList(),
         isUnsupportedBrowser = false,
-        unsupportedBrowserBlockingActive = { false },
         usedMinutesToday = { 0 },
         opensToday = { 0 },
         scheduleConditionMet = { false },
