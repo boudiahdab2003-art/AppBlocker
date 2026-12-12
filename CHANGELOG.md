@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.203
+- Grok is now blocked for good, like Instagram. Browsers the app can't read are always blocked, with no switch. Social media, dating apps and every AI app except Claude are always checked for blocked words. Fixed: uninstalling another app was blocked as if it were AppBlocker. Bug hunt: a blocked app is covered again when the phone wakes before it has locked, and apps locked by the coach are hidden in Recents.
+
 ## v1.202
 - A blocked app is covered again the moment you unlock, and on Xiaomi Recents no longer shows what a block screen was hiding (invariants 125-126). Tip: also switch on Blur app previews, in both spaces.
 
