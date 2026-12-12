@@ -35,6 +35,7 @@ internal object BlockWhy {
     const val BROWSER = "browser"          // "block unsupported browsers"
     const val DANGER = "danger"            // three different adult words in half an hour
     const val INSTAGRAM = "instagram"      // Instagram and its apps: always, no switch (invariant 112)
+    const val GROK = "grok"                // Grok and xAI's apps: always, no switch (invariant 128)
     // The family DNS filter was not running. Nothing raises it since 22 Oct 2026 (a VPN reads as
     // "off"); kept so the log lines already on the phone still decode.
     const val NETDNS = "netdns"
@@ -42,7 +43,7 @@ internal object BlockWhy {
 
     val ALL = setOf(
         LOCKOUT, ALLOWLIST, STRICT, QUICK, LIMIT, SCHED_TIME, SCHED_USAGE, SCHED_LAUNCH,
-        SCHED_WIFI, SCHED_LOCATION, BROWSER, DANGER, INSTAGRAM, NETDNS, UNKNOWN,
+        SCHED_WIFI, SCHED_LOCATION, BROWSER, DANGER, INSTAGRAM, GROK, NETDNS, UNKNOWN,
     )
 
     // The layers that raise a cover without going through decideBlock — a page scan, the Shorts
@@ -164,6 +165,15 @@ internal fun decideBlock(i: BlockInputs): BlockReason? {
             i.words.get(R.string.block_instagram_title),
             i.words.get(R.string.block_instagram_message),
             why = BlockWhy.INSTAGRAM,
+        )
+    }
+    // Grok, the same way and for the same reason (invariant 128, 12 Dec 2026: "Make grok always
+    // blocked"). Second only to Instagram; nothing below may lift it either.
+    if (GrokBan.isBannedApp(i.pkg)) {
+        return BlockReason(
+            i.words.get(R.string.block_grok_title),
+            i.words.get(R.string.block_grok_message),
+            why = BlockWhy.GROK,
         )
     }
 

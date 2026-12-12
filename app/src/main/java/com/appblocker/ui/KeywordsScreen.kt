@@ -78,8 +78,24 @@ fun KeywordsScreen(
     }
     val installed by InstalledAppsRepository.apps.collectAsState()
     val skippedNames = installed
-        .filter { it.packageName in skipped || it.packageName in WordSkip.ALWAYS }
+        .filter {
+            (it.packageName in skipped && !WordSkip.mustBeChecked(it.packageName, it.category)) ||
+                it.packageName in WordSkip.ALWAYS
+        }
         .map { it.label }.sorted()
+    // An app that must always be checked (invariant 129) comes off the list even if it was ticked
+    // before this rule existed — Reddit, X, a feed the phone calls social media. Taking one off is a
+    // strengthening, so it goes through in Strict too. Waits for the app list, which knows what
+    // each app is; with nothing skipped there is nothing to clean.
+    LaunchedEffect(installed, skipped) {
+        if (installed.isEmpty() || skipped.isEmpty()) return@LaunchedEffect
+        val category = installed.associate { it.packageName to it.category }
+        val kept = skipped.filterNot { WordSkip.mustBeChecked(it, category[it]) }.toSet()
+        if (kept != skipped) {
+            skipped = kept
+            webVm.setWordSkipApps(kept)
+        }
+    }
     var adultPack by remember { mutableStateOf(SettingsStore.adultWordsPack(context)) }
     var showDisableGate by remember { mutableStateOf(false) }
     val ed = !strictActive // words can always be added; removal is locked during Strict Mode

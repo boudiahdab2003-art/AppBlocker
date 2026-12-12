@@ -223,6 +223,13 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
 - **Locks** (v1.179, invariant 95, `data/ItemLocks.kt`): one blocked app or word locked for N days,
   Strict for that item only — kept on every write, blocked through any Quick Block pause or Allowlist
   mode, lengthened never shortened. A new writer of blocked words/apps must run `ItemLocks.keepLocked`.
+- **Instagram and Grok are blocked for good, no switch** (invariants 112 and 128, `service/InstagramBan.kt`,
+  `service/GrokBan.kt`): asked first in `decideBlock` and `checkUrl`. A new layer that lists or suggests
+  apps must leave both out. The Grok tab inside the X app is X's screen and is not covered.
+- **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
+  social media, dating and AI chat apps are always read for words, whatever "Skip these apps" says. His
+  words on 12 Dec 2026: "how did you forget all of this". Any new "leave this app out" list must start from
+  that rule, not from "every app except browsers". WhatsApp and YouTube stay skippable — his own picks.
 - **The Allowlist and Usage limit schedules are outside Strict** (v1.180, invariant 97, his choice):
   switchable, editable and stoppable mid-session. What Strict guarantees is its **blocklist** — those
   apps and their websites stay blocked in both modes. Keep that check ahead of the Allowlist branch.

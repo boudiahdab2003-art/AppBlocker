@@ -218,6 +218,9 @@
     <string name="block_instagram_title">إنستغرام محظور</string>
     <string name="block_instagram_message">يبقى إنستغرام محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>
     <string name="block_instagram_site_message">إنستغرام والمواقع التي تعرضه محظورة على هذا الهاتف، كل يوم، في كل متصفح.</string>
+    <string name="block_grok_title">غروك محظور</string>
+    <string name="block_grok_message">يبقى غروك محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>
+    <string name="block_grok_site_message">غروك وموقعه محظوران على هذا الهاتف، كل يوم، في كل متصفح.</string>
     <string name="block_uninstall_title">إلغاء التثبيت مُقفل</string>
     <string name="block_uninstall_message">لا يمكن إزالة AppBlocker من هنا. إيقاف منع إلغاء التثبيت داخل AppBlocker يستغرق %1$s.</string>
     <string name="block_purchase_title">شراء محظور</string>
@@ -1071,6 +1074,7 @@
     <string name="words_skip_picker_title">التطبيقات المستثناة</string>
     <string name="words_skip_desc">لا يُبحث عن الكلمات المحظورة في التطبيقات التي تختارها، وهذا يوفّر البطارية. المتصفحات تُفحص دائمًا، ومقاطع YouTube Shorts تبقى محظورة، وفي ساعة الخطر يُفحص كل تطبيق من جديد.</string>
     <string name="words_skip_strict">الوضع الصارم مفعّل: يمكنك إزالة تطبيقات من هذه القائمة، لكن لا يمكنك إضافتها.</string>
+    <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والدردشة بالذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة.</string>
     <string name="gate_adult_title">إيقاف حماية البالغين</string>
     <string name="gate_adult_blurb">هذا يخفض حارسك. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
     <string name="gate_adult_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى الحزمة مُفعَّلة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>

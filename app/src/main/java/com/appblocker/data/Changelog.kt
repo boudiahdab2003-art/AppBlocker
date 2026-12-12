@@ -13,6 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.203", "Dec 12, 2026", "Grok blocked for good, and social media always checked", listOf(
+        "**Grok is now blocked on this phone completely, as you asked.** The Grok app, grok.com, xAI's website and Grok inside X's website, in every browser. Like Instagram, there is no switch to undo it.",
+        "**One place it can't reach: the Grok tab inside the X app.** That screen is part of X itself. Blocking X closes it too. That choice is yours.",
+        "**Social media can no longer be left out of the word check.** Reddit, X, TikTok, Snapchat, Facebook, Telegram, Discord, dating apps, AI chat apps like Character.AI, and every other app your phone counts as social media are always checked for blocked words now. They are no longer offered under Blocked words ▸ Skip these apps, and any that were ticked there before have been taken off.",
+        "WhatsApp and YouTube stay on that list if you ticked them, and Spotify and Claude are still always left out, as you chose before.",
+        "**Fixed: uninstalling another app was blocked as if you were uninstalling AppBlocker.** On your home screen, the long-press menu is drawn on top of your app icons, and the guard read the AppBlocker icon next to another app's \"Uninstall\". Now it only reacts when the uninstall popup itself names AppBlocker. Removing AppBlocker is still blocked, and Prevent uninstall still stops it as before.",
+    )),
     VersionLog("1.202", "Dec 5, 2026", "No more seconds after unlocking, and Recents stays clean", listOf(
         "**Fixed: a blocked app could be seen for a few seconds after unlocking.** When the screen goes off, the block screen is taken away. If a blocked app was still open, it stayed uncovered after you unlocked until you touched it — long enough to see a picture you had tapped. The blocker now looks at the screen the moment you unlock and puts the block straight back.",
         "**Recents no longer shows what a block screen was hiding.** Android saves a picture of every app for Recents without the block screen on top, so a blocked app's card could show exactly what you had opened. On Xiaomi phones, while Recents is open, the cards of blocked apps — and of apps you left with a block screen over them — are now covered with a dark panel. You can still swipe the card away, which deletes the picture for good.",

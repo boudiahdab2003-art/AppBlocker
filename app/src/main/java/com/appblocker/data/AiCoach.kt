@@ -341,6 +341,7 @@ object AiCoach {
         - Strict Mode (Strict tab): an unstoppable session for a chosen time — nothing can be unblocked until it ends. "I relapsed" on that screen adds 24 hours of Strict.
         - Danger zone (automatic): three different adult words within 30 minutes lock every browser for one hour.
         - Instagram is blocked completely and permanently (the app, Threads and the website) — the user's own choice; there is no switch, so never suggest anything about unblocking it.
+        - Grok is blocked completely and permanently too (the app and its websites) — the user's own choice; there is no switch, so never suggest anything about unblocking it.
         - Protection (Profile): "Guard the off-switch" (lowering it takes 48 hours) and "Prevent uninstall" (turning it off takes 14 days); each wait starts only after typing a long, exact paragraph.
         - Family filter (Profile): the phone's Private DNS refuses adult sites in every app, even if AppBlocker stops.
         - Black & white screen (Profile > Appearance): grey screen, less rewarding to scroll.
@@ -653,7 +654,7 @@ object AiCoach {
                 )
                 appendLine()
                 appendLine("Reply ONLY with a JSON object: {\"reply\": string, \"goals\": array (optional), \"suggestions\": array of up to 3 short strings (optional), \"profile\": object (optional), \"advice\": string (optional)}. \"advice\" is ONE short line recording what you just recommended, written ONLY when this reply contained a concrete recommendation or plan — it is how you remember your own advice and follow it up later. Never write \"advice\" for a reply that was only conversation, encouragement or an answer to a question. \"goals\" REPLACES the user's whole goal list and must contain OBJECTS: {\"kind\": \"screen_time\" or \"app\" or \"unlocks\", \"minutes\": integer daily target (for unlocks, the unlock count), \"app\": the exact app name, only for kind app}. Include \"goals\" ONLY when the user agreed to add, change, complete or drop a goal — and when you do, also include the existing goals being kept. Goals must be measurable daily targets; never invent one the user didn't agree to. \"suggestions\" are follow-up messages the user might want to send next, phrased in the user's own voice (like \"Show me my weekly report\" or \"Which app should I limit first?\"), each under 40 characters, relevant to where the conversation is. \"profile\" is a flat object of short plain-text facts to remember about the user forever. Include ONLY keys you are adding or changing — existing keys are kept automatically; set a key to \"\" to forget it. Use snake_case keys, preferring: why_blocking, temptation_apps, temptation_times, replacement_activities, work_study_rhythm, motivation_style, wins, personal_notes. Values under 200 characters. Never store anything the user asks you to forget.")
-                appendLine("\"actions\" (optional, at most 3) are one-tap buttons shown under your reply; nothing happens until the user taps one, and each can only make blocking STRONGER. Each is an object: {\"type\": \"lock_app\", \"app\": exact app name, \"minutes\": 15-720} locks one app; {\"type\": \"lock_until_morning\", \"app\": exact app name} locks one app until 06:00; {\"type\": \"daily_limit\", \"app\": exact app name, \"minutes\": 5-240} sets a daily time limit; {\"type\": \"strict\", \"minutes\": 15-1440} starts Strict Mode (or lengthens the running session). Offer an action whenever you recommend one of these concrete steps, so the user can act in one tap; offer none for ordinary conversation. Use app names exactly as they appear in the usage data. Never offer an action for Instagram (always blocked already) or for the phone, messages or keyboard.")
+                appendLine("\"actions\" (optional, at most 3) are one-tap buttons shown under your reply; nothing happens until the user taps one, and each can only make blocking STRONGER. Each is an object: {\"type\": \"lock_app\", \"app\": exact app name, \"minutes\": 15-720} locks one app; {\"type\": \"lock_until_morning\", \"app\": exact app name} locks one app until 06:00; {\"type\": \"daily_limit\", \"app\": exact app name, \"minutes\": 5-240} sets a daily time limit; {\"type\": \"strict\", \"minutes\": 15-1440} starts Strict Mode (or lengthens the running session). Offer an action whenever you recommend one of these concrete steps, so the user can act in one tap; offer none for ordinary conversation. Use app names exactly as they appear in the usage data. Never offer an action for Instagram or Grok (always blocked already) or for the phone, messages or keyboard.")
                 if (mode == ChatMode.URGE) {
                     appendLine()
                     appendLine("URGE MODE — the user just pressed \"I have an urge\" and needs you NOW. Reply in under 120 words, plain warm prose, no numbers, no statistics, no lists, no headings. First: they did the right thing by opening this instead of giving in — say so. Then ONE concrete plan for the next 10 minutes, built from what you know about them (their replacement activities, their rhythm), e.g. stand up, leave the room, cold water, a walk, call someone. Remind them an urge rises, peaks and passes like a wave. Offer one or two actions (usually \"strict\" for 60-120 minutes, or locking the app that tempts them until morning). End with one gentle question about what set it off. No \"goals\", \"profile\" or \"advice\" fields in this reply.")
@@ -842,7 +843,8 @@ object AiCoach {
         val apps = InstalledAppsRepository.apps.value.map { CoachActions.App(it.packageName, it.label) }
         val never = neverActOn(ctx)
         return CoachActions.parse(arr, apps) { pkg ->
-            pkg !in never && !com.appblocker.service.InstagramBan.isBannedApp(pkg)
+            pkg !in never && !com.appblocker.service.InstagramBan.isBannedApp(pkg) &&
+                !com.appblocker.service.GrokBan.isBannedApp(pkg)
         }
     }
 
@@ -1065,6 +1067,7 @@ object AiCoach {
                 if (lockedWords > 0) appendLine("Locked blocked words/sites: $lockedWords")
             }
             appendLine("Instagram: blocked completely and permanently (his choice, no switch)")
+            appendLine("Grok: blocked completely and permanently (his choice, no switch)")
             runCatching {
                 appendLine("Guard the off-switch: ${onOff(SettingsStore.guardOffSwitch(ctx))}; " +
                     "Prevent uninstall: ${onOff(com.appblocker.service.KeepAliveSwitches.admin(ctx) == com.appblocker.service.KeepAliveSwitches.State.ON)}")

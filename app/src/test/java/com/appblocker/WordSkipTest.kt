@@ -1,14 +1,17 @@
 package com.appblocker
 
+import com.appblocker.data.AppCategory
 import com.appblocker.data.WordSkip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * Invariant 87: the apps "check every app" leaves out, his choice of 10 Oct 2026 — YouTube, Claude
  * and WhatsApp, for battery. What it skips, what it never reaches, and the Strict rule on the write.
+ * Invariant 129: social media, dating and AI chat apps are never on it.
  */
 class WordSkipTest {
 
@@ -107,4 +110,72 @@ class WordSkipTest {
     fun `the danger hour still reads Claude`() {
         assertFalse(WordSkip.skips(claude, emptySet(), isBrowser = false, dangerZoneOn = true))
     }
+
+    // ---- invariant 129: where a relapse can start is always read --------------------------------
+
+    private val risky = listOf(
+        "com.reddit.frontpage", "com.twitter.android", "ai.x.grok", "com.zhiliaoapp.musically",
+        "org.telegram.messenger", "com.discord", "com.snapchat.android", "com.tinder",
+        "ai.character.app", "com.instagram.android", "com.instagram.barcelona",
+    )
+
+    /** 12 Dec 2026, his words: "reddit x grok and other social media how did you forget all of this". */
+    @Test
+    fun `reddit, x, grok and the other feeds are read even if they are on the list`() {
+        for (p in risky) {
+            assertTrue(p, WordSkip.neverSkipped(p))
+            assertFalse(p, WordSkip.skips(p, setOf(p), isBrowser = false, dangerZoneOn = false))
+        }
+    }
+
+    @Test
+    fun `they cannot be stored, in Strict or out of it`() {
+        val target = risky.toSet() + whatsapp
+        assertEquals(setOf(whatsapp), WordSkip.allowed(emptySet(), target, strict = false))
+        // Already on the list from before: Strict keeps what was there, but never these.
+        assertEquals(setOf(whatsapp), WordSkip.allowed(target, target, strict = true))
+    }
+
+    @Test
+    fun `the picker does not offer them, nor any social app that is not a messenger`() {
+        for (p in risky) assertTrue(p, WordSkip.mustBeChecked(p, AppCategory.SOCIAL))
+        for (p in risky) assertTrue("by name, even with no category: $p", WordSkip.mustBeChecked(p, null))
+        // A feed nobody listed by name is still caught by what the phone says it is.
+        assertTrue(WordSkip.mustBeChecked("com.example.newfeed", AppCategory.SOCIAL))
+    }
+
+    @Test
+    fun `what he chose himself stays his choice`() {
+        // WhatsApp and YouTube, his picks of 10 Oct (invariant 87); Spotify and Claude, always.
+        assertFalse(WordSkip.mustBeChecked(whatsapp, AppCategory.SOCIAL))
+        assertTrue(WordSkip.skips(whatsapp, setOf(whatsapp), isBrowser = false, dangerZoneOn = false))
+        assertFalse(WordSkip.mustBeChecked("com.google.android.youtube", AppCategory.ENTERTAINMENT))
+        assertTrue(WordSkip.skips("com.google.android.youtube", setOf("com.google.android.youtube"),
+            isBrowser = false, dangerZoneOn = false))
+        assertFalse(WordSkip.mustBeChecked(spotify, AppCategory.ENTERTAINMENT))
+        assertFalse(WordSkip.mustBeChecked(claude, AppCategory.PRODUCTIVITY))
+        // An ordinary app is still offered.
+        assertFalse(WordSkip.mustBeChecked("com.example.notes", AppCategory.PRODUCTIVITY))
+    }
+
+    @Test
+    fun `the lists do not contradict each other`() {
+        assertTrue(WordSkip.NEVER.intersect(WordSkip.MESSENGERS).isEmpty())
+        assertTrue(WordSkip.NEVER.intersect(WordSkip.ALWAYS).isEmpty())
+        assertTrue(WordSkip.ALWAYS.none { WordSkip.neverSkipped(it) })
+        assertTrue(WordSkip.MESSENGERS.none { WordSkip.neverSkipped(it) })
+    }
+
+    @Test
+    fun `the screens ask the same rule`() {
+        val picker = source("ui/WordSkipPicker.kt").readText()
+        assertTrue("the picker must hide what must be checked", "WordSkip.mustBeChecked(" in picker)
+        val screen = source("ui/KeywordsScreen.kt").readText()
+        assertTrue("the Blocked words screen must clean old entries", "WordSkip.mustBeChecked(" in screen)
+    }
+
+    private fun source(path: String): File =
+        listOf(File("src/main/java/com/appblocker/$path"), File("app/src/main/java/com/appblocker/$path"))
+            .firstOrNull { it.isFile }
+            ?: error("cannot find $path from ${File(".").absolutePath}")
 }

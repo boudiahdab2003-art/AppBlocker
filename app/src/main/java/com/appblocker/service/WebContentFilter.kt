@@ -292,6 +292,14 @@ class WebContentFilter internal constructor(
                 site = true,
             )
         }
+        // Grok's sites, the same way (invariant 128).
+        if (GrokBan.bannedSite(host) != null) {
+            return Hit(
+                words.get(R.string.block_grok_title),
+                words.get(R.string.block_grok_site_message),
+                site = true,
+            )
+        }
         for (k in userKeywords) {
             // '.' and '/' are word boundaries, so a bare "instagram" still matches inside
             // "instagram.com/reels" while "instagrammer" doesn't.

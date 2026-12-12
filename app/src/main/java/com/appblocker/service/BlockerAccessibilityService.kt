@@ -979,6 +979,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun recheckMatters(pkg: String): Boolean =
         overlay.isShowing ||
             InstagramBan.isBannedApp(pkg) ||
+            GrokBan.isBannedApp(pkg) ||
             LowBatteryLock.isLocked(batteryReading) ||
             keywordLockoutRemaining(pkg) > 0L ||
             ruleFor(pkg)?.isBlocked == true ||
@@ -1952,7 +1953,7 @@ class BlockerAccessibilityService : AccessibilityService() {
      * for what is in it ([RecentsScreen.hidesFor]), or left with a cover over it ([RecentsTaint]).
      * Main thread, because [blockReason] is asked; worked out at most every few seconds.
      *
-     * Only the apps that could be blocked are asked: Instagram's, every app with a rule, an app
+     * Only the apps that could be blocked are asked: Instagram's and Grok's, every app with a rule, an app
      * locked by a word, and the browsers (the danger hour and the DNS guard block those without a
      * rule). An app in none of those has nothing to block it.
      */
@@ -1962,6 +1963,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val tainted = RecentsTaint.packages(applicationContext)
         val candidates = LinkedHashSet<String>().apply {
             addAll(InstagramBan.KNOWN_PACKAGES)
+            addAll(GrokBan.KNOWN_PACKAGES)
             addAll(rules.keys)
             addAll(blockedSnapshot)
             synchronized(keywordLockouts) { addAll(keywordLockouts.keys) }
@@ -2279,12 +2281,19 @@ class BlockerAccessibilityService : AccessibilityService() {
             LauncherUninstall.POPUP_HINT_MS
         val popup = LauncherUninstall.isPopup(hinted, activeWindowHeightFraction())
         if (!popup) return false
-        if (LauncherUninstall.matches(guardScreenText(), popup) == true) {
+        val text = guardScreenText()
+        // The whole-window string first, as a cheap filter; then the popup itself must name us,
+        // not an icon behind it (invariant 127 — any app's long-press menu over a page showing
+        // our icon used to read as "Uninstall AppBlocker").
+        if (LauncherUninstall.mightMatch(text, popup) == true &&
+            LauncherUninstall.matches(guardScreenPieces(), popup) == true
+        ) {
             launcherRechecksLeft = 0
             return guardBounce(pkg, className, strict, BlockWhy.GUARD_LAUNCHER)
         }
-        // A popup, but not (yet) ours: its text may simply not be built. A dialog can finish
-        // drawing without another event reaching us past the throttle, so look again twice.
+        // A popup, but not (yet) ours: its text may simply not be built, or what named us so far
+        // was only our icon behind a menu while the real dialog is still on its way. A dialog can
+        // finish drawing without another event reaching us past the throttle, so look again twice.
         if (hintedNow) launcherRechecksLeft = 2
         if (launcherRechecksLeft > 0) {
             launcherRechecksLeft--
@@ -2309,7 +2318,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (InstallPrompt.recentlyRequested(applicationContext)) return false
         val heightFraction = activeWindowHeightFraction()
         val popup = LauncherUninstall.isPopup(LauncherUninstall.classSaysPopup(className), heightFraction)
-        return LauncherUninstall.matches(text, popup) == true
+        // Settings' app list names every app too: the same two looks as the launcher (invariant 127).
+        if (LauncherUninstall.mightMatch(text, popup) != true) return false
+        return LauncherUninstall.matches(guardScreenPieces(), popup) == true
     }
 
     /** The active window's height over the screen's, or null when either cannot be read. */
@@ -2348,6 +2359,40 @@ class BlockerAccessibilityService : AccessibilityService() {
         // can be stored in one spelling and still match the alef/ta-marbuta variants and the
         // diacritics a Settings app actually renders.
         return WebContentFilter.normalizeArabic(sb.toString().lowercase())
+    }
+
+    /**
+     * The same window as [guardScreenText], node by node, each marked with whether it belongs to
+     * an app's icon or a list row ([LauncherUninstall.Piece]) — so an uninstall popup can be told
+     * from the home screen it is drawn over (invariant 127). Only read once [guardScreenText] has
+     * already found our name and an uninstall word, so it costs nothing on an ordinary screen.
+     *
+     * An icon is whatever can be long-pressed (that is how an icon is dragged or uninstalled); a
+     * row is an item of a list or grid. Both mark everything under them. The window's root is
+     * never asked: a launcher can make its whole surface long-pressable for edit mode, and that
+     * must not hide a dialog drawn on it.
+     */
+    private fun guardScreenPieces(): List<LauncherUninstall.Piece> {
+        val root = rootInActiveWindow ?: return emptyList()
+        val out = ArrayList<LauncherUninstall.Piece>()
+        val queue = ArrayDeque<Pair<AccessibilityNodeInfo, Boolean>>()
+        queue.add(root to false)
+        var visited = 0
+        var chars = 0
+        while (queue.isNotEmpty() && visited < 800 && chars < 8000) {
+            val (node, parentInItem) = queue.removeFirst()
+            visited++
+            val inItem = parentInItem ||
+                (visited > 1 && (node.isLongClickable || node.collectionItemInfo != null))
+            for (t in arrayOf(node.text, node.contentDescription)) {
+                if (t == null || t.isBlank()) continue
+                val folded = WebContentFilter.normalizeArabic(t.toString().lowercase())
+                out.add(LauncherUninstall.Piece(folded, inItem))
+                chars += folded.length
+            }
+            for (i in 0 until node.childCount) node.getChild(i)?.let { queue.add(it to inItem) }
+        }
+        return out
     }
 
     /**

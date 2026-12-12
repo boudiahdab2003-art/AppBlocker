@@ -81,7 +81,8 @@ internal fun WordSkipRow(names: List<String>, onClick: () -> Unit) {
  * than in a `Dialog`, like the friction gate, because dialog windows report zero insets on his phone.
  *
  * Each tick is stored at once, like the words themselves (no Save). Browsers are not offered: their
- * scan carries the site layer, which no word list should be able to switch off. During a Strict
+ * scan carries the site layer, which no word list should be able to switch off. Nor are social
+ * media, dating and AI chat apps ([WordSkip.mustBeChecked], invariant 129). During a Strict
  * session a ticked app can be unticked and nothing can be ticked — `enabled = ed || checked`, the
  * stronger direction always open (invariant 16) — and [onChange]'s write re-checks it regardless.
  */
@@ -103,9 +104,12 @@ internal fun WordSkipPicker(
         installed
             // A named exception is shown even if it opens its own links and so reads as a browser
             // to the loose test (invariants 94, 96): it is skipped either way, and should say so.
+            // Social media, dating and AI chat apps are not offered at all (invariant 129): they are
+            // where a relapse can start, so they are always read for words.
             .filter {
                 it.packageName != context.packageName &&
-                    (it.packageName !in browsers || it.packageName in WordSkip.ALWAYS)
+                    (it.packageName !in browsers || it.packageName in WordSkip.ALWAYS) &&
+                    !WordSkip.mustBeChecked(it.packageName, it.category)
             }
             .sortedWith(
                 compareBy(
@@ -129,7 +133,14 @@ internal fun WordSkipPicker(
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
+                        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
+                    )
+                    Text(
+                        stringResource(R.string.words_skip_never),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
                 items(apps, key = { it.packageName }) { app ->

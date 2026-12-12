@@ -2643,6 +2643,54 @@ number.
       its tree can be read. The OS blur covers that.
     `RecentsScreenTest` (13), `RecentsTaintTest` (9); `SilenceLogTest` 9 → 13 counters.
 
+127. **An uninstall popup is about us only if the POPUP names us — not an icon behind it.** 12 Dec 2026,
+    his words: "when i press to uninstall any app it tries to block me thinking im trying to uninstall
+    it". Report #342 (1.202, main space) carried seven `guard-launcher` covers in one day. Invariant 110's
+    rule read the whole active window as one string — "a popup that names `appblocker` and an uninstall
+    word" — and on HyperOS the long-press menu is drawn **in the home screen's own window**, so the icon
+    row's "AppBlocker" label sat in the same string as another app's "Uninstall". Any app's menu, on a page
+    that showed our icon (or in the drawer, which lists every app), bounced him home.
+    - `LauncherUninstall.mightMatch(text, popup)` is the old whole-window test, kept as a cheap filter;
+      `matches(pieces, popup)` decides, on the window **node by node** (`guardScreenPieces`): one line that
+      names us AND says uninstall (`Uninstall "AppBlocker"?`), or a line naming us that is **not** on an
+      icon or a list row (a dialog title), with an uninstall word anywhere. An icon is anything
+      long-pressable; a row is a node with `collectionItemInfo`; both mark everything under them. The
+      window root is never asked (a launcher may make its whole surface long-pressable for edit mode).
+    - The security-centre popup arm (`settingsUninstallPopup`) asks the same two looks — Settings' app list
+      names every app too.
+    - A popup that only "maybe" named us (our icon behind a menu) still gets the two delayed re-looks: the
+      real dialog may be on its way.
+    - ⚠️ Still **not measured on his phone**: the guess is that HyperOS icons are long-clickable nodes. If
+      they are not, the rule degrades to exactly the old one (never weaker). Device admin ("Prevent
+      uninstall", `admin on` in #342) is the first line regardless — Android refuses the uninstall.
+    `UninstallGuardTest` pins his case: home icons + "app info" + "uninstall" ⇒ no cover.
+
+128. **Grok is blocked completely, with no switch.** 12 Dec 2026, his words: "Make grok always blocked i
+    just use it for these stuff". Built exactly like invariant 112. `service/GrokBan.kt` (pure): every
+    `ai.x.*` package (xAI's reverse domain; the Grok app is `ai.x.grok`) and the addresses `grok.com`,
+    `x.ai` (grok.x.ai, accounts.x.ai), `x.com/i/grok` and `twitter.com/i/grok` (listed twice: the `r` in
+    "twitter" is not a word boundary). Asked SECOND in `decideBlock`, right after Instagram and before the
+    danger zone, update pause, essentials and Allowlist, as `BlockWhy.GROK`; after Instagram in
+    `WebContentFilter.checkUrl`; in `recheckMatters`, the Recents candidates, `CoverCoach` ("Grok"), the
+    suggestions filter and the coach's action filter and prompt. No setting — `GrokBanTest` fails if
+    SettingsStore ever says "grok".
+    - ⚠️ **The Grok tab inside the X app is not covered**: it is X's own screen in X's package. Blocking X
+      closes it; that is his decision, not this file's.
+
+129. **Social media, dating and AI chat apps are never left out of the word check.** 12 Dec 2026, his words:
+    "in the skip these apps part there are apps that could get me relapsed reddit x grok and other social
+    media how did you forget all of this". Invariant 87's picker offered every app except browsers.
+    - `WordSkip.NEVER` (Reddit + its third-party apps, X, TikTok, Snapchat, Facebook, Pinterest, Tumblr,
+      Bluesky, Mastodon, LinkedIn, BeReal, VK, Twitch, Telegram ×4, Discord, Kik, six dating apps,
+      Character.AI, Chai, Replika) plus the Instagram and Grok bans = `neverSkipped`: `skips` answers no
+      for them even if stored, and `allowed` drops them on every write, Strict or not (a strengthening).
+    - `mustBeChecked(pkg, category)` adds **any app the picker resolves as `SOCIAL` that is not in
+      `MESSENGERS`** — so a feed nobody listed is still caught. The picker does not offer these; the Blocked
+      words screen takes them off the stored list as soon as the app list has loaded.
+    - **His own picks stand:** WhatsApp (a messenger) and YouTube (Entertainment; Shorts have their own
+      scan) stay skippable, Spotify and Claude stay `ALWAYS`. Do not add them to `NEVER` without his word.
+    `WordSkipTest` (+6).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

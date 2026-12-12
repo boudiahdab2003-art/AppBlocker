@@ -15,7 +15,8 @@ package com.appblocker.service
  *    icon is being dragged, shows an "Uninstall" drop target — so the grid alone must never match.
  *    A popup is a window whose event class says dialog/popup, or one clearly shorter than the
  *    screen (see [isPopup]).
- *  - **naming AppBlocker** — another app's uninstall is none of our business.
+ *  - **naming AppBlocker** — another app's uninstall is none of our business. Named by the POPUP,
+ *    not by an icon behind it: see [matches] (invariant 127).
  *  - **an uninstall word**, in the languages his phones run.
  *
  * Blank text answers null ("can't tell") and must not bounce, exactly as `aboutUs` does: the
@@ -51,11 +52,56 @@ internal object LauncherUninstall {
         popupHinted || (heightFraction != null && heightFraction > 0f &&
             heightFraction < POPUP_MAX_HEIGHT_FRACTION)
 
-    /** @param text the active window's text, lowercased and Arabic-folded. */
-    fun matches(text: String, popup: Boolean): Boolean? {
+    /**
+     * The cheap first look, on the window's text as one string: could this be about us at all?
+     * Only a `true` here is worth the second walk [matches] needs. Never the whole answer on its
+     * own — see [matches] for the 11 Dec 2026 covers it raised over other apps' uninstalls.
+     *
+     * @param text the active window's text, lowercased and Arabic-folded.
+     */
+    fun mightMatch(text: String, popup: Boolean): Boolean? {
         if (text.isBlank()) return null
         if (!popup) return false
-        if ("appblocker" !in text) return false
-        return UNINSTALL_WORDS.any { it in text }
+        if (US !in text) return false
+        return hasUninstallWord(text)
     }
+
+    /**
+     * One node's text, and whether it sits on an **app's icon or a list row** — something
+     * long-pressable, or an item of a list or grid. The home screen, the app drawer and Settings'
+     * app list all name every app, us included, and that name is never what an uninstall popup is
+     * asking about.
+     */
+    data class Piece(val text: String, val inItem: Boolean)
+
+    /**
+     * **Whether the popup itself names us** — not merely the window it is drawn in (invariant 127).
+     *
+     * 11 Dec 2026, his words: "when i press to uninstall any app it tries to block me thinking im
+     * trying to uninstall it" — seven `guard-launcher` covers in one day in report #342. The first
+     * rule read the whole window as one string, and on HyperOS the long-press menu (with its
+     * "Uninstall") is drawn in the same window as the home screen, whose icon row says
+     * "AppBlocker". Any app's menu, on a page that showed our icon, read as "Uninstall AppBlocker".
+     *
+     * So the name has to come from the popup, in one of two shapes:
+     *  - one line that names us AND says uninstall — `Uninstall "AppBlocker"?`;
+     *  - a line naming us that is **not** an icon or a list row (a dialog's title), with an
+     *    uninstall word anywhere in the window — title `AppBlocker`, button `Uninstall`.
+     *
+     * Blank answers null ("can't tell"), as before. Device admin (Prevent uninstall) stays the
+     * first line: with it on, Android refuses to remove us whatever this answers.
+     *
+     * @param pieces every node's text, lowercased and Arabic-folded, in any order.
+     */
+    fun matches(pieces: List<Piece>, popup: Boolean): Boolean? {
+        if (pieces.all { it.text.isBlank() }) return null
+        if (!popup) return false
+        if (pieces.any { US in it.text && hasUninstallWord(it.text) }) return true
+        val namedOutsideIcons = pieces.any { !it.inItem && US in it.text }
+        return namedOutsideIcons && pieces.any { hasUninstallWord(it.text) }
+    }
+
+    private const val US = "appblocker"
+
+    private fun hasUninstallWord(text: String): Boolean = UNINSTALL_WORDS.any { it in text }
 }

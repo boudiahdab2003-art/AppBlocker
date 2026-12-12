@@ -74,17 +74,44 @@ class UninstallGuardTest {
 
     // ---- the launcher popup ----------------------------------------------------------------------
 
+    private fun line(text: String) = LauncherUninstall.Piece(text, inItem = false)
+    private fun icon(text: String) = LauncherUninstall.Piece(text, inItem = true)
+
     @Test
     fun `the launcher's uninstall popup about us is covered`() {
-        assertEquals(true, LauncherUninstall.matches("uninstall \"appblocker\"? cancel uninstall", popup = true))
-        assertEquals(true, LauncherUninstall.matches("appblocker deinstallieren? abbrechen", popup = true))
-        assertEquals(true, LauncherUninstall.matches("delete appblocker? cancel delete", popup = true))
+        // One line that names us and says uninstall.
+        assertEquals(true, LauncherUninstall.matches(listOf(line("uninstall \"appblocker\"?"), line("cancel"), line("uninstall")), popup = true))
+        assertEquals(true, LauncherUninstall.matches(listOf(line("appblocker deinstallieren?"), line("abbrechen")), popup = true))
+        assertEquals(true, LauncherUninstall.matches(listOf(line("delete appblocker?"), line("cancel"), line("delete")), popup = true))
+        // A dialog titled with our name alone, the uninstall word on its button.
+        assertEquals(true, LauncherUninstall.matches(listOf(line("appblocker"), line("cancel"), line("uninstall")), popup = true))
+        // Drawn over the home screen: our icon is behind it, and the dialog still names us.
+        assertEquals(true, LauncherUninstall.matches(
+            listOf(icon("chrome"), icon("appblocker"), line("uninstall \"appblocker\"?"), line("uninstall")), popup = true))
+    }
+
+    /**
+     * **Invariant 127** — 11 Dec 2026, "when i press to uninstall any app it tries to block me
+     * thinking im trying to uninstall it": seven `guard-launcher` covers in report #342. HyperOS
+     * draws the long-press menu in the home screen's own window, so the old whole-window rule read
+     * our icon's label next to another app's "Uninstall".
+     */
+    @Test
+    fun `another app's menu over a page that shows our icon is left alone`() {
+        val home = listOf(icon("phone"), icon("messages"), icon("appblocker"), icon("youtube"))
+        assertEquals(false, LauncherUninstall.matches(home + listOf(line("app info"), line("uninstall")), popup = true))
+        assertEquals(false, LauncherUninstall.matches(home + listOf(line("uninstall \"instagram\"?"), line("uninstall")), popup = true))
+        assertEquals(false, LauncherUninstall.matches(home + listOf(line("الغاء التثبيت")), popup = true))
+        // The cheap first look still says "maybe" there — which is exactly why it is not the answer.
+        assertEquals(true, LauncherUninstall.mightMatch("phone appblocker youtube app info uninstall", popup = true))
     }
 
     @Test
     fun `the home grid never matches, though it names us and can show an uninstall target`() {
-        val grid = "phone messages chrome appblocker youtube settings uninstall"
+        val grid = listOf(icon("phone"), icon("messages"), icon("chrome"), icon("appblocker"), line("uninstall"))
         assertEquals(false, LauncherUninstall.matches(grid, popup = false))
+        assertEquals(false, LauncherUninstall.matches(grid, popup = true))
+        assertEquals(false, LauncherUninstall.mightMatch("phone messages chrome appblocker youtube settings uninstall", popup = false))
         assertFalse(LauncherUninstall.isPopup(popupHinted = false, heightFraction = 1.0f))
         assertFalse(LauncherUninstall.isPopup(popupHinted = false, heightFraction = 0.95f))
         assertFalse(LauncherUninstall.isPopup(popupHinted = false, heightFraction = null))
@@ -92,9 +119,11 @@ class UninstallGuardTest {
 
     @Test
     fun `another app's popup and an unreadable one are left alone`() {
-        assertEquals(false, LauncherUninstall.matches("uninstall \"instagram\"? cancel uninstall", popup = true))
-        assertEquals(false, LauncherUninstall.matches("appblocker app info widgets", popup = true))
-        assertNull(LauncherUninstall.matches("   ", popup = true))
+        assertEquals(false, LauncherUninstall.matches(listOf(line("uninstall \"instagram\"?"), line("cancel"), line("uninstall")), popup = true))
+        assertEquals(false, LauncherUninstall.matches(listOf(line("appblocker"), line("app info"), line("widgets")), popup = true))
+        assertNull(LauncherUninstall.matches(listOf(line("   ")), popup = true))
+        assertNull(LauncherUninstall.matches(emptyList(), popup = true))
+        assertNull(LauncherUninstall.mightMatch("   ", popup = true))
     }
 
     @Test
@@ -180,6 +209,15 @@ class UninstallGuardTest {
         assertTrue("UninstallUnlock.armed(" in launcher)
         assertFalse("the launcher popup is guarded always, not only in Strict", "OffSwitchGuard" in launcher)
         assertTrue("BlockWhy.GUARD_LAUNCHER" in launcher)
+        // Invariant 127: both popup arms must decide on the popup's own lines, never on the
+        // whole-window string alone — that is what covered every other app's uninstall.
+        val settingsPopup = text.substringAfter("private fun settingsUninstallPopup(", "")
+            .substringBefore("private fun ")
+        for ((name, body) in listOf("handleLauncherUninstall" to launcher, "settingsUninstallPopup" to settingsPopup)) {
+            assertTrue("$name is gone; this check is reading nothing", body.isNotEmpty())
+            assertTrue("$name must ask LauncherUninstall.matches(guardScreenPieces(), …)",
+                "LauncherUninstall.matches(guardScreenPieces()" in body)
+        }
     }
 
     // ---- helpers ---------------------------------------------------------------------------------
