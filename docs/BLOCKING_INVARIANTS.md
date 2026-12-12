@@ -2607,7 +2607,9 @@ number.
       never started — while screen-off had still taken the cover down. `ACTION_SCREEN_ON` now starts them
       too unless `isKeyguardLocked` says a keyguard is up (`UnlockLook.lookOnScreenOn`; unknown looks). A
       look that lands on the keyguard only looks past it, so the cost of looking for nothing is four reads.
-      Only `onUnlocked` counts a pickup.
+      Only `onUnlocked` counts a pickup. ⚠️ **This is not invariant 85's screen-on pusher coming back**
+      (invariant 88, his battery choice): one bounded run of looks per wake, no timer, no alarm.
+      `CodeShapeTest`'s dead-man check allows `ACTION_SCREEN_ON` in exactly that branch and nowhere else.
     `UnlockLookTest` (10).
 
 126. **Recents does not show what a cover hid.** Same report, then a screenshot of Recents (`com.miui.home`):

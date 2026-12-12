@@ -1626,9 +1626,23 @@ class CodeShapeTest {
     @Test
     fun `the dead-man alarm is pushed by the heartbeat alone`() {
         val text = code(source("service/BlockerAccessibilityService.kt").readText())
-        listOf("deadManRunnable", "restartDeadManPush", "ACTION_SCREEN_ON").forEach {
+        listOf("deadManRunnable", "restartDeadManPush").forEach {
             assertFalse("$it is back: the seconds-apart pushes he turned down for battery (invariant 88)", it in text)
         }
+        // ACTION_SCREEN_ON was banned outright here because invariant 85's pusher started on it. One use
+        // is allowed, and only one (12 Dec 2026 bug hunt, invariant 125): a wake with no keyguard starts
+        // the after-unlock looks — at most UnlockLook.MAX_LOOKS reads, once per wake, no repeating timer
+        // and no alarm. Its branch must stay exactly that; any other screen-on code is the pusher back.
+        assertEquals(
+            "ACTION_SCREEN_ON may appear only in the unlock receiver (its addAction and its one branch)",
+            2,
+            Regex("ACTION_SCREEN_ON").findAll(text).count(),
+        )
+        val screenOn = text.substringAfter("Intent.ACTION_SCREEN_ON ->", "").substringBefore("startUnlockLooks()")
+        assertTrue(
+            "the SCREEN_ON branch must only start the after-unlock looks: $screenOn",
+            screenOn.isNotEmpty() && screenOn.trim() == "if (UnlockLook.lookOnScreenOn(keyguardLocked()))",
+        )
         val connect = text.substringAfter("override fun onServiceConnected() {", "").substringBefore("override fun ")
         assertTrue("onServiceConnected must push the dead-man alarm", "WatcherDeadMan.arm(applicationContext)" in connect)
         val heartbeat = text.substringAfter("private val heartbeatRunnable", "").substringBefore("handler.postDelayed(this")
