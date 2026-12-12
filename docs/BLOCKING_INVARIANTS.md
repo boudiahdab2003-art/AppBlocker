@@ -2601,7 +2601,14 @@ number.
       watcher only some seconds after he comes back (invariants 79, 83), and until then nothing of ours runs
       at all. He was told so, and that removing the app from both spaces is the one thing that closes it —
       his choice, offered once, not pressed.
-    `UnlockLookTest` (7).
+    - **A wake with no keyguard to pass is the same event** (12 Dec 2026 bug hunt). "User present" is sent
+      when the keyguard is *dismissed*; a screen woken inside the lock delay (Samsung's "Lock automatically
+      after…", Pixel's "Lock after screen timeout") never showed one, so no broadcast came and the looks
+      never started — while screen-off had still taken the cover down. `ACTION_SCREEN_ON` now starts them
+      too unless `isKeyguardLocked` says a keyguard is up (`UnlockLook.lookOnScreenOn`; unknown looks). A
+      look that lands on the keyguard only looks past it, so the cost of looking for nothing is four reads.
+      Only `onUnlocked` counts a pickup.
+    `UnlockLookTest` (10).
 
 126. **Recents does not show what a cover hid.** Same report, then a screenshot of Recents (`com.miui.home`):
     "I can see what i already opened from here". Android's picture of a task for Recents is taken from the
@@ -3768,6 +3775,32 @@ still unpublished, so `used=` changes in one release instead of two:
 
 **Yield: 2 from about 1,900 lines**, one of them in code a day old. Both in instruments, neither in
 enforcement.
+
+### Swept (12 Dec 2026) — the blocking code shipped since 15 Sep, asked for by name
+
+Asked for as "bug hunt" in the middle of four requests that changed the same code (Grok, the skip list,
+the uninstall guard, the browser switch), so today's own code was swept with the rest.
+
+- **Found: an app locked on its own was not a Recents candidate.** `recentsHiddenNames` asked Instagram's,
+  Grok's, every ruled app, word-locked apps, browsers and tainted apps — but the coach's "lock until
+  morning" (`QuickActions.lockApp`) can lock an app with no rule at all, so its card was never asked
+  about. `ItemLocks.locked(APP)` added. `recheckMatters` was checked for the same gap and judged not to
+  need it: a lock starts from our own screens, never under an app in front, and a lock that ends under a
+  cover is caught by `overlay.isShowing`.
+- **Found: invariant 125's look only started on "user present".** A wake inside the lock delay sends none.
+  See the bullet under 125.
+- **Clean:** `ItemLocks` (SessionClock, no wall-clock subtraction), every writer of blocked words and apps
+  (`keepLocked` where needed; `NewAppWatcher`, `PackageInstallReceiver` and `QuickActions` only
+  strengthen), `LowBatteryLock` (an unreadable level never locks, on purpose — invariant 7; leaving the
+  lock re-decides the app in front), `UnlockLook`'s own rule, the Recents shield's add/move/remove and
+  its screen-off teardown, the decision order after invariants 112, 128 and 130.
+- **Judged and left:** a Recents read that throws (caught by the scope's handler) skips the watch timer
+  that re-posts from `applyRecents`, so a panel can outlive Recents until the next event of any app —
+  every event re-books the read while a panel is up, and a panel is visible, untouchable-through and
+  reportable. Not worth a second timer.
+- **Re-reviewed, today's own code:** `guardScreenPieces` marks icons and rows from the second node down;
+  the real "Uninstall AppBlocker?" dialog names us on one line, so the AppBlocker case still bounces
+  while another app's menu over our icon does not (invariant 127, still unmeasured on his phone).
 
 ### Not yet swept
 

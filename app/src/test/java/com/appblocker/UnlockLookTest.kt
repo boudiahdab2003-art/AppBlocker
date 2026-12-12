@@ -3,6 +3,7 @@ package com.appblocker
 import com.appblocker.service.UnlockLook
 import com.appblocker.service.UnlockLook.Step
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,6 +71,37 @@ class UnlockLookTest {
         val total = UnlockLook.FIRST_LOOK_MS + (UnlockLook.MAX_LOOKS - 1) * UnlockLook.LOOK_EVERY_MS
         assertTrue("looks last $total ms", total in 800L..1_500L)
         assertTrue(UnlockLook.FIRST_LOOK_MS < UnlockLook.LOOK_EVERY_MS)
+    }
+
+    /**
+     * The second door (12 Dec 2026 bug hunt): a wake inside the lock delay has no keyguard to dismiss,
+     * so Android sends no "user present" — the screen coming on has to start the looks itself.
+     */
+    @Test
+    fun `a wake with no keyguard up starts the looks, and so does not knowing`() {
+        assertTrue(UnlockLook.lookOnScreenOn(keyguardLocked = false))
+        assertTrue(UnlockLook.lookOnScreenOn(keyguardLocked = null))
+    }
+
+    /** With a keyguard up, its dismissal sends "user present" and that starts them. */
+    @Test
+    fun `a wake onto the keyguard leaves the looks to the unlock`() {
+        assertFalse(UnlockLook.lookOnScreenOn(keyguardLocked = true))
+    }
+
+    /** The rule is only worth anything if the screen-on broadcast actually reaches it. */
+    @Test
+    fun `the watcher listens for the screen coming on and asks the rule`() {
+        val src = listOf(
+            java.io.File("src/main/java/com/appblocker/service/BlockerAccessibilityService.kt"),
+            java.io.File("app/src/main/java/com/appblocker/service/BlockerAccessibilityService.kt"),
+        ).first { it.isFile }.readText()
+        assertTrue("SCREEN_ON must be registered", "addAction(Intent.ACTION_SCREEN_ON)" in src)
+        assertTrue(
+            "SCREEN_ON must start the looks through UnlockLook.lookOnScreenOn",
+            Regex("""ACTION_SCREEN_ON ->\s*\n?\s*if \(UnlockLook\.lookOnScreenOn\(keyguardLocked\(\)\)\) startUnlockLooks\(\)""")
+                .containsMatchIn(src.replace("\r", "")),
+        )
     }
 
     private companion object {

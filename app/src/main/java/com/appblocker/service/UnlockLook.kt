@@ -37,6 +37,21 @@ internal object UnlockLook {
     }
 
     /**
+     * Whether the screen coming on should start the looks by itself (12 Dec 2026 bug hunt).
+     *
+     * Android sends "user present" when the keyguard is **dismissed**. When the screen comes back on
+     * before the phone's lock delay has run out (Samsung's "Lock automatically after…", Pixel's "Lock
+     * after screen timeout", a lock set to None on some builds), there is no keyguard to dismiss, so no
+     * "user present" ever follows — while screen-off had still taken every cover down and forgotten the
+     * app. That is invariant 125's gap through a second door. So the screen coming on starts the looks
+     * unless a keyguard is known to be up, in which case its dismissal will.
+     *
+     * Unknown (null) looks too: a look that finds the keyguard or a shade only looks past it, so
+     * looking for nothing costs four reads, and not looking costs an uncovered app.
+     */
+    fun lookOnScreenOn(keyguardLocked: Boolean?): Boolean = keyguardLocked != true
+
+    /**
      * @param active the package of the window really in front, or null when it cannot be read.
      * @param own our own package — our screens are never blocked, and our cover is a window too.
      * @param lastForeground the watcher's `lastForegroundPkg`. Screen-off clears it, so anything

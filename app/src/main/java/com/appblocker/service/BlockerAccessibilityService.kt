@@ -2811,6 +2811,9 @@ class BlockerAccessibilityService : AccessibilityService() {
                 when (intent.action) {
                     Intent.ACTION_USER_PRESENT -> onUnlocked()
                     Intent.ACTION_SCREEN_OFF -> onScreenOff()
+                    // No "user present" follows a wake inside the lock delay (UnlockLook.lookOnScreenOn).
+                    Intent.ACTION_SCREEN_ON ->
+                        if (UnlockLook.lookOnScreenOn(keyguardLocked())) startUnlockLooks()
                 }
             }
         }
@@ -2819,6 +2822,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             IntentFilter().apply {
                 addAction(Intent.ACTION_USER_PRESENT)
                 addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
             },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
@@ -2889,6 +2893,13 @@ class BlockerAccessibilityService : AccessibilityService() {
      */
     private fun onUnlocked() {
         UnlockCounter.recordUnlock(applicationContext)
+        startUnlockLooks()
+    }
+
+    /** Starts (or restarts) the looks after the screen became usable again: an unlock, or a wake
+     *  with no keyguard to pass, which sends no unlock at all ([UnlockLook.lookOnScreenOn]). Only
+     *  [onUnlocked] counts a pickup, so Insights' pickups mean exactly what they meant before. */
+    private fun startUnlockLooks() {
         unlockLooks = 0
         handler.removeCallbacks(unlockLookRunnable)
         handler.postDelayed(unlockLookRunnable, UnlockLook.FIRST_LOOK_MS)
