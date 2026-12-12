@@ -223,9 +223,10 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
 - **Locks** (v1.179, invariant 95, `data/ItemLocks.kt`): one blocked app or word locked for N days,
   Strict for that item only — kept on every write, blocked through any Quick Block pause or Allowlist
   mode, lengthened never shortened. A new writer of blocked words/apps must run `ItemLocks.keepLocked`.
-- **Instagram and Grok are blocked for good, no switch** (invariants 112 and 128, `service/InstagramBan.kt`,
-  `service/GrokBan.kt`): asked first in `decideBlock` and `checkUrl`. A new layer that lists or suggests
-  apps must leave both out. The Grok tab inside the X app is X's screen and is not covered.
+- **Instagram, Grok and Mi Browser are blocked for good, no switch** (invariants 112, 128 and 131,
+  `service/InstagramBan.kt`, `service/GrokBan.kt`, `service/MiBrowserBan.kt`): asked first in `decideBlock`
+  (Instagram and Grok in `checkUrl` too; Mi Browser is the app only). A new layer that lists or suggests
+  apps must leave all three out. The Grok tab inside the X app is X's screen and is not covered.
 - **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
   social media, dating and AI apps are always read for words, whatever "Skip these apps" says — Claude is
   the one AI app left out (`ALWAYS`), because he builds this app with it. His

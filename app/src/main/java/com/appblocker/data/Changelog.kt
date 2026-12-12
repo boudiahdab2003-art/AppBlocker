@@ -13,6 +13,11 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.204", "Dec 12, 2026", "Mi Browser blocked for good", listOf(
+        "**Mi Browser is now blocked on this phone completely, as you asked.** Like Instagram and Grok, there is no switch to undo it, and nothing in the app — not a paused Quick Block, not Allowlist mode — lifts it. Every version of Xiaomi's browser is covered.",
+        "**Your other browsers keep working.** Chrome, Brave, Firefox and the rest still open, with blocked sites filtered as before.",
+        "**If links from other apps now open a block screen,** Mi Browser is still your default browser. Change it once: Settings ▸ Apps ▸ Default apps ▸ Browser, and pick Chrome. Do it in your second space too.",
+    )),
     VersionLog("1.203", "Dec 12, 2026", "Grok and unreadable browsers blocked for good", listOf(
         "**Grok is now blocked on this phone completely, as you asked.** The Grok app, grok.com, xAI's website and Grok inside X's website, in every browser. Like Instagram, there is no switch to undo it.",
         "**One place it can't reach: the Grok tab inside the X app.** That screen is part of X itself. Blocking X closes it too. That choice is yours.",

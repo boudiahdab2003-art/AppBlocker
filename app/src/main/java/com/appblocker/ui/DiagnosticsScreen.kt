@@ -59,6 +59,7 @@ import com.appblocker.service.BlockerAccessibilityService
 import com.appblocker.service.GuardPackages
 import com.appblocker.service.PROBE_FAIL_LIMIT
 import com.appblocker.service.KNOWN_READABLE_BROWSERS
+import com.appblocker.service.MiBrowserBan
 import com.appblocker.service.findBrowserPackages
 import com.appblocker.service.findRealBrowserPackages
 import com.appblocker.ui.theme.AppCard
@@ -197,6 +198,10 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                                 Fact(
                                     appLabel(context, b),
                                     when {
+                                        // Invariant 131: asked first, like decideBlock does.
+                                        MiBrowserBan.isBannedApp(b) ->
+                                            "$b — Mi Browser, blocked for good as you chose. " +
+                                                "There is no switch for it."
                                         b !in snapshot.realBrowsers ->
                                             "$b — not really a browser, just an app that opens " +
                                                 "web links. It's read for blocked words, and it " +
@@ -222,6 +227,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                                                 "That can't be switched off."
                                     },
                                     good = when {
+                                        MiBrowserBan.isBannedApp(b) -> null
                                         b !in snapshot.realBrowsers -> null
                                         b in snapshot.confirmedReadable -> true
                                         // Not a fault and not health either: unproven.

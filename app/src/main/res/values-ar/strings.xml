@@ -221,6 +221,8 @@
     <string name="block_grok_title">غروك محظور</string>
     <string name="block_grok_message">يبقى غروك محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>
     <string name="block_grok_site_message">غروك وموقعه محظوران على هذا الهاتف، كل يوم، في كل متصفح.</string>
+    <string name="block_mibrowser_title">متصفح Mi محظور</string>
+    <string name="block_mibrowser_message">يبقى متصفح Mi محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه. متصفحاتك الأخرى ما زالت تعمل.</string>
     <string name="block_uninstall_title">إلغاء التثبيت مُقفل</string>
     <string name="block_uninstall_message">لا يمكن إزالة AppBlocker من هنا. إيقاف منع إلغاء التثبيت داخل AppBlocker يستغرق %1$s.</string>
     <string name="block_purchase_title">شراء محظور</string>

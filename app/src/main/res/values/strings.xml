@@ -189,6 +189,8 @@
     <string name="block_grok_title">Grok is blocked</string>
     <string name="block_grok_message">Grok stays blocked on this phone, every day. You chose this, and there is no switch to undo it.</string>
     <string name="block_grok_site_message">Grok and its website are blocked on this phone, every day, in every browser.</string>
+    <string name="block_mibrowser_title">Mi Browser is blocked</string>
+    <string name="block_mibrowser_message">Mi Browser stays blocked on this phone, every day. You chose this, and there is no switch to undo it. Your other browsers still work.</string>
     <string name="block_uninstall_title">Uninstalling is locked</string>
     <string name="block_uninstall_message">AppBlocker can\'t be removed from here. Switching Prevent uninstall off in AppBlocker takes %1$s.</string>
     <string name="block_purchase_title">Purchase blocked</string>

@@ -14,6 +14,7 @@ internal object CoverCoach {
     fun label(why: String?, appLabel: String?): String? = when (why) {
         BlockWhy.INSTAGRAM -> "Instagram"
         BlockWhy.GROK -> "Grok"
+        BlockWhy.MI_BROWSER -> "Mi Browser"
         BlockWhy.SHORTS -> "YouTube Shorts"
         BlockWhy.GEMINI_TEMP, BlockWhy.GEMINI_INSTRUCTIONS -> "Gemini"
         BlockWhy.DISCOVER -> "the Google news feed"

@@ -2726,6 +2726,20 @@ number.
       option for it comes back; `BlockDecisionTest` asserts it holds with Quick Block paused and in
       Allowlist mode with the browser allowed.
 
+131. **Mi Browser is blocked completely, with no switch.** 12 Dec 2026, his words, the evening 1.203 went
+    out: "Mi browser should always be blocked". `service/MiBrowserBan.kt` (pure): `com.mi.globalbrowser`
+    (global MIUI/HyperOS — his phones), `com.mi.globalbrowser.mini`, `com.miui.browser` and
+    `com.android.browser` (the China-ROM name; on another brand that name is the old AOSP browser, and
+    blocking it too is accepted for a personal ban). Asked THIRD in `decideBlock`, after Instagram and
+    Grok, as `BlockWhy.MI_BROWSER` — **by package, not through the browser sets**, so it holds even if
+    Mi Browser is never recognised as a browser, and whatever `KNOWN_READABLE_BROWSERS` says (its Mi
+    Browser entries stay: what they record about the toolbar is still true, and they are inert while
+    the ban stands). Also in `recheckMatters`, the Recents candidates, `CoverCoach` ("Mi Browser"), the
+    suggestions filter, the coach's action filter and prompt, and Diagnostics' browser list. **The app
+    only** — no sites; blocked sites stay filtered in his other browsers. ⚠️ If Mi Browser is still the
+    default browser, every link from another app lands on its cover: the fix is his default-app setting,
+    per space, not an exception here. `MiBrowserBanTest` (7) fails if SettingsStore ever names it.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

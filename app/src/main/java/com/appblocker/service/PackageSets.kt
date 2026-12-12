@@ -308,8 +308,9 @@ internal val KNOWN_READABLE_BROWSERS = setOf(
     // rather than *assumed* on that phone. That is what confirmed both the diagnosis and the fix.
     //
     // Do not remove it on the reasoning that "MIUI Browser is probably unreadable" — that was the
-    // pre-tier-4 state and it is measured false. Nothing here is inert either way: while it sits
-    // in this list, Mi Browser is exempt from the unsupported-browser block.
+    // pre-tier-4 state and it is measured false. Since 12 Dec 2026 Mi Browser is banned outright on
+    // his phone (MiBrowserBan, invariant 131), asked before this list ever is, so on his phone this
+    // entry is inert; it stays because what it records about the toolbar is still true.
     "com.miui.browser",
     // The OEM browsers, and **the reason this seed matters most.** On a Huawei, Oppo/OnePlus or
     // Vivo the built-in browser is usually the default, so it lands in the strict set on its own

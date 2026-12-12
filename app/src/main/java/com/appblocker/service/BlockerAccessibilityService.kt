@@ -980,6 +980,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         overlay.isShowing ||
             InstagramBan.isBannedApp(pkg) ||
             GrokBan.isBannedApp(pkg) ||
+            MiBrowserBan.isBannedApp(pkg) ||
             LowBatteryLock.isLocked(batteryReading) ||
             keywordLockoutRemaining(pkg) > 0L ||
             ruleFor(pkg)?.isBlocked == true ||
@@ -1953,7 +1954,7 @@ class BlockerAccessibilityService : AccessibilityService() {
      * for what is in it ([RecentsScreen.hidesFor]), or left with a cover over it ([RecentsTaint]).
      * Main thread, because [blockReason] is asked; worked out at most every few seconds.
      *
-     * Only the apps that could be blocked are asked: Instagram's and Grok's, every app with a rule, an app
+     * Only the apps that could be blocked are asked: Instagram's, Grok's and Mi Browser's, every app with a rule, an app
      * locked by a word, an app locked on its own (invariant 95 — the coach's "lock until morning" can
      * lock an app that has no rule at all, and was missing here until 12 Dec 2026), and the browsers
      * (the danger hour and the DNS guard block those without a rule). An app in none of those has
@@ -1966,6 +1967,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val candidates = LinkedHashSet<String>().apply {
             addAll(InstagramBan.KNOWN_PACKAGES)
             addAll(GrokBan.KNOWN_PACKAGES)
+            addAll(MiBrowserBan.PACKAGES)
             addAll(rules.keys)
             addAll(blockedSnapshot)
             synchronized(keywordLockouts) { addAll(keywordLockouts.keys) }
