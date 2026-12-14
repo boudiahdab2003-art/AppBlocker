@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.204
+- New: the red "I'm struggling" button at the top of the Blocking tab. One tap locks every social media app except WhatsApp, plus YouTube, until 6:00 the next morning, and it can't be undone. Mi Browser is now blocked for good, like Instagram and Grok; your other browsers keep working.
+
 ## v1.203
 - Grok is now blocked for good, like Instagram. Browsers the app can't read are always blocked, with no switch. Social media, dating apps and every AI app except Claude are always checked for blocked words. Fixed: uninstalling another app was blocked as if it were AppBlocker. Bug hunt: a blocked app is covered again when the phone wakes before it has locked, and apps locked by the coach are hidden in Recents.
 
