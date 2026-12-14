@@ -205,6 +205,14 @@ fun BlockingScreen(
             }
         }
 
+        // The one-tap "I'm struggling" lock (invariant 132): first after the banners that mean
+        // blocking is not running at all, ahead of everything that needs a choice. His words: "i dont
+        // have the will to enter quick block and wait for the app to load".
+        item {
+            PanicButton()
+            Spacer(Modifier.padding(top = 16.dp))
+        }
+
         // "Status first" (invariant 120, his pick of three drawn directions): one card that says in
         // words whether he is protected, with the moves that make blocking STRONGER as its big
         // buttons. It replaces the Quick Block card, whose biggest button was Stop.

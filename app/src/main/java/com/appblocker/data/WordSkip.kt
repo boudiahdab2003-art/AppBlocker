@@ -60,7 +60,14 @@ object WordSkip {
      * ⚠️ **YouTube and WhatsApp are NOT here** — he named both himself on 10 Oct (invariant 87), and
      * YouTube Shorts stay blocked by their own scan. Do not add them without his word.
      */
-    val NEVER: Set<String> = setOf(
+    val NEVER: Set<String> by lazy { SOCIAL_FEEDS + AI_APPS }
+
+    /**
+     * The social half of [NEVER]: feeds, dating apps and the group chats that work like feeds
+     * (Telegram channels, Discord). Also what the one-tap "I'm struggling" lock takes
+     * ([PanicLock], invariant 132), which is why it is its own set.
+     */
+    val SOCIAL_FEEDS: Set<String> = setOf(
         // Reddit, and the third-party Reddit apps
         "com.reddit.frontpage", "com.laurencedawson.reddit_sync", "com.rubenmayayo.reddit",
         "free.reddit.news", "com.andrewshu.android.reddit", "org.quantumbadger.redreader",
@@ -79,6 +86,10 @@ object WordSkip {
         // Dating
         "com.tinder", "com.bumble.app", "co.hinge.app", "com.grindrapp.android", "com.badoo.mobile",
         "com.okcupid.okcupid",
+    )
+
+    /** The AI half of [NEVER]: companions and assistants. Claude is in [ALWAYS], never here. */
+    val AI_APPS: Set<String> = setOf(
         // AI chat companions
         "ai.character.app", "com.Beauchamp.Messenger.external", "ai.replika.app",
         // Every other AI assistant (12 Dec 2026, his words: "The ai apps shouldnt be able to skip

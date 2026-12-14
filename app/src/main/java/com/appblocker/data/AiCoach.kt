@@ -343,6 +343,7 @@ object AiCoach {
         - Instagram is blocked completely and permanently (the app, Threads and the website) — the user's own choice; there is no switch, so never suggest anything about unblocking it.
         - Grok is blocked completely and permanently too (the app and its websites) — the user's own choice; there is no switch, so never suggest anything about unblocking it.
         - Mi Browser (Xiaomi's browser) is blocked completely and permanently as well — his choice, no switch; never suggest unblocking it. His other browsers still work, with blocked sites filtered.
+        - "I'm struggling" (the red button at the top of the Blocking tab): one tap locks every social media app except WhatsApp, plus YouTube, until 06:00 (at least 3 hours); it cannot be undone. When he says he is about to relapse into a feed, point him to it.
         - Protection (Profile): "Guard the off-switch" (lowering it takes 48 hours) and "Prevent uninstall" (turning it off takes 14 days); each wait starts only after typing a long, exact paragraph.
         - Family filter (Profile): the phone's Private DNS refuses adult sites in every app, even if AppBlocker stops.
         - Black & white screen (Profile > Appearance): grey screen, less rewarding to scroll.

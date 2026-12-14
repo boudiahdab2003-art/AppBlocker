@@ -143,6 +143,29 @@ object ItemLocks {
         }
     }
 
+    /**
+     * Locks every one of [keys] for [durationMs], or lengthens the locks they already have — the
+     * one-tap "I'm struggling" lock ([PanicLock], invariant 132). One write for all of them, so
+     * the tap can never land half: either every app is locked or, if the write fails, none is
+     * and the caller hears so. Same rules as [lockFor]: lengthened, never shortened.
+     *
+     * @return whether the locks were stored.
+     */
+    fun lockAllFor(context: Context, kind: String, keys: Collection<String>, durationMs: Long): Boolean {
+        val ks = keys.filter { it.isNotBlank() }.distinct()
+        if (kind !in Kind.ALL || ks.isEmpty() || durationMs <= 0L) return false
+        synchronized(this) {
+            val boot = DeviceBoot.count(context)
+            val rt = SystemClock.elapsedRealtime()
+            val wall = System.currentTimeMillis()
+            var next = all(context)
+            for (k in ks) next = withLock(next, kind, k, durationMs, boot, rt, wall)
+            val ok = prefs(context).edit().putString(KEY, encode(next)).commit()
+            if (ok) cache = next
+            return ok
+        }
+    }
+
     /** Every live lock of [kind], key to millis left. */
     fun remaining(context: Context, kind: String): Map<String, Long> = runCatching {
         val boot = DeviceBoot.count(context)

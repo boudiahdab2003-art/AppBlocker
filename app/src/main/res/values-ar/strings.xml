@@ -1284,4 +1284,27 @@
         <item quantity="many">اقفل لمدة %1$s يومًا</item>
         <item quantity="other">اقفل لمدة %1$s يوم</item>
     </plurals>
+
+    <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
+    <string name="panic_title">أنا أعاني. اقفل كل شيء الآن</string>
+    <string name="panic_body">لمسة واحدة: تُقفل وسائل التواصل (ما عدا واتساب) ويوتيوب حتى الساعة 6:00. لا يمكن التراجع عنها.</string>
+    <string name="panic_active_title">مُقفل حتى %1$s</string>
+    <plurals name="panic_active_body">
+        <item quantity="zero">لا تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="one">تطبيق واحد: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="two">تطبيقان: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="few">%1$d تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="many">%1$d تطبيقًا: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="other">%1$d تطبيق: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+    </plurals>
+    <plurals name="panic_done">
+        <item quantity="zero">تم. لا تطبيقات مُقفلة.</item>
+        <item quantity="one">تم. تطبيق واحد مُقفل حتى %2$s.</item>
+        <item quantity="two">تم. تطبيقان مُقفلان حتى %2$s.</item>
+        <item quantity="few">تم. %1$d تطبيقات مُقفلة حتى %2$s.</item>
+        <item quantity="many">تم. %1$d تطبيقًا مُقفلًا حتى %2$s.</item>
+        <item quantity="other">تم. %1$d تطبيق مُقفل حتى %2$s.</item>
+    </plurals>
+    <string name="panic_nothing">لا يوجد ما يُقفل: لا وسائل تواصل ولا يوتيوب على هذا الهاتف.</string>
+    <string name="panic_failed">تعذّر حفظ القفل. المس مرة أخرى.</string>
 </resources>

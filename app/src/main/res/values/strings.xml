@@ -1197,4 +1197,19 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item quantity="one">Lock for %1$s day</item>
         <item quantity="other">Lock for %1$s days</item>
     </plurals>
+
+    <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
+    <string name="panic_title">I\'m struggling. Lock it all now</string>
+    <string name="panic_body">One tap: social media (not WhatsApp) and YouTube are locked until 6:00. It can\'t be undone.</string>
+    <string name="panic_active_title">Locked until %1$s</string>
+    <plurals name="panic_active_body">
+        <item quantity="one">%1$d app: social media and YouTube. Tap again to add any new one.</item>
+        <item quantity="other">%1$d apps: social media and YouTube. Tap again to add any new one.</item>
+    </plurals>
+    <plurals name="panic_done">
+        <item quantity="one">Done. %1$d app is locked until %2$s.</item>
+        <item quantity="other">Done. %1$d apps are locked until %2$s.</item>
+    </plurals>
+    <string name="panic_nothing">There was nothing to lock: no social media apps or YouTube on this phone.</string>
+    <string name="panic_failed">The lock couldn\'t be saved. Tap again.</string>
 </resources>

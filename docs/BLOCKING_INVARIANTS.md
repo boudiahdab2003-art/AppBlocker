@@ -2740,6 +2740,30 @@ number.
     default browser, every link from another app lands on its cover: the fix is his default-app setting,
     per space, not an exception here. `MiBrowserBanTest` (7) fails if SettingsStore ever names it.
 
+132. **One tap locks every social media app except WhatsApp, plus YouTube, until 6:00.** 14 Dec 2026, his
+    words: "when i became addictive i want a 1 click protocol inside the app i dont have the will to enter
+    quick block and wait for the app to load … block all social media apps except whatsapp to a certain
+    time include youtube until i get better". His picks: **until 6:00**, and **nothing else** (no AI apps,
+    no browsers). `data/PanicLock.kt` + `ui/PanicButton.kt`, first card on the Blocking tab after the
+    banners that mean blocking is not running.
+    - **A lock, not a rule.** `ItemLocks.lockAllFor` (one write for every app, `commit()`; a failed write
+      locks none and says so) — so it inherits invariant 95: blocked through a paused Quick Block and
+      Allowlist mode, kept on every block-list write, lengthened never shortened, shown in Profile ▸ Locks.
+      No new enforcement path: `decideBlock` already asks `itemLocked`.
+    - **No loading:** the tap reads `getInstalledApplications(0)` and the cached AI categories, never the
+      icon-decoding picker list (`InstalledAppsRepository`), which is the wait he named. No confirmation —
+      that was the point.
+    - **Which apps:** `WordSkip.SOCIAL_FEEDS` (the social half of `NEVER`, split out for this), anything
+      else categorised SOCIAL, and `PanicLock.YOUTUBE` (YouTube, ReVanced, Vanced, NewPipe, LibreTube).
+      **Spared:** WhatsApp by name, every `WordSkip.MESSENGERS` app (texts, Signal, Messenger, Teams, Zoom),
+      `ALWAYS` and `AI_APPS`, the three bans (already blocked), and the essentials the low-battery lock
+      keeps open (phone, texts, keyboard, home) — **a lock is asked before the essentials check in
+      Blocklist mode**, so one landing on the dialer would block it.
+    - **Time:** until the next 06:00 (`SmartSuggestions.msUntilMorning`), **never under 3 hours** — a tap
+      at 05:50 would otherwise lock for ten minutes. That floor is our choice, not his; tell him.
+    - Known gap: a social app installed *after* the tap is not locked until he taps again (the card says
+      so). `PanicLockTest` (9).
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

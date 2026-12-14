@@ -13,7 +13,10 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.204", "Dec 12, 2026", "Mi Browser blocked for good", listOf(
+    VersionLog("1.204", "Dec 14, 2026", "One tap when you're struggling, and Mi Browser blocked for good", listOf(
+        "**New: the red \"I'm struggling\" button, at the top of the Blocking tab.** One tap, no questions, no waiting for the app list: every social media app on your phone except WhatsApp, plus YouTube, is locked until 6:00 the next morning, as you asked.",
+        "**It can't be undone.** Each app gets a lock, the same kind as in Profile ▸ Locks: pausing Quick Block, Allowlist mode or ending Strict doesn't lift it. You'll see the apps there with the time they open again. Tapped after 3:00 in the morning, it still lasts at least three hours, so it never runs out a few minutes later.",
+        "**What it leaves open:** WhatsApp, your texts, calls and other messengers like Signal or Teams, Claude, your browsers and everything else. Installed a new social app since? Tap the button again and it's added.",
         "**Mi Browser is now blocked on this phone completely, as you asked.** Like Instagram and Grok, there is no switch to undo it, and nothing in the app — not a paused Quick Block, not Allowlist mode — lifts it. Every version of Xiaomi's browser is covered.",
         "**Your other browsers keep working.** Chrome, Brave, Firefox and the rest still open, with blocked sites filtered as before.",
         "**If links from other apps now open a block screen,** Mi Browser is still your default browser. Change it once: Settings ▸ Apps ▸ Default apps ▸ Browser, and pick Chrome. Do it in your second space too.",

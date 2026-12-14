@@ -227,6 +227,10 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   `service/InstagramBan.kt`, `service/GrokBan.kt`, `service/MiBrowserBan.kt`): asked first in `decideBlock`
   (Instagram and Grok in `checkUrl` too; Mi Browser is the app only). A new layer that lists or suggests
   apps must leave all three out. The Grok tab inside the X app is X's screen and is not covered.
+- **"I'm struggling" — the one-tap lock** (invariant 132, `data/PanicLock.kt`, `ui/PanicButton.kt`): top of
+  the Blocking tab; locks every social app except WhatsApp (and the other messengers), plus YouTube, until
+  06:00 (≥ 3 h) through `ItemLocks`, so nothing lifts it early. No confirmation and no app-list load, by his
+  request. Not the AI apps or browsers — his pick. Do not add a confirm step without his word.
 - **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
   social media, dating and AI apps are always read for words, whatever "Skip these apps" says — Claude is
   the one AI app left out (`ALWAYS`), because he builds this app with it. His
