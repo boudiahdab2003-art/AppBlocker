@@ -13,6 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.205", "Dec 15, 2026", "Your apps show up straight away", listOf(
+        "**No more \"Loading apps…\" every time you open AppBlocker.** Quick Block, Schedules, Templates, Locks and Insights now show your apps at once.",
+        "**How:** the list of your apps (names and icons) is now saved on your phone. When you open the app it reads that saved list in a fraction of a second, instead of asking Android about every app one by one, which took seconds.",
+        "**It stays up to date by itself.** Right after opening, it quietly checks for apps you installed, updated or removed since, and changes only those. A new app may appear a moment after the rest. Once a week, or when you change your phone's language, it reads every app again in the background, so names and icons never go stale.",
+        "**The blocker stays light.** The app still clears the list from memory when you leave it, so HyperOS is no more likely to stop the blocker than before. Only the saved copy stays, and it never leaves your phone.",
+        "The very first time you open this version, the apps load once the old way while the copy is made.",
+    )),
     VersionLog("1.204", "Dec 14, 2026", "One tap when you're struggling, and Mi Browser blocked for good", listOf(
         "**New: the red \"I'm struggling\" button, at the top of the Blocking tab.** One tap, no questions, no waiting for the app list: every social media app on your phone except WhatsApp, plus YouTube, is locked until 6:00 the next morning, as you asked.",
         "**It can't be undone.** Each app gets a lock, the same kind as in Profile ▸ Locks: pausing Quick Block, Allowlist mode or ending Strict doesn't lift it. You'll see the apps there with the time they open again. Tapped after 3:00 in the morning, it still lasts at least three hours, so it never runs out a few minutes later.",
