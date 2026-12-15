@@ -996,6 +996,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="words_skip_none">None. Every app is checked.</string>
     <string name="words_skip_picker_title">Apps to skip</string>
     <string name="words_skip_desc">Blocked words are not looked for in the apps you tick, which saves battery. Browsers are always checked, YouTube Shorts stay blocked, and during a danger hour every app is checked again.</string>
+    <string name="words_skip_always_row">Always skipped, as you chose. Only a danger hour checks it.</string>
     <string name="words_skip_strict">Strict Mode is on: you can take apps off this list, but not add them.</string>
     <string name="words_skip_never">Social media, dating and AI apps (Reddit, X, TikTok, Telegram, ChatGPT, Gemini and the like) are always checked and can\'t be skipped, so they are not on this list. Claude is the one AI app left out.</string>
     <string name="gate_adult_title">Turn off adult protection</string>

@@ -2088,6 +2088,11 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     (that hour reads everything); a browser can never be in it. The picker shows it ticked and
     locked. Adding another package to `ALWAYS` is a weakening that outlives every session — only on
     his word.
+    ⚠️ **The locked row must say why** (15 Dec 2026). He wrote "Spotify should be able to be skipped
+    also" — a grey tick he could not tap read as "can't be skipped", when it is the one app skipped
+    no matter what. The row now carries `words_skip_always_row` ("Always skipped, as you chose. Only a
+    danger hour checks it."). If he means the danger hour too, that is a weakening of the one hour
+    that reads everything: his word first, never assumed.
 
 95. **A lock on one item is Strict Mode for that item alone.** 25 Oct 2026, his ask: "this website,
     just this website, blocked 50 days strict mode, but I am able to make other changes more
@@ -3842,7 +3847,47 @@ the uninstall guard, the browser switch), so today's own code was swept with the
   the real "Uninstall AppBlocker?" dialog names us on one line, so the AppBlocker case still bounces
   while another app's menu over our icon does not (invariant 127, still unmeasured on his phone).
 
+### Swept (15 Dec 2026) — the code shipped since 12 Dec, asked for by name
+
+The one-tap "I'm struggling" lock (invariant 132), the Mi Browser ban (invariant 131), and that morning's
+saved app list (v1.205, `AppListSnapshot`).
+
+- **Found: an unreadable app list told him there was nothing to lock.** `PanicLock.installedTargets`
+  turned a failed `getInstalledApplications` into an empty list, and `engage` answered an empty list
+  with `stored = true` — the toast "There was nothing to lock" at the one moment he asked for help, with
+  nothing locked and no reason to tap again. Invariant 10's shape, in a feature written two days ago. A
+  failed or empty read is now `null`, and `engage` says the lock could not be saved.
+- **Found (his report, not a bug in the logic): Spotify's locked row in "Skip these apps" said nothing.**
+  See the note under invariant 94.
+- **Clean:** Mi Browser is asked at every site Instagram and Grok are (`decideBlock`, `recheckMatters`,
+  the Recents candidates, `CoverCoach`, the suggestions filter, the coach's action filter, PanicLock,
+  Diagnostics) — except `WordSkip.neverSkipped`, where it does not matter: a banned app is covered whole,
+  so nothing reads its words. `blockReason` has no early return ahead of `decideBlock`.
+  `ItemLocks.lockAllFor` (one `commit()`, cache only on success, lengthen-never-shorten through
+  `withLock`). PanicLock's targets: messengers, `ALWAYS`, the AI apps and the essentials are all spared,
+  and every launchable app is visible through `<queries>` (MAIN/LAUNCHER). The other installed-app reads
+  (`neverActOn`, `launcherPackages`, `NewAppWatcher`, `PackageSets`) fail toward blocking more, or
+  already treat empty as failed. The saved app list: an empty read changes nothing, an empty list is
+  never written, the copy is written atomically, and `release()` still lets the icons go.
+- **Judged and left:** `msUntilMorning` counts clock hours, so on the night the clocks go back the lock
+  ends at 05:00, not 06:00 — one hour, once a year, at the end of a lock. The coach's "until 06:00" can
+  be as short as an hour (it is only offered before 05:00) and does exactly what its label says.
+- **Open, needs one look on his phone — see "Not yet swept":** a blocked YouTube in a floating
+  (picture-in-picture) window.
+
 ### Not yet swept
+
+- **A blocked app playing in a floating window (picture-in-picture).** Found 15 Dec 2026 by reasoning,
+  **not measured.** An app cover leaves by HOME (`CoverGate.Exit.HOME`), and HOME is the signal that hands
+  a playing video to a floating window — the Shorts cover's own bug (30 Aug 2026), fixed for Shorts by
+  leaving through BACK first. Since invariant 132, YouTube is locked as an *app*, so it takes the HOME
+  exit. Worse, the "I'm struggling" tap usually comes *after* he has left YouTube, and a video that was
+  playing then is already floating. The watcher cannot see that window at all: the config has no
+  `flagRetrieveInteractiveWindows`, and a repainting floating window is deliberately not adopted as the
+  app in front (`ContentEvents`). **Do not fix it blind** — the obvious fixes (watching every window,
+  BACK before HOME for every app cover) change what the watcher does on every screen. The device fact
+  to get first: *"with YouTube locked, start a video, press Home so it floats — does it keep playing
+  uncovered? And does Got it on the YouTube block screen make it float?"*
 
 - ~~**Where else does a null answer mean "no" instead of "don't know"?**~~ **Enumerated 15 Sep 2026
   — CLEAN in the blocking path.** Every `?: return`, `?: false`, `== true` / `!= true` and `?.let {`

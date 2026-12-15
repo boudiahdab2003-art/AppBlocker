@@ -145,7 +145,8 @@ internal fun WordSkipPicker(
                 }
                 items(apps, key = { it.packageName }) { app ->
                     // Spotify and Claude are always left out (invariants 94, 96): shown ticked and locked, never
-                    // written to the list, so the screen says what the watcher does.
+                    // written to the list, so the screen says what the watcher does. ⚠️ And the row SAYS so:
+                    // a grey tick with no reason read to him as "Spotify can't be skipped" (15 Dec 2026).
                     val always = app.packageName in WordSkip.ALWAYS
                     val checked = always || app.packageName in skipped
                     AppCheckRow(
@@ -153,6 +154,7 @@ internal fun WordSkipPicker(
                             category = app.category),
                         checked = checked,
                         enabled = !always && (ed || checked),
+                        subtitle = if (always) stringResource(R.string.words_skip_always_row) else null,
                         onToggle = { on ->
                             onChange(if (on) skipped + app.packageName else skipped - app.packageName)
                         },

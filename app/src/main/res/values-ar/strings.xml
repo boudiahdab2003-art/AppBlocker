@@ -627,7 +627,8 @@
     <string name="disclosure_decline">ليس الآن</string>
 
     <string name="permissions_header">امنح هذه الأذونات ليحظر AppBlocker بثبات.</string>
-    <string name="permissions_brand_note">ملاحظة لهواتف %1$s</string>
+    <string name="permissions_brand_note">ملاحظة لهواتف %1$s</string>
+
     <string name="permissions_tips_title">إبقاؤه يعمل على %1$s</string>
     <string name="permissions_clone_note">نسخة التطبيق داخل %1$s هي تطبيق منفصل لا يستطيع AppBlocker رؤيته ولا حظره. وحظر الأصل لا يشمل النسخة.</string>
     <string name="permissions_spaces_title">تبديل المساحات أو المستخدمين</string>
@@ -1075,6 +1076,7 @@
     <string name="words_skip_none">لا شيء. يُفحص كل تطبيق.</string>
     <string name="words_skip_picker_title">التطبيقات المستثناة</string>
     <string name="words_skip_desc">لا يُبحث عن الكلمات المحظورة في التطبيقات التي تختارها، وهذا يوفّر البطارية. المتصفحات تُفحص دائمًا، ومقاطع YouTube Shorts تبقى محظورة، وفي ساعة الخطر يُفحص كل تطبيق من جديد.</string>
+    <string name="words_skip_always_row">مستثنى دائمًا، كما اخترت. لا يُفحص إلا في ساعة الخطر.</string>
     <string name="words_skip_strict">الوضع الصارم مفعّل: يمكنك إزالة تطبيقات من هذه القائمة، لكن لا يمكنك إضافتها.</string>
     <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram وChatGPT وGemini) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة. Claude هو تطبيق الذكاء الاصطناعي الوحيد المستثنى.</string>
     <string name="gate_adult_title">إيقاف حماية البالغين</string>

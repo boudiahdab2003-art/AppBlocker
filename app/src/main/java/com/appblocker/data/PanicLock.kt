@@ -73,8 +73,10 @@ object PanicLock {
 
     /** The tap. Blocking IO — call it off the main thread. */
     fun engage(context: Context, now: Calendar = Calendar.getInstance()): Result {
-        val targets = installedTargets(context)
         val ms = durationMs(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
+        // An unreadable app list is a failed tap, never "nothing to lock" (invariant 10): the toast
+        // would tell him he is covered at the one moment he is not, and he would not tap again.
+        val targets = installedTargets(context) ?: return Result(0, ms, stored = false)
         if (targets.isEmpty()) return Result(0, ms, stored = true)
         val ok = ItemLocks.lockAllFor(context, ItemLocks.Kind.APP, targets, ms)
         return Result(if (ok) targets.size else 0, ms, ok)
@@ -83,16 +85,19 @@ object PanicLock {
     /** The apps the tap would lock that are locked now, with the longest time left — for the button. */
     fun lockedNow(context: Context): Pair<Int, Long> {
         val left = ItemLocks.remaining(context, ItemLocks.Kind.APP)
-        val mine = installedTargets(context).mapNotNull { left[it] }
+        val mine = installedTargets(context).orEmpty().mapNotNull { left[it] }
         return mine.size to (mine.maxOrNull() ?: 0L)
     }
 
     /** Installed, launchable apps the tap locks. No icons, no labels: one package query and a
-     *  launch check for the few that match. */
-    private fun installedTargets(context: Context): Set<String> {
+     *  launch check for the few that match. **Null when Android's answer could not be read** — an
+     *  empty list is that too, since a phone always has apps (invariant 10). */
+    private fun installedTargets(context: Context): Set<String>? {
         val pm = context.packageManager
         val ai = runCatching { AiCategorizer.cached(context) }.getOrDefault(emptyMap())
-        val installed = runCatching { pm.getInstalledApplications(0) }.getOrDefault(emptyList())
+        val apps = runCatching { pm.getInstalledApplications(0) }.getOrNull()
+        if (apps.isNullOrEmpty()) return null
+        val installed = apps
             .associate { it.packageName to (ai[it.packageName] ?: AppCategories.resolve(it.packageName, it.category)) }
         return targets(installed, essential(context))
             .filter { pm.getLaunchIntentForPackage(it) != null }
