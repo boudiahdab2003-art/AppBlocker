@@ -13,6 +13,12 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.206", "Dec 16, 2026", "The block screen comes down like a shade", listOf(
+        "**The block screen now slides down from the top, like pulling down a shade,** as you picked. It drops in quickly and lands softly, and the words settle into place as it arrives. When you tap Got it, it rolls back up.",
+        "**It covers as fast as before.** The shade moves fastest at the start: most of the screen is covered within a tenth of a second, and nearly all of it a moment later. That's no more of the blocked app than the old fade let show through, and nothing underneath can be tapped while it comes down.",
+        "**It always lands.** If the animation ever stalls, the block screen drops fully into place by itself a moment later. It can never get stuck halfway with the app showing.",
+        "Your look stays the same: Tide's colours, the breathing rings and everything you set in Profile ▸ Block screen.",
+    )),
     VersionLog("1.205", "Dec 15, 2026", "Your apps show up straight away, and a bug hunt", listOf(
         "**No more \"Loading apps…\" every time you open AppBlocker.** Quick Block, Schedules, Templates, Locks and Insights now show your apps at once.",
         "**How:** the list of your apps (names and icons) is now saved on your phone. When you open the app it reads that saved list in a fraction of a second, instead of asking Android about every app one by one, which took seconds.",

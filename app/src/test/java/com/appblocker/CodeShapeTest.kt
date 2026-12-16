@@ -2481,4 +2481,43 @@ class CodeShapeTest {
             "UNSUPPORTED(" !in code(source("ui/Templates.kt").readText()),
         )
     }
+
+    // ---- invariant 133 -----------------------------------------------------------------------
+
+    /**
+     * **The shade always lands, and lands fast.** 16 Dec 2026, his pick: the block screen comes down
+     * from the top like a shade. While it travels, the part of the screen it has not reached shows
+     * the blocked app — so two things must never quietly go: the backstop that puts it fully down
+     * whatever happened to its animation, and the ease-OUT that has it mostly down almost at once.
+     * A shade stuck part-way, or one that eases in slowly, is a cover that shows what it covers.
+     */
+    @Test
+    fun `the block screen's shade always lands, fast first`() {
+        val overlay = code(source("service/BlockOverlay.kt").readText())
+        val entrance = overlay.substringAfter("private fun playEntrance(", "").substringBefore("\n    private ")
+        assertTrue("BlockOverlay no longer has a playEntrance to check", entrance.isNotEmpty())
+        assertTrue(
+            "the shade's entrance must book its backstop (shadeDown) — without it a stalled " +
+                "animation leaves the cover part-way down, with the app showing beneath it",
+            "postDelayed(shadeDown" in entrance,
+        )
+        // The shade's own chain only. ⚠️ The first version of this matched from the shade's
+        // translationY to ANY DecelerateInterpolator after it — and found the words' one further
+        // down, so swapping the shade to an ease-in still passed. Proved by breaking it on purpose.
+        val drop = Regex("""root\.animate\(\)\s*\.translationY\(0f\)([\s\S]*?)\.start\(\)""")
+            .find(entrance)?.groupValues?.get(1).orEmpty()
+        assertTrue("the shade's drop (root.animate().translationY(0f)...start()) is gone", drop.isNotEmpty())
+        assertTrue(
+            "the shade must come down with an ease-OUT (DecelerateInterpolator): fast first, so " +
+                "the app underneath is covered almost at once; an ease-in shows it for longer",
+            "DecelerateInterpolator(" in drop,
+        )
+        val backstop = overlay.substringAfter("private val shadeDown = Runnable {", "").substringBefore("\n    }")
+        assertTrue("the backstop must put the shade fully down", "translationY = 0f" in backstop)
+        val settle = overlay.substringAfter("private fun settle(", "").substringBefore("\n    private ")
+        assertTrue(
+            "a reused cover must never start part-way down: settle() resets the root's translation",
+            "root.translationY = 0f" in settle,
+        )
+    }
 }

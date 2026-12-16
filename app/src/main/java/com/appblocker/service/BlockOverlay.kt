@@ -194,8 +194,10 @@ internal class BlockOverlay(private val context: Context) {
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT,
             )
-            // Faded in and out by the window manager itself. A cover that is cut in and cut out
-            // again a moment later is a flash, whatever the reason it went up for.
+            // Never cut in or out: a cover that is cut in and cut out again a moment later is a
+            // flash, whatever the reason it went up for (invariant 106). It comes down like a shade
+            // (playEntrance, on the view) and the window manager rolls it back up when it goes
+            // (invariant 133). The window's enter animation is deliberately a no-op.
             params.windowAnimations = R.style.BlockCoverWindow
             // Edge to edge, the camera's strip included (invariant 118). Left at the default, a
             // phone with a camera cut-out laid the cover out BELOW that strip: on the Android 16
@@ -339,25 +341,68 @@ internal class BlockOverlay(private val context: Context) {
     private fun contentOf(root: View): View? = (root as? ViewGroup)?.getChildAt(0)
 
     /**
-     * The words rise into place over the backdrop. The backdrop itself is not moved or delayed:
-     * what is being covered is covered from the first frame.
+     * **The cover comes down like a shade** (invariant 133, his pick on 16 Dec 2026: "I want what
+     * shows on the blocking screen to show like a shade so it seem professional"). The whole screen,
+     * backdrop and all, drops from the top edge, and the words settle into place as it lands. It
+     * rolls back up when it leaves — that half is the window's exit animation (`block_cover_out`).
+     *
+     * **Done on the view, not with the window's enter animation.** Whether HyperOS plays
+     * `windowAnimations` on an overlay window was never measured (invariant 106), and a view's own
+     * animation always runs. The window itself is full size from its first frame, and the root is
+     * clickable, so nothing underneath can be tapped while the shade is still on its way down.
+     *
+     * ⚠️ **Fast first, soft landing — never the other way round.** While the shade travels, the part
+     * of the screen it has not reached yet shows the app underneath. A quintic ease-out has the
+     * screen three-quarters covered a quarter of the way in and 97 % covered halfway, which shows
+     * no more of the app than the old 120 ms fade did. A shade that eased in slowly would.
+     *
+     * And it always lands: [shadeDown] puts it fully down shortly after it should have arrived,
+     * whatever happened to the animation. A shade stuck part-way would be a cover that leaves the
+     * blocked app on screen.
      */
     private fun playEntrance(root: View) {
+        root.animate().cancel()
+        // The root's own height once it has been laid out (a reused cover), else the screen's —
+        // a fresh view has not been measured yet. Too short only means the shade's edge starts
+        // already peeking in at the top; never the reverse.
+        root.translationY = -maxOf(root.height, root.resources.displayMetrics.heightPixels).toFloat()
+        root.animate()
+            .translationY(0f)
+            .setStartDelay(0L)
+            .setDuration(SHADE_DROP_MS)
+            .setInterpolator(DecelerateInterpolator(2.5f))
+            .start()
+        handler.removeCallbacks(shadeDown)
+        handler.postDelayed(shadeDown, SHADE_DROP_MS + SHADE_BACKSTOP_MS)
+
         val content = contentOf(root) ?: return
         content.animate().cancel()
         content.alpha = 0f
-        content.translationY = ENTRANCE_RISE_DP * root.resources.displayMetrics.density
+        // Down, the way the shade moves: the words arrive a beat after it, as if carried by it.
+        content.translationY = -ENTRANCE_SETTLE_DP * root.resources.displayMetrics.density
         content.animate()
             .alpha(1f)
             .translationY(0f)
-            .setStartDelay(40L)
+            .setStartDelay(90L)
             .setDuration(260L)
             .setInterpolator(DecelerateInterpolator(1.6f))
             .start()
     }
 
-    /** Ends the entrance where it was going, so a reused view never starts half-faded. */
+    /** The shade's backstop: fully down, now, if its animation has not got it there. */
+    private val shadeDown = Runnable {
+        view?.let {
+            it.animate().cancel()
+            it.translationY = 0f
+        }
+    }
+
+    /** Ends the entrance where it was going, so a reused view never starts half-way down or
+     *  half-faded. */
     private fun settle(root: View) {
+        handler.removeCallbacks(shadeDown)
+        root.animate().cancel()
+        root.translationY = 0f
         val content = contentOf(root) ?: return
         content.animate().cancel()
         content.alpha = 1f
@@ -383,7 +428,14 @@ internal class BlockOverlay(private val context: Context) {
     private companion object {
         const val TAG = "AppBlocker"
 
-        const val ENTRANCE_RISE_DP = 14f
+        /** How far the words travel down as the shade lands. */
+        const val ENTRANCE_SETTLE_DP = 10f
+
+        /** How long the shade takes to come down (invariant 133). */
+        const val SHADE_DROP_MS = 320L
+
+        /** How long after that the backstop puts it fully down regardless. */
+        const val SHADE_BACKSTOP_MS = 250L
 
         /** 0.92^24 is about a seventh: enough to bring any quote down to its floor. */
         const val MAX_FIT_STEPS = 24

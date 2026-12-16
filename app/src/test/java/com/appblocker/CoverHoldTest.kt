@@ -48,6 +48,6 @@ class CoverHoldTest {
         val dismissed = watcher.substringAfter("private fun onCoverDismissed()").substringBefore("\n    private fun ")
         assertTrue("Got it must not wait for a hold", "overlay.remove()" !in dismissed)
         val overlay = File(dir, "BlockOverlay.kt").readText()
-        assertTrue("the cover window fades", "windowAnimations = R.style.BlockCoverWindow" in overlay)
+        assertTrue("the cover window is never cut in or out (invariants 106, 133)", "windowAnimations = R.style.BlockCoverWindow" in overlay)
     }
 }

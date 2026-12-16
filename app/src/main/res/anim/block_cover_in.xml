@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The block cover arriving: a short fade, so it reads as the screen changing rather than a
-     flash. Short on purpose — the window takes touches from its first frame whatever the alpha. -->
+<!-- The block cover's window arriving: deliberately NOTHING. The cover comes down like a shade
+     (invariant 133), and that is animated on the view in BlockOverlay.playEntrance, because whether
+     HyperOS plays window animations on an overlay window was never measured (invariant 106). A
+     fade or slide here as well would run on top of the shade wherever it is honoured. The window
+     takes touches from its first frame either way. -->
 <alpha xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="120"
-    android:fromAlpha="0.0"
-    android:toAlpha="1.0"
-    android:interpolator="@android:interpolator/decelerate_quad" />
+    android:duration="0"
+    android:fromAlpha="1.0"
+    android:toAlpha="1.0" />
