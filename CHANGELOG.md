@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.206
+- The block screen now slides down from the top like a shade and rolls back up when you tap Got it. It covers as fast as before, and if the animation ever stalls it drops fully into place by itself. Your look, colours and breathing rings stay the same.
+
 ## v1.205
 - Your apps now show up straight away: the list is saved on your phone, so there is no more "Loading apps…" every time you open AppBlocker. Only new, updated or removed apps are checked, in the background. Bug hunt: the "I'm struggling" button now says when a lock couldn't be saved instead of claiming there was nothing to lock. Spotify in Skip these apps now says it is always skipped.
 
