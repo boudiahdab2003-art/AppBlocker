@@ -2523,6 +2523,21 @@ class CodeShapeTest {
                 "fading in again reads as a second block",
             "if (entering) playEntrance(" in show,
         )
+        // v1.208 (his words: "Its very hard to see the fade in sometime"): the animations start on
+        // the first frame really drawn, not at attach, where a quote fit skipping frames used to
+        // play them unseen. That start needs its own backstop, and must leave the backdrop alone too.
+        assertTrue(
+            "the pieces must start from the first drawn frame (the pre-draw listener in show), " +
+                "not at attach — started at attach, skipped frames played the fade unseen",
+            "startEntrance(root)" in show,
+        )
+        val start = overlay.substringAfter("private fun startEntrance(", "").substringBefore("\n    private ")
+        assertTrue("BlockOverlay no longer has a startEntrance to check", start.isNotEmpty())
+        assertTrue("the started entrance must book its backstop (entranceDone)", "postDelayed(entranceDone" in start)
+        assertTrue(
+            "the started entrance must leave the backdrop alone",
+            "root.animate()" !in start && "root.alpha" !in start,
+        )
     }
 
     // ---- invariant 134 -----------------------------------------------------------------------

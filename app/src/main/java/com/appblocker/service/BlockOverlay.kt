@@ -15,7 +15,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
@@ -220,6 +221,10 @@ internal class BlockOverlay(private val context: Context) {
                     fitBudget--
                     false
                 } else {
+                    // The first frame that will really be drawn: the pieces start now, not at
+                    // attach. Started at attach, a fit that skipped frames (a long quote) or a slow
+                    // first layout played most of the entrance before anything was on screen.
+                    if (entrancePending && view === root) startEntrance(root)
                     true
                 }
             }
@@ -303,7 +308,7 @@ internal class BlockOverlay(private val context: Context) {
         }
         // Last, once the owner's arrangement has put the pieces in their order and decided which
         // are shown: the fade follows the order they are on screen in.
-        if (entering) playEntrance(v)
+        if (entering) playEntrance(v, quick = minVisibleMs > 0L)
         true
     } catch (e: Exception) {
         Log.w(TAG, "overlay failed, falling back to activity", e)
@@ -342,47 +347,101 @@ internal class BlockOverlay(private val context: Context) {
         isAppBlock = false
     }
 
+    /** Set once a cover is attached and its pieces hidden; the first frame the quote fit lets
+     *  through starts them ([startEntrance]). Main thread only. */
+    private var entrancePending = false
+
+    /** The cover now entering is a notice (see [CoverHold]): its pieces arrive faster. */
+    private var entranceQuick = false
+
     /**
      * **Everything on the block screen fades in, one piece after another** (invariant 133, his words
      * on 16 Dec 2026: "Remove the last effect we made and add a fade in effect to what is on the
-     * blocking page the logo and quotes and other"). That took out v1.206's shade. The logo or app
-     * row, the "Blocked" line, the minutes number and the quote each fade in and lift a few dp into
-     * place, in the order they stand on screen (his arrangement decides it), then Got it, then
-     * Talk to coach.
+     * blocking page the logo and quotes and other", then "Its very hard to see the fade in sometime
+     * i think you can work more on it"). The logo or app row, the "Blocked" line, the minutes number
+     * and the quote each fade in and rise into place, in the order they stand on screen (his
+     * arrangement decides it), then Got it, then Talk to coach. The icon also pops from a little
+     * smaller, so the logo arrives visibly.
+     *
+     * **Hidden here, started on the first real frame** ([startEntrance], from the pre-draw listener).
+     * v1.207 started the animations at attach, and two things then ate them unseen: the quote fit,
+     * which skips frames while it shrinks a long quote, and a slow first layout. The animations kept
+     * time while nothing was drawn, so on those blocks most of the entrance was over before the
+     * screen appeared — "sometimes", exactly as he saw it.
      *
      * **The backdrop is not part of it.** What is being covered is covered from the first frame;
      * only the words and buttons on top of it arrive in turn. The window's own short fade
-     * (`block_cover_in`) is the backdrop's, as it was before the shade.
+     * (`block_cover_in`) is the backdrop's.
      *
      * Every piece is touchable while it fades — a tap on Got it before it has fully appeared still
-     * closes the cover, which is the one thing that button does.
+     * closes the cover, which is the one thing that button does. A notice ([quick], a cover with a
+     * [CoverHold]) stands for under a second, so its pieces come in fast enough to be read.
      *
-     * And it always finishes: [entranceDone] puts every piece fully in place shortly after the
-     * last one should have landed, whatever happened to the animations. A piece stuck at nothing
-     * would be a block screen with no words and no visible way out.
+     * And it always finishes: [entranceDone] puts every piece fully in place if no frame comes, and
+     * again shortly after the last piece should have landed. A piece stuck at nothing would be a
+     * block screen with no words and no visible way out.
      */
-    private fun playEntrance(root: View) {
+    private fun playEntrance(root: View, quick: Boolean) {
         handler.removeCallbacks(entranceDone)
         val lift = ENTRANCE_RISE_DP * root.resources.displayMetrics.density
-        var step = 0
         for (piece in entrancePieces(root)) {
             piece.animate().cancel()
             piece.alpha = 0f
             piece.translationY = lift
+        }
+        root.findViewById<View>(R.id.overlay_icon)?.apply {
+            animate().cancel()
+            scaleX = ICON_FROM_SCALE
+            scaleY = ICON_FROM_SCALE
+        }
+        entranceQuick = quick
+        entrancePending = true
+        // A cover whose first frame never comes must not keep its words hidden when it does draw.
+        handler.postDelayed(entranceDone, ENTRANCE_NO_FRAME_MS)
+    }
+
+    /** The pieces' animations, from the first frame the cover is really drawn on. */
+    private fun startEntrance(root: View) {
+        entrancePending = false
+        handler.removeCallbacks(entranceDone)
+        val first = if (entranceQuick) QUICK_FIRST_MS else ENTRANCE_FIRST_MS
+        val stagger = if (entranceQuick) QUICK_STAGGER_MS else ENTRANCE_STAGGER_MS
+        val fade = if (entranceQuick) QUICK_FADE_MS else ENTRANCE_FADE_MS
+        val icon = root.findViewById<View>(R.id.overlay_icon)
+        var iconStarted = false
+        var step = 0
+        for (piece in entrancePieces(root)) {
+            val delay = first + step * stagger
             piece.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(ENTRANCE_FIRST_MS + step * ENTRANCE_STAGGER_MS)
-                .setDuration(ENTRANCE_FADE_MS)
-                .setInterpolator(DecelerateInterpolator(1.6f))
+                .setStartDelay(delay)
+                .setDuration(fade)
+                .setInterpolator(ENTRANCE_EASE)
                 .start()
+            // The icon pops with the piece it sits in.
+            if (icon != null && !iconStarted && piece.findViewById<View>(R.id.overlay_icon) === icon) {
+                popIcon(icon, delay, fade)
+                iconStarted = true
+            }
             // Only a piece that is shown and named takes a turn. A hidden one costs no wait, and a
             // layout's dividers and spacers (no id) come in together with the piece after them.
             if (piece.visibility == View.VISIBLE && piece.id != View.NO_ID) step++
         }
+        if (icon != null && !iconStarted) popIcon(icon, first, fade)
         // When the last piece shown should have landed, plus a margin.
-        val landed = ENTRANCE_FIRST_MS + step * ENTRANCE_STAGGER_MS + ENTRANCE_FADE_MS
+        val landed = first + step * stagger + fade
         handler.postDelayed(entranceDone, landed + ENTRANCE_BACKSTOP_MS)
+    }
+
+    private fun popIcon(icon: View, delay: Long, duration: Long) {
+        icon.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setStartDelay(delay)
+            .setDuration(duration)
+            .setInterpolator(OvershootInterpolator(ICON_OVERSHOOT))
+            .start()
     }
 
     /**
@@ -405,10 +464,16 @@ internal class BlockOverlay(private val context: Context) {
     private val entranceDone = Runnable { view?.let { finishEntrance(it) } }
 
     private fun finishEntrance(root: View) {
+        entrancePending = false
         for (piece in entrancePieces(root)) {
             piece.animate().cancel()
             piece.alpha = 1f
             piece.translationY = 0f
+        }
+        root.findViewById<View>(R.id.overlay_icon)?.apply {
+            animate().cancel()
+            scaleX = 1f
+            scaleY = 1f
         }
     }
 
@@ -437,20 +502,37 @@ internal class BlockOverlay(private val context: Context) {
     private companion object {
         const val TAG = "AppBlocker"
 
-        /** How far each piece lifts as it fades in (invariant 133). */
-        const val ENTRANCE_RISE_DP = 8f
+        /** How far each piece rises as it fades in (invariant 133). v1.207's 8 dp was hard to see. */
+        const val ENTRANCE_RISE_DP = 20f
 
-        /** When the first piece starts: just after the backdrop's own 120 ms fade has begun. */
-        const val ENTRANCE_FIRST_MS = 60L
+        /** When the first piece starts, counted from the first drawn frame: once the backdrop's own
+         *  120 ms fade is done, so the empty backdrop is seen first and the pieces visibly arrive. */
+        const val ENTRANCE_FIRST_MS = 120L
 
         /** The gap between one piece starting and the next. */
-        const val ENTRANCE_STAGGER_MS = 70L
+        const val ENTRANCE_STAGGER_MS = 100L
 
-        /** How long each piece takes to fade in. */
-        const val ENTRANCE_FADE_MS = 300L
+        /** How long each piece takes. v1.207's 300 ms, front-loaded, was mostly over in 100 ms. */
+        const val ENTRANCE_FADE_MS = 520L
+
+        /** A notice ([CoverHold], under a second on screen): fast enough for the title to be read. */
+        const val QUICK_FIRST_MS = 0L
+        const val QUICK_STAGGER_MS = 40L
+        const val QUICK_FADE_MS = 260L
+
+        /** The icon starts this much smaller and pops to full size, overshooting a touch. */
+        const val ICON_FROM_SCALE = 0.8f
+        const val ICON_OVERSHOOT = 1.6f
 
         /** How long after the last piece should have landed the backstop finishes it regardless. */
         const val ENTRANCE_BACKSTOP_MS = 250L
+
+        /** If no frame has come this long after attach, the pieces are put in place regardless. */
+        const val ENTRANCE_NO_FRAME_MS = 1_500L
+
+        /** Slow in, slow out: the fade spends its time where it can be seen, and the rise settles
+         *  softly. Stateless, so one instance serves every piece. */
+        val ENTRANCE_EASE = PathInterpolator(0.4f, 0f, 0.2f, 1f)
 
         /** 0.92^24 is about a seventh: enough to bring any quote down to its floor. */
         const val MAX_FIT_STEPS = 24

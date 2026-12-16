@@ -13,12 +13,15 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.208", "Dec 16, 2026", "Time check-ins: a reminder when you've been on social media a while", listOf(
+    VersionLog("1.208", "Dec 16, 2026", "Time check-ins, and a block screen fade-in you can see", listOf(
         "**New: after 15 minutes of social media in one go, a small card slides in at the top of your screen,** as you asked. It shows the app's icon and says how long you've been there, for example \"15 min on TikTok — Still worth it?\". After five seconds it slides away by itself.",
         "**It never stops you.** You can't tap the card, and your taps go straight through to the app underneath. It's a reminder, not a block. If you stay, another card comes every 10 minutes.",
         "**Which apps count:** the same ones as the red \"I'm struggling\" button, so every social media app plus YouTube. WhatsApp, your texts and your other messengers never count. Moving from one social app to another is still one go. A break of 2 minutes or more, like going to your home screen or turning the screen off, starts the count again.",
         "**You choose when.** On the Blocking tab, under Your blocking, the new Time check-ins card lets you pick 10, 15, 20, 30, 45 or 60 minutes, or turn it off. It shows a preview of the card you'll see. It isn't locked by Strict Mode, because it doesn't block anything.",
         "**It never sits on a block screen.** If a block screen comes up, the card goes away at once, and no card appears while a block screen, AppBlocker itself or your notification shade is in front.",
+        "**The block screen's fade-in is now easy to see, every time.** You said it was sometimes hard to see, and that was real: on some blocks it played before the screen had even appeared. When a quote was long, the app spent a moment shrinking it to fit before showing anything, and the fade carried on during that moment where you couldn't see it. Now it waits for the screen to actually appear, then starts.",
+        "**It's also clearer and smoother.** Each piece rises further into place and takes about half a second instead of a third. They come in one after another, so the whole screen is in place in just over a second. The logo or app icon now also grows into place with a small bounce. You can still tap Got it straight away.",
+        "Short notices, like the one when a settings page is blocked, still come in quickly so you can read them before they go.",
         "**Small fix:** tapping Schedules under Your blocking scrolls to New schedule again. Since the \"I'm struggling\" button arrived it scrolled to the wrong place.",
     )),
     VersionLog("1.207", "Dec 16, 2026", "The block screen fades in, piece by piece", listOf(

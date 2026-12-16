@@ -2798,6 +2798,20 @@ number.
     - Not measured on his phone (invariant 106's window-fade question is still open; the pieces'
       fade is on the view and runs regardless). The backup Compose screen (`BlockScreenActivity`)
       keeps Android's default transition.
+    - **v1.208, his words: "Its very hard to see the fade in sometime".** Two causes, both fixed.
+      (1) *Sometimes:* v1.207 started the animations at attach, and the quote fit's pre-draw listener
+      skips frames while it shrinks a long quote (up to 24), as does a slow first layout — the
+      animators kept time while nothing was drawn, so on those blocks most of the entrance was over
+      before the screen appeared. Now `playEntrance` only hides the pieces (`entrancePending`) and
+      `startEntrance` runs from the pre-draw listener on the first frame that will really be drawn.
+      A no-frame backstop (`ENTRANCE_NO_FRAME_MS`, 1.5 s) still finishes them if no frame comes.
+      (2) *Hard to see:* 300 ms with a steep ease-out was 89 % opaque at 150 ms, with an 8 dp lift.
+      Now 520 ms on a slow-in/slow-out curve (`PathInterpolator(0.4, 0, 0.2, 1)`), a 20 dp rise, 100 ms
+      apart, the first 120 ms after the first frame (once the backdrop's own fade is done), and the
+      icon pops from 0.8 with a slight overshoot. About 1.2 s for six pieces. **A notice** (a cover with
+      a `CoverHold`, under a second on screen) gets the quick set (0 / 40 / 260 ms) so its title can be
+      read before it goes. `CodeShapeTest` now also fails if the start moves back to attach, if the
+      started entrance loses its backstop, or if it touches the backdrop (each broken on purpose).
 
 134. **Time check-ins: a card that never takes a touch, never sits on a cover, and counts only the
     "I'm struggling" apps.** 16 Dec 2026, his words: "I was thinking about something that warns me when
