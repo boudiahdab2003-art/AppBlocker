@@ -52,6 +52,11 @@ import com.appblocker.data.OffSwitchGuard
 import com.appblocker.data.UninstallUnlock
 import com.appblocker.data.OwnSpace
 import com.appblocker.data.OwnUi
+import com.appblocker.data.AiCategorizer
+import com.appblocker.data.AppCategories
+import com.appblocker.data.AppIcons
+import com.appblocker.data.SocialNudge
+import com.appblocker.data.SocialSitting
 import com.appblocker.data.QuickSession
 import com.appblocker.data.RecentsTaint
 import com.appblocker.data.Schedule
@@ -620,6 +625,22 @@ class BlockerAccessibilityService : AccessibilityService() {
         guarded(applicationContext, "ultraScan") {
             ultraScanJob?.cancel()
             ultraScanJob = scope.launch { scanUltraRow() }
+        }
+    }
+
+    // Time check-ins (invariant 134): the clock of one sitting on social media, and its card.
+    private val socialSitting = SocialSitting()
+    private val nudgeBanner by lazy { SocialNudgeBanner(this) }
+    /** Whether an app's time counts for the check-ins, per package — a PackageManager read only the
+     *  first time. Cleared when apps are installed or removed. */
+    private val socialCounts = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    private val socialNudgeRunnable = object : Runnable {
+        override fun run() {
+            // A throw looks again in a minute — never a tight loop, never the end of the check-ins —
+            // and the next look is booked outside the guard (invariant 35).
+            var next = SocialNudge.RETRY_MS
+            guarded(applicationContext, "socialNudge") { next = socialNudgeTick() }
+            if (next >= 0L) handler.postDelayed(this, next)
         }
     }
 
@@ -1574,6 +1595,10 @@ class BlockerAccessibilityService : AccessibilityService() {
             handler.postDelayed(confirmForegroundRunnable, CONFIRM_MS)
             return
         }
+        // Time check-ins (invariant 134): after both rejections above, so only an app really in front
+        // moves the clock — and on every confirmed event, not only a package change, so a sitting
+        // whose "back again" event was missed is found by the next one.
+        if (pkg != null) noteSocialSitting(pkg)
         if (pkg != null && pkg != lastForegroundPkg) {
             // The app being left has just had its Recents picture taken — with the cover over it
             // or not (invariant 126). Before the assignment, while the cover still says whose it is.
@@ -2748,6 +2773,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 scope.launch {
                     knownNonLauncherPkgs = emptySet() // a new install may be a launcher
                     protectiveAppCache.clear()
+                    socialCounts.clear() // a new install may be a social app (invariant 134)
                     refreshPackageSets()
                 }
             }
@@ -2871,6 +2897,11 @@ class BlockerAccessibilityService : AccessibilityService() {
         recentsShield.remove()
         recentsVisit = false
         handler.removeCallbacks(unlockLookRunnable)
+        // The check-ins (invariant 134): the card goes with the screen, and the sitting pauses. Two
+        // minutes dark and it is over; the next unlock in a social app starts a new one.
+        handler.removeCallbacks(socialNudgeRunnable)
+        nudgeBanner.remove()
+        socialSitting.leave(stopwatchNow())
         webScanQueuedAt = 0L
         // Stop trying to send a screened-off phone Home, and release the attempt dedup: the
         // next unlock starts clean, so a fresh open of the app is a fresh attempt.
@@ -2885,6 +2916,97 @@ class BlockerAccessibilityService : AccessibilityService() {
         lastForegroundPkg = null
         lastWebText = null
         lastCheckedUrl = null
+    }
+
+    // ---- time check-ins (invariant 134) ----------------------------------------------------------
+
+    /** The app in front is [pkg]: move the sitting's clock and book the next card. */
+    private fun noteSocialSitting(pkg: String) {
+        if (!SocialNudge.enabled(applicationContext)) {
+            socialSitting.reset()
+            handler.removeCallbacks(socialNudgeRunnable)
+            return
+        }
+        socialSitting.onApp(pkg, countsForCheckIns(pkg), stopwatchNow())
+        handler.removeCallbacks(socialNudgeRunnable)
+        val due = socialSitting.dueAt(SocialNudge.firstMs(applicationContext), SocialNudge.REPEAT_MS)
+        if (due != SocialSitting.NONE) {
+            handler.postDelayed(socialNudgeRunnable, maxOf(due - stopwatchNow(), SocialNudge.MIN_DELAY_MS))
+        }
+    }
+
+    /** Whether time in [pkg] counts: the "I'm struggling" set ([SocialNudge.counts]). */
+    private fun countsForCheckIns(pkg: String): Boolean = socialCounts.getOrPut(pkg) {
+        if (pkg == packageName) return@getOrPut false
+        val sys = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            runCatching { packageManager.getApplicationInfo(pkg, 0).category }
+                .getOrDefault(android.content.pm.ApplicationInfo.CATEGORY_UNDEFINED)
+        } else {
+            android.content.pm.ApplicationInfo.CATEGORY_UNDEFINED
+        }
+        val category = runCatching { AiCategorizer.cached(applicationContext)[pkg] }.getOrNull()
+            ?: AppCategories.resolve(pkg, sys)
+        SocialNudge.counts(pkg, category)
+    }
+
+    /**
+     * One check-in moment. Returns how long until the next look, or -1 for none; the runnable books
+     * it outside its guard (invariant 35). Shows a card only over a counting app really in front,
+     * on a lit screen, with no cover up and none of our own screens in front.
+     */
+    private fun socialNudgeTick(): Long {
+        val ctx = applicationContext
+        if (!SocialNudge.enabled(ctx)) {
+            socialSitting.reset()
+            return -1L
+        }
+        val now = stopwatchNow()
+        val firstMs = SocialNudge.firstMs(ctx)
+        val due = socialSitting.dueAt(firstMs, SocialNudge.REPEAT_MS)
+        if (due == SocialSitting.NONE) return -1L
+        // The number may have been raised since this look was booked.
+        if (now < due) return maxOf(due - now, SocialNudge.MIN_DELAY_MS)
+        if (interactive() == false) {
+            socialSitting.leave(now)
+            return -1L
+        }
+        // In our own screens he is not on social media: the sitting pauses, and the social app's own
+        // window event when he goes back picks it up again (noteSocialSitting).
+        if (OwnUi.visible) {
+            socialSitting.leave(now)
+            return -1L
+        }
+        val active = rootInActiveWindow?.packageName?.toString()
+        // Not a moment to talk over: a block screen, the shade or keyboard in front, or a window tree
+        // that cannot be read. The time still counts; look again shortly.
+        if (overlay.isShowing || active == null || active == packageName || isTransientSurface(active)) {
+            return SocialNudge.RETRY_MS
+        }
+        // The event that said he left never came: he is somewhere else, and the sitting stops here.
+        if (!countsForCheckIns(active)) {
+            socialSitting.leave(now)
+            return -1L
+        }
+        val minutes = (socialSitting.usedMs(now) / 60_000L).toInt()
+        socialSitting.onWarned(now, firstMs, SocialNudge.REPEAT_MS)
+        val w = words
+        val label = if (socialSitting.mixed) null else loadLabel(active)
+        val title = if (label == null) w.get(R.string.nudge_title_social, minutes)
+            else w.get(R.string.nudge_title_app, minutes, label)
+        val subtitle = when (socialSitting.cardsShown) {
+            1 -> w.get(R.string.nudge_sub_1)
+            2 -> w.get(R.string.nudge_sub_2)
+            else -> w.get(R.string.nudge_sub_3)
+        }
+        nudgeBanner.show(
+            kicker = w.get(R.string.nudge_kicker),
+            title = title,
+            subtitle = subtitle,
+            icon = loadIcon(active),
+            fallbackIconRes = AppIcons.current(ctx).previewRes,
+        )
+        val next = socialSitting.dueAt(firstMs, SocialNudge.REPEAT_MS)
+        return if (next == SocialSitting.NONE) -1L else maxOf(next - now, SocialNudge.MIN_DELAY_MS)
     }
 
     /**
@@ -3897,6 +4019,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         // here rather than at the booking, because a booking that fires and finds nothing to do is
         // not a recovery.
         if (graceRecheckFiring) SilenceLog.record(applicationContext, SilenceLog.GRACE_RECOVERS)
+        // A check-in card is an accessibility overlay, which Android stacks ABOVE the cover: it would
+        // sit on the block screen for the rest of its five seconds (invariant 134).
+        nudgeBanner.remove()
         val drawn = overlay.show(
             packageName = packageName,
             title = title,
@@ -4369,6 +4494,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         batteryReceiver = null
         overlay.remove(now = true)
         runCatching { recentsShield.remove() }
+        handler.removeCallbacks(socialNudgeRunnable)
+        runCatching { nudgeBanner.remove() }
         // Cancels every scan/exit job in one go — they are all launched on this scope, so there is
         // nothing to enumerate here and nothing that can be forgotten when a new one is added.
         // Screen-off is the case that has to name them individually, and CodeShapeTest checks it.

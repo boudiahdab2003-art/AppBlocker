@@ -231,6 +231,9 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   the Blocking tab; locks every social app except WhatsApp (and the other messengers), plus YouTube, until
   06:00 (≥ 3 h) through `ItemLocks`, so nothing lifts it early. No confirmation and no app-list load, by his
   request. Not the AI apps or browsers — his pick. Do not add a confirm step without his word.
+- **Time check-ins** (invariant 134, `data/SocialNudge.kt`, `service/SocialNudgeBanner.kt`): after 15 min in
+  one go on the "I'm struggling" apps, an untouchable card slides in at the top, then every 10 min. Warns,
+  never blocks, so it is outside Strict (like black & white). It must come down before every cover (it stacks above it).
 - **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
   social media, dating and AI apps are always read for words, whatever "Skip these apps" says — Claude is
   the one AI app left out (`ALWAYS`), because he builds this app with it. His

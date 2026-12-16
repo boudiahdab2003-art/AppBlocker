@@ -2524,4 +2524,56 @@ class CodeShapeTest {
             "if (entering) playEntrance(" in show,
         )
     }
+
+    // ---- invariant 134 -----------------------------------------------------------------------
+
+    /**
+     * **The time check-in card never takes a touch and never sits on a block screen.** It is drawn
+     * over the app he is using: a card that took touches would freeze the strip under it for five
+     * seconds, and one left up when a cover goes up would sit ON the block screen — an accessibility
+     * overlay stacks above the cover. And it always leaves, whatever its exit animation does.
+     */
+    @Test
+    fun `the check-in card stays out of the way`() {
+        val banner = code(source("service/SocialNudgeBanner.kt").readText())
+        val params = banner.substringAfter("private fun params()", "").substringBefore("\n    private ")
+        assertTrue("SocialNudgeBanner no longer has a params() to check", params.isNotEmpty())
+        assertTrue(
+            "the card must be an accessibility overlay: on Android 12+ an ordinary overlay this " +
+                "opaque swallows the touches under it",
+            "TYPE_ACCESSIBILITY_OVERLAY" in params,
+        )
+        assertTrue("the card must never take a touch", "FLAG_NOT_TOUCHABLE" in params)
+        assertTrue(
+            "the card must leave by itself even if its exit animation never ends",
+            "postDelayed(removeNow" in banner,
+        )
+
+        val watcher = code(source("service/BlockerAccessibilityService.kt").readText())
+        val beforeCover = watcher.substringBefore("val drawn = overlay.show(").takeLast(400)
+        assertTrue("the card must come down before a cover goes up", "nudgeBanner.remove()" in beforeCover)
+        val screenOff = watcher.substringAfter("private fun onScreenOff()", "").substringBefore("\n    private fun ")
+        assertTrue("the card must go with the screen", "nudgeBanner.remove()" in screenOff)
+        val tick = watcher.substringAfter("private fun socialNudgeTick()", "").substringBefore("\n    private fun ")
+        assertTrue("BlockerAccessibilityService no longer has a socialNudgeTick to check", tick.isNotEmpty())
+        assertTrue("a card must never be raised over a cover", "overlay.isShowing" in tick)
+    }
+
+    /**
+     * **The Schedules tile scrolls to "New schedule".** It scrolls by list position, and the number
+     * was left at 4 when "I'm struggling" went in above it (v1.204), so for two releases the tile
+     * scrolled to the tiles themselves. Counted here instead of remembered.
+     */
+    @Test
+    fun `the Schedules tile scrolls to New schedule`() {
+        val screen = source("ui/BlockingScreen.kt").readText()
+        val index = Regex("""NEW_SCHEDULE_INDEX = (\d+)""").find(screen)?.groupValues?.get(1)?.toInt()
+        val above = screen.substringBefore("        // New schedule").lines().count {
+            it.startsWith("        item {") || it.startsWith("        item(") || it.startsWith("        items(")
+        }
+        assertEquals(
+            "NEW_SCHEDULE_INDEX must be the number of list items above \"New schedule\" in BlockingScreen",
+            above, index,
+        )
+    }
 }

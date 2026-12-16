@@ -1213,4 +1213,18 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     </plurals>
     <string name="panic_nothing">There was nothing to lock: no social media apps or YouTube on this phone.</string>
     <string name="panic_failed">The lock couldn\'t be saved. Tap again.</string>
+    <!-- Time check-ins (invariant 134): the card over a social app, and its settings card. -->
+    <string name="nudge_kicker">Time check-in</string>
+    <string name="nudge_title_app">%1$d min on %2$s</string>
+    <string name="nudge_title_social">%1$d min on social media</string>
+    <string name="nudge_sub_1">Still worth it?</string>
+    <string name="nudge_sub_2">Is this still what you want to be doing?</string>
+    <string name="nudge_sub_3">A short break could feel good.</string>
+    <string name="nudge_card_title">Time check-ins</string>
+    <string name="nudge_card_on">After %1$d min of social media or YouTube in one go, a small card slides in at the top. Then again every 10 min. It never stops you.</string>
+    <string name="nudge_card_off">Off. Turn on for a small reminder when you\'ve been on social media for a while.</string>
+    <string name="nudge_card_after">Remind me after</string>
+    <string name="nudge_minutes_chip">%1$d min</string>
+    <string name="nudge_card_preview">What you\'ll see</string>
+    <string name="nudge_card_footer">WhatsApp and your other messengers never count. A break of 2 min starts the count again.</string>
 </resources>

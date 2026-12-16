@@ -13,6 +13,14 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.208", "Dec 16, 2026", "Time check-ins: a reminder when you've been on social media a while", listOf(
+        "**New: after 15 minutes of social media in one go, a small card slides in at the top of your screen,** as you asked. It shows the app's icon and says how long you've been there, for example \"15 min on TikTok — Still worth it?\". After five seconds it slides away by itself.",
+        "**It never stops you.** You can't tap the card, and your taps go straight through to the app underneath. It's a reminder, not a block. If you stay, another card comes every 10 minutes.",
+        "**Which apps count:** the same ones as the red \"I'm struggling\" button, so every social media app plus YouTube. WhatsApp, your texts and your other messengers never count. Moving from one social app to another is still one go. A break of 2 minutes or more, like going to your home screen or turning the screen off, starts the count again.",
+        "**You choose when.** On the Blocking tab, under Your blocking, the new Time check-ins card lets you pick 10, 15, 20, 30, 45 or 60 minutes, or turn it off. It shows a preview of the card you'll see. It isn't locked by Strict Mode, because it doesn't block anything.",
+        "**It never sits on a block screen.** If a block screen comes up, the card goes away at once, and no card appears while a block screen, AppBlocker itself or your notification shade is in front.",
+        "**Small fix:** tapping Schedules under Your blocking scrolls to New schedule again. Since the \"I'm struggling\" button arrived it scrolled to the wrong place.",
+    )),
     VersionLog("1.207", "Dec 16, 2026", "The block screen fades in, piece by piece", listOf(
         "**The shade is gone, as you asked.** The block screen no longer slides down from the top or rolls back up. Its background fades in and out quickly again, the way it did before 1.206.",
         "**What's on it now fades in one piece after another:** the logo or app icon, the \"Blocked\" line, your minutes reclaimed and the quote, in the order you arranged them in Profile ▸ Block screen, then Got it and Talk to coach. Each one fades in and lifts gently into place. It takes under a second in all.",

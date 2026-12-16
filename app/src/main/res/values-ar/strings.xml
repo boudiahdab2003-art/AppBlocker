@@ -1309,4 +1309,18 @@
     </plurals>
     <string name="panic_nothing">لا يوجد ما يُقفل: لا وسائل تواصل ولا يوتيوب على هذا الهاتف.</string>
     <string name="panic_failed">تعذّر حفظ القفل. المس مرة أخرى.</string>
+    <!-- Time check-ins (invariant 134) -->
+    <string name="nudge_kicker">تذكير بالوقت</string>
+    <string name="nudge_title_app">%1$d دقيقة على %2$s</string>
+    <string name="nudge_title_social">%1$d دقيقة على مواقع التواصل</string>
+    <string name="nudge_sub_1">هل ما زال يستحق؟</string>
+    <string name="nudge_sub_2">هل هذا ما تريد فعله الآن؟</string>
+    <string name="nudge_sub_3">استراحة قصيرة قد تكون مفيدة.</string>
+    <string name="nudge_card_title">تذكير بالوقت</string>
+    <string name="nudge_card_on">بعد %1$d دقيقة متواصلة على مواقع التواصل أو يوتيوب، تظهر بطاقة صغيرة في الأعلى، ثم كل ١٠ دقائق. لا تمنعك أبدًا.</string>
+    <string name="nudge_card_off">متوقف. شغّله لتصلك بطاقة تذكير صغيرة عندما تطيل البقاء على مواقع التواصل.</string>
+    <string name="nudge_card_after">ذكّرني بعد</string>
+    <string name="nudge_minutes_chip">%1$d د</string>
+    <string name="nudge_card_preview">ما ستراه</string>
+    <string name="nudge_card_footer">واتساب وتطبيقات المراسلة الأخرى لا تُحسب أبدًا. استراحة دقيقتين تبدأ العدّ من جديد.</string>
 </resources>

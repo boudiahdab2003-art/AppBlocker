@@ -2799,6 +2799,44 @@ number.
       fade is on the view and runs regardless). The backup Compose screen (`BlockScreenActivity`)
       keeps Android's default transition.
 
+134. **Time check-ins: a card that never takes a touch, never sits on a cover, and counts only the
+    "I'm struggling" apps.** 16 Dec 2026, his words: "I was thinking about something that warns me when
+    i use social media too much idk what it could be", then "I want a great design". His picks of four
+    drawn options: **a small banner that slides in and goes again** (not a pause screen, not black &
+    white, not a notification), **after 15 minutes in one go, then every 10**, on **the same apps as
+    "I'm struggling"** (`PanicLock.isTarget`: social media plus YouTube, never WhatsApp or messengers).
+    - **The clock is `data/SocialSitting`** (pure, `SocialSittingTest`): a sitting runs across every
+      counting app (TikTok then Reddit is one go); a trip out shorter than `BREAK_MS` (2 min) pauses it
+      and is taken out of the minutes; 2 min away — any other app, home, screen off — ends it. A card
+      that comes late books the next one ahead, never a burst to catch up. Monotonic time only.
+    - **Event-driven, no polling.** `noteSocialSitting` runs on every confirmed `onForegroundChanged`
+      (after the stray-window and stillOnScreen rejections, and not only on a package change, so a
+      missed "back again" event is found by the next one) and books ONE handler callback at the due
+      time. Outside a social app nothing is booked at all. The tick re-reads the real active window
+      before drawing: a non-counting app ends the sitting (the leave event was missed), our own UI
+      pauses it, and a cover, the shade or an unreadable tree means "look again in a minute". The
+      next look is booked outside `guarded` (invariant 35), a throw waits `RETRY_MS`, and no delay is
+      ever under `MIN_DELAY_MS` — a due time in the past can never become a loop.
+    - ⚠️ **The card is a `TYPE_ACCESSIBILITY_OVERLAY` with `FLAG_NOT_TOUCHABLE`** (`SocialNudgeBanner`),
+      for the reason `RecentsShield` found: Android 12+ drops touches passing through another app's
+      opaque ordinary overlay, so the strip under the card would go dead for five seconds. And an
+      accessibility overlay stacks ABOVE the block cover — so the watcher removes the card right
+      before every `overlay.show`, on screen off and on destroy, and the tick never draws over a cover.
+      `removeNow` takes the window down even if the exit animation never ends.
+    - **Outside Strict Mode, both ways** — a reminder, not a protection, the same reading as the black
+      & white screen (Profile ▸ Appearance). On by default (he asked for it); per Android user, so each
+      space has its own setting. Settings card on the Blocking tab under Your blocking, with a still of
+      the card in its own colours. Nothing about it leaves the phone; no report field.
+    - `CodeShapeTest` ("the check-in card stays out of the way") fails on an ordinary overlay, a
+      touchable card, a missing removal backstop, a cover raised without removing the card first, a
+      screen off that leaves it up, or a tick that does not ask about the cover. All six broken on
+      purpose and watched fail.
+    - **Found on the way:** the Blocking tab's `NEW_SCHEDULE_INDEX` was still 4 after v1.204 put
+      "I'm struggling" above it, so the Schedules tile scrolled to the tiles. Now 6, and
+      `CodeShapeTest` counts the list items instead of trusting the number.
+    - Not measured on his phone: whether HyperOS shows an accessibility overlay's shadow, and how the
+      card reads over a full-screen video. The design is a deep-navy card, so it reads over both.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground
