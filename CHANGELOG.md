@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.208
+- New: time check-ins. After 15 minutes of social media or YouTube in one go, a small card slides in at the top to tell you how long you've been there, then again every 10 minutes. It never stops you, and you can change the minutes or turn it off on the Blocking tab. The block screen's fade-in is now easy to see every time: it waits until the screen has appeared, takes a little longer, and the logo grows into place.
+
 ## v1.207
 - The shade is gone. The block screen's background fades in quickly again, and what's on it (the logo, the Blocked line, your minutes and the quote, then Got it) now fades in one piece after another, in the order you arranged them. The background still covers the blocked app straight away, and if an animation ever stalls everything appears by itself.
 
