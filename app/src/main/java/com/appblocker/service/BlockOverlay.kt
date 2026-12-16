@@ -180,6 +180,9 @@ internal class BlockOverlay(private val context: Context) {
             preInflated = null
             heldLayoutRes = 0
         }
+        // True only when this call attaches the cover. A cover already up and redrawn (the same
+        // block, or a new one over it) does not fade in again: that would read as a second block.
+        var entering = false
         val v = view ?: (preInflated ?: newView(onClose, onCoach)).also {
             preInflated = null
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
@@ -194,10 +197,9 @@ internal class BlockOverlay(private val context: Context) {
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT,
             )
-            // Never cut in or out: a cover that is cut in and cut out again a moment later is a
-            // flash, whatever the reason it went up for (invariant 106). It comes down like a shade
-            // (playEntrance, on the view) and the window manager rolls it back up when it goes
-            // (invariant 133). The window's enter animation is deliberately a no-op.
+            // Faded in and out by the window manager itself. A cover that is cut in and cut out
+            // again a moment later is a flash, whatever the reason it went up for (invariant 106).
+            // What is ON it fades in piece by piece on top of that (playEntrance, invariant 133).
             params.windowAnimations = R.style.BlockCoverWindow
             // Edge to edge, the camera's strip included (invariant 118). Left at the default, a
             // phone with a camera cut-out laid the cover out BELOW that strip: on the Android 16
@@ -221,7 +223,7 @@ internal class BlockOverlay(private val context: Context) {
                     true
                 }
             }
-            playEntrance(it)
+            entering = true
         }
         // Re-applied whenever it could have changed, not just on inflate: the view is cached and
         // reused across blocks (and survives in preInflated), so a theme picked between two blocks
@@ -299,6 +301,9 @@ internal class BlockOverlay(private val context: Context) {
                 if (view == v) iconLoader(packageName)?.let(iconView::setImageBitmap)
             }
         }
+        // Last, once the owner's arrangement has put the pieces in their order and decided which
+        // are shown: the fade follows the order they are on screen in.
+        if (entering) playEntrance(v)
         true
     } catch (e: Exception) {
         Log.w(TAG, "overlay failed, falling back to activity", e)
@@ -337,76 +342,80 @@ internal class BlockOverlay(private val context: Context) {
         isAppBlock = false
     }
 
-    /** The layout's content column — the root's one child; the backdrop is the root itself. */
-    private fun contentOf(root: View): View? = (root as? ViewGroup)?.getChildAt(0)
-
     /**
-     * **The cover comes down like a shade** (invariant 133, his pick on 16 Dec 2026: "I want what
-     * shows on the blocking screen to show like a shade so it seem professional"). The whole screen,
-     * backdrop and all, drops from the top edge, and the words settle into place as it lands. It
-     * rolls back up when it leaves — that half is the window's exit animation (`block_cover_out`).
+     * **Everything on the block screen fades in, one piece after another** (invariant 133, his words
+     * on 16 Dec 2026: "Remove the last effect we made and add a fade in effect to what is on the
+     * blocking page the logo and quotes and other"). That took out v1.206's shade. The logo or app
+     * row, the "Blocked" line, the minutes number and the quote each fade in and lift a few dp into
+     * place, in the order they stand on screen (his arrangement decides it), then Got it, then
+     * Talk to coach.
      *
-     * **Done on the view, not with the window's enter animation.** Whether HyperOS plays
-     * `windowAnimations` on an overlay window was never measured (invariant 106), and a view's own
-     * animation always runs. The window itself is full size from its first frame, and the root is
-     * clickable, so nothing underneath can be tapped while the shade is still on its way down.
+     * **The backdrop is not part of it.** What is being covered is covered from the first frame;
+     * only the words and buttons on top of it arrive in turn. The window's own short fade
+     * (`block_cover_in`) is the backdrop's, as it was before the shade.
      *
-     * ⚠️ **Fast first, soft landing — never the other way round.** While the shade travels, the part
-     * of the screen it has not reached yet shows the app underneath. A quintic ease-out has the
-     * screen three-quarters covered a quarter of the way in and 97 % covered halfway, which shows
-     * no more of the app than the old 120 ms fade did. A shade that eased in slowly would.
+     * Every piece is touchable while it fades — a tap on Got it before it has fully appeared still
+     * closes the cover, which is the one thing that button does.
      *
-     * And it always lands: [shadeDown] puts it fully down shortly after it should have arrived,
-     * whatever happened to the animation. A shade stuck part-way would be a cover that leaves the
-     * blocked app on screen.
+     * And it always finishes: [entranceDone] puts every piece fully in place shortly after the
+     * last one should have landed, whatever happened to the animations. A piece stuck at nothing
+     * would be a block screen with no words and no visible way out.
      */
     private fun playEntrance(root: View) {
-        root.animate().cancel()
-        // The root's own height once it has been laid out (a reused cover), else the screen's —
-        // a fresh view has not been measured yet. Too short only means the shade's edge starts
-        // already peeking in at the top; never the reverse.
-        root.translationY = -maxOf(root.height, root.resources.displayMetrics.heightPixels).toFloat()
-        root.animate()
-            .translationY(0f)
-            .setStartDelay(0L)
-            .setDuration(SHADE_DROP_MS)
-            .setInterpolator(DecelerateInterpolator(2.5f))
-            .start()
-        handler.removeCallbacks(shadeDown)
-        handler.postDelayed(shadeDown, SHADE_DROP_MS + SHADE_BACKSTOP_MS)
-
-        val content = contentOf(root) ?: return
-        content.animate().cancel()
-        content.alpha = 0f
-        // Down, the way the shade moves: the words arrive a beat after it, as if carried by it.
-        content.translationY = -ENTRANCE_SETTLE_DP * root.resources.displayMetrics.density
-        content.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setStartDelay(90L)
-            .setDuration(260L)
-            .setInterpolator(DecelerateInterpolator(1.6f))
-            .start()
+        handler.removeCallbacks(entranceDone)
+        val lift = ENTRANCE_RISE_DP * root.resources.displayMetrics.density
+        var step = 0
+        for (piece in entrancePieces(root)) {
+            piece.animate().cancel()
+            piece.alpha = 0f
+            piece.translationY = lift
+            piece.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(ENTRANCE_FIRST_MS + step * ENTRANCE_STAGGER_MS)
+                .setDuration(ENTRANCE_FADE_MS)
+                .setInterpolator(DecelerateInterpolator(1.6f))
+                .start()
+            // Only a piece that is shown and named takes a turn. A hidden one costs no wait, and a
+            // layout's dividers and spacers (no id) come in together with the piece after them.
+            if (piece.visibility == View.VISIBLE && piece.id != View.NO_ID) step++
+        }
+        // When the last piece shown should have landed, plus a margin.
+        val landed = ENTRANCE_FIRST_MS + step * ENTRANCE_STAGGER_MS + ENTRANCE_FADE_MS
+        handler.postDelayed(entranceDone, landed + ENTRANCE_BACKSTOP_MS)
     }
 
-    /** The shade's backstop: fully down, now, if its animation has not got it there. */
-    private val shadeDown = Runnable {
-        view?.let {
-            it.animate().cancel()
-            it.translationY = 0f
+    /**
+     * What fades in, in the order it fades: the content stack's children as they stand now (the
+     * arrangement reorders them in place), then the buttons under it. Read fresh every time — the
+     * view is reused, and the arrangement can change between two blocks.
+     */
+    private fun entrancePieces(root: View): List<View> {
+        val stack = BlockArrangement.Element.entries
+            .firstNotNullOfOrNull { root.findViewById<View>(it.id) }?.parent as? ViewGroup
+        val inStack = if (stack == null) emptyList() else List(stack.childCount, stack::getChildAt)
+        return inStack + listOfNotNull(
+            root.findViewById<View>(R.id.overlay_close),
+            root.findViewById<View>(R.id.overlay_coach),
+        )
+    }
+
+    /** The entrance's backstop: every piece fully in place, now, if its animation has not got it
+     *  there. */
+    private val entranceDone = Runnable { view?.let { finishEntrance(it) } }
+
+    private fun finishEntrance(root: View) {
+        for (piece in entrancePieces(root)) {
+            piece.animate().cancel()
+            piece.alpha = 1f
+            piece.translationY = 0f
         }
     }
 
-    /** Ends the entrance where it was going, so a reused view never starts half-way down or
-     *  half-faded. */
+    /** Ends the entrance where it was going, so a reused view never starts half-faded. */
     private fun settle(root: View) {
-        handler.removeCallbacks(shadeDown)
-        root.animate().cancel()
-        root.translationY = 0f
-        val content = contentOf(root) ?: return
-        content.animate().cancel()
-        content.alpha = 1f
-        content.translationY = 0f
+        handler.removeCallbacks(entranceDone)
+        finishEntrance(root)
     }
 
     /** Inflates the cover and wires its Close and "Talk to coach" buttons (not yet attached). */
@@ -428,14 +437,20 @@ internal class BlockOverlay(private val context: Context) {
     private companion object {
         const val TAG = "AppBlocker"
 
-        /** How far the words travel down as the shade lands. */
-        const val ENTRANCE_SETTLE_DP = 10f
+        /** How far each piece lifts as it fades in (invariant 133). */
+        const val ENTRANCE_RISE_DP = 8f
 
-        /** How long the shade takes to come down (invariant 133). */
-        const val SHADE_DROP_MS = 320L
+        /** When the first piece starts: just after the backdrop's own 120 ms fade has begun. */
+        const val ENTRANCE_FIRST_MS = 60L
 
-        /** How long after that the backstop puts it fully down regardless. */
-        const val SHADE_BACKSTOP_MS = 250L
+        /** The gap between one piece starting and the next. */
+        const val ENTRANCE_STAGGER_MS = 70L
+
+        /** How long each piece takes to fade in. */
+        const val ENTRANCE_FADE_MS = 300L
+
+        /** How long after the last piece should have landed the backstop finishes it regardless. */
+        const val ENTRANCE_BACKSTOP_MS = 250L
 
         /** 0.92^24 is about a seventh: enough to bring any quote down to its floor. */
         const val MAX_FIT_STEPS = 24

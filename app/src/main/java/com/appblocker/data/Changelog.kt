@@ -13,6 +13,12 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.207", "Dec 16, 2026", "The block screen fades in, piece by piece", listOf(
+        "**The shade is gone, as you asked.** The block screen no longer slides down from the top or rolls back up. Its background fades in and out quickly again, the way it did before 1.206.",
+        "**What's on it now fades in one piece after another:** the logo or app icon, the \"Blocked\" line, your minutes reclaimed and the quote, in the order you arranged them in Profile ▸ Block screen, then Got it and Talk to coach. Each one fades in and lifts gently into place. It takes under a second in all.",
+        "**The background still covers the blocked app straight away.** Only the words and buttons on top of it arrive in turn. You can tap Got it before it has fully appeared.",
+        "**It always finishes.** If an animation ever stalls, everything on the block screen appears by itself a moment later. It can never be left with missing words or no visible Got it.",
+    )),
     VersionLog("1.206", "Dec 16, 2026", "The block screen comes down like a shade", listOf(
         "**The block screen now slides down from the top, like pulling down a shade,** as you picked. It drops in quickly and lands softly, and the words settle into place as it arrives. When you tap Got it, it rolls back up.",
         "**It covers as fast as before.** The shade moves fastest at the start: most of the screen is covered within a tenth of a second, and nearly all of it a moment later. That's no more of the blocked app than the old fade let show through, and nothing underneath can be tapped while it comes down.",

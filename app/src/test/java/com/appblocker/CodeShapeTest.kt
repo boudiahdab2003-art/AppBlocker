@@ -2485,39 +2485,43 @@ class CodeShapeTest {
     // ---- invariant 133 -----------------------------------------------------------------------
 
     /**
-     * **The shade always lands, and lands fast.** 16 Dec 2026, his pick: the block screen comes down
-     * from the top like a shade. While it travels, the part of the screen it has not reached shows
-     * the blocked app — so two things must never quietly go: the backstop that puts it fully down
-     * whatever happened to its animation, and the ease-OUT that has it mostly down almost at once.
-     * A shade stuck part-way, or one that eases in slowly, is a cover that shows what it covers.
+     * **The block screen's pieces always finish fading in, and the backdrop never fades with
+     * them.** 16 Dec 2026, his words: the logo, the quote and the rest fade in one after another
+     * (v1.207, replacing v1.206's shade). Three things must never quietly go: the backstop that puts
+     * every piece in place whatever happened to its animation (without it, a stalled fade is a block
+     * screen with no words and no visible Got it), the reset that stops a reused cover starting
+     * blank, and the rule that the BACKDROP is not animated by it — what is covered is covered from
+     * the first frame. A redraw of a cover already up must not fade in again either.
      */
     @Test
-    fun `the block screen's shade always lands, fast first`() {
+    fun `the block screen's fade-in always finishes and never fades the backdrop`() {
         val overlay = code(source("service/BlockOverlay.kt").readText())
         val entrance = overlay.substringAfter("private fun playEntrance(", "").substringBefore("\n    private ")
         assertTrue("BlockOverlay no longer has a playEntrance to check", entrance.isNotEmpty())
         assertTrue(
-            "the shade's entrance must book its backstop (shadeDown) — without it a stalled " +
-                "animation leaves the cover part-way down, with the app showing beneath it",
-            "postDelayed(shadeDown" in entrance,
+            "the fade-in must book its backstop (entranceDone) — without it a stalled animation " +
+                "leaves the block screen with no words and no visible way out",
+            "postDelayed(entranceDone" in entrance,
         )
-        // The shade's own chain only. ⚠️ The first version of this matched from the shade's
-        // translationY to ANY DecelerateInterpolator after it — and found the words' one further
-        // down, so swapping the shade to an ease-in still passed. Proved by breaking it on purpose.
-        val drop = Regex("""root\.animate\(\)\s*\.translationY\(0f\)([\s\S]*?)\.start\(\)""")
-            .find(entrance)?.groupValues?.get(1).orEmpty()
-        assertTrue("the shade's drop (root.animate().translationY(0f)...start()) is gone", drop.isNotEmpty())
         assertTrue(
-            "the shade must come down with an ease-OUT (DecelerateInterpolator): fast first, so " +
-                "the app underneath is covered almost at once; an ease-in shows it for longer",
-            "DecelerateInterpolator(" in drop,
+            "the fade-in must leave the backdrop alone: the root is what covers the app, and it " +
+                "covers from the first frame — fade the pieces on it, never the root itself",
+            "root.animate()" !in entrance && "root.alpha" !in entrance,
         )
-        val backstop = overlay.substringAfter("private val shadeDown = Runnable {", "").substringBefore("\n    }")
-        assertTrue("the backstop must put the shade fully down", "translationY = 0f" in backstop)
+        val finish = overlay.substringAfter("private fun finishEntrance(", "").substringBefore("\n    private ")
+        assertTrue("finishEntrance must put every piece fully visible", "alpha = 1f" in finish)
+        val backstop = overlay.substringAfter("private val entranceDone = Runnable {", "").substringBefore("\n")
+        assertTrue("the backstop must finish the entrance", "finishEntrance(" in backstop)
         val settle = overlay.substringAfter("private fun settle(", "").substringBefore("\n    private ")
         assertTrue(
-            "a reused cover must never start part-way down: settle() resets the root's translation",
-            "root.translationY = 0f" in settle,
+            "a reused cover must never start half-faded: settle() finishes the entrance",
+            "finishEntrance(root)" in settle,
+        )
+        val show = overlay.substringAfter("fun show(", "").substringBefore("\n    fun ")
+        assertTrue(
+            "the fade-in runs only when the cover is attached — a cover already up and redrawn " +
+                "fading in again reads as a second block",
+            "if (entering) playEntrance(" in show,
         )
     }
 }

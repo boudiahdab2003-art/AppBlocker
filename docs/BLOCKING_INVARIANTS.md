@@ -2287,9 +2287,8 @@ number.
     `CoverHoldTest` pins the rule, the three call sites, and that "Got it" never waits.
     ⚠️ Not measured on a phone: whether HyperOS honours `windowAnimations` on an overlay window.
     If it does not, the hold still removes the flash's shortness, only not its hard edges.
-    **Since 16 Dec 2026 the fade-in is gone** — the cover comes down like a shade (invariant 133),
-    animated on the view so it runs whatever HyperOS does with window animations. The exit is still
-    the window's: it rolls up instead of fading.
+    v1.206 replaced the fade with a shade for one release; **v1.207 put the window fade back** (his
+    word, 16 Dec 2026) and fades the pieces on the cover in one by one on the view (invariant 133).
 
     **The shape to grep for: a new cover-then-HOME notice that does not pass `minVisibleMs`.**
 
@@ -2772,34 +2771,33 @@ number.
     - Known gap: a social app installed *after* the tap is not locked until he taps again (the card says
       so). `PanicLockTest` (9).
 
-133. **The block screen comes down like a shade, fast first, and always lands.** 16 Dec 2026, his words:
-    "I want what shows on the blocking screen to show like a shade so it seem professional" — and his
-    pick of three drawn options (a sliding shade, frosted glass over the app, a card on a dark shade).
-    `BlockOverlay.playEntrance`: the whole cover, backdrop and all, drops from the top edge
-    (`SHADE_DROP_MS` = 320 ms) and the words settle in a beat later; `block_cover_out` rolls it back up
-    (260 ms, accelerating). Every theme and layout, the picker's preview untouched (it is a still).
-    - **On the view, not the window.** Invariant 106's open question — does HyperOS play
-      `windowAnimations` on an overlay window? — still has no answer, so the entrance does not depend
-      on it. The window's enter animation is a deliberate no-op (a fade there would run on top of the
-      shade wherever it is honoured). The exit stays the window's, because animating it on the view
-      would mean delaying `removeView`, and `isShowing`/`preInflated` are built on removal being
-      immediate.
-    - ⚠️ **The cost, and why it is no worse than before:** while the shade travels, the part of the
-      screen it has not reached shows the app underneath. A quintic ease-OUT (`DecelerateInterpolator
-      (2.5f)`) has it 76 % down a quarter of the way in and 97 % down halfway (160 ms) — no more of
-      the app than the old 120 ms fade showed through. **Never an ease-in**, which would show it far
-      longer. The window is full size and its root clickable from the first frame, so nothing under
-      the moving shade can be tapped.
-    - **It always lands.** `shadeDown` puts it fully down `SHADE_BACKSTOP_MS` after it should have
-      arrived, whatever happened to the animation; `settle()` resets it on every removal so a reused
-      cover never starts part-way. A shade stuck part-way would be a cover that shows what it covers
-      — the old fade's worst failure was missing words over a solid backdrop.
-    - `CodeShapeTest` ("the block screen's shade always lands, fast first") fails on a missing
-      backstop, a missing reset, or a shade that is not eased out. Each was broken on purpose and
-      watched go red; the first version of the ease-out check passed an ease-in (it matched the
-      words' interpolator further down) and was rewritten.
-    - Not measured on his phone. The backup Compose screen (`BlockScreenActivity`, used only when the
-      overlay cannot be drawn) keeps Android's default transition.
+133. **The block screen's pieces fade in one after another; the backdrop never does, and the fade
+    always finishes.** 16 Dec 2026. v1.206 brought the whole cover down like a shade (his pick of three
+    drawn options); the same day, after seeing it, his words: "Remove the last effect we made and add
+    a fade in effect to what is on the blocking page the logo and quotes and other". v1.207:
+    - **The shade is gone.** The window's 120 ms fade in and 220 ms fade out (`block_cover_in`/`_out`)
+      are back exactly as they were before v1.206.
+    - **`BlockOverlay.playEntrance`** fades each piece in and lifts it `ENTRANCE_RISE_DP` (8 dp): the
+      content stack's children in the order they stand on screen (`BlockArrangement` reorders them in
+      place, so his arrangement decides the order — which is why it runs at the END of `show()`, after
+      `applyArrangement`), then Got it, then Talk to coach. First at 60 ms, 70 ms apart, 300 ms each:
+      about 0.7 s for six pieces. A hidden piece takes no turn; a divider or spacer (no id) comes in
+      with the piece after it. Every theme and layout; the picker's preview is a still, untouched.
+    - **The backdrop (the root) is never animated by it.** What is covered is covered from the first
+      frame; only what is drawn on it arrives in turn. The window takes touches from its first frame,
+      and a piece still fading is still touchable — an early tap on Got it closes, its one job.
+    - **It runs only when the cover is attached** (`entering`). A redraw of a cover already up — the
+      same block, or a new one over it — does not fade in again; that would read as a second block.
+    - **It always finishes.** `entranceDone` puts every piece in place `ENTRANCE_BACKSTOP_MS` after the
+      last should have landed; `settle()` does the same on every removal, so a reused cover never
+      starts blank. A fade stuck at nothing is a block screen with no words and no visible way out.
+    - `CodeShapeTest` ("the block screen's fade-in always finishes and never fades the backdrop") fails
+      on a missing backstop, a backstop that does nothing, a `finishEntrance` that leaves a piece
+      faded, a `settle()` that skips it, an entrance that animates the root, or one that runs on every
+      redraw. All six were broken on purpose and watched fail.
+    - Not measured on his phone (invariant 106's window-fade question is still open; the pieces'
+      fade is on the view and runs regardless). The backup Compose screen (`BlockScreenActivity`)
+      keeps Android's default transition.
 
 ## Device quirks these invariants exist for
 
