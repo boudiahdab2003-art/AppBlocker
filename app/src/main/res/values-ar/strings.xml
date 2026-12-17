@@ -1316,6 +1316,23 @@
         <item quantity="many">اقفل لمدة %1$s يومًا</item>
         <item quantity="other">اقفل لمدة %1$s يوم</item>
     </plurals>
+    <plurals name="locks_hero_count">
+        <item quantity="zero">لا عناصر مُقفلة</item>
+        <item quantity="one">عنصر واحد مُقفل</item>
+        <item quantity="two">عنصران مُقفلان</item>
+        <item quantity="few">%1$d عناصر مُقفلة</item>
+        <item quantity="many">%1$d عنصرًا مُقفلًا</item>
+        <item quantity="other">%1$d عنصر مُقفل</item>
+    </plurals>
+    <string name="locks_hero_none">لا توجد عناصر مُقفلة بعد</string>
+    <string name="locks_hero_none_sub">اقفل أي تطبيق أو كلمة محظورة لعدة أيام</string>
+    <string name="locks_hero_foot">تبقى العناصر المُقفلة محظورة حتى لو أوقفت الحظر السريع مؤقتًا. وكل شيء آخر يبقى حرًا.</string>
+    <string name="locks_left_days">متبقٍ %1$d ي</string>
+    <string name="locks_left_hours">متبقٍ %1$d س</string>
+    <string name="locks_left_minutes">متبقٍ %1$d د</string>
+    <string name="locks_day_short">%1$d ي</string>
+    <string name="locks_kind_app">تطبيق محظور</string>
+    <string name="locks_kind_word">كلمة أو موقع محظور</string>
 
     <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
     <string name="panic_title">أنا أعاني. اقفل كل شيء الآن</string>

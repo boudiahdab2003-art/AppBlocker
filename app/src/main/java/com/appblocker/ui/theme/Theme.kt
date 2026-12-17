@@ -92,6 +92,7 @@ fun AppBlockerTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) 
  * Meaningful semantic accents that stay legible in both light and dark mode:
  * - [positive]: protections actively holding for you (calm emerald)
  * - [warm]: gentle, non-punishing backup or calm caution (warm amber-bronze — never harsh error red)
+ * - [violet]: calm locked-duration badges matching the Strict/Locks indigo-violet family
  */
 data class AppStatusColors(
     val positive: Color,
@@ -99,6 +100,8 @@ data class AppStatusColors(
     val warm: Color,
     val warmContainer: Color,
     val warmBorder: Color,
+    val violet: Color,
+    val violetContainer: Color,
 )
 
 private val DarkStatusColors = AppStatusColors(
@@ -107,6 +110,8 @@ private val DarkStatusColors = AppStatusColors(
     warm = Color(0xFFF5B041),
     warmContainer = Color(0x1AF5B041),
     warmBorder = Color(0x47F5B041),
+    violet = Color(0xFFC4B5FD),
+    violetContainer = Color(0x2E7C5CFF),
 )
 
 private val LightStatusColors = AppStatusColors(
@@ -115,6 +120,8 @@ private val LightStatusColors = AppStatusColors(
     warm = Color(0xFF9A5508),
     warmContainer = Color(0xFFFFF7EB),
     warmBorder = Color(0xFFEDD1A7),
+    violet = Color(0xFF5B21B6),
+    violetContainer = Color(0xFFEFEAFE),
 )
 
 /** Status and calm-support accents for the active light/dark theme. */

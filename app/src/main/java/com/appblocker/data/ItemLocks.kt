@@ -166,6 +166,21 @@ object ItemLocks {
         }
     }
 
+    /** Remaining time and elapsed share (0f..1f) of one live lock, for display only. */
+    data class LockStatus(val remainingMs: Long, val progress: Float?)
+
+    /** Elapsed fraction (0f..1f) of [lock] at the given instants, or null when inactive. */
+    internal fun progressAt(lock: Lock, bootNow: Int, nowRt: Long, nowWall: Long): Float? {
+        val rem = remainingAt(lock, bootNow, nowRt, nowWall)
+        if (rem <= 0L) return null
+        val elapsed = SessionClock.elapsedAt(
+            lock.rtStart, lock.wallStart, lock.bootCount, bootNow, nowRt, nowWall,
+        ).coerceAtLeast(0L)
+        val total = elapsed + rem
+        if (total <= 0L) return null
+        return (elapsed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+    }
+
     /** Every live lock of [kind], key to millis left. */
     fun remaining(context: Context, kind: String): Map<String, Long> = runCatching {
         val boot = DeviceBoot.count(context)
@@ -174,6 +189,19 @@ object ItemLocks {
         all(context).filter { it.kind == kind }
             .associate { it.key to remainingAt(it, boot, rt, wall) }
             .filterValues { it > 0L }
+    }.getOrDefault(emptyMap())
+
+    /** Every live lock of [kind], key to remaining millis + elapsed fraction (display-only). */
+    fun statuses(context: Context, kind: String): Map<String, LockStatus> = runCatching {
+        val boot = DeviceBoot.count(context)
+        val rt = SystemClock.elapsedRealtime()
+        val wall = System.currentTimeMillis()
+        all(context).filter { it.kind == kind }
+            .mapNotNull { l ->
+                val rem = remainingAt(l, boot, rt, wall)
+                if (rem > 0L) l.key to LockStatus(rem, progressAt(l, boot, rt, wall)) else null
+            }
+            .toMap()
     }.getOrDefault(emptyMap())
 
     /** The keys of [kind] locked right now. */

@@ -1224,6 +1224,19 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item quantity="one">Lock for %1$s day</item>
         <item quantity="other">Lock for %1$s days</item>
     </plurals>
+    <plurals name="locks_hero_count">
+        <item quantity="one">%1$d item locked</item>
+        <item quantity="other">%1$d items locked</item>
+    </plurals>
+    <string name="locks_hero_none">No items locked yet</string>
+    <string name="locks_hero_none_sub">Lock any blocked app or word for days</string>
+    <string name="locks_hero_foot">Locked items stay blocked even if Quick Block is paused. Everything else stays free.</string>
+    <string name="locks_left_days">%1$dd left</string>
+    <string name="locks_left_hours">%1$dh left</string>
+    <string name="locks_left_minutes">%1$dm left</string>
+    <string name="locks_day_short">%1$dd</string>
+    <string name="locks_kind_app">Blocked app</string>
+    <string name="locks_kind_word">Blocked word or site</string>
 
     <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
     <string name="panic_title">I\'m struggling. Lock it all now</string>

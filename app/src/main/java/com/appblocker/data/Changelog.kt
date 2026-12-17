@@ -13,11 +13,12 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.209", "Dec 17, 2026", "A calmer, clearer Strict Mode", listOf(
+    VersionLog("1.209", "Dec 17, 2026", "A calmer, clearer Strict Mode and Locks screen", listOf(
         "**Strict Mode now matches your Blocking and Insights tabs** with the Calm Shield Card look you picked.",
         "**While locked:** a deep indigo shield card shows your live countdown, when the lock ends, and a smooth progress bar. Right underneath, you can add 15 minutes, 30 minutes, an hour, or a custom time in one tap, and see the three protections holding strong for you.",
         "**Before starting:** pick 30 minutes, 1 hour, 2 hours, or any custom length straight from one card, with a clear summary of how many apps, schedules and words will be locked.",
         "**No more harsh red \"I relapsed\" box.** It now sits in a calm, warm card — still one tap to add a day, with the same confirmation, and no shame.",
+        "**Locks now has the Calm Vault Cards look you picked:** a shield summary card at the top, real app icons, clear time-left badges and progress bars on every active lock, grouped cards for apps and words you can lock next, and a clean grid popup for picking days.",
         "**Bigger text everywhere, full Arabic support, and better Light Mode contrast.** Every line is comfortable to read even with your phone set to large text, works cleanly on tablets, and respects your phone's \"Remove animations\" setting.",
     )),
     VersionLog("1.208", "Dec 16, 2026", "Time check-ins, and a block screen fade-in you can see", listOf(
