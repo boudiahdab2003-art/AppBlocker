@@ -24,8 +24,16 @@ object AppGradients {
     val AccentStart = Color(0xFF2E7BFF)
     val AccentEnd = Color(0xFF7C5CFF)
 
+    /** Deep calm indigo→violet for an active Strict Mode shield (matches StatusHero's Strict card). */
+    val StrictStart = Color(0xFF312E81)
+    val StrictMid = Color(0xFF5B21B6)
+    val StrictEnd = Color(0xFF6D28D9)
+
     /** Blue→violet accent for buttons, logos, selected states. */
     val accent: Brush = Brush.linearGradient(listOf(AccentStart, AccentEnd))
+
+    /** Active Strict Mode shield gradient: calm, steady, unmistakable. */
+    val strict: Brush = Brush.linearGradient(listOf(StrictStart, StrictMid, StrictEnd))
 
     /** Vertical variant (for tiles / vertical fills). */
     val accentVertical: Brush = Brush.verticalGradient(listOf(AccentStart, AccentEnd))

@@ -13,6 +13,13 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.209", "Dec 17, 2026", "A calmer, clearer Strict Mode", listOf(
+        "**Strict Mode now matches your Blocking and Insights tabs** with the Calm Shield Card look you picked.",
+        "**While locked:** a deep indigo shield card shows your live countdown, when the lock ends, and a smooth progress bar. Right underneath, you can add 15 minutes, 30 minutes, an hour, or a custom time in one tap, and see the three protections holding strong for you.",
+        "**Before starting:** pick 30 minutes, 1 hour, 2 hours, or any custom length straight from one card, with a clear summary of how many apps, schedules and words will be locked.",
+        "**No more harsh red \"I relapsed\" box.** It now sits in a calm, warm card — still one tap to add a day, with the same confirmation, and no shame.",
+        "**Bigger text everywhere, full Arabic support, and better Light Mode contrast.** Every line is comfortable to read even with your phone set to large text, works cleanly on tablets, and respects your phone's \"Remove animations\" setting.",
+    )),
     VersionLog("1.208", "Dec 16, 2026", "Time check-ins, and a block screen fade-in you can see", listOf(
         "**New: after 15 minutes of social media in one go, a small card slides in at the top of your screen,** as you asked. It shows the app's icon and says how long you've been there, for example \"15 min on TikTok — Still worth it?\". After five seconds it slides away by itself.",
         "**It never stops you.** You can't tap the card, and your taps go straight through to the app underneath. It's a reminder, not a block. If you stay, another card comes every 10 minutes.",

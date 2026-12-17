@@ -176,17 +176,6 @@ ScheduleEditorScreen.kt|Wi-Fi schedule
 ScheduleEditorScreen.kt|can't read yet. Until you allow it, every app looks like zero minutes and this
 ScheduleEditorScreen.kt|it is, but not off.
 ScheduleEditorScreen.kt|schedule can never block. Tap to open settings, then switch AppBlocker on.
-StrictModeScreen.kt|$apps app${if (apps == 1)
-StrictModeScreen.kt|$keywords word${if (keywords == 1)
-StrictModeScreen.kt|$schedules schedule${if (schedules == 1)
-StrictModeScreen.kt|${endsAt(minutes)}.\n\nYou can't stop early. You'll be able to add
-StrictModeScreen.kt|EEE, MMM d 'at' h:mm a
-StrictModeScreen.kt|Locks
-StrictModeScreen.kt|Your blocks will be locked for ${humanDuration(minutes)} — until
-StrictModeScreen.kt|Your blocks will stay locked until ${endsAt(pendingMinutes, deadline)}.
-StrictModeScreen.kt|\n\nYou can't undo this or cut it short.
-StrictModeScreen.kt|adult filter
-StrictModeScreen.kt|more time while it runs, but never cut it short.
 TemplateCard.kt|Active
 TemplateCard.kt|Choose apps for ${t.title}
 TemplateCard.kt|It will also turn on:

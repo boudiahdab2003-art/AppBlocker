@@ -62,6 +62,28 @@ class FocusViewModel(app: Application) : AndroidViewModel(app) {
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /**
+     * Fraction of the running Strict session elapsed (0f..1f), or null when inactive or when the
+     * row has no start anchor. Display-only for the progress bar — never decides expiry.
+     */
+    val sessionProgress: StateFlow<Float?> =
+        combine(ticker, dao.get()) { _, state ->
+            if (state == null) return@combine null
+            val boot = DeviceBoot.count(getApplication())
+            val remaining = SessionClock.remaining(
+                state.realtimeStartMillis, state.realtimeEndMillis,
+                state.startTimeMillis, state.endTimeMillis,
+                state.bootCount, boot,
+            )
+            if (remaining <= 0L) return@combine null
+            if (state.realtimeStartMillis <= 0L && state.startTimeMillis <= 0L) return@combine null
+            val elapsed = SessionClock.elapsed(
+                state.realtimeStartMillis, state.startTimeMillis,
+                state.bootCount, boot,
+            )
+            sessionProgressOf(elapsed, remaining)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
      * Add [minutes] to the running session. The one change a live Strict session allows.
      *
      * No friction, no confirmation gate, no waiting period — unlike everything else that touches
@@ -102,4 +124,16 @@ class FocusViewModel(app: Application) : AndroidViewModel(app) {
         /** What one tap of "I relapsed" adds: one day. */
         const val RELAPSE_MINUTES = 24 * 60
     }
+}
+
+/**
+ * Pure elapsed fraction (0f..1f) of a running Strict session, or null when inactive or total is 0.
+ * Used only to draw the progress bar — never decides whether a session is running.
+ */
+internal fun sessionProgressOf(elapsedMs: Long, remainingMs: Long): Float? {
+    if (remainingMs <= 0L) return null
+    val elapsed = elapsedMs.coerceAtLeast(0L)
+    val total = elapsed + remainingMs
+    if (total <= 0L) return null
+    return (elapsed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
 }

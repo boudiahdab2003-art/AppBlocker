@@ -714,6 +714,36 @@
     <string name="strict_locks_summary">يقفل %1$s.</string>
     <string name="strict_adult_filter">فلتر البالغين</string>
     <string name="strict_needs_admin">يحتاج الوضع الصارم هذا حتى لا يمكن إلغاء تثبيت AppBlocker قبل انتهاء المؤقّت.</string>
+    <string name="strict_hero_protected">أنت محميّ الآن</string>
+    <string name="strict_hero_ends">ينتهي %1$s</string>
+    <string name="strict_hero_no_stopping">لا توقّف مبكرًا — ويمكنك إضافة وقت متى شئت.</string>
+    <string name="strict_add_time_sub">مدّد القفل بضغطة واحدة.</string>
+    <string name="strict_add_15m">+15 د</string>
+    <string name="strict_add_30m">+30 د</string>
+    <string name="strict_add_1h">+1 س</string>
+    <string name="strict_choose_another">اختر مدة أخرى</string>
+    <string name="strict_add_confirm_note">لا يمكنك التراجع عن هذا أو تقصيره.</string>
+    <string name="strict_holding_strong">يعمل لأجلك الآن</string>
+    <string name="strict_hero_ready">جاهز لتثبيت حمايتك</string>
+    <string name="strict_hero_ready_sub">احمِ قواعدك من لحظة ضعف</string>
+    <string name="strict_how_long">كم المدة؟</string>
+    <string name="strict_preset_30m">30 دقيقة</string>
+    <string name="strict_preset_1h">ساعة واحدة</string>
+    <string name="strict_preset_2h">ساعتان</string>
+    <string name="strict_custom_timer">مدة مخصّصة</string>
+    <string name="strict_what_stays_locked">ما الذي يبقى مُقفلًا</string>
+    <string name="strict_guard_blocks">تبقى تطبيقاتك وكلماتك المحظورة مُقفلة</string>
+    <string name="strict_guard_service">لا يمكن إيقاف الحاظر</string>
+    <string name="strict_guard_uninstall">لا يمكن إلغاء تثبيت التطبيق</string>
+    <string name="strict_relapse_card_title">انتكست · +يوم واحد</string>
+    <plurals name="strict_schedules">
+        <item quantity="zero">لا جداول</item>
+        <item quantity="one">جدول واحد</item>
+        <item quantity="two">جدولان</item>
+        <item quantity="few">%1$d جداول</item>
+        <item quantity="many">%1$d جدولًا</item>
+        <item quantity="other">%1$d جدول</item>
+    </plurals>
 
     <!-- ===================== تبويب الحظر ===================== -->
     <string name="blocking_back_on">عاد الحظر يعمل 💪</string>

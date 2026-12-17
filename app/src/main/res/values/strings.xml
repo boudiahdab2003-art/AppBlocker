@@ -640,6 +640,32 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="strict_locks_summary">Locks %1$s.</string>
     <string name="strict_adult_filter">adult filter</string>
     <string name="strict_needs_admin">Strict Mode needs this so AppBlocker can\'t be uninstalled until the timer ends.</string>
+    <string name="strict_hero_protected">You\'re protected</string>
+    <string name="strict_hero_ends">Ends %1$s</string>
+    <string name="strict_hero_no_stopping">No stopping early — you can add time anytime.</string>
+    <string name="strict_add_time_sub">Extend your lock in one tap.</string>
+    <string name="strict_add_15m">+15m</string>
+    <string name="strict_add_30m">+30m</string>
+    <string name="strict_add_1h">+1h</string>
+    <string name="strict_choose_another">Choose another amount</string>
+    <string name="strict_add_confirm_note">You can\'t undo this or cut it short.</string>
+    <string name="strict_holding_strong">Holding strong for you</string>
+    <string name="strict_hero_ready">Ready to lock in</string>
+    <string name="strict_hero_ready_sub">Keep your rules safe from a weak moment</string>
+    <string name="strict_how_long">How long?</string>
+    <string name="strict_preset_30m">30 min</string>
+    <string name="strict_preset_1h">1 hour</string>
+    <string name="strict_preset_2h">2 hours</string>
+    <string name="strict_custom_timer">Custom timer</string>
+    <string name="strict_what_stays_locked">What stays locked</string>
+    <string name="strict_guard_blocks">Your blocked apps &amp; words stay locked</string>
+    <string name="strict_guard_service">Blocker can\'t be switched off</string>
+    <string name="strict_guard_uninstall">App can\'t be uninstalled</string>
+    <string name="strict_relapse_card_title">I relapsed · +1 day</string>
+    <plurals name="strict_schedules">
+        <item quantity="one">%1$d schedule</item>
+        <item quantity="other">%1$d schedules</item>
+    </plurals>
 
     <!-- ===================== The Blocking tab ===================== -->
     <string name="blocking_back_on">Blocking is back on 💪</string>

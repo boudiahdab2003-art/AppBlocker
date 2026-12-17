@@ -1,5 +1,8 @@
 package com.appblocker.ui.theme
 
+import android.animation.ValueAnimator
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -8,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -82,4 +86,53 @@ fun AppBlockerTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) 
             content = content,
         )
     }
+}
+
+/**
+ * Meaningful semantic accents that stay legible in both light and dark mode:
+ * - [positive]: protections actively holding for you (calm emerald)
+ * - [warm]: gentle, non-punishing backup or calm caution (warm amber-bronze — never harsh error red)
+ */
+data class AppStatusColors(
+    val positive: Color,
+    val positiveContainer: Color,
+    val warm: Color,
+    val warmContainer: Color,
+    val warmBorder: Color,
+)
+
+private val DarkStatusColors = AppStatusColors(
+    positive = Color(0xFF34D399),
+    positiveContainer = Color(0x2434D399),
+    warm = Color(0xFFF5B041),
+    warmContainer = Color(0x1AF5B041),
+    warmBorder = Color(0x47F5B041),
+)
+
+private val LightStatusColors = AppStatusColors(
+    positive = Color(0xFF0E8A44),
+    positiveContainer = Color(0x1C12A150),
+    warm = Color(0xFF9A5508),
+    warmContainer = Color(0xFFFFF7EB),
+    warmBorder = Color(0xFFEDD1A7),
+)
+
+/** Status and calm-support accents for the active light/dark theme. */
+@Composable
+fun appStatusColors(): AppStatusColors =
+    if (LocalAppDark.current) DarkStatusColors else LightStatusColors
+
+/**
+ * Whether the phone has animations switched on (respects "Remove animations" in Accessibility /
+ * Developer options). Mirrors [com.appblocker.ui.BreathingRingsView].
+ */
+@Composable
+fun animationsEnabled(): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        return ValueAnimator.areAnimatorsEnabled()
+    }
+    val resolver = LocalContext.current.contentResolver
+    return runCatching {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    }.getOrDefault(true)
 }
