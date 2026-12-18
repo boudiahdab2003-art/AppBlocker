@@ -271,6 +271,7 @@
     <!-- ===================== The counter ===================== -->
     <string name="counter_title">Your counter</string>
     <string name="counter_hero_lead">You have held on for</string>
+    <string name="counter_hero_fresh_lead">Running again from here</string>
     <plurals name="counter_unit_days">
         <item quantity="one">day</item>
         <item quantity="other">days</item>

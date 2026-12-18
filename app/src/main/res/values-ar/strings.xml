@@ -316,6 +316,7 @@
     <!-- ===================== العدّاد ===================== -->
     <string name="counter_title">عدّادك</string>
     <string name="counter_hero_lead">صمدتَ منذ</string>
+    <string name="counter_hero_fresh_lead">العدّاد يمضي من هنا</string>
     <plurals name="counter_unit_days">
         <item quantity="zero">أيام</item>
         <item quantity="one">يوم</item>

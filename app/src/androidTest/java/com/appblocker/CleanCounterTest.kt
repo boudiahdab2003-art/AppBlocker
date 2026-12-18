@@ -24,10 +24,18 @@ import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.appblocker.data.CleanStreak
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.appblocker.data.Words
+import com.appblocker.ui.COUNTER_DIALOG_CONFIRM_TAG
 import com.appblocker.ui.COUNTER_HERO_TAG
 import com.appblocker.ui.COUNTER_RESET_TAG
 import com.appblocker.ui.CleanCounterScreen
+import com.appblocker.ui.RelapseDialog
 import com.appblocker.ui.theme.AppBlockerTheme
+import com.appblocker.ui.theme.PageWidth
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -111,7 +119,7 @@ class CleanCounterTest {
     }
 
     /** [height] of null means the whole window, which is the screen's real contract. */
-    private fun show(height: Dp? = phoneWindow) {
+    private fun show(height: Dp? = phoneWindow, darkTheme: Boolean = true, width: Dp? = null) {
         if (height != null) {
             assumeTrue(
                 "this window is ${windowHeightDp}dp tall, shorter than the " +
@@ -122,11 +130,14 @@ class CleanCounterTest {
         compose.setContent {
             val base = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale.floatValue)) {
-                AppBlockerTheme(darkTheme = true) {
-                    Box(
-                        if (height == null) Modifier.fillMaxSize()
-                        else Modifier.fillMaxWidth().height(height)
-                    ) {
+                AppBlockerTheme(darkTheme = darkTheme) {
+                    val mod = when {
+                        width != null && height != null -> Modifier.requiredWidth(width).height(height)
+                        width != null -> Modifier.requiredWidth(width).fillMaxSize()
+                        height != null -> Modifier.fillMaxWidth().height(height)
+                        else -> Modifier.fillMaxSize()
+                    }
+                    Box(mod) {
                         CleanCounterScreen(onBack = {})
                     }
                 }
@@ -234,5 +245,62 @@ class CleanCounterTest {
         show(height = null)
 
         compose.onNodeWithTag(COUNTER_RESET_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun lightModeAndLargeFontShowAllFourUnitsAndResetRow() {
+        seedEstablishedRun()
+        fontScale.floatValue = 1.5f
+        show(height = null, darkTheme = false)
+
+        listOf("days", "hours", "min", "sec").forEach { unit ->
+            compose.onNodeWithText(unit).assertIsDisplayed()
+        }
+        compose.onNodeWithTag(COUNTER_RESET_TAG).performScrollTo()
+        settle()
+        compose.onNodeWithTag(COUNTER_RESET_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun relapseDialogConfirmIsReachableAtLargeFontInLightMode() {
+        // RelapseDialog has no 1-second ticker, so normal clock auto-advance lets the Dialog
+        // window attach and lay out deterministically.
+        compose.mainClock.autoAdvance = true
+        var confirmed = false
+        compose.setContent {
+            val base = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density, 1.5f)) {
+                AppBlockerTheme(darkTheme = false) {
+                    RelapseDialog(
+                        elapsed = 12L * day,
+                        words = Words.of(ctx),
+                        onNow = { confirmed = true },
+                        onEarlier = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag(COUNTER_DIALOG_CONFIRM_TAG)
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        compose.waitForIdle()
+        assertTrue("tapping confirm inside RelapseDialog must invoke onNow", confirmed)
+    }
+
+    @Test
+    fun tabletWidthCapsHeroInsidePageWidth() {
+        seedEstablishedRun()
+        show(height = null, width = 900.dp)
+
+        val bounds = compose.onNodeWithTag(COUNTER_HERO_TAG).getUnclippedBoundsInRoot()
+        val heroWidth = bounds.right - bounds.left
+        assertTrue(
+            "expected hero width ($heroWidth) <= PageWidth ($PageWidth)",
+            heroWidth <= PageWidth,
+        )
     }
 }

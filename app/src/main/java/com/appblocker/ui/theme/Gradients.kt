@@ -29,11 +29,32 @@ object AppGradients {
     val StrictMid = Color(0xFF5B21B6)
     val StrictEnd = Color(0xFF6D28D9)
 
+    /** Calm horizon blue→indigo for the active Clean Counter hero card. */
+    val CounterStart = Color(0xFF1D4ED8)
+    val CounterMid = Color(0xFF2E7BFF)
+    val CounterEnd = Color(0xFF6355E8)
+
+    /** Softer midnight slate-blue for Day 0 (fresh reset) and not-started states. */
+    val CounterFreshStart = Color(0xFF1E2A4A)
+    val CounterFreshMid = Color(0xFF243763)
+    val CounterFreshEnd = Color(0xFF30427A)
+
+    /** Luminous sky-blue dot beside the ticking seconds unit. */
+    val CounterPulse = Color(0xFF7DD3FC)
+
     /** Blue→violet accent for buttons, logos, selected states. */
     val accent: Brush = Brush.linearGradient(listOf(AccentStart, AccentEnd))
 
     /** Active Strict Mode shield gradient: calm, steady, unmistakable. */
     val strict: Brush = Brush.linearGradient(listOf(StrictStart, StrictMid, StrictEnd))
+
+    /** Active Clean Counter hero gradient: calm, strong, in the brand blue→indigo family. */
+    val counter: Brush = Brush.linearGradient(listOf(CounterStart, CounterMid, CounterEnd))
+
+    /** Gentle twilight-blue gradient for Day 0 and not-started states. */
+    val counterFresh: Brush = Brush.linearGradient(
+        listOf(CounterFreshStart, CounterFreshMid, CounterFreshEnd),
+    )
 
     /** Vertical variant (for tiles / vertical fills). */
     val accentVertical: Brush = Brush.verticalGradient(listOf(AccentStart, AccentEnd))
