@@ -70,8 +70,11 @@ object SetupStepsNotifier {
             .mapIndexed { i, shot -> "${i + 1}. ${shot.caption}" }
             .joinToString("\n\n")
 
+        val w = Words.of(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            .setSubText(w.get(R.string.notif_status_setup))
+            .setColor(ProtectionNotifier.COLOR_INFO)
             .setContentTitle(headline)
             .setContentText(guide.shots.firstOrNull()?.caption.orEmpty())
             .setStyle(NotificationCompat.BigTextStyle().bigText(steps))

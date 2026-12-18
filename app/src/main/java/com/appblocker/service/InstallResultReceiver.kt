@@ -15,6 +15,7 @@ import com.appblocker.R
 import com.appblocker.data.InstallPrompt
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.SilentInstaller
+import com.appblocker.data.Words
 
 /**
  * Hears what happened to a silent self-update, and asks for a tap when the system insists on one.
@@ -130,33 +131,37 @@ class InstallResultReceiver : BroadcastReceiver() {
                     .putExtra(EXTRA_CONFIRM, confirm),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            val title = "Update ready to install"
-            val text = "Tap to finish — it takes one screen."
-            val long = "A new version of AppBlocker is downloaded and ready. Android wants " +
-                "your permission for this one — once you've installed it yourself, " +
-                "later updates should arrive without asking."
+            val w = Words.of(context)
+            val title = w.get(R.string.notif_update_title)
+            val text = w.get(R.string.notif_update_collapsed)
+            val long = w.get(R.string.notif_update_expanded)
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
+                .setSubText(w.get(R.string.notif_status_update))
+                .setColor(ProtectionNotifier.COLOR_INFO)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(long))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setAutoCancel(true)
                 .setContentIntent(tap)
+                .addAction(0, w.get(R.string.notif_update_action), tap)
                 .build()
             manager.notify(NOTIF_ID, notification)
         }
 
         private fun createChannel(context: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val w = Words.of(context)
             // Deliberately quieter than the protection channel, and separate from it: a waiting
             // update is news, not an alarm, and silencing one must never silence the other.
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "App updates",
+                w.get(R.string.channel_updates_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Tells you when a new version is ready to install."
+                description = w.get(R.string.channel_updates_desc)
             }
             context.getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)

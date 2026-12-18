@@ -660,33 +660,44 @@
     <string name="channel_stalled_desc">التنبيه الذي يقول إن الحظر مُفعَّل لكنه لا يعمل فعليًا. أبقِ صوته مرتفعًا.</string>
     <string name="channel_setup_name">مساعدة الإعداد</string>
     <string name="channel_setup_desc">بينما أنت داخل الإعدادات، يحتفظ هذا بخطوات تشغيل الحظر. ويختفي بمجرد عودتك.</string>
+    <string name="channel_updates_name">تحديثات التطبيق</string>
+    <string name="channel_updates_desc">تخبرك عندما يكون هناك إصدار جديد جاهز للتثبيت.</string>
+
+    <string name="notif_status_paused">متوقّف مؤقتًا</string>
+    <string name="notif_status_needs_attention">يحتاج انتباهك</string>
+    <string name="notif_status_action_needed">يتطلّب إجراءً</string>
+    <string name="notif_status_all_set">كل شيء جاهز</string>
+    <string name="notif_status_summary">ملخّص</string>
+    <string name="notif_status_setup">دليل الإعداد</string>
+    <string name="notif_status_update">تحديث</string>
 
     <string name="notif_off_title">الحماية متوقّفة</string>
     <string name="notif_off_collapsed">اضغط لإعادة تشغيل الحظر</string>
+    <string name="notif_off_expanded">الحظر غير نشط حاليًا. افتح AppBlocker لإعادة تشغيله.</string>
     <string name="notif_was_off_title">كان AppBlocker متوقّفًا لمدة %1$s</string>
     <string name="notif_was_off_text">لم يُحظر أي شيء منذ %1$s حتى عاد للتو. إنه يعمل الآن من جديد.</string>
     <string name="notif_was_off_used">استخدمت هاتفك لمدة %1$s خلال ذلك الوقت.</string>
-    <string name="notif_off_headline">الحماية متوقّفة</string>
-    <string name="notif_off_subtitle">الحظر توقّف</string>
     <string name="notif_off_action">شغّل</string>
 
     <string name="notif_stalled_title">الحظر توقّف</string>
     <string name="notif_stalled_collapsed">هاتفك أغلقه — اضغط لإعادة تشغيله</string>
-    <string name="notif_stalled_headline">الحظر توقّف</string>
-    <string name="notif_stalled_subtitle">لا شيء يُحظر الآن</string>
+    <string name="notif_stalled_expanded">لا شيء يُحظر حاليًا. أوقف هاتفك AppBlocker في الخلفية — اضغط «أصلحه» لإعادة تشغيل الحماية.</string>
     <string name="notif_stalled_action">أصلحه</string>
-
 
     <string name="notif_paused_title">الحظر متوقّف مؤقتًا بعد التحديث</string>
     <string name="notif_paused_collapsed">اضغط لإعادة تشغيله</string>
-    <string name="notif_paused_headline">الحظر متوقّف</string>
-    <string name="notif_paused_subtitle">متوقّف منذ تحديث التطبيق</string>
+    <string name="notif_paused_expanded">توقّف الحظر مؤقتًا بعد التحديث. اضغط أدناه عندما تكون مستعدًا لإعادة تشغيله.</string>
     <string name="notif_paused_action">أعد تشغيله</string>
 
     <string name="notif_test_title">الإشعارات تعمل</string>
     <string name="notif_test_collapsed">سنحذّرك إن توقّفت الحماية</string>
-    <string name="notif_test_headline">الإشعارات تعمل</string>
-    <string name="notif_test_subtitle">التنبيهات تصل</string>
+    <string name="notif_test_expanded">سيصلك تنبيه واضح هنا إذا توقّف الحظر مؤقتًا أو تعثّر.</string>
+    <string name="notif_test_action">فتح</string>
+
+    <string name="notif_update_title">التحديث جاهز للتثبيت</string>
+    <string name="notif_update_collapsed">اضغط للإكمال — خطوة واحدة فقط.</string>
+    <string name="notif_update_expanded">تم تنزيل إصدار جديد من AppBlocker وهو جاهز. يطلب Android موافقتك هذه المرة — بعدها ستصل التحديثات تلقائيًا.</string>
+    <string name="notif_update_action">تثبيت</string>
 
     <string name="tile_label">الحظر السريع</string>
     <string name="tile_strict">صارم</string>
@@ -818,11 +829,9 @@
     <string name="notif_keepalive_title_autostart">التشغيل التلقائي متوقف</string>
     <string name="notif_keepalive_title_both">الوصول إلى الإشعارات والتشغيل التلقائي متوقفان</string>
     <string name="notif_keepalive_collapsed">إذا أوقف هاتفك AppBlocker فلن يعيد تشغيله شيء. اضغط لتفعيله.</string>
-    <string name="notif_keepalive_headline">AppBlocker لا يستطيع العودة</string>
     <string name="notif_keepalive_title_admin">منع إلغاء التثبيت متوقف</string>
     <string name="notif_keepalive_title_several">بعض حمايات AppBlocker متوقفة</string>
     <string name="notif_keepalive_collapsed_admin">يمكن إلغاء تثبيت AppBlocker الآن ببضع نقرات. اضغط لإعادة تفعيل منع إلغاء التثبيت.</string>
-    <string name="notif_keepalive_headline_admin">يمكن إلغاء تثبيت APPBLOCKER</string>
     <string name="banner_stopped_title">الحظر توقّف</string>
     <string name="banner_stopped_body">هاتفك أغلقه — اضغط لإعادة تشغيله</string>
     <string name="banner_update_title">يتوفّر تحديث — الإصدار %1$s</string>

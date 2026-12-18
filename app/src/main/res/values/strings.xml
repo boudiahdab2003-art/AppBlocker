@@ -586,33 +586,44 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="channel_stalled_desc">The alert that says blocking is switched on but not actually running. Keep this one loud.</string>
     <string name="channel_setup_name">Setup help</string>
     <string name="channel_setup_desc">While you\'re in Settings, this holds the steps for switching blocking on. It disappears as soon as you come back.</string>
+    <string name="channel_updates_name">App updates</string>
+    <string name="channel_updates_desc">Tells you when a new version is ready to install.</string>
+
+    <string name="notif_status_paused">Paused</string>
+    <string name="notif_status_needs_attention">Needs attention</string>
+    <string name="notif_status_action_needed">Action needed</string>
+    <string name="notif_status_all_set">All set</string>
+    <string name="notif_status_summary">Summary</string>
+    <string name="notif_status_setup">Setup guide</string>
+    <string name="notif_status_update">Update</string>
 
     <string name="notif_off_title">Protection is off</string>
     <string name="notif_off_collapsed">Tap to turn blocking back on</string>
+    <string name="notif_off_expanded">Blocking isn\'t active right now. Open AppBlocker to switch it back on.</string>
     <string name="notif_was_off_title">AppBlocker was off for %1$s</string>
     <string name="notif_was_off_text">Nothing was blocked from %1$s until it came back just now. It is working again.</string>
     <string name="notif_was_off_used">You used your phone for %1$s in that time.</string>
-    <string name="notif_off_headline">PROTECTION OFF</string>
-    <string name="notif_off_subtitle">Blocking has stopped</string>
     <string name="notif_off_action">Turn on</string>
 
     <string name="notif_stalled_title">Blocking has stopped</string>
     <string name="notif_stalled_collapsed">Your phone shut it down — tap to switch it back on</string>
-    <string name="notif_stalled_headline">BLOCKING HAS STOPPED</string>
-    <string name="notif_stalled_subtitle">Nothing is being blocked</string>
+    <string name="notif_stalled_expanded">Nothing is being blocked right now. Your phone stopped AppBlocker in the background — tap Fix it to restart protection.</string>
     <string name="notif_stalled_action">Fix it</string>
-
 
     <string name="notif_paused_title">Blocking is paused after the update</string>
     <string name="notif_paused_collapsed">Tap to turn it back on</string>
-    <string name="notif_paused_headline">BLOCKING IS OFF</string>
-    <string name="notif_paused_subtitle">Paused since the app updated</string>
+    <string name="notif_paused_expanded">Blocking paused automatically after the update. Tap below when you\'re ready to turn it back on.</string>
     <string name="notif_paused_action">Turn it back on</string>
 
     <string name="notif_test_title">Notifications are on</string>
     <string name="notif_test_collapsed">You\'ll be warned if protection stops</string>
-    <string name="notif_test_headline">NOTIFICATIONS ON</string>
-    <string name="notif_test_subtitle">Alerts are working</string>
+    <string name="notif_test_expanded">You\'ll get a clear heads-up here if blocking ever pauses or stops.</string>
+    <string name="notif_test_action">Open</string>
+
+    <string name="notif_update_title">Update ready to install</string>
+    <string name="notif_update_collapsed">Tap to finish — it takes one screen.</string>
+    <string name="notif_update_expanded">A new version of AppBlocker is downloaded and ready. Android asks for your confirmation once — later updates should install automatically.</string>
+    <string name="notif_update_action">Install</string>
 
     <string name="tile_label">Quick Block</string>
     <string name="tile_strict">Strict</string>
@@ -732,11 +743,9 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="notif_keepalive_title_autostart">Autostart is off</string>
     <string name="notif_keepalive_title_both">Notification access and Autostart are off</string>
     <string name="notif_keepalive_collapsed">If your phone shuts AppBlocker down, nothing will start it again. Tap to turn it on.</string>
-    <string name="notif_keepalive_headline">APPBLOCKER CAN\'T RESTART</string>
     <string name="notif_keepalive_title_admin">Prevent uninstall is off</string>
     <string name="notif_keepalive_title_several">Some of AppBlocker\'s protections are off</string>
     <string name="notif_keepalive_collapsed_admin">AppBlocker can be uninstalled in a few taps right now. Tap to turn Prevent uninstall back on.</string>
-    <string name="notif_keepalive_headline_admin">APPBLOCKER CAN BE UNINSTALLED</string>
     <string name="banner_stopped_title">Blocking has stopped</string>
     <string name="banner_stopped_body">Your phone shut it down — tap to switch it back on</string>
     <string name="banner_update_title">Update available — v%1$s</string>

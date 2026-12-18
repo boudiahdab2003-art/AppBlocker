@@ -10,15 +10,13 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.toBitmap
 import com.appblocker.MainActivity
 import com.appblocker.R
 import com.appblocker.data.OffNotice
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.StoppageHistory
-import java.util.concurrent.TimeUnit
 import com.appblocker.data.Words
+import java.util.concurrent.TimeUnit
 
 /** Alerts the user if AppBlocker's Accessibility service gets silently turned off — or stops
  *  responding while still switched on. */
@@ -74,34 +72,21 @@ object ProtectionNotifier {
     // Once shown, don't nag again until this much time has passed while still disabled.
     private val MIN_RENOTIFY_MS = TimeUnit.HOURS.toMillis(4)
 
-    /**
-     * When the standing "blocking has stopped" alert last *floated*, monotonically.
-     *
-     * **It used to be a boolean — "have I posted this?" — and that was the wrong question.** Once
-     * true it stopped the alert being posted again for the life of the process, and the
-     * notification itself carried `setOnlyAlertOnce(true)`, which tells Android never to sound or
-     * peek for that id again. Between them the alert could float exactly once, ever, and then sat
-     * silently in the shade while nothing was being blocked. The right question is *when did he
-     * last see it*, so it can be shown again.
-     *
-     * Still in memory, and still deliberately: a restarted process may have lost the notification
-     * from the shade, so a fresh process floating immediately is correct. Note this is the
-     * opposite call from `InstallPrompt`, which had to *survive* a process death — the difference
-     * is that this one wants to notice one.
-     *
-     * `elapsedRealtime`, never the wall clock (invariant 9): a clock change must not be able to
-     * silence the one alert that means nothing is being blocked.
-     */
+    /** When the standing "blocking has stopped" alert last *floated*, monotonically.
+     *  `elapsedRealtime`, never the wall clock (invariant 9). */
     @Volatile private var lastStalledFloatRt = 0L
 
-    // The app's established "needs attention" amber (Permissions.kt's "Required" label,
-    // BlockEditorScreen.kt's ProtectionBanner) — distinct from the blue/violet used for
-    // positive/primary actions elsewhere, so this reads as urgent rather than routine.
-    private val ACCENT_COLOR = 0xFFFFB020.toInt()
+    /**
+     * Meaningful, restrained notification accent colours (Editorial Minimal):
+     * - [COLOR_INFO]: calm slate-blue for routine status, setup help, updates, and test alerts.
+     * - [COLOR_WARN]: muted warm amber when protection is paused, off, or a keep-alive switch is off.
+     * - [COLOR_URGENT]: refined crimson reserved solely for "Blocking has stopped" (nothing blocked).
+     */
+    internal const val COLOR_INFO = 0xFF2563EB.toInt()
+    internal const val COLOR_WARN = 0xFFD97706.toInt()
+    internal const val COLOR_URGENT = 0xFFBE123C.toInt()
 
     fun createChannel(context: Context) {
-        // The words in the app's language, not the phone's: a Service never passes through
-        // attachBaseContext. See com.appblocker.data.Words.
         val w = Words.of(context)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
@@ -111,7 +96,7 @@ object ProtectionNotifier {
         ).apply {
             description = w.get(R.string.channel_protection_desc)
             enableLights(true)
-            lightColor = ACCENT_COLOR
+            lightColor = COLOR_WARN
             enableVibration(true)
         }
         val stalled = NotificationChannel(
@@ -121,7 +106,7 @@ object ProtectionNotifier {
         ).apply {
             description = w.get(R.string.channel_stalled_desc)
             enableLights(true)
-            lightColor = ACCENT_COLOR
+            lightColor = COLOR_URGENT
             enableVibration(true)
         }
         val keepAlive = NotificationChannel(
@@ -131,7 +116,7 @@ object ProtectionNotifier {
         ).apply {
             description = w.get(R.string.channel_keepalive_desc)
             enableLights(true)
-            lightColor = ACCENT_COLOR
+            lightColor = COLOR_WARN
             enableVibration(true)
         }
         context.getSystemService(NotificationManager::class.java).apply {
@@ -150,13 +135,8 @@ object ProtectionNotifier {
      */
     @SuppressLint("MissingPermission") // guarded by the areNotificationsEnabled() check below.
     fun notifyDisabled(context: Context, force: Boolean = false) {
-        // The words in the app's language, not the phone's: a Service never passes through
-        // attachBaseContext. See com.appblocker.data.Words.
         val w = Words.of(context)
         val manager = NotificationManagerCompat.from(context)
-        // If notifications are off (permission denied / channel blocked), bail WITHOUT consuming
-        // the cooldown — otherwise a check that couldn't actually post would still "use up" the
-        // 4-hour window and suppress the real notification later once notifications are allowed.
         if (!manager.areNotificationsEnabled()) return
 
         val now = System.currentTimeMillis()
@@ -169,14 +149,13 @@ object ProtectionNotifier {
             context,
             title = w.get(R.string.notif_off_title),
             collapsed = w.get(R.string.notif_off_collapsed),
-            bannerHeadline = w.get(R.string.notif_off_headline),
-            bannerSubtitle = w.get(R.string.notif_off_subtitle),
+            expanded = w.get(R.string.notif_off_expanded),
+            statusTag = w.get(R.string.notif_status_paused),
+            accentColor = COLOR_WARN,
             action = w.get(R.string.notif_off_action),
             requestCode = NOTIF_ID,
         )
         manager.notify(NOTIF_ID, notification)
-        // Stamp the cooldown only after actually posting, so a failed post never suppresses a
-        // later real one.
         SettingsStore.setProtectionLastNotifiedAt(context, now)
     }
 
@@ -184,17 +163,12 @@ object ProtectionNotifier {
      * **"AppBlocker was off for 27 h"** — posted once, when blocking is back after a long gap
      * (invariant 103, see [com.appblocker.data.OffNotice]). Dismissible, not ongoing: it reports
      * something that is over, so there is nothing to fix and nothing to keep up.
-     *
-     * @param startedAt the last sign of life before the gap, wall clock.
-     * @param usedMin minutes he used the phone in the gap, or negative when unknown (then not said).
      */
     @SuppressLint("MissingPermission") // guarded by the areNotificationsEnabled() check below.
     fun notifyWasOff(context: Context, startedAt: Long, lengthMs: Long, usedMin: Int) {
         runCatching {
             val manager = NotificationManagerCompat.from(context)
             if (!manager.areNotificationsEnabled()) return
-            // The watchdog can run in a process no screen has opened yet (a force-stopped app
-            // started again by its Accessibility binding), where MainActivity never made the channel.
             createChannel(context)
             val w = Words.of(context)
             val title = w.get(R.string.notif_was_off_title, OffNotice.length(lengthMs))
@@ -208,10 +182,11 @@ object ProtectionNotifier {
             )
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
+                .setSubText(w.get(R.string.notif_status_summary))
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                .setColor(ACCENT_COLOR)
+                .setColor(COLOR_INFO)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setAutoCancel(true)
@@ -223,31 +198,14 @@ object ProtectionNotifier {
 
     /**
      * Posts the "blocking has stopped" alert: the service is still switched on in Settings, but is
-     * not running — the phone killed it (an OEM battery manager, or a Second Space switch stopping
-     * every app in this space) and Android's toggle still says on, because that toggle records the
-     * user's choice rather than the service's state. Turning accessibility off and on again is the
-     * only revival Android permits an app, which is where the alert leads.
-     *
-     * **Ongoing, and exempt from the re-notify throttle**, unlike every other alert here. The
-     * throttle exists to stop repeated nagging; this posts *one* notification that stays put until
-     * [cancel] takes it down on the next healthy check. Swiping the old, dismissible version away
-     * bought four hours of silence while nothing whatsoever was being blocked — the worst possible
-     * trade for an app whose only job is blocking.
-     *
-     * Shares the channel with [notifyDisabled] (the same concern to the user: blocking isn't
-     * working) but uses its own notification id so one can't silently replace the other.
+     * not running — the phone killed it. Ongoing and exempt from the 4-hour throttle.
      */
     @SuppressLint("MissingPermission") // guarded by the areNotificationsEnabled() check below.
     fun notifyStalled(context: Context, force: Boolean = false) {
-        // The words in the app's language, not the phone's: a Service never passes through
-        // attachBaseContext. See com.appblocker.data.Words.
         val w = Words.of(context)
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
 
-        // Called from every shade pull, every app resume and the repeat worker, so most calls do
-        // nothing but re-check the clock. Rebuilding the banner bitmap is the expensive part and
-        // only happens when it is actually going to be shown again.
         if (!shouldRefloat(lastStalledFloatRt, SystemClock.elapsedRealtime(), force)) return
         lastStalledFloatRt = SystemClock.elapsedRealtime()
 
@@ -255,45 +213,20 @@ object ProtectionNotifier {
             context,
             title = w.get(R.string.notif_stalled_title),
             collapsed = w.get(R.string.notif_stalled_collapsed),
-            bannerHeadline = w.get(R.string.notif_stalled_headline),
-            bannerSubtitle = w.get(R.string.notif_stalled_subtitle),
+            expanded = w.get(R.string.notif_stalled_expanded),
+            statusTag = w.get(R.string.notif_status_action_needed),
+            accentColor = COLOR_URGENT,
             action = w.get(R.string.notif_stalled_action),
             requestCode = NOTIF_ID_STALLED,
             openRepair = true,
-            // The one alert that stands until it is true no longer. See [ongoing] on build().
             ongoing = true,
             channelId = CHANNEL_ID_STALLED,
-            // **The whole point.** Every other alert here keeps onlyAlertOnce, for the good reason
-            // spelt out on [build]; this one must be allowed to peek again or it is a line of text
-            // in a shade he is not looking at.
             alertEveryTime = true,
         )
-        // **Cancel, then post.** Re-posting under an id that is already showing UPDATES the
-        // notification, silently — Android does not peek again for a notification it is already
-        // displaying. Taking it down first makes the next post a new arrival, which is what
-        // floats. The gap is a few milliseconds and the alert is ongoing either side of it.
         manager.cancel(NOTIF_ID_STALLED)
         manager.notify(NOTIF_ID_STALLED, notification)
-        // Deliberately does NOT stamp the shared cooldown. This alert is not repeated — it is a
-        // single notification that sits there — so it neither needs the throttle nor may consume
-        // it: burning the window here would suppress a genuinely separate "protection off" alert
-        // for the next four hours.
     }
 
-    /**
-     * Whether the standing alert should be shown again now.
-     *
-     * Pure, and taking its clock as an argument, for the reason `SessionClock.remainingAt` is the
-     * same shape: this app has no Robolectric, so a rule is only testable if it does not go
-     * looking for the world itself.
-     *
-     * [force] is the app-open path (`AppRoot` already passes it, and it was being *ignored* — the
-     * parameter was marked unused). Someone who has just opened AppBlocker is looking at the
-     * phone, which is the best moment there is to tell them blocking is dead.
-     *
-     * A clock that has gone backwards answers *float* rather than *stay quiet*: every uncertainty
-     * here resolves towards him seeing it.
-     */
     internal fun shouldRefloat(
         lastAtRt: Long,
         nowRt: Long,
@@ -306,14 +239,9 @@ object ProtectionNotifier {
     }
 
     /**
-     * **"Notification access / Autostart is off"** — the warning he asked for on 10 Nov 2026
-     * (invariant 109). Ongoing, on its own HIGH channel, floating again every
-     * [KEEPALIVE_REFLOAT_MS] — or at once when the set of switches that are off changes — until
-     * [cancelKeepAliveOff]. Most calls only re-check the clock: the banner bitmap is built when it
-     * is actually going to float.
-     *
-     * The tap goes straight to the switch that is off (both off: the permissions screen, which has
-     * both), and he lands on the permissions screen when he comes back, where the row now reads on.
+     * **"Notification access / Autostart is off"** — ongoing, on its own HIGH channel, floating
+     * again every [KEEPALIVE_REFLOAT_MS] — or at once when the set of switches that are off
+     * changes — until [cancelKeepAliveOff].
      */
     @SuppressLint("MissingPermission") // guarded by the areNotificationsEnabled() check below.
     fun notifyKeepAliveOff(
@@ -332,37 +260,32 @@ object ProtectionNotifier {
         ) return
         lastKeepAliveFloatRt = now
         keepAliveShown = which
-        // The channel is otherwise made only when the app's screen opens; a warning posted to a
-        // channel that does not exist yet is dropped without a word.
         createChannel(context)
 
         val w = Words.of(context)
         val restartOff = notifOff || autostartOff
         val title = when {
-            // "Prevent uninstall" off beside a restart switch: one line that names both kinds.
             adminOff && restartOff -> w.get(R.string.notif_keepalive_title_several)
             adminOff -> w.get(R.string.notif_keepalive_title_admin)
             notifOff && autostartOff -> w.get(R.string.notif_keepalive_title_both)
             notifOff -> w.get(R.string.notif_keepalive_title_notif)
             else -> w.get(R.string.notif_keepalive_title_autostart)
         }
+        val body = w.get(
+            if (adminOff && !restartOff) R.string.notif_keepalive_collapsed_admin
+            else R.string.notif_keepalive_collapsed,
+        )
         val notification = build(
             context,
             title = title,
-            collapsed = w.get(
-                if (adminOff && !restartOff) R.string.notif_keepalive_collapsed_admin
-                else R.string.notif_keepalive_collapsed,
-            ),
-            bannerHeadline = w.get(
-                if (adminOff && !restartOff) R.string.notif_keepalive_headline_admin
-                else R.string.notif_keepalive_headline,
-            ),
-            bannerSubtitle = title,
+            collapsed = body,
+            expanded = body,
+            statusTag = w.get(R.string.notif_status_needs_attention),
+            accentColor = COLOR_WARN,
             action = w.get(R.string.banner_notif_action),
             requestCode = NOTIF_ID_KEEPALIVE,
             openPermissions = true,
             fixSwitch = when {
-                // More than one switch off: the permissions screen, which has them all.
                 listOf(notifOff, autostartOff, adminOff).count { it } > 1 -> null
                 adminOff -> MainActivity.FIX_ADMIN
                 notifOff -> MainActivity.FIX_NOTIF_ACCESS
@@ -372,8 +295,6 @@ object ProtectionNotifier {
             channelId = CHANNEL_ID_KEEPALIVE,
             alertEveryTime = true,
         )
-        // Cancel, then post: the same reason as notifyStalled — an update to a showing notification
-        // does not float.
         manager.cancel(NOTIF_ID_KEEPALIVE)
         manager.notify(NOTIF_ID_KEEPALIVE, notification)
     }
@@ -387,7 +308,6 @@ object ProtectionNotifier {
     /** Both switches on again: take the warning down, and let the next one float at once. */
     fun cancelKeepAliveOff(context: Context) {
         if (keepAliveShown == null && lastKeepAliveFloatRt == 0L) {
-            // Nothing posted by this process — but a previous process may have left it up.
             runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID_KEEPALIVE) }
             return
         }
@@ -396,17 +316,9 @@ object ProtectionNotifier {
         runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID_KEEPALIVE) }
     }
 
-    /**
-     * Posts the "paused after an update, blocking is off" alert.
-     *
-     * Every update switches blocking off until the user reactivates it, and until now the only
-     * hint was a banner on the Blocking tab — so an update could leave the app blocking nothing
-     * while its own status row said "Protection active". This is the alert for that.
-     */
+    /** Posts the "paused after an update, blocking is off" alert. */
     @SuppressLint("MissingPermission") // guarded by the areNotificationsEnabled() check below.
     fun notifyPaused(context: Context, force: Boolean = false) {
-        // The words in the app's language, not the phone's: a Service never passes through
-        // attachBaseContext. See com.appblocker.data.Words.
         val w = Words.of(context)
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
@@ -421,25 +333,20 @@ object ProtectionNotifier {
             context,
             title = w.get(R.string.notif_paused_title),
             collapsed = w.get(R.string.notif_paused_collapsed),
-            bannerHeadline = w.get(R.string.notif_paused_headline),
-            bannerSubtitle = w.get(R.string.notif_paused_subtitle),
+            expanded = w.get(R.string.notif_paused_expanded),
+            statusTag = w.get(R.string.notif_status_paused),
+            accentColor = COLOR_WARN,
             action = w.get(R.string.notif_paused_action),
             requestCode = NOTIF_ID_PAUSED,
-            openPermissions = false, // Reactivate is on the Blocking tab, which is where we land
+            openPermissions = false,
         )
         manager.notify(NOTIF_ID_PAUSED, notification)
         SettingsStore.setProtectionLastNotifiedAt(context, now)
     }
 
-    /**
-     * Fires the alert immediately, ignoring the accessibility state and the throttle, so the user
-     * can confirm notifications actually reach them on their device (esp. on OEMs like MIUI that
-     * silently restrict them). Reuses the exact same channel/icons/styling as the real alert.
-     */
+    /** Fires a test notification immediately so the user can confirm alerts reach them. */
     @SuppressLint("MissingPermission") // guarded by the areNotificationsEnabled() check below.
     fun notifyTest(context: Context) {
-        // The words in the app's language, not the phone's: a Service never passes through
-        // attachBaseContext. See com.appblocker.data.Words.
         val w = Words.of(context)
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
@@ -447,10 +354,13 @@ object ProtectionNotifier {
             context,
             title = w.get(R.string.notif_test_title),
             collapsed = w.get(R.string.notif_test_collapsed),
-            bannerHeadline = w.get(R.string.notif_test_headline),
-            bannerSubtitle = w.get(R.string.notif_test_subtitle),
-            action = "Open",
+            expanded = w.get(R.string.notif_test_expanded),
+            statusTag = w.get(R.string.notif_status_all_set),
+            accentColor = COLOR_INFO,
+            action = w.get(R.string.notif_test_action),
             requestCode = NOTIF_ID,
+            openPermissions = false,
+            category = NotificationCompat.CATEGORY_STATUS,
         )
         manager.notify(NOTIF_ID, notification)
     }
@@ -459,36 +369,18 @@ object ProtectionNotifier {
         context: Context,
         title: String,
         collapsed: String,
-        bannerHeadline: String,
-        bannerSubtitle: String,
+        expanded: String,
+        statusTag: String,
+        accentColor: Int,
         action: String,
-        /** Distinct per notification, because PendingIntent matching IGNORES extras: with a
-         *  shared request code and FLAG_UPDATE_CURRENT, whichever notification was built last
-         *  would silently rewrite where the others' taps go. Passing the notification id keeps
-         *  each one's destination its own. */
         requestCode: Int,
-        /** Where tapping should land. The permissions screen is right for a disabled service, but
-         *  wrong for the after-update pause: Reactivate lives on the Blocking tab, which is where
-         *  opening the app plainly already goes (tab 0). Sending someone to a permissions screen
-         *  with nothing to fix is worse than not linking at all — which is also why a *stalled*
-         *  service uses [openRepair] instead: every permission it needs is already granted. */
         openPermissions: Boolean = true,
-        /** Land on the repair screen, which explains the failure and opens the one switch that
-         *  fixes it. Wins over [openPermissions] when both are set. */
         openRepair: Boolean = false,
-        /** Open this switch's own Settings page on the way in — [MainActivity.FIX_NOTIF_ACCESS] or
-         *  [MainActivity.FIX_AUTOSTART] — for the keep-alive warning (invariant 109). */
         fixSwitch: String? = null,
-        /** Post as an ongoing notification the user cannot swipe away, and don't clear it on tap.
-         *  Only for a state that is still true after the tap and that they must not lose track of;
-         *  [cancel] is what ends it. */
         ongoing: Boolean = false,
-        /** Which channel to post on. Only the stalled alert overrides it — see
-         *  [CHANNEL_ID_STALLED] for why that one cannot share. */
         channelId: String = CHANNEL_ID,
-        /** Let this notification sound and float on every post, not just the first. Off for
-         *  everything routine; see the note on `setOnlyAlertOnce` below. */
         alertEveryTime: Boolean = false,
+        category: String = NotificationCompat.CATEGORY_ERROR,
     ): android.app.Notification {
         val fixIntent = Intent(context, MainActivity::class.java).apply {
             if (openRepair) putExtra(MainActivity.EXTRA_OPEN_REPAIR, true)
@@ -500,44 +392,29 @@ object ProtectionNotifier {
             context, requestCode, fixIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        // Collapsed: small round badge. Expanded: the full-width branded banner instead — no wall
-        // of text. bigLargeIcon(null) drops the badge on expand so the banner owns the space.
-        val largeIcon = ContextCompat.getDrawable(context, R.drawable.ic_notification_large)
-            ?.toBitmap()
-        val banner = NotificationBanner.build(context, bannerHeadline, bannerSubtitle)
 
+        // Editorial Minimal (Option A): single crisp shield small icon tinted by meaning,
+        // native subText status label, clean expandable BigTextStyle (no clashing large icon,
+        // no loud ALL-CAPS BigPictureStyle bitmap). Renders natively on HyperOS, Light/Dark,
+        // Arabic RTL, and large font sizes.
         return NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setLargeIcon(largeIcon)
+            .setSubText(statusTag)
             .setContentTitle(title)
             .setContentText(collapsed)
-            .setStyle(
-                NotificationCompat.BigPictureStyle()
-                    .bigPicture(banner)
-                    .bigLargeIcon(null as android.graphics.Bitmap?),
-            )
-            .setColor(ACCENT_COLOR)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(expanded))
+            .setColor(accentColor)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setCategory(category)
             .setAutoCancel(!ongoing)
             .setOngoing(ongoing)
-            // An ongoing alert is re-posted on every health check, and a notification re-posted
-            // under the same id makes a sound each time by default. One buzz per occurrence; the
-            // notification staying put is what carries the message afterwards.
-            //
-            // **Except for the one whose job is to be noticed.** That reasoning is right for a
-            // state the user already knows about, and wrong for "nothing is being blocked" — there
-            // the notification staying put is exactly what does NOT carry the message, because he
-            // never looks. [alertEveryTime] is that exception, and its rate limit lives in
-            // [shouldRefloat] rather than here, where it can be read and tested.
             .setOnlyAlertOnce(ongoing && !alertEveryTime)
             .setContentIntent(pendingIntent)
-            .addAction(R.drawable.ic_notification, action, pendingIntent)
+            .addAction(0, action, pendingIntent)
             .build()
     }
 
-    /** Clears every alert — blocking being healthy means none of them still applies. Missing an id
-     *  here would leave a stale "blocking is off" notification sitting there after it was fixed. */
+    /** Clears every alert — blocking being healthy means none of them still applies. */
     fun cancel(context: Context) {
         lastStalledFloatRt = 0L
         NotificationManagerCompat.from(context).apply {
@@ -547,15 +424,7 @@ object ProtectionNotifier {
         }
     }
 
-    /**
-     * Clears the stalled alert alone, for the exits from STALLED that are **not** a recovery — he
-     * switched accessibility off, or an update paused blocking. Those post their own alert, and
-     * this one is `ongoing`, so leaving it up meant an undismissable warning about a state he had
-     * already left. [cancel] stays the right call when everything is healthy.
-     *
-     * Resets the re-float stopwatch with it, so the next genuine stall peeks immediately rather
-     * than waiting out the remainder of a window that belonged to the old episode.
-     */
+    /** Clears the stalled alert alone for exits from STALLED that are not a recovery. */
     fun cancelStalled(context: Context) {
         lastStalledFloatRt = 0L
         NotificationManagerCompat.from(context).cancel(NOTIF_ID_STALLED)
