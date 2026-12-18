@@ -475,6 +475,12 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_welcome_title">Welcome to AppBlocker</string>
     <string name="onboarding_welcome_body">AppBlocker keeps you off distracting apps and sites. Two quick permissions and you\'re ready to block.</string>
+    <string name="onboarding_pill_switches">2 quick switches</string>
+    <string name="onboarding_pill_private">Private on phone</string>
+    <string name="onboarding_welcome_calm_title">Calm and on your side</string>
+    <string name="onboarding_welcome_calm_body">No account needed. Your data and settings stay privately on this phone.</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_perm_turn_on">Turn on</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_continue_as">Continue as %1$s</string>
     <string name="onboarding_skip">Skip</string>

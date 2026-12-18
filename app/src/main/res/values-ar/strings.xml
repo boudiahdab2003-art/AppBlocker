@@ -544,6 +544,12 @@
     <string name="onboarding_get_started">لنبدأ</string>
     <string name="onboarding_welcome_title">أهلًا بك في AppBlocker</string>
     <string name="onboarding_welcome_body">يُبعدك AppBlocker عن التطبيقات والمواقع التي تشتّتك. إذنان سريعان وتصبح جاهزًا للحظر.</string>
+    <string name="onboarding_pill_switches">مفتاحان سريعان</string>
+    <string name="onboarding_pill_private">خصوصية على هاتفك</string>
+    <string name="onboarding_welcome_calm_title">هادئ وفي صفّك</string>
+    <string name="onboarding_welcome_calm_body">لا حاجة لحساب. تبقى بياناتك وإعداداتك بخصوصية على هذا الهاتف.</string>
+    <string name="onboarding_back">رجوع</string>
+    <string name="onboarding_perm_turn_on">تشغيل</string>
     <string name="onboarding_continue">متابعة</string>
     <string name="onboarding_continue_as">تابع باسم %1$s</string>
     <string name="onboarding_skip">تخطٍّ</string>

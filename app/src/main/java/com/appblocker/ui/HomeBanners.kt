@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,34 +29,61 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.appblocker.ui.theme.AppGradients
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.appblocker.R
+import com.appblocker.ui.theme.AppGradients
+import com.appblocker.ui.theme.AppShapes
+import com.appblocker.ui.theme.Space
+import com.appblocker.ui.theme.appStatusColors
+
+const val BANNER_SETUP_TAG = "banner_setup"
+const val BANNER_STOPPED_TAG = "banner_stopped"
+const val BANNER_PAUSED_TAG = "banner_paused"
 
 @Composable
 internal fun SetupBanner(missing: Int, onClick: () -> Unit) {
+    val status = appStatusColors()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF3A2A12)).clickable(onClick = onClick).padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.card)
+            .background(status.warmContainer)
+            .border(1.dp, status.warmBorder, AppShapes.card)
+            .clickable(onClick = onClick)
+            .padding(Space.lg)
+            .testTag(BANNER_SETUP_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Warning, contentDescription = null, tint = Color(0xFFFFB020),
-            modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(12.dp))
+        Icon(
+            Icons.Filled.Warning,
+            contentDescription = null,
+            tint = status.warm,
+            modifier = Modifier.size(26.dp),
+        )
+        Spacer(Modifier.width(Space.md))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.banner_finish_setup),
+            Text(
+                stringResource(R.string.banner_finish_setup),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
             Text(
                 pluralStringResource(R.plurals.banner_steps_left, missing, missing.toString()),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = status.warm,
+        )
     }
 }
 
@@ -76,32 +104,43 @@ internal fun NotifAccessBanner(
     title: String = stringResource(R.string.banner_notif_title),
     body: String = stringResource(R.string.banner_notif_body),
 ) {
-    val shape = RoundedCornerShape(20.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape)
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.card)
             .background(Brush.linearGradient(listOf(Color(0xFF1B2547), Color(0xFF2A1F4D))))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
-            .clickable(onClick = onClick).padding(16.dp),
+            .border(1.dp, Color.White.copy(alpha = 0.08f), AppShapes.card)
+            .clickable(onClick = onClick)
+            .padding(Space.lg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp).clip(CircleShape).background(AppGradients.accent),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Notifications, contentDescription = null, tint = Color.White,
-                    modifier = Modifier.size(24.dp))
+                Icon(
+                    Icons.Filled.Notifications,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp),
+                )
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(title,
+                Text(
+                    title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold, color = Color.White)
-                Text(body,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                )
+                Text(
+                    body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.78f))
+                    color = Color.White.copy(alpha = 0.84f),
+                )
             }
         }
-        Spacer(Modifier.padding(top = 14.dp))
+        Spacer(Modifier.height(14.dp))
         GradientButton(text = stringResource(R.string.banner_notif_action), onClick = onClick)
     }
 }
@@ -112,74 +151,127 @@ internal fun NotifAccessBanner(
  *
  * Distinct from [SetupBanner], which is about a permission that was never granted. This one is
  * about a permission that *is* granted over a watcher the phone has killed — the Second Space
- * failure — and the two need opposite advice, so they must never share a banner. Red rather than
- * the setup amber: nothing is being blocked while this is up.
+ * failure — and the two need opposite advice, so they must never share a banner. Uses the
+ * theme-aware [AppStatusColors.alert] palette so it stays distinct from amber and crisp in both
+ * light and dark mode.
  */
 @Composable
 internal fun StoppedBanner(onClick: () -> Unit) {
+    val status = appStatusColors()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF3A1520)).clickable(onClick = onClick).padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.card)
+            .background(status.alertContainer)
+            .border(1.dp, status.alertBorder, AppShapes.card)
+            .clickable(onClick = onClick)
+            .padding(Space.lg)
+            .testTag(BANNER_STOPPED_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Warning, contentDescription = null, tint = Color(0xFFFF5A6E),
-            modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(12.dp))
+        Icon(
+            Icons.Filled.Warning,
+            contentDescription = null,
+            tint = status.alert,
+            modifier = Modifier.size(26.dp),
+        )
+        Spacer(Modifier.width(Space.md))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.banner_stopped_title),
+            Text(
+                stringResource(R.string.banner_stopped_title),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-            Text(stringResource(R.string.banner_stopped_body),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                stringResource(R.string.banner_stopped_body),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = status.alert,
+        )
     }
 }
 
 @Composable
 internal fun UpdateBanner(version: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(AppGradients.accent).clickable(onClick = onClick).padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.card)
+            .background(AppGradients.accent)
+            .clickable(onClick = onClick)
+            .padding(Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.GetApp, contentDescription = null, tint = Color.White,
-            modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(12.dp))
+        Icon(
+            Icons.Filled.GetApp,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(26.dp),
+        )
+        Spacer(Modifier.width(Space.md))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.banner_update_title, version),
+            Text(
+                stringResource(R.string.banner_update_title, version),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold, color = Color.White)
-            Text(stringResource(R.string.banner_update_body),
-                style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
+            Text(
+                stringResource(R.string.banner_update_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.9f),
+            )
         }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color.White,
+        )
     }
 }
 
-/** After an app update, all blocking waits for this tap. Amber = needs attention. */
+/** After an app update, all blocking waits for this tap. Calm warm amber = needs attention. */
 @Composable
 internal fun UpdatePausedBanner(onReactivate: () -> Unit) {
+    val status = appStatusColors()
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF3A2A12)).padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.card)
+            .background(status.warmContainer)
+            .border(1.dp, status.warmBorder, AppShapes.card)
+            .padding(Space.lg)
+            .testTag(BANNER_PAUSED_TAG),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Warning, contentDescription = null, tint = Color(0xFFFFB020),
-                modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(12.dp))
+            Icon(
+                Icons.Filled.Warning,
+                contentDescription = null,
+                tint = status.warm,
+                modifier = Modifier.size(26.dp),
+            )
+            Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.banner_paused_title),
+                Text(
+                    stringResource(R.string.banner_paused_title),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-                Text(stringResource(R.string.banner_paused_body),
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    stringResource(R.string.banner_paused_body),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        Spacer(Modifier.padding(top = 12.dp))
+        Spacer(Modifier.height(Space.md))
         GradientButton(text = stringResource(R.string.banner_reactivate), onClick = onReactivate)
     }
 }
@@ -225,15 +317,21 @@ internal fun ShieldMark() {
         Modifier.size(34.dp).clip(CircleShape).background(AppGradients.accent),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Shield, contentDescription = null, tint = Color.White,
-            modifier = Modifier.size(20.dp))
+        Icon(
+            Icons.Filled.Shield,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
 @Composable
 internal fun TimerPill(remainingMillis: Long) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primaryContainer)
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -3,14 +3,15 @@ package com.appblocker.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -31,7 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.appblocker.data.GuideShot
 import com.appblocker.data.SetupGuide
+import com.appblocker.ui.theme.AppCard
+import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.AppShapes
+import com.appblocker.ui.theme.Space
 
 const val SETUP_GUIDE_TAG = "setup_guide"
 const val SETUP_GUIDE_SHOT_TAG = "setup_guide_shot"
@@ -61,7 +66,7 @@ const val SETUP_GUIDE_IMAGE_TAG = "setup_guide_image"
 fun SetupGuideStrip(guide: SetupGuide, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxWidth().testTag(SETUP_GUIDE_TAG),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         guide.shots.forEachIndexed { index, shot -> GuideShotCard(index + 1, shot) }
         Text(
@@ -74,14 +79,20 @@ fun SetupGuideStrip(guide: SetupGuide, modifier: Modifier = Modifier) {
 
 @Composable
 private fun GuideShotCard(number: Int, shot: GuideShot) {
-    Column(Modifier.fillMaxWidth().testTag(SETUP_GUIDE_SHOT_TAG)) {
+    AppCard(
+        modifier = Modifier.testTag(SETUP_GUIDE_SHOT_TAG),
+        elevation = 2.dp,
+        contentPadding = PaddingValues(14.dp),
+    ) {
         Row(verticalAlignment = Alignment.Top) {
             StepNumber(number)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.md))
             Text(
                 shot.caption,
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
             )
         }
         Spacer(Modifier.height(10.dp))
@@ -92,14 +103,17 @@ private fun GuideShotCard(number: Int, shot: GuideShot) {
 @Composable
 private fun StepNumber(number: Int) {
     Box(
-        Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+        Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(AppGradients.accent),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             number.toString(),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = Color.White,
         )
     }
 }
@@ -109,8 +123,11 @@ private fun RingedScreenshot(shot: GuideShot) {
     // FillWidth, so the drawn height is the image's aspect ratio — which makes the Canvas below
     // exactly the same rectangle as the picture, and lets the fractions map straight onto it.
     Box(
-        Modifier.fillMaxWidth().clip(AppShapes.card)
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), AppShapes.medium)
             .testTag(SETUP_GUIDE_IMAGE_TAG),
     ) {
         Image(
