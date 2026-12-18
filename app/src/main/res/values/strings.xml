@@ -322,9 +322,12 @@
     <string name="journal_index_body">One entry for each day — how it felt, what set it off, what helped. Nothing here leaves your phone.</string>
     <string name="journal_today">Today · %1$s</string>
     <string name="journal_empty_today">Nothing written yet. Tap to start.</string>
-    <string name="journal_earlier">EARLIER</string>
+    <string name="journal_write_today">Write today</string>
+    <string name="journal_keep_writing">Keep writing</string>
+    <string name="journal_earlier">Earlier</string>
     <string name="journal_another_day">Write about another day</string>
     <string name="journal_placeholder">How did the day go?</string>
+    <string name="journal_saved_private">Saved automatically on this phone only.</string>
     <string name="journal_delete_cd">Delete this entry</string>
     <string name="journal_delete_title">Delete this entry?</string>
     <string name="journal_delete_body">What you wrote on %1$s is removed from this phone. There is no copy of it anywhere else.</string>

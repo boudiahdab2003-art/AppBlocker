@@ -24,11 +24,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithTag
+import com.appblocker.data.JournalEntry
+import com.appblocker.data.prevDayStamp
+import com.appblocker.data.todayStamp
 import com.appblocker.ui.JOURNAL_DONE_TAG
+import com.appblocker.ui.JOURNAL_ENTRY_CARD_TAG
 import com.appblocker.ui.JOURNAL_FIELD_FLOOR
 import com.appblocker.ui.JOURNAL_FIELD_TAG
+import com.appblocker.ui.JOURNAL_TODAY_CARD_TAG
 import com.appblocker.ui.JournalEntryBody
+import com.appblocker.ui.JournalIndexContent
 import com.appblocker.ui.theme.AppBlockerTheme
+import com.appblocker.ui.theme.PageWidth
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -148,5 +159,56 @@ class JournalEntryTest {
         // Asserted on the field's own node: "What helped" is also the chip's label, so a plain
         // text search would pass on a chip that did nothing at all.
         compose.onNodeWithTag(JOURNAL_FIELD_TAG).assert(hasText("What helped", substring = true))
+    }
+
+    @Test
+    fun journalIndexCardsSurviveLargeFontInLightMode() {
+        val today = todayStamp()
+        val yesterday = prevDayStamp(today)
+        val older = prevDayStamp(yesterday)
+        compose.setContent {
+            val base = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density, 1.5f)) {
+                AppBlockerTheme(darkTheme = false) {
+                    JournalIndexContent(
+                        today = today,
+                        entries = listOf(
+                            JournalEntry(day = yesterday, text = "Read before bed instead of scrolling.", createdAt = 1L, updatedAt = 1L),
+                            JournalEntry(day = older, text = "Hard afternoon, started fresh calmly.", createdAt = 1L, updatedAt = 1L),
+                        ),
+                        resetDays = setOf(older),
+                        onBack = {},
+                        onOpen = {},
+                        onPickDay = {},
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag(JOURNAL_TODAY_CARD_TAG).assertIsDisplayed()
+        compose.onAllNodesWithTag(JOURNAL_ENTRY_CARD_TAG)[0].assertIsDisplayed()
+    }
+
+    @Test
+    fun tabletWidthCapsJournalTodayCardInsidePageWidth() {
+        val today = todayStamp()
+        compose.setContent {
+            AppBlockerTheme(darkTheme = true) {
+                Box(Modifier.requiredWidth(900.dp)) {
+                    JournalIndexContent(
+                        today = today,
+                        entries = emptyList(),
+                        resetDays = emptySet(),
+                        onBack = {},
+                        onOpen = {},
+                        onPickDay = {},
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        val bounds = compose.onNodeWithTag(JOURNAL_TODAY_CARD_TAG).getUnclippedBoundsInRoot()
+        val width = bounds.right - bounds.left
+        assertTrue("expected Today card width ($width) <= PageWidth ($PageWidth)", width <= PageWidth)
     }
 }

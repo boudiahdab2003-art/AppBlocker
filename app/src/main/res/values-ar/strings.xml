@@ -383,9 +383,12 @@
     <string name="journal_index_body">صفحة واحدة لكل يوم — كيف كان شعورك، وما الذي أشعل الرغبة، وما الذي ساعدك. لا شيء هنا يغادر هاتفك.</string>
     <string name="journal_today">اليوم · %1$s</string>
     <string name="journal_empty_today">لم تكتب شيئًا بعد. اضغط لتبدأ.</string>
+    <string name="journal_write_today">اكتب اليوم</string>
+    <string name="journal_keep_writing">واصل الكتابة</string>
     <string name="journal_earlier">أيام سابقة</string>
     <string name="journal_another_day">اكتب عن يوم آخر</string>
     <string name="journal_placeholder">كيف كان يومك؟</string>
+    <string name="journal_saved_private">يُحفظ تلقائيًا على هذا الهاتف وحده.</string>
     <string name="journal_delete_cd">حذف هذه الصفحة</string>
     <string name="journal_delete_title">حذف هذه الصفحة؟</string>
     <string name="journal_delete_body">ما كتبته في %1$s سيُحذف من هذا الهاتف. لا توجد نسخة منه في أي مكان آخر.</string>
