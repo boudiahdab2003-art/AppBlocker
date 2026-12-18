@@ -1065,6 +1065,57 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_location_needed">Location access is needed to block by place.</string>
     <string name="sched_grant_location">Grant location access</string>
     <string name="sched_no_location">No location captured yet.</string>
+    <string name="sched_end">End</string>
+    <string name="sched_hours_days">Hours &amp; days</string>
+    <string name="sched_every_day">Every day</string>
+    <string name="sched_weekdays">Weekdays</string>
+    <string name="sched_weekends">Weekends</string>
+    <string name="sched_no_days">No days</string>
+    <string name="sched_apps_to_block">Apps to block</string>
+    <string name="sched_pick_an_app">Pick at least 1 app to save.</string>
+    <string name="sched_pick_apps_chip">Pick apps</string>
+    <string name="sched_hours_unit">hours</string>
+    <string name="sched_minutes_unit">minutes</string>
+    <string name="sched_opens_unit">opens</string>
+    <string name="sched_preset_min">%1$d min</string>
+    <string name="sched_preset_hour">1 hour</string>
+    <string name="sched_preset_hours">%1$d hours</string>
+    <string name="sched_limit_per_day_min">%1$d min / day</string>
+    <string name="sched_limit_per_day_h">%1$dh / day</string>
+    <string name="sched_limit_per_day_hm">%1$dh %2$dm / day</string>
+    <string name="sched_wifi_named">Wi-Fi: %1$s</string>
+    <string name="sched_radius">Radius</string>
+    <string name="sched_saved_places">Saved places</string>
+    <string name="sched_captured">Captured: %1$s, %2$s</string>
+    <string name="sched_usage_warning_body">A daily limit is measured from Android\'s usage statistics, which AppBlocker can\'t read yet. Until you allow it, every app looks like zero minutes and this schedule can never block. Tap to open settings, then switch AppBlocker on.</string>
+    <string name="sched_bg_location_body">Blocking runs in the background, so foreground-only location isn\'t enough. Tap to open settings, then choose Location → “Allow all the time” (and Precise).</string>
+    <string name="sched_default_time">Time block</string>
+    <string name="sched_default_usage">Usage limit</string>
+    <string name="sched_default_launch">Launch limit</string>
+    <string name="sched_default_wifi">Wi-Fi block</string>
+    <string name="sched_default_location">Location block</string>
+    <string name="sched_title_time">Time schedule</string>
+    <string name="sched_title_usage">Usage limit</string>
+    <string name="sched_title_launch">Launch count</string>
+    <string name="sched_title_wifi">Wi-Fi schedule</string>
+    <string name="sched_title_location">Location schedule</string>
+    <string name="sched_decrease">Decrease %1$s</string>
+    <string name="sched_increase">Increase %1$s</string>
+    <string name="common_ok">OK</string>
+    <plurals name="sched_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="sched_days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="sched_opens_per_day">
+        <item quantity="one">%1$d open / day</item>
+        <item quantity="other">%1$d opens / day</item>
+    </plurals>
+    <string name="sched_meters">%1$d m</string>
+    <string name="sched_within_meters">Within %1$d m</string>
 
     <!-- ===================== Quick Block editor ===================== -->
     <string name="editor_save">Save</string>

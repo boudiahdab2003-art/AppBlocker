@@ -13,7 +13,7 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.209", "Dec 18, 2026", "A calmer, clearer Strict Mode, Locks, Counter, and Journal", listOf(
+    VersionLog("1.209", "Dec 18, 2026", "A calmer, clearer Strict Mode, Locks, Counter, Journal, and Schedules", listOf(
         "**Strict Mode now matches your Blocking and Insights tabs** with the Calm Shield Card look you picked.",
         "**While locked:** a deep indigo shield card shows your live countdown, when the lock ends, and a smooth progress bar. Right underneath, you can add 15 minutes, 30 minutes, an hour, or a custom time in one tap, and see the three protections holding strong for you.",
         "**Before starting:** pick 30 minutes, 1 hour, 2 hours, or any custom length straight from one card, with a clear summary of how many apps, schedules and words will be locked.",
@@ -21,6 +21,7 @@ val changelog: List<VersionLog> = listOf(
         "**Locks now has the Calm Vault Cards look you picked:** a shield summary card at the top, real app icons, clear time-left badges and progress bars on every active lock, grouped cards for apps and words you can lock next, and a clean grid popup for picking days.",
         "**Your counter now has the Calm Horizon Card look in AppBlocker's blue and indigo colours:** big clear days on top with roomy hours, minutes, and seconds below, a gentler twilight-blue card on Day 0 with your longest run still hidden, a calm warm reset button instead of harsh red, and a clearer privacy note at the bottom.",
         "**The Journal now has the Calm Date Cards look you picked:** a blue-indigo Today card with a clear Write today button, neat calendar date tiles on every past day (with a quiet warm amber marker instead of red on reset days), bigger helper prompt pills, a soft notebook writing card with Done pinned above the keyboard, and a clearer on-this-phone privacy note.",
+        "**The Schedule Editor now has the Calm Blueprint Cards look you picked:** a live blue-indigo summary card at the top with your on/off switch, bigger Start and End time tiles, neat day circles that wrap cleanly at large text sizes with one-tap Every day / Weekdays / Weekends buttons, full-width roomy steppers with quick presets for daily limits, calm warm permission notices instead of harsh red, full Arabic translation, and tablet width support.",
         "**Bigger text everywhere, full Arabic support, and better Light Mode contrast.** Every line is comfortable to read even with your phone set to large text, works cleanly on tablets, and respects your phone's \"Remove animations\" setting.",
     )),
     VersionLog("1.208", "Dec 16, 2026", "Time check-ins, and a block screen fade-in you can see", listOf(
