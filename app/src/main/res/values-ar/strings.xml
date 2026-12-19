@@ -1149,7 +1149,7 @@
     <string name="sched_strict_note">الوضع الصارم يعمل. يمكن تشغيل جدول أثناء الجلسة، لكن لا يمكن إيقافه.</string>
     <string name="sched_will_start">سيبدأ العمل بمجرد إنشائه.</string>
     <string name="sched_saved_off">سيُحفظ في قائمتك، جاهزًا لتشغيله لاحقًا.</string>
-    <string name="sched_enforcing">يُطبَّق الآن.</string>
+    <string name="sched_enforcing">يعمل. يحظر كلما انطبقت القاعدة أدناه.</string>
     <string name="sched_kept">محفوظ في قائمتك، لكنه لا يحظر شيئًا.</string>
     <string name="sched_delete">حذف</string>
     <string name="sched_create">أنشئ الجدول</string>
@@ -1171,18 +1171,39 @@
     <string name="sched_end">النهاية</string>
     <string name="sched_hours_days">الساعات والأيام</string>
     <string name="sched_every_day">كل يوم</string>
-    <string name="sched_weekdays">أيام الأسبوع</string>
+    <string name="sched_weekdays">أيام العمل</string>
     <string name="sched_weekends">عطلة الأسبوع</string>
     <string name="sched_no_days">بلا أيام</string>
     <string name="sched_apps_to_block">التطبيقات المحظورة</string>
     <string name="sched_pick_an_app">اختر تطبيقًا واحدًا على الأقل للحفظ.</string>
     <string name="sched_pick_apps_chip">اختر تطبيقات</string>
-    <string name="sched_hours_unit">ساعات</string>
-    <string name="sched_minutes_unit">دقائق</string>
-    <string name="sched_opens_unit">مرات</string>
+    <plurals name="sched_hours_unit">
+        <item quantity="zero">ساعة</item>
+        <item quantity="one">ساعة</item>
+        <item quantity="two">ساعة</item>
+        <item quantity="few">ساعات</item>
+        <item quantity="many">ساعة</item>
+        <item quantity="other">ساعة</item>
+    </plurals>
+    <plurals name="sched_minutes_unit">
+        <item quantity="zero">دقيقة</item>
+        <item quantity="one">دقيقة</item>
+        <item quantity="two">دقيقة</item>
+        <item quantity="few">دقائق</item>
+        <item quantity="many">دقيقة</item>
+        <item quantity="other">دقيقة</item>
+    </plurals>
+    <plurals name="sched_opens_unit">
+        <item quantity="zero">مرة</item>
+        <item quantity="one">مرة</item>
+        <item quantity="two">مرة</item>
+        <item quantity="few">مرات</item>
+        <item quantity="many">مرة</item>
+        <item quantity="other">مرة</item>
+    </plurals>
     <string name="sched_preset_min">%1$d د</string>
     <string name="sched_preset_hour">ساعة واحدة</string>
-    <string name="sched_preset_hours">%1$d ساعات</string>
+    <string name="sched_preset_hours">%1$d س</string>
     <string name="sched_limit_per_day_min">%1$d د / يوم</string>
     <string name="sched_limit_per_day_h">%1$d س / يوم</string>
     <string name="sched_limit_per_day_hm">%1$d س %2$d د / يوم</string>

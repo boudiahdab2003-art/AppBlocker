@@ -76,4 +76,19 @@ class ScheduleEditorUiTest {
             assertTrue("$fn must dim visually when disabled", ".alpha(if (enabled)" in body)
         }
     }
+
+    @Test
+    fun `the steppers say 1 hour, and an enabled schedule does not claim to be blocking right now`() {
+        val xml = File("src/main/res/values/strings.xml").takeIf { it.exists() }
+            ?: File("app/src/main/res/values/strings.xml")
+        val text = xml.readText()
+        for ((name, one) in listOf("sched_hours_unit" to "hour", "sched_minutes_unit" to "minute", "sched_opens_unit" to "open")) {
+            val block = text.substringAfter("<plurals name=\"$name\">", "").substringBefore("</plurals>")
+            assertTrue("$name must have a singular", "<item quantity=\"one\">$one</item>" in block)
+        }
+        // Shown at any hour of the day, so it may only say what is true at any hour.
+        val on = text.substringAfter("<string name=\"sched_enforcing\">").substringBefore("</string>")
+        assertTrue("\"$on\" claims more than being switched on", "right now" !in on)
+    }
 }
+

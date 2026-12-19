@@ -528,7 +528,7 @@ private fun ElementRow(
   ) {
     // Title and switch share a line; the description gets the full width underneath. It used to
     // sit in a narrow middle column between the reorder arrows and the switch, which squeezed
-    // "The small caps line naming what happened." into three ragged lines.
+    // a short sentence into three ragged lines.
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             element.label,
@@ -837,7 +837,8 @@ private fun BlockScreenPreview(
                         @Suppress("UNUSED_EXPRESSION") themeId
                         @Suppress("UNUSED_EXPRESSION") arrangement
                         BlockScreenRenderer.applyTheme(context, v)
-                        val a = BlockScreenRenderer.applyArrangement(context, v)
+                        val a = BlockArrangement.load(context)
+                        BlockScreenRenderer.applyArrangement(v, BlockLayouts.byId(layoutId), a)
                         v.findViewById<TextView>(R.id.overlay_title)?.text = "Blocked"
                         v.findViewById<TextView>(R.id.overlay_subtitle)?.text =
                             "Instagram is blocked"

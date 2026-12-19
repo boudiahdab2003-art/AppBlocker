@@ -30,7 +30,7 @@ object BlockArrangement {
 
     /** A movable, hideable piece of the block screen. */
     enum class Element(val id: Int, val label: String, val blurb: String) {
-        KICKER(R.id.el_kicker, "\"Blocked\" label", "The small caps line naming what happened."),
+        KICKER(R.id.el_kicker, "\"Blocked\" label", "The line at the top that says what happened."),
         NUMBER(R.id.el_number, "Minutes reclaimed", "Today's running total, and its caption."),
         QUOTE(R.id.el_quote, "Quote", "The motivational line and who said it."),
         APP(R.id.el_app, "App", "The icon and name of what you tried to open."),
@@ -91,15 +91,16 @@ object BlockArrangement {
         val sizes: Map<Element, Size> = emptyMap(),
         val quoteAlign: QuoteAlign = QuoteAlign.DEFAULT,
         /**
-         * He moved a piece himself, so [order] is followed even when it happens to spell the enum's
-         * own order. Without this, [order] equal to the default meant "untouched", and Sanctuary's
-         * only possible swap (quote above app) spells exactly that: Move up and Move down did
-         * nothing there.
+         * The order he gave each layout, by layout id. Kept per layout because the same list means
+         * different things on each: swapping the app and the quote on Sanctuary would otherwise put
+         * the minutes at the top of Monolith's card. [order] is what 1.208 and older stored for all
+         * of them at once, and still counts for a layout he has not touched since.
          */
-        val moved: Boolean = false,
+        val orders: Map<String, List<Element>> = emptyMap(),
     ) {
-        /** Nothing moved: each layout keeps its own designed order. */
-        val usesLayoutOrder: Boolean get() = !moved && order == Element.entries.toList()
+        /** His order for this layout, or null when it keeps its own designed one. */
+        fun orderFor(layoutId: String): List<Element>? =
+            orders[layoutId] ?: order.takeIf { it != Element.entries.toList() }
 
         fun isVisible(e: Element) = e !in hidden
         fun sizeOf(e: Element) = sizes[e] ?: Size.DEFAULT
@@ -109,10 +110,8 @@ object BlockArrangement {
     /** The default: every element shown, in each layout's own order, alignment untouched. */
     val DEFAULT = Arrangement()
 
-    // --- persistence: "order|hidden|align|sizes|quoteAlign|moved", names not ordinals so reordering an
+    // --- persistence: "order|hidden|align|sizes|quoteAlign|orders", names not ordinals so reordering an
     // enum in a later version can't silently reinterpret someone's saved arrangement ---
-
-    private const val MOVED = "MOVED"
 
     fun load(context: Context): Arrangement =
         SettingsStore.blockArrangement(context)?.let(::parse) ?: DEFAULT
@@ -127,18 +126,19 @@ object BlockArrangement {
             val sizePart = parts.getOrElse(3) { "" }
             // Absent in strings written before quote alignment existed — getOrElse, not [4].
             val quoteAlignPart = parts.getOrElse(4) { "" }
-            // Absent in strings written before 1.209: the order alone then says whether it was
-            // moved, exactly as it did for those versions.
-            val movedPart = parts.getOrElse(5) { "" }
-            val parsed = orderPart.split(',').mapNotNull { name ->
-                Element.entries.firstOrNull { it.name == name }
-            }
+            // Absent in strings written before 1.209, which had one order for every layout.
+            val ordersPart = parts.getOrElse(5) { "" }
             // Any element missing from a stored order (an older version's string, or a new
             // element added since) is appended rather than dropped — losing one silently would
             // look like a bug in the block screen, not in the settings.
-            val order = parsed + Element.entries.filter { it !in parsed }
+            fun orderOf(names: String): List<Element> {
+                val parsed = names.split(',').mapNotNull { name ->
+                    Element.entries.firstOrNull { it.name == name }
+                }
+                return parsed + Element.entries.filter { it !in parsed }
+            }
             Arrangement(
-                order = order,
+                order = orderOf(orderPart),
                 hidden = hiddenPart.split(',').mapNotNull { name ->
                     Element.entries.firstOrNull { it.name == name }
                 }.toSet(),
@@ -157,7 +157,8 @@ object BlockArrangement {
                 // and Quote draws exactly the left-aligned quote those strings described.
                 quoteAlign = QuoteAlign.entries.firstOrNull { it.name == quoteAlignPart }
                     ?: QuoteAlign.DEFAULT,
-                moved = movedPart == MOVED,
+                orders = ordersPart.split(';').filter { '=' in it }
+                    .associate { it.substringBefore('=') to orderOf(it.substringAfter('=')) },
             )
         }.getOrDefault(DEFAULT)
     }
@@ -169,7 +170,8 @@ object BlockArrangement {
         "${a.order.joinToString(",") { it.name }}|" +
             "${a.hidden.joinToString(",") { it.name }}|${a.align.name}|" +
             "${a.sizes.entries.joinToString(",") { (e, s) -> "${e.name}:${s.name}" }}|" +
-            a.quoteAlign.name + if (a.moved) "|$MOVED" else ""
+            "${a.quoteAlign.name}|" +
+            a.orders.entries.joinToString(";") { (id, o) -> "$id=${o.joinToString(",") { it.name }}" }
 
     fun reset(context: Context) = SettingsStore.setBlockArrangement(context, null)
 }

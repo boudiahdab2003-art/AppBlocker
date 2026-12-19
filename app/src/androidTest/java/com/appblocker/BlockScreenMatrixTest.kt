@@ -104,7 +104,8 @@ class BlockScreenMatrixTest {
             val v = LayoutInflater.from(themed).inflate(layout.layoutRes, null)
             fillWithRealContent(v, layout)
             BlockScreenRenderer.applyTheme(context, v)
-            val arrangement = BlockScreenRenderer.applyArrangement(context, v)
+            val arrangement = BlockArrangement.load(context)
+            BlockScreenRenderer.applyArrangement(v, layout, arrangement)
             sizeTheQuoteAsTheCoverDoes(v, layout, arrangement)
             v.measure(
                 View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
@@ -423,7 +424,7 @@ class BlockScreenMatrixTest {
                 for (order in pieces.permutations()) {
                     BlockArrangement.save(
                         context,
-                        BlockArrangement.Arrangement(order = order, hidden = hidden, moved = true),
+                        BlockArrangement.Arrangement(hidden = hidden, orders = mapOf(layout.id to order)),
                     )
                     val root = render(layout, 1080, 2340)
                     val stack = root.findViewById<ViewGroup>(R.id.overlay_card)
@@ -490,7 +491,7 @@ class BlockScreenMatrixTest {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 val movable = layout.defaultOrder.filter { it !in layout.pinnedElements }
                 val swapped = layout.moved(BlockArrangement.DEFAULT, movable.first(), 1)
-                BlockScreenRenderer.applyArrangement(root, swapped)
+                BlockScreenRenderer.applyArrangement(root, layout, swapped)
                 relayout(root, 1080, 2340)
                 val first = bottomWithin(root, root.findViewById(movable[0].id))
                 val second = bottomWithin(root, root.findViewById(movable[1].id))
@@ -501,6 +502,7 @@ class BlockScreenMatrixTest {
                 val changed = listOf(BlockArrangement.Align.LEFT, BlockArrangement.Align.CENTRE).any { side ->
                     BlockScreenRenderer.applyArrangement(
                         root,
+                        layout,
                         BlockArrangement.Arrangement(align = side, quoteAlign = BlockArrangement.QuoteAlign.RIGHT),
                     )
                     relayout(root, 1080, 2340)
@@ -511,7 +513,7 @@ class BlockScreenMatrixTest {
                 }
                 org.junit.Assert.assertEquals("${layout.id}: canAlign does not match what alignment does", layout.canAlign, changed)
                 sides.clear()
-                BlockScreenRenderer.applyArrangement(root, BlockArrangement.DEFAULT)
+                BlockScreenRenderer.applyArrangement(root, layout, BlockArrangement.DEFAULT)
                 relayout(root, 1080, 2340)
             }
             org.junit.Assert.assertEquals("${layout.id}: Default did not bring its own look back", asShipped, look(root))

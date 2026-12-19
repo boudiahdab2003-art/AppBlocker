@@ -38,16 +38,10 @@ object BlockLayouts {
 
         /** Pieces in the order shown on screen for [arrangement]. */
         fun orderedPieces(arrangement: BlockArrangement.Arrangement): List<BlockArrangement.Element> {
-            val base = if (arrangement.usesLayoutOrder) {
-                defaultOrder
-            } else {
-                arrangement.order.filter { it in elements } +
-                    defaultOrder.filter { it !in arrangement.order }
-            }
+            val his = arrangement.orderFor(id) ?: return defaultOrder
             // Pinned header pieces stay at their visual slot ahead of the movable body pieces.
-            val pinned = defaultOrder.filter { it in pinnedElements }
-            val movable = base.filter { it !in pinnedElements }
-            return pinned + movable
+            return defaultOrder.filter { it in pinnedElements } +
+                his.filter { it in elements && it !in pinnedElements }
         }
 
         /**
@@ -65,14 +59,11 @@ object BlockLayouts {
             if (at < 0) return arrangement
             val target = movable.getOrNull(at + delta) ?: return arrangement
             // Start from the order on screen, so the first tap already swaps what he sees.
-            val list = if (arrangement.usesLayoutOrder) {
-                (defaultOrder + BlockArrangement.Element.entries.filter { it !in defaultOrder }).toMutableList()
-            } else {
-                arrangement.order.toMutableList()
-            }
-            val to = list.indexOf(target)
-            list.add(to, list.removeAt(list.indexOf(element)))
-            return arrangement.copy(order = list, moved = true)
+            val shown = orderedPieces(arrangement).toMutableList()
+            val to = shown.indexOf(target)
+            shown.add(to, shown.removeAt(shown.indexOf(element)))
+            val rest = BlockArrangement.Element.entries.filter { it !in elements }
+            return arrangement.copy(orders = arrangement.orders + (id to shown + rest))
         }
     }
 

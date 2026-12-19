@@ -38,6 +38,14 @@ object ItemLocks {
     /** The choices the lock dialog offers, in days. No keyboard, so no dialog-inset trap. */
     val DAY_CHOICES = listOf(1, 7, 14, 30, 50, 90, 180, 365)
 
+    /** The choices that end later than a lock with [remainingMs] left (0 = not locked yet). A
+     *  shorter one would change nothing ([withLock]), so it must not be offered as if it did. */
+    fun longerChoices(remainingMs: Long): List<Int> = DAY_CHOICES.filter { it * DAY_MS > remainingMs }
+
+    /** What the dialog starts on: 30 days, or the next longer choice for a lock already past that. */
+    fun startingChoice(remainingMs: Long): Int =
+        longerChoices(remainingMs).let { if (30 in it) 30 else it.firstOrNull() ?: DAY_CHOICES.last() }
+
     private const val DAY_MS = 24 * 60 * 60_000L
     private const val PREFS = "item_locks"
     private const val KEY = "locks"

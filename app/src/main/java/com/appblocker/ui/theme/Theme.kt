@@ -28,6 +28,9 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = Color(0xFF20242E),
     onSurfaceVariant = Color(0xFFB9C2D0),  // brighter secondary text for clarity
     outline = Color(0xFF2A2F3A),
+    // The clock's AM / PM switch is the one thing that uses these; left out, it was Material's red.
+    tertiaryContainer = Color(0xFF1E3A6E),
+    onTertiaryContainer = Color(0xFFCFE0FF),
 )
 
 // Same brand blue, light surfaces. Keeps the accent gradient (Gradients.kt) identical, so
@@ -44,6 +47,8 @@ private val LightColors = lightColorScheme(
     surfaceVariant = Color(0xFFEBEFF6),
     onSurfaceVariant = Color(0xFF515B6B),
     outline = Color(0xFFD4DBE6),
+    tertiaryContainer = Color(0xFFC4D9FF),
+    onTertiaryContainer = Color(0xFF0A2A5E),
 )
 
 /** True when the app is showing its dark theme — read by [appBackground] and any other

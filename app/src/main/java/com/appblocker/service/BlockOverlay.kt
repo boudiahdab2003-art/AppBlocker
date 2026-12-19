@@ -240,7 +240,7 @@ internal class BlockOverlay(private val context: Context) {
         val arrangement = BlockArrangement.load(context)
         if (v !== styledView || theme.id != styledThemeId || arrangement != styledArrangement) {
             BlockScreenRenderer.applyTheme(context, v, theme)
-            BlockScreenRenderer.applyArrangement(v, arrangement)
+            BlockScreenRenderer.applyArrangement(v, layout, arrangement)
             styledView = v
             styledThemeId = theme.id
             styledArrangement = arrangement

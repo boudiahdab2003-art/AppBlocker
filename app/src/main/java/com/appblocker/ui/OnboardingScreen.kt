@@ -208,7 +208,9 @@ private fun ProgressHeader(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            val inactiveColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            // Not `outline`: on the dark page the steps still to come were invisible, so the bar
+            // looked finished after one step.
+            val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.26f)
             val doneColor = MaterialTheme.colorScheme.primary
             for (i in 1..total) {
                 val isActive = i == current

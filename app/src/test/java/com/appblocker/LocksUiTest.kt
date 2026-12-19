@@ -49,4 +49,22 @@ class LocksUiTest {
         assertTrue("uses shared AppCard surface", "AppCard(" in src)
         assertTrue("respects phone Remove animations setting", "animationsEnabled()" in src)
     }
+
+    /**
+     * "Make longer" on a 50-day lock used to open on 30 days and show an end date 20 days too early,
+     * while confirming it changed nothing.
+     */
+    @Test
+    fun `make longer offers only lengths that end later`() {
+        val day = 24 * 60 * 60_000L
+        assertEquals(ItemLocks.DAY_CHOICES, ItemLocks.longerChoices(0L))
+        assertEquals(30, ItemLocks.startingChoice(0L))
+        assertEquals(listOf(90, 180, 365), ItemLocks.longerChoices(50 * day))
+        assertEquals(90, ItemLocks.startingChoice(50 * day))
+        assertEquals(30, ItemLocks.startingChoice(5 * day))
+        for (left in listOf(0L, 5 * day, 30 * day, 50 * day, 364 * day)) {
+            assertTrue(ItemLocks.startingChoice(left) * day > left)
+        }
+    }
 }
+

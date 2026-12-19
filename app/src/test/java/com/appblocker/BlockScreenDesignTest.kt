@@ -176,11 +176,27 @@ class BlockScreenDesignTest {
         )
         // 1.208 wrote the enum's order for "never moved": each layout must keep its own order.
         val old = BlockArrangement.parse("KICKER,NUMBER,QUOTE,APP|NUMBER|DEFAULT|APP:LARGER|LEFT")
-        assertTrue("an old untouched order must still mean the layout's own", old.usesLayoutOrder)
-        assertEquals(focus.defaultOrder, focus.orderedPieces(old))
+        for (layout in BlockLayouts.OPTIONS) assertEquals(layout.defaultOrder, layout.orderedPieces(old))
         assertEquals(BlockArrangement.DEFAULT, BlockArrangement.parse(BlockArrangement.format(BlockArrangement.DEFAULT)))
-        val oldMoved = BlockArrangement.parse("KICKER,APP,QUOTE,NUMBER||DEFAULT||DEFAULT")
-        assertFalse("an order he changed in 1.208 is still his", oldMoved.usesLayoutOrder)
+        // An order he did change in 1.208 counted for every layout, and still does.
+        val oldMoved = BlockArrangement.parse("KICKER,QUOTE,APP,NUMBER||DEFAULT||DEFAULT")
+        assertEquals(
+            listOf(BlockArrangement.Element.QUOTE, BlockArrangement.Element.APP),
+            focus.orderedPieces(oldMoved).filter { it !in focus.pinnedElements },
+        )
+    }
+
+    /** Swapping two pieces on one look must not rearrange the other looks behind his back. */
+    @Test
+    fun `an order made on one layout leaves the others alone`() {
+        for (layout in BlockLayouts.OPTIONS) {
+            val first = layout.defaultOrder.first { it !in layout.pinnedElements }
+            val moved = layout.moved(BlockArrangement.DEFAULT, first, 1)
+            assertFalse("${layout.id} did not move", layout.orderedPieces(moved) == layout.defaultOrder)
+            for (other in BlockLayouts.OPTIONS.filter { it.id != layout.id }) {
+                assertEquals("moving on ${layout.id} rearranged ${other.id}", other.defaultOrder, other.orderedPieces(moved))
+            }
+        }
     }
 }
 

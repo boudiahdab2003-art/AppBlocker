@@ -1065,7 +1065,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_strict_note">Strict Mode is running. A schedule can be switched on while a session is active, but not off.</string>
     <string name="sched_will_start">It\'ll start working as soon as you create it.</string>
     <string name="sched_saved_off">It\'ll be saved in your list, ready to switch on later.</string>
-    <string name="sched_enforcing">It\'s being enforced right now.</string>
+    <string name="sched_enforcing">It\'s on. It blocks whenever the rule below applies.</string>
     <string name="sched_kept">It\'s kept in your list, but it isn\'t blocking anything.</string>
     <string name="sched_delete">Delete</string>
     <string name="sched_create">Create schedule</string>
@@ -1093,9 +1093,18 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_apps_to_block">Apps to block</string>
     <string name="sched_pick_an_app">Pick at least 1 app to save.</string>
     <string name="sched_pick_apps_chip">Pick apps</string>
-    <string name="sched_hours_unit">hours</string>
-    <string name="sched_minutes_unit">minutes</string>
-    <string name="sched_opens_unit">opens</string>
+    <plurals name="sched_hours_unit">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="sched_minutes_unit">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="sched_opens_unit">
+        <item quantity="one">open</item>
+        <item quantity="other">opens</item>
+    </plurals>
     <string name="sched_preset_min">%1$d min</string>
     <string name="sched_preset_hour">1 hour</string>
     <string name="sched_preset_hours">%1$d hours</string>

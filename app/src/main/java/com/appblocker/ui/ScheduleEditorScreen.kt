@@ -599,7 +599,7 @@ private fun buildSummaryChips(
     val chips = mutableListOf<String>()
     when (type) {
         ScheduleType.TIME -> {
-            chips += fmtClock12(start) + " – " + fmtClock12(end)
+            chips += ltr(fmtClock12(start) + " – " + fmtClock12(end))
             chips += daysSummaryText(daysMask)
         }
         ScheduleType.USAGE_LIMIT -> {
@@ -805,7 +805,7 @@ private fun UsageLimitRuleCard(
 
         Spacer(Modifier.height(Space.md))
         StepperField(
-            unit = stringResource(R.string.sched_hours_unit),
+            unit = pluralStringResource(R.plurals.sched_hours_unit, hours),
             value = hours,
             min = 0,
             max = 23,
@@ -816,7 +816,7 @@ private fun UsageLimitRuleCard(
         )
         Spacer(Modifier.height(Space.sm))
         StepperField(
-            unit = stringResource(R.string.sched_minutes_unit),
+            unit = pluralStringResource(R.plurals.sched_minutes_unit, mins),
             value = mins,
             min = 0,
             max = 59,
@@ -865,7 +865,7 @@ private fun LaunchCountRuleCard(
 
         Spacer(Modifier.height(Space.md))
         StepperField(
-            unit = stringResource(R.string.sched_opens_unit),
+            unit = pluralStringResource(R.plurals.sched_opens_unit, limitCount),
             value = limitCount,
             min = 1,
             max = 999,
@@ -1260,7 +1260,7 @@ private fun TimeField(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            fmtClock12(minutes),
+            ltr(fmtClock12(minutes)),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1658,6 +1658,9 @@ private fun PlaceChip(
 }
 
 // ─────────────────────────────────────────────────────────────────────── Helpers
+
+/** Kept in one piece inside right-to-left text: "10:00 PM" was drawn as "PM 10:00" in Arabic. */
+private fun ltr(text: String): String = "\u2066" + text + "\u2069"
 
 private fun defaultNameRes(type: ScheduleType): Int = when (type) {
     ScheduleType.TIME -> R.string.sched_default_time

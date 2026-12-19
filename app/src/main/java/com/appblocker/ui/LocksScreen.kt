@@ -53,6 +53,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -270,6 +271,8 @@ internal fun LocksContent(
     choosing?.let { item ->
         LockDaysDialog(
             item = item,
+            remainingMs = locked.firstOrNull { it.item.kind == item.kind && it.item.key == item.key }
+                ?.remainingMs ?: 0L,
             onConfirm = { days ->
                 choosing = null
                 onLock(item, days)
@@ -630,11 +633,14 @@ private fun LocksEmptyCard(text: String) {
 @Composable
 private fun LockDaysDialog(
     item: LockDisplayItem,
+    /** Left on the lock it already has, 0 when it has none. */
+    remainingMs: Long,
     onConfirm: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    var days by remember { mutableIntStateOf(30) }
+    val longer = remember(item) { ItemLocks.longerChoices(remainingMs) }
+    var days by remember(item) { mutableIntStateOf(ItemLocks.startingChoice(remainingMs)) }
     val columns = if (LocalDensity.current.fontScale >= 1.25f) 2 else 4
     val rows = remember(columns) { ItemLocks.DAY_CHOICES.chunked(columns) }
     val previewUntil = remember(days) {
@@ -694,11 +700,14 @@ private fun LockDaysDialog(
                         ) {
                             chunk.forEach { d ->
                                 val selected = days == d
+                                // A length that ends before the lock it already has would do nothing.
+                                val offered = d in longer
                                 val chipShape = RoundedCornerShape(Radius.medium)
                                 Box(
                                     Modifier
                                         .weight(1f)
                                         .testTag(LOCKS_DAY_CHIP_TAG)
+                                        .alpha(if (offered) 1f else 0.38f)
                                         .heightIn(min = 48.dp)
                                         .clip(chipShape)
                                         .background(
@@ -710,7 +719,7 @@ private fun LockDaysDialog(
                                             if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                             chipShape,
                                         )
-                                        .clickable { days = d }
+                                        .clickable(enabled = offered) { days = d }
                                         .padding(horizontal = Space.xs, vertical = 10.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {

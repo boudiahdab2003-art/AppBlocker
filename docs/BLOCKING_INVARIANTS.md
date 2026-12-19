@@ -2853,11 +2853,11 @@ number.
 
 135. **The block screen's piece editor says only what is true.** 19 Dec 2026, from checking the 1.209 redesign
     (all measured on the API 34 emulator):
-    - **"He moved something" is stored, not guessed.** `Arrangement.moved` is the sixth field of the saved
-      string. `order == default` used to mean "untouched", and Sanctuary's only possible swap (quote above
-      app) spells exactly the enum's order, so Move up / Move down did nothing there, and two of Monolith's
-      orders snapped back. Ask `usesLayoutOrder`, never compare `order` with `DEFAULT.order`. Strings from
-      1.208 and older have no sixth field and read as before.
+    - **"He moved something" is stored, not guessed, and belongs to one layout.** `Arrangement.orders` (the sixth
+      field) holds his order per layout id. `order == default` used to mean "untouched", and Sanctuary's only
+      possible swap (quote above app) spells exactly the enum's order, so Move up / Move down did nothing there.
+      One list for all looks also meant a swap on Sanctuary put the minutes on top of Monolith's card. Ask
+      `orderFor(layoutId)`; the old single `order` (1.208 and older) still counts where he has not moved since.
     - **Default / Auto puts the layout's own side back** (`base_gravity` tag). The cover's view is reused, so
       "leave it untouched" kept the last choice until the service restarted.
     - **A choice that changes nothing is not offered** (`BlockLayout.canAlign`: Sanctuary and Quote have only
@@ -2870,6 +2870,8 @@ number.
     - **Monolith's pieces fade one by one on its card** (invariant 133), the card's surface with the first.
     - `BlockScreenDesignTest` walks every order the editor can reach; `BlockScreenMatrixTest` measures the
       title, the number, a move, and the way back to Default on every layout.
+    - Same check, Locks: "Make longer" offers only lengths that end later than the lock it already has
+      (`ItemLocks.longerChoices`). It used to open on 30 days and print that date for a 50-day lock.
 
 ## Device quirks these invariants exist for
 

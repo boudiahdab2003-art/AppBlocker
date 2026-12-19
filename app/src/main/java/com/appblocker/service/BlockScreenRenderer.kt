@@ -24,6 +24,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.appblocker.R
 import com.appblocker.data.BlockArrangement
+import com.appblocker.data.BlockLayouts
 import com.appblocker.data.BlockThemes
 import com.appblocker.ui.BlockBackdropAccentView
 import com.appblocker.ui.BlockOrnamentView
@@ -298,53 +299,40 @@ internal object BlockScreenRenderer {
         rings.visibility = View.VISIBLE
     }
 
-    fun applyArrangement(context: Context, v: View): BlockArrangement.Arrangement =
-        applyArrangement(v, BlockArrangement.load(context))
-
-    fun applyArrangement(v: View, arrangement: BlockArrangement.Arrangement): BlockArrangement.Arrangement {
+    /** Applies his saved show / hide, size, order and alignment to [v], an inflated [layout]. */
+    fun applyArrangement(
+        v: View,
+        layout: BlockLayouts.BlockLayout,
+        arrangement: BlockArrangement.Arrangement,
+    ) {
         alignQuote(v, arrangement.quoteAlign)
-        val present = arrangement.order.mapNotNull { element ->
+        val present = layout.orderedPieces(arrangement).mapNotNull { element ->
             v.findViewById<View>(element.id)?.let { element to it }
         }
-        if (present.isEmpty()) return arrangement
+        if (present.isEmpty()) return
 
         present.forEach { (element, child) ->
             child.visibility = if (arrangement.isVisible(element)) View.VISIBLE else View.GONE
             scaleText(child, arrangement.factorFor(element))
         }
 
-        // Reorder within each parent LinearLayout independently (single stack on most layouts;
-        // horizon header + floating card stack on Monolith). When the arrangement is still on the
-        // default order, preserve/restore each layout's own handcrafted XML order (so Sanctuary
-        // keeps the dial above the quote and Monolith keeps app → quote → reclaimed time).
+        // Reorder within each parent LinearLayout on its own: one stack on most layouts, the label
+        // and the card on Monolith. The layout's own order is written down in BlockLayout, so going
+        // back to it is the same step as going to his.
         val byParent = linkedMapOf<LinearLayout, MutableList<Pair<BlockArrangement.Element, View>>>()
         for (pair in present) {
             val parent = pair.second.parent as? LinearLayout ?: continue
             byParent.getOrPut(parent) { mutableListOf() }.add(pair)
         }
-        val useLayoutOwnOrder = arrangement.usesLayoutOrder
         for ((stack, group) in byParent) {
             // Only vertical content stacks reorder and re-align. Sanctuary's top bar keeps its own
             // two slots (HeaderBarLayout is not a LinearLayout, so it never gets here).
             if (stack.orientation != LinearLayout.VERTICAL) continue
-            // Capture each child's original XML position on the first pass so resetting back to
-            // DEFAULT restores the handcrafted order even on a reused overlay view.
-            group.forEach { (_, child) ->
-                if (child.getTag(R.id.base_element_order) == null) {
-                    child.setTag(R.id.base_element_order, stack.indexOfChild(child))
-                }
-            }
-            val ordered = if (useLayoutOwnOrder) {
-                group.sortedBy { (_, child) -> child.getTag(R.id.base_element_order) as Int }
-            } else {
-                group
-            }
-            val slots = ordered.map { (_, child) -> stack.indexOfChild(child) }.sorted()
-            ordered.forEachIndexed { i, (_, child) ->
-                val target = slots[i]
-                if (stack.indexOfChild(child) != target) {
+            val slots = group.map { (_, child) -> stack.indexOfChild(child) }.sorted()
+            group.forEachIndexed { i, (_, child) ->
+                if (stack.indexOfChild(child) != slots[i]) {
                     stack.removeView(child)
-                    stack.addView(child, target)
+                    stack.addView(child, slots[i])
                 }
             }
             val side = when (arrangement.align) {
@@ -377,7 +365,6 @@ internal object BlockScreenRenderer {
             val anyVisibleInside = (0 until card.childCount).any { card.getChildAt(it).visibility == View.VISIBLE }
             card.visibility = if (anyVisibleInside) View.VISIBLE else View.GONE
         }
-        return arrangement
     }
 
     /**
