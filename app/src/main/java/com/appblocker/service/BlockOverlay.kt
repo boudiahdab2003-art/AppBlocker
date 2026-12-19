@@ -383,6 +383,10 @@ internal class BlockOverlay(private val context: Context) {
      */
     private fun playEntrance(root: View, quick: Boolean) {
         handler.removeCallbacks(entranceDone)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            finishEntrance(root)
+            return
+        }
         val lift = ENTRANCE_RISE_DP * root.resources.displayMetrics.density
         for (piece in entrancePieces(root)) {
             piece.animate().cancel()
@@ -450,9 +454,15 @@ internal class BlockOverlay(private val context: Context) {
      * view is reused, and the arrangement can change between two blocks.
      */
     private fun entrancePieces(root: View): List<View> {
-        val stack = BlockArrangement.Element.entries
-            .firstNotNullOfOrNull { root.findViewById<View>(it.id) }?.parent as? ViewGroup
-        val inStack = if (stack == null) emptyList() else List(stack.childCount, stack::getChildAt)
+        val card = root.findViewById<View>(R.id.overlay_card)
+        val inStack = if (card != null) {
+            // Monolith: fade the horizon kicker, then the floating card as one calm surface.
+            listOfNotNull(root.findViewById<View>(R.id.el_kicker), card)
+        } else {
+            val stack = BlockArrangement.Element.entries
+                .firstNotNullOfOrNull { root.findViewById<View>(it.id) }?.parent as? ViewGroup
+            if (stack == null) emptyList() else List(stack.childCount, stack::getChildAt)
+        }
         return inStack + listOfNotNull(
             root.findViewById<View>(R.id.overlay_close),
             root.findViewById<View>(R.id.overlay_coach),

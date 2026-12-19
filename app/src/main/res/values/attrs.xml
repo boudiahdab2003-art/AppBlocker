@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="BlockBackdropAccentView">
+        <attr name="accentStyle" format="enum">
+            <enum name="horizon" value="0" />
+            <enum name="corner_arcs" value="1" />
+        </attr>
+    </declare-styleable>
+</resources>

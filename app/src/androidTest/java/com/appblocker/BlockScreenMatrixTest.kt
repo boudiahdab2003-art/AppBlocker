@@ -230,6 +230,16 @@ class BlockScreenMatrixTest {
             missingWayOut += "$description: Got it button ends ${bottom - root.height}px below " +
                 "the bottom of a ${root.height}px screen — there is no way out"
         }
+        val coach = root.findViewById<View>(R.id.overlay_coach)
+        if (coach == null || coach.visibility != View.VISIBLE || coach.height <= 0 || coach.width <= 0) {
+            missingWayOut += "$description: Talk to coach button is missing or collapsed"
+        } else {
+            val coachBottom = bottomWithin(root, coach)
+            if (coachBottom > root.height) {
+                missingWayOut += "$description: Talk to coach ends ${coachBottom - root.height}px below " +
+                    "the bottom of a ${root.height}px screen"
+            }
+        }
     }
 
     /** Fails once, listing everything found, so the whole shape of the defect is in one message. */

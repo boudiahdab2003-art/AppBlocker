@@ -1,39 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Editorial" block screen: minutes reclaimed up top, the quote as the hero, the app in a
-     footer.
-
-     THE WAY OUT IS PINNED, THE PIECES SCROLL. Every layout in this folder used to be one
-     LinearLayout ending in the "Got it" button, with a weight somewhere above it — here, on the
-     quote block. A weight is not a size, it is whatever is left over, so once the pieces above it
-     grew past the screen (the size steps go to 1.8x, the system font goes further, and a long
-     quote wraps) the weight collapsed to zero, the fixed pieces overflowed, and the button was
-     pushed off the bottom. BlockScreenMatrixTest measured it: at every piece "Huge" this layout
-     put the button 341px below a 1600px screen, and Scoreboard managed it on a tall one.
-
-     A block screen with no way out is the worst thing this app can do, so the structure now makes
-     it impossible: the button is a sibling of the scroller, not a child of it, so nothing above
-     can displace it. This is the same fix, and the same lesson, as ui/FrictionGate.kt —
-     docs/BLOCKING_INVARIANTS.md, "A layout rule, learnt three times in one day": a weight on a
-     scroll container is safe in the way it is not on content, because squeezing it scrolls
-     instead of starving what is inside.
-
-     fillViewport keeps the look identical whenever the content fits: the inner column is
-     stretched to the viewport, so el_quote's weight still centres the hero exactly as it did.
-     It only scrolls when it would otherwise have overflowed. -->
+<!-- "Editorial" block screen — Option C (Luminous Editorial):
+     Sweeping silk corner arcs, metallic-gradient reclaimed minutes numeral up top, sapphire
+     vertical ribbon beside an editorial serif quote, hairline-separated app footer, and pinned
+     "Got it" + recessed matte "Talk to coach" buttons outside the ScrollView. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/overlay_bg"
     android:clickable="true"
     android:focusable="true">
 
-    <LinearLayout
+    <com.appblocker.ui.BlockBackdropAccentView
+        android:id="@+id/overlay_backdrop_accent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        app:accentStyle="corner_arcs" />
+
+    <com.appblocker.ui.MaxWidthLinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="28dp"
-        android:paddingTop="72dp"
-        android:paddingBottom="36dp">
+        android:paddingHorizontal="26dp"
+        android:paddingTop="60dp"
+        android:paddingBottom="28dp">
 
         <ScrollView
             android:id="@+id/overlay_scroll"
@@ -48,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- Kicker: shield badge + what happened, magazine-label style. -->
+                <!-- Quiet top kicker: shield + Blocked. -->
                 <LinearLayout
                     android:id="@+id/el_kicker"
                     android:layout_width="wrap_content"
@@ -56,119 +47,135 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <FrameLayout
-                        android:id="@+id/overlay_badge_bg"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:background="@drawable/overlay_badge">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_shield_white"
-                            android:contentDescription="@null" />
-                    </FrameLayout>
+                    <ImageView
+                        android:id="@+id/overlay_kicker_shield"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_shield_white"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:id="@+id/overlay_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="9dp"
+                        android:fontFamily="sans-serif-medium"
                         android:text="@string/block_title"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.14"
-                        android:fontFamily="sans-serif-black"
-                        android:textColor="@color/block_text_secondary"
-                        android:textSize="15sp" />
+                        android:textColor="@color/block_text_primary"
+                        android:textSize="16sp" />
                 </LinearLayout>
 
-                <!-- Masthead: today's win, giant editorial serif. -->
+                <!-- Masthead: today's reclaimed minutes in refined editorial serif. -->
                 <LinearLayout
                     android:id="@+id/el_number"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/overlay_stat_number"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
                         android:fontFamily="serif"
                         android:textColor="@color/block_text_primary"
-                        android:textSize="120sp"
+                        android:textSize="76sp"
                         android:includeFontPadding="false" />
 
                     <TextView
                         android:id="@+id/overlay_stat_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="sans-serif-medium"
                         android:text="@string/block_minutes_reclaimed"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.15"
-                        android:fontFamily="sans-serif-black"
-                        android:textColor="@color/block_accent"
-                        android:textSize="15sp" />
-
+                        android:textColor="@color/block_text_secondary"
+                        android:textSize="16sp" />
                 </LinearLayout>
 
-                <!-- The hero: the quote owns the screen, editorial serif. -->
+                <!-- Hero quote framed by a slim sapphire-to-indigo vertical ribbon. -->
                 <LinearLayout
                     android:id="@+id/el_quote"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
                     android:orientation="vertical"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:paddingVertical="18dp">
 
-                    <TextView
-                        android:id="@+id/overlay_quote"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="serif"
-                        android:textColor="@color/block_text_primary"
-                        android:textSize="38sp"
-                        android:lineSpacingMultiplier="1.12" />
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/overlay_quote_author"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.1"
-                        android:fontFamily="sans-serif-black"
-                        android:textColor="@color/block_accent"
-                        android:textSize="17sp" />
+                        <View
+                            android:id="@+id/overlay_quote_ribbon"
+                            android:layout_width="3dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="18dp"
+                            android:layout_marginVertical="4dp"
+                            android:background="@color/block_accent" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/overlay_quote"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="serif"
+                                android:textColor="@color/block_text_primary"
+                                android:textSize="32sp"
+                                android:lineSpacingMultiplier="1.2" />
+
+                            <TextView
+                                android:id="@+id/overlay_quote_author"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/block_accent"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- Context footer: small app icon + what's blocked. -->
+                <!-- Hairline-separated context footer: muted app icon + blocked app name. -->
                 <LinearLayout
                     android:id="@+id/el_app"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="24dp">
+                    android:orientation="vertical"
+                    android:layout_marginBottom="12dp">
 
-                    <ImageView
-                        android:id="@+id/overlay_icon"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:contentDescription="@null" />
+                    <View
+                        android:id="@+id/overlay_divider_bot"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginBottom="16dp"
+                        android:background="#2293C5FD" />
 
                     <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:orientation="vertical">
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/overlay_icon"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:contentDescription="@null" />
 
                         <TextView
                             android:id="@+id/overlay_subtitle"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
                             android:fontFamily="sans-serif-medium"
                             android:textColor="@color/block_text_primary"
                             android:textSize="17sp" />
@@ -181,6 +188,7 @@
             android:id="@+id/overlay_close"
             android:layout_width="match_parent"
             android:layout_height="56dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/overlay_btn"
             android:text="@string/block_got_it"
             android:textAllCaps="false"
@@ -189,19 +197,17 @@
             android:textStyle="bold"
             android:stateListAnimator="@null" />
 
-        <!-- "Talk to coach" (invariant 114, his pick): the moment of a block is the moment an
-             urge is strongest, so the coach is one tap away from here. Same exit as Got it. -->
         <TextView
             android:id="@+id/overlay_coach"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/block_talk_to_coach"
             android:textColor="@color/block_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:textSize="16sp" />
+    </com.appblocker.ui.MaxWidthLinearLayout>
 </FrameLayout>

@@ -7,17 +7,8 @@ import com.appblocker.R
  * The *shape* of the block screen — what is on it and where. Chosen separately from
  * [BlockThemes], which decides the colours, so any layout works in any colour.
  *
- * Unlike the colour themes, these genuinely are separate layout files: "app centred with no
- * number" is not a recolouring of "giant number with a quote", and no amount of tinting turns
- * one into the other. What keeps them from drifting is that they all use **the same view ids**,
- * so [com.appblocker.service.BlockOverlay] fills any of them with one code path and simply finds
- * nothing where a layout leaves something out. Every lookup there is null-safe for that reason —
- * a layout omitting the quote is normal, not an error.
- *
- * [elements] is what the layout's XML actually holds. The Compose fallback
- * ([com.appblocker.ui.BlockScreenActivity]) cannot inflate these layouts, so it reads this to
- * approximate them; the editor reads it to avoid offering a switch for a piece the current layout
- * does not have.
+ * All layouts share **the same view ids** so [com.appblocker.service.BlockOverlay] and
+ * [com.appblocker.service.BlockScreenRenderer] fill and style any of them through one code path.
  */
 object BlockLayouts {
 
@@ -26,51 +17,54 @@ object BlockLayouts {
         val label: String,
         val blurb: String,
         val layoutRes: Int,
-        /** The pieces this layout's XML actually contains. One declaration, used both to filter
-         *  the editor's Pieces list and by the Compose fallback — previously two booleans that
-         *  described the same thing and could disagree with the XML. */
+        /** The pieces this layout's XML actually contains. */
         val elements: Set<BlockArrangement.Element>,
-        /** App icon large and centred near the top, rather than in a small row. */
+        /** App icon large and centred near the middle/top, rather than in a small row. */
         val appCentred: Boolean = false,
-        /**
-         * Multiplier on the quote's length-based size ([Quotes.sizeSpFor]), for layouts where the
-         * hero sizing would be wrong.
-         *
-         * A multiplier rather than an absolute size, for the same reason [BlockArrangement.Size]
-         * is: a long quote must still shrink itself to stay readable, so this scales that
-         * decision instead of overriding it. Needed because the quote is the one piece whose size
-         * is computed in code and therefore ignores what the XML declares — every other piece
-         * gets its size straight from the layout.
-         */
+        /** Multiplier on the quote's length-based size ([Quotes.sizeSpFor]). */
         val quoteScale: Float = 1f,
+        /** True when this layout pairs with the theme's high-contrast primary CTA (Monolith). */
+        val contrastButton: Boolean = false,
+        /** True for the floating frosted monolith card silhouette (used by the picker miniature). */
+        val isMonolithCard: Boolean = false,
     )
 
     val OPTIONS = listOf(
         BlockLayout(
-            id = "editorial",
-            label = "Editorial",
-            blurb = "Minutes reclaimed up top, the quote as the hero, the app in a footer.",
-            layoutRes = R.layout.overlay_block,
-            elements = setOf(
-                BlockArrangement.Element.KICKER, BlockArrangement.Element.NUMBER,
-                BlockArrangement.Element.QUOTE, BlockArrangement.Element.APP,
-            ),
-        ),
-        BlockLayout(
             id = "focus",
-            label = "Focus",
-            blurb = "Just the app, large and centred. No number, and the quote kept small.",
+            label = "Sanctuary",
+            blurb = "Precision watch-dial bezel around the app icon, with breathing rings on Tide and a quiet quote.",
             layoutRes = R.layout.overlay_block_focus,
             elements = setOf(
                 BlockArrangement.Element.KICKER, BlockArrangement.Element.QUOTE,
                 BlockArrangement.Element.APP,
             ),
             appCentred = true,
-            // Well under the others: this layout stacks a 96dp icon, a 32sp app name and the
-            // kicker with no scroll view, so a hero-sized quote both fights the design and is the
-            // thing most likely to push "Got it" off a short screen. Switch the quote off in
-            // Pieces for the bare Focus this layout originally shipped as.
-            quoteScale = 0.6f,
+            quoteScale = 0.62f,
+        ),
+        BlockLayout(
+            id = "monolith",
+            label = "Monolith",
+            blurb = "Dawn horizon arc and a floating frosted card holding the app, quote and reclaimed time.",
+            layoutRes = R.layout.overlay_block_monolith,
+            elements = setOf(
+                BlockArrangement.Element.KICKER, BlockArrangement.Element.APP,
+                BlockArrangement.Element.QUOTE, BlockArrangement.Element.NUMBER,
+            ),
+            quoteScale = 0.72f,
+            contrastButton = true,
+            isMonolithCard = true,
+        ),
+        BlockLayout(
+            id = "editorial",
+            label = "Editorial",
+            blurb = "Silk corner arcs, metallic reclaimed minutes up top, a sapphire-ribbon quote and a quiet app footer.",
+            layoutRes = R.layout.overlay_block,
+            elements = setOf(
+                BlockArrangement.Element.KICKER, BlockArrangement.Element.NUMBER,
+                BlockArrangement.Element.QUOTE, BlockArrangement.Element.APP,
+            ),
+            quoteScale = 0.90f,
         ),
         BlockLayout(
             id = "scoreboard",
@@ -85,7 +79,7 @@ object BlockLayouts {
         BlockLayout(
             id = "quote",
             label = "Quote",
-            blurb = "The line fills the screen; the app shrinks to a line at the top. No number.",
+            blurb = "The line fills the screen; the app shrinks to a quiet header. No number.",
             layoutRes = R.layout.overlay_block_quote,
             elements = setOf(BlockArrangement.Element.QUOTE, BlockArrangement.Element.APP),
         ),

@@ -29,6 +29,10 @@
     <string name="block_title">Blocked</string>
     <string name="block_got_it">Got it</string>
     <string name="block_minutes_reclaimed">Minutes reclaimed today</string>
+    <string name="block_min_reclaimed_unit">min reclaimed</string>
+    <string name="block_reclaimed_today_short">Reclaimed today</string>
+    <string name="block_min_unit">min</string>
+    <string name="block_monolith_calm_sub">Take a breath — your time stays yours.</string>
     <string name="block_generic_message">This is blocked right now.</string>
     <string name="block_app_message">%1$s is blocked</string>
 
@@ -103,7 +107,7 @@
     <string name="coach_action_limit">⏱ %1$s %2$d min/day</string>
     <string name="coach_action_strict">🛡 Strict %1$s</string>
     <string name="coach_action_done">✅ %1$s</string>
-    <string name="block_talk_to_coach">💬 Talk to coach</string>
+    <string name="block_talk_to_coach">Talk to coach</string>
     <!-- Invariant 118: the line under the breathing rings of the Tide block screen. -->
     <string name="block_breathe_in">Breathe in…</string>
     <string name="block_breathe_out">Breathe out… it passes.</string>

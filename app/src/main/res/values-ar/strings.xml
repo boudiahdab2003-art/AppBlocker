@@ -31,6 +31,10 @@
     <string name="block_title">محظور</string>
     <string name="block_got_it">فهمت</string>
     <string name="block_minutes_reclaimed">دقائق استرجعتها اليوم</string>
+    <string name="block_min_reclaimed_unit">د مستعادة</string>
+    <string name="block_reclaimed_today_short">المستعاد اليوم</string>
+    <string name="block_min_unit">د</string>
+    <string name="block_monolith_calm_sub">خذ نفَسًا — وقتك يبقى لك.</string>
     <string name="block_generic_message">هذا محظور الآن.</string>
     <string name="block_app_message">%1$s محظور</string>
 
@@ -123,7 +127,7 @@
     <string name="coach_action_limit">⏱ %1$s %2$d د/يوم</string>
     <string name="coach_action_strict">🛡 الوضع الصارم %1$s</string>
     <string name="coach_action_done">✅ %1$s</string>
-    <string name="block_talk_to_coach">💬 تحدّث مع المدرّب</string>
+    <string name="block_talk_to_coach">تحدّث مع المدرّب</string>
     <!-- Invariant 118 -->
     <string name="block_breathe_in">خذ نفَسًا عميقًا…</string>
     <string name="block_breathe_out">أخرِجه ببطء… ستمرّ الرغبة.</string>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +67,7 @@ import com.appblocker.data.backdropSolid
 import com.appblocker.service.BlockScreenRenderer
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.AppShapes
+import com.appblocker.ui.theme.pageWidth
 
 /**
  * Profile ▸ Block screen: choose what the block screen shows (the layout) and what colour it is.
@@ -87,7 +89,7 @@ fun BlockThemePickerScreen(strictActive: Boolean = false, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         EditorTopBar(title = "Block screen", onBack = onBack)
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        LazyColumn(Modifier.pageWidth().weight(1f).padding(horizontal = 20.dp)) {
             item {
                 Text(
                     "Pick a starting point, choose a colour, then show, hide and reorder the " +
@@ -311,48 +313,90 @@ private fun LayoutPreview(option: BlockLayouts.BlockLayout, theme: BlockThemes.B
         horizontalAlignment = if (option.appCentred) Alignment.CenterHorizontally
         else Alignment.Start,
     ) {
-        if (option.appCentred) {
-            // Focus: the app icon large and centred, its name, then the quote if this layout
-            // carries one — read from `elements` rather than assumed, so the miniature can't go
-            // on advertising the bare Focus after the layout gained a quote.
-            Spacer(Modifier.height(6.dp))
-            Box(Modifier.size(22.dp).clip(CircleShape).background(Color(theme.badge)))
-            Spacer(Modifier.height(6.dp))
-            Bar(width = 32.dp, height = 4.dp, color = Color(theme.primaryText))
-            Spacer(Modifier.height(3.dp))
-            Bar(width = 18.dp, height = 3.dp, color = Color(theme.secondaryText))
-            if (BlockArrangement.Element.QUOTE in option.elements) {
-                // Narrower and centred, mirroring how small this layout keeps its quote.
-                Spacer(Modifier.height(7.dp))
-                Bar(width = 30.dp, height = 3.dp,
-                    color = Color(theme.primaryText).copy(alpha = 0.8f))
+        if (option.isMonolithCard) {
+            // Monolith: horizon band + floating frosted card holding app, quote and reclaimed footer.
+            Box(
+                Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
+                    .background(Color(theme.backdropGlow).copy(alpha = 0.25f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Bar(width = 18.dp, height = 2.dp, color = Color(theme.primaryText).copy(alpha = 0.7f))
+            }
+            Spacer(Modifier.height(5.dp))
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp))
+                    .background(Color(theme.cardFill))
+                    .border(0.75.dp, Color(theme.cardBorder), RoundedCornerShape(6.dp))
+                    .padding(4.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(Color(theme.badge)))
+                    Spacer(Modifier.width(3.dp))
+                    Bar(width = 18.dp, height = 3.dp, color = Color(theme.primaryText))
+                }
+                Spacer(Modifier.height(5.dp))
+                Bar(width = 30.dp, height = 2.5.dp, color = Color(theme.primaryText).copy(alpha = 0.8f))
                 Spacer(Modifier.height(2.dp))
-                Bar(width = 20.dp, height = 3.dp,
-                    color = Color(theme.primaryText).copy(alpha = 0.8f))
+                Bar(width = 24.dp, height = 2.5.dp, color = Color(theme.primaryText).copy(alpha = 0.8f))
+                Spacer(Modifier.height(5.dp))
+                Bar(width = 16.dp, height = 2.dp, color = Color(theme.accent))
+            }
+        } else if (option.appCentred) {
+            // Sanctuary: hairline top bar, watch-dial ring around centred icon, name and quiet quote.
+            Bar(width = 36.dp, height = 2.dp, color = Color(theme.secondaryText).copy(alpha = 0.6f))
+            Spacer(Modifier.height(5.dp))
+            Box(
+                Modifier.size(26.dp).clip(CircleShape)
+                    .border(1.dp, Color(theme.accent).copy(alpha = 0.55f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(15.dp).clip(CircleShape).background(Color(theme.badge)))
+            }
+            Spacer(Modifier.height(5.dp))
+            Bar(width = 32.dp, height = 3.5.dp, color = Color(theme.primaryText))
+            if (BlockArrangement.Element.QUOTE in option.elements) {
+                Spacer(Modifier.height(5.dp))
+                Bar(width = 28.dp, height = 2.5.dp,
+                    color = Color(theme.primaryText).copy(alpha = 0.78f))
+                Spacer(Modifier.height(2.dp))
+                Bar(width = 18.dp, height = 2.5.dp,
+                    color = Color(theme.primaryText).copy(alpha = 0.78f))
             }
         } else {
             val hasNumber = BlockArrangement.Element.NUMBER in option.elements
             val hasQuote = BlockArrangement.Element.QUOTE in option.elements
             Bar(width = 20.dp, height = 3.dp, color = Color(theme.secondaryText))
             if (hasNumber) {
-                Spacer(Modifier.height(if (hasQuote) 6.dp else 14.dp))
-                Bar(width = if (hasQuote) 26.dp else 34.dp,
-                    height = if (hasQuote) 13.dp else 18.dp,
+                Spacer(Modifier.height(if (hasQuote) 5.dp else 14.dp))
+                Bar(width = if (hasQuote) 24.dp else 34.dp,
+                    height = if (hasQuote) 11.dp else 18.dp,
                     color = Color(theme.primaryText))
                 Spacer(Modifier.height(3.dp))
-                Bar(width = 15.dp, height = 3.dp, color = Color(theme.accent))
+                Bar(width = 15.dp, height = 2.5.dp, color = Color(theme.accent))
             }
             if (hasQuote) {
-                Spacer(Modifier.height(7.dp))
-                Bar(width = 40.dp, height = 3.dp,
-                    color = Color(theme.primaryText).copy(alpha = 0.8f))
-                Spacer(Modifier.height(2.dp))
-                Bar(width = 30.dp, height = 3.dp,
-                    color = Color(theme.primaryText).copy(alpha = 0.8f))
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(2.dp).height(11.dp).clip(RoundedCornerShape(1.dp))
+                        .background(Color(theme.accent)))
+                    Spacer(Modifier.width(3.dp))
+                    Column {
+                        Bar(width = 33.dp, height = 2.5.dp,
+                            color = Color(theme.primaryText).copy(alpha = 0.82f))
+                        Spacer(Modifier.height(2.dp))
+                        Bar(width = 24.dp, height = 2.5.dp,
+                            color = Color(theme.primaryText).copy(alpha = 0.82f))
+                    }
+                }
             }
         }
         Spacer(Modifier.weight(1f))
-        Bar(width = 40.dp, height = 8.dp, color = Color(theme.button), radius = 4.dp)
+        Bar(
+            width = 40.dp,
+            height = 7.dp,
+            color = Color(if (option.contrastButton) theme.contrastButton else theme.button),
+            radius = 3.dp,
+        )
     }
 }
 
@@ -771,6 +815,7 @@ private fun BlockScreenPreview(
             Modifier.fillMaxWidth().height(screenH * scale)
                 .clip(AppShapes.medium)
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), AppShapes.medium),
+            contentAlignment = Alignment.TopStart,
         ) {
             // key(): AndroidView's factory does not re-run on its own, so switching layout has to
             // recreate the view rather than try to re-render a different layout's widgets.
@@ -810,7 +855,7 @@ private fun BlockScreenPreview(
                         v.findViewById<ImageView>(R.id.overlay_icon)
                             ?.setImageResource(AppIcons.current(context).previewRes)
                     },
-                    modifier = Modifier.size(screenW, screenH).graphicsLayer {
+                    modifier = Modifier.requiredSize(screenW, screenH).graphicsLayer {
                         scaleX = scale; scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
                     },

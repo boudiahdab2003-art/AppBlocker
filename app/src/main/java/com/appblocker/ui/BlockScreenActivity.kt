@@ -10,20 +10,29 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,27 +54,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.appblocker.R
-import com.appblocker.data.AppLocale
 import com.appblocker.data.AppIcons
+import com.appblocker.data.AppLocale
 import com.appblocker.data.AttemptCounter
 import com.appblocker.data.BlockArrangement
 import com.appblocker.data.BlockLayouts
 import com.appblocker.data.BlockThemes
 import com.appblocker.data.Quote
 import com.appblocker.data.Quotes
+import com.appblocker.data.Reclaimed
 import com.appblocker.data.backdropSolid
 import com.appblocker.ui.theme.AppBlockerTheme
 import com.appblocker.ui.theme.AppGradients
+import com.appblocker.ui.theme.pageWidth
 
-/** Full-screen page shown when a blocked app or web page is opened. */
+/** Full-screen fallback page shown when the instant window overlay can't be drawn. */
 class BlockScreenActivity : ComponentActivity() {
-    /**
-     * The chosen language, applied before anything is laid out.
-     *
-     * One line per Activity is the whole of it here; the half that needs remembering is everything
-     * the accessibility service draws, which never passes through this and has to be wrapped by
-     * hand. See [com.appblocker.data.AppLocale].
-     */
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
@@ -75,10 +79,8 @@ class BlockScreenActivity : ComponentActivity() {
 
         val pkg = intent.getStringExtra(EXTRA_PACKAGE)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.block_title)
-        // Every dodged open counts as ~3 minutes of life back (mirrors the overlay).
-        val reclaimedMinutes = AttemptCounter.totalToday(this) * 3
+        val reclaimedMinutes = Reclaimed.minutes(AttemptCounter.totalToday(this))
 
-        // For an app block, load its icon + label so we can show "{App} is blocked".
         val appLabel = pkg?.let { loadLabel(it) }
         val appIcon = pkg?.let { loadIcon(it) }
         val message = intent.getStringExtra(EXTRA_MESSAGE)
@@ -86,17 +88,15 @@ class BlockScreenActivity : ComponentActivity() {
             ?: getString(R.string.block_generic_message)
         val quote = Quotes.random(this)
 
-        // Leaving the block screen should go to the home screen, never back to
-        // the blocked app sitting behind us.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goHome()
         })
 
         setContent {
-            // The block cover always stays dark, regardless of the app's light/dark setting —
-            // it's a full-screen "stop" screen and reads best dark (matches the overlay layout).
-            AppBlockerTheme(darkTheme = true) {
+            val theme = BlockThemes.current(this)
+            AppBlockerTheme(darkTheme = !theme.isLight) {
                 BlockScreen(
+                    theme = theme,
                     appIcon = appIcon,
                     title = title,
                     message = message,
@@ -123,7 +123,7 @@ class BlockScreenActivity : ComponentActivity() {
             Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_HOME)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
+            },
         )
         finish()
     }
@@ -135,9 +135,10 @@ class BlockScreenActivity : ComponentActivity() {
     }
 }
 
-/** Editorial-poster block screen: the quote is the hero, app context is a small footer. */
+/** Fallback block screen mirroring the active [BlockThemes] and [BlockLayouts] choice. */
 @Composable
 private fun BlockScreen(
+    theme: BlockThemes.BlockTheme,
     appIcon: Bitmap?,
     title: String,
     message: String,
@@ -145,158 +146,264 @@ private fun BlockScreen(
     quote: Quote,
     onClose: () -> Unit,
 ) {
-    // Follow the chosen block-screen look (Profile ▸ Block screen), exactly as the overlay does.
-    // This screen is only the fallback when the overlay can't be drawn — but for anyone who has
-    // denied the overlay permission it is the ONLY block screen they ever see, so leaving it on
-    // the default look would silently ignore their choice.
-    val theme = BlockThemes.current(LocalContext.current)
-    // This screen can't inflate the XML layouts, so it approximates the chosen one by showing
-    // or hiding the same pieces. Not pixel-identical to the overlay, but it honours the choice
-    // rather than always showing everything.
-    val layout = BlockLayouts.current(LocalContext.current)
-    val arrangement = BlockArrangement.load(LocalContext.current)
-    // A piece shows here only if the chosen layout has it AND the owner hasn't switched it off.
-    // The visibility half was previously read from a per-layout boolean that only covered the
-    // number — the quote was shown even on layouts that don't have one, and nothing here knew
-    // about the Pieces switches at all.
+    val context = LocalContext.current
+    val layout = BlockLayouts.current(context)
+    val arrangement = BlockArrangement.load(context)
     fun shows(e: BlockArrangement.Element) = e in layout.elements && arrangement.isVisible(e)
+
     val primaryText = Color(theme.primaryText)
-    // Scaled by the layout, as the overlay does — otherwise Focus's deliberately quiet quote
-    // would come back hero-sized on the one screen shown to anyone who denied the overlay.
-    val quoteSize = Quotes.sizeSpFor(quote.text) * layout.quoteScale
-    Column(
+    val secondaryText = Color(theme.secondaryText)
+    val accent = Color(theme.accent)
+    val hairline = Color(theme.hairline)
+    val quoteSize = (Quotes.sizeSpFor(quote.text) * layout.quoteScale).coerceAtLeast(18f)
+
+    val backdropBrush = when (theme.id) {
+        "midnight" -> AppGradients.background
+        "aurora" -> AppGradients.accent
+        else -> SolidColor(Color(theme.backdropSolid()))
+    }
+
+    Box(
         Modifier
             .fillMaxSize()
-            .background(
-                if (theme.accentGradientEnd != null) AppGradients.background
-                else SolidColor(Color(theme.backdropSolid())),
-            )
-            .padding(start = 28.dp, end = 28.dp, top = 72.dp, bottom = 36.dp),
+            .background(backdropBrush)
+            .safeDrawingPadding(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        // Kicker: shield badge + what happened.
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            Modifier
+                .pageWidth()
+                .fillMaxSize()
+                .padding(horizontal = 26.dp, vertical = 28.dp),
+        ) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                if (shows(BlockArrangement.Element.KICKER)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Shield,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(9.dp))
+                        Text(
+                            title,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = primaryText,
+                        )
+                    }
+                    HorizontalDivider(color = hairline)
+                }
+
+                if (shows(BlockArrangement.Element.NUMBER) && !layout.isMonolithCard) {
+                    Column {
+                        Text(
+                            reclaimedMinutes.toString(),
+                            fontSize = 76.sp,
+                            lineHeight = 80.sp,
+                            fontFamily = FontFamily.Serif,
+                            color = primaryText,
+                        )
+                        Text(
+                            stringResource(R.string.block_minutes_reclaimed),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = secondaryText,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+
+                if (layout.isMonolithCard) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color(theme.cardFill))
+                            .border(1.dp, Color(theme.cardBorder), RoundedCornerShape(20.dp))
+                            .padding(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        if (shows(BlockArrangement.Element.APP)) {
+                            AppContextRow(appIcon, message, primaryText, Color(theme.iconRing))
+                            HorizontalDivider(color = hairline)
+                        }
+                        if (shows(BlockArrangement.Element.QUOTE)) {
+                            QuoteBlock(quote, quoteSize, primaryText, theme, layout, arrangement, showRibbon = false)
+                        }
+                        if (shows(BlockArrangement.Element.NUMBER)) {
+                            HorizontalDivider(color = hairline)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.block_reclaimed_today_short),
+                                    fontSize = 16.sp,
+                                    color = secondaryText,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    "$reclaimedMinutes ${stringResource(R.string.block_min_unit)}",
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accent,
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    if (shows(BlockArrangement.Element.QUOTE)) {
+                        QuoteBlock(
+                            quote = quote,
+                            quoteSize = quoteSize,
+                            primaryText = primaryText,
+                            theme = theme,
+                            layout = layout,
+                            arrangement = arrangement,
+                            showRibbon = !layout.appCentred,
+                        )
+                    }
+                    if (shows(BlockArrangement.Element.APP)) {
+                        HorizontalDivider(color = hairline)
+                        AppContextRow(appIcon, message, primaryText, Color(theme.iconRing))
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            val btnShape = RoundedCornerShape(14.dp)
+            val btnFill = if (layout.contrastButton) SolidColor(Color(theme.contrastButton))
+            else if (theme.gradientButton) Brush.verticalGradient(
+                listOf(Color(0xFF3B82F6), Color(0xFF2563EB), Color(0xFF1D4ED8)),
+            )
+            else SolidColor(Color(theme.button))
+            val btnText = Color(if (layout.contrastButton) theme.contrastButtonText else theme.buttonText)
+
             Box(
-                Modifier.size(30.dp).clip(CircleShape).background(Color(theme.badge)),
+                Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clip(btnShape)
+                    .background(btnFill)
+                    .border(1.dp, Color.White.copy(alpha = 0.2f), btnShape)
+                    .clickable(onClick = onClose),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    Icons.Filled.Shield,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp),
+                Text(
+                    stringResource(R.string.block_got_it),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = btnText,
                 )
             }
-            Text(
-                title.uppercase(),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 2.sp,
-                color = Color(theme.secondaryText),
-                modifier = Modifier.padding(start = 12.dp),
+        }
+    }
+}
+
+@Composable
+private fun QuoteBlock(
+    quote: Quote,
+    quoteSize: Float,
+    primaryText: Color,
+    theme: BlockThemes.BlockTheme,
+    layout: BlockLayouts.BlockLayout,
+    arrangement: BlockArrangement.Arrangement,
+    showRibbon: Boolean,
+) {
+    val quoteTextAlign = when (arrangement.quoteAlign) {
+        BlockArrangement.QuoteAlign.LEFT -> TextAlign.Start
+        BlockArrangement.QuoteAlign.CENTRE -> TextAlign.Center
+        BlockArrangement.QuoteAlign.RIGHT -> TextAlign.End
+        BlockArrangement.QuoteAlign.DEFAULT ->
+            if (layout.appCentred) TextAlign.Center else TextAlign.Start
+    }
+    val authorAlign = when (arrangement.quoteAlign) {
+        BlockArrangement.QuoteAlign.LEFT -> Alignment.Start
+        BlockArrangement.QuoteAlign.CENTRE -> Alignment.CenterHorizontally
+        BlockArrangement.QuoteAlign.RIGHT -> Alignment.End
+        BlockArrangement.QuoteAlign.DEFAULT ->
+            if (layout.appCentred) Alignment.CenterHorizontally else Alignment.Start
+    }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        if (showRibbon) {
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color(theme.accent),
+                                Color(theme.accentGradientEnd ?: theme.accent),
+                            ),
+                        ),
+                    ),
             )
+            Spacer(Modifier.width(16.dp))
         }
-
-        // Masthead: today's win, giant editorial serif. Hidden by the layouts that drop it.
-        if (shows(BlockArrangement.Element.NUMBER)) {
-        Text(
-            reclaimedMinutes.toString(),
-            fontSize = 120.sp,
-            lineHeight = 120.sp,
-            fontFamily = FontFamily.Serif,
-            color = primaryText,
-            modifier = Modifier.padding(top = 28.dp),
-        )
-        Text(
-            "MINUTES RECLAIMED TODAY",
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 2.2.sp,
-            color = Color(theme.accent),
-        )
-        }
-
-        // The hero quote.
-        if (shows(BlockArrangement.Element.QUOTE)) {
-        // The chosen side, mirroring what BlockScreenRenderer does to the overlay: the quote
-        // spans the width so it takes a text alignment, the author line wraps its text so it
-        // takes a placement instead.
-        // DEFAULT means "as the layout draws it", which this screen can't read from an XML file
-        // it never inflates — so it stands in for the layout's own choice: centred where the
-        // layout centres its app, start elsewhere. Same answer the XML gives, reached differently.
-        val quoteTextAlign = when (arrangement.quoteAlign) {
-            BlockArrangement.QuoteAlign.LEFT -> TextAlign.Start
-            BlockArrangement.QuoteAlign.CENTRE -> TextAlign.Center
-            BlockArrangement.QuoteAlign.RIGHT -> TextAlign.End
-            BlockArrangement.QuoteAlign.DEFAULT ->
-                if (layout.appCentred) TextAlign.Center else TextAlign.Start
-        }
-        val authorAlign = when (arrangement.quoteAlign) {
-            BlockArrangement.QuoteAlign.LEFT -> Alignment.Start
-            BlockArrangement.QuoteAlign.CENTRE -> Alignment.CenterHorizontally
-            BlockArrangement.QuoteAlign.RIGHT -> Alignment.End
-            BlockArrangement.QuoteAlign.DEFAULT ->
-                if (layout.appCentred) Alignment.CenterHorizontally else Alignment.Start
-        }
-        Column(
-            Modifier.fillMaxWidth().weight(1f),
-            verticalArrangement = Arrangement.Center,
-        ) {
+        Column(Modifier.weight(1f)) {
             Text(
                 quote.text,
                 fontSize = quoteSize.sp,
-                lineHeight = (quoteSize * 1.18f).sp,
+                lineHeight = (quoteSize * 1.22f).sp,
                 fontFamily = FontFamily.Serif,
                 color = primaryText,
                 textAlign = quoteTextAlign,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "— ${quote.author}".uppercase(),
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.5.sp,
+                "— ${quote.author}",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
                 style = TextStyle(
                     brush = theme.accentGradientEnd?.let {
                         Brush.linearGradient(listOf(Color(theme.accent), Color(it)))
                     } ?: SolidColor(Color(theme.accent)),
                 ),
-                modifier = Modifier.align(authorAlign).padding(top = 18.dp),
+                modifier = Modifier.align(authorAlign).padding(top = 12.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun AppContextRow(
+    appIcon: Bitmap?,
+    message: String,
+    primaryText: Color,
+    iconRing: Color,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val iconModifier = Modifier
+            .size(46.dp)
+            .clip(CircleShape)
+            .border(1.5.dp, iconRing, CircleShape)
+        if (appIcon != null) {
+            Image(
+                bitmap = appIcon.asImageBitmap(),
+                contentDescription = null,
+                modifier = iconModifier,
+            )
         } else {
-            // Keep the flexible gap so the footer stays pinned to the bottom.
-            Spacer(Modifier.weight(1f))
-        }
-
-        // Context footer: small app icon + what's blocked + attempt counts.
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (appIcon != null) {
-                Image(
-                    bitmap = appIcon.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)),
-                )
-            } else {
-                // Our own mark: the launcher icon the user actually picked (icon switcher),
-                // clipped round like the picker preview — not a generic stand-in.
-                Image(
-                    painter = painterResource(AppIcons.current(LocalContext.current).previewRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp).clip(CircleShape),
-                )
-            }
-            Spacer(Modifier.width(14.dp))
-            Text(
-                message,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.White,
+            Image(
+                painter = painterResource(AppIcons.current(LocalContext.current).previewRes),
+                contentDescription = null,
+                modifier = iconModifier,
             )
         }
-
-        GradientButton(text = stringResource(R.string.block_got_it), onClick = onClose)
+        Spacer(Modifier.width(14.dp))
+        Text(
+            message,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Medium,
+            color = primaryText,
+        )
     }
 }

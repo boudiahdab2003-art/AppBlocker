@@ -1,19 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Focus" block screen: the app you tried to open, large and centred. No minutes counter —
-     no score to admire, just the fact and the way out.
-     The quote is here but kept deliberately small and centred, well under Editorial's 38sp
-     (see quoteScale in BlockLayouts): this layout is the quiet one, and a hero-sized quote
-     under a 96dp icon and a 32sp app name is both off-brief and the thing most likely to push
-     "Got it" off a short screen. Switch it off in Pieces to get the original bare Focus back.
-     Same view ids as overlay_block.xml so BlockOverlay fills any layout the same way; the ids
-     a layout omits are simply absent and looked up null-safely.
-
-     That warning above turned out to be exactly right, and it was measured rather than avoided:
-     BlockScreenMatrixTest found this layout putting the button 12px below a TALL screen with
-     every piece at "Huge" — which is the owner's own phone, near enough. The pieces now live in
-     a scroller and the button is pinned outside it, so nothing above can displace it. See the
-     long note in overlay_block.xml for why, and ui/FrictionGate.kt for where the rule came
-     from. -->
+<!-- "Sanctuary" (id: focus) block screen — Option A:
+     Precision watch-dial bezel around the muted app icon (with Tide's breathing rings expanding
+     smoothly inside the dial), hairline status header with Blocked + reclaimed minutes (or breath
+     cue on Tide), diamond hairline ornament above a calm serif quote, and pinned tactile "Got it"
+     + recessed matte "Talk to coach" buttons outside the ScrollView. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -21,14 +11,15 @@
     android:clickable="true"
     android:focusable="true">
 
-    <LinearLayout
+    <com.appblocker.ui.MaxWidthLinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:paddingHorizontal="32dp"
-        android:paddingTop="96dp"
-        android:paddingBottom="36dp">
+        android:paddingHorizontal="26dp"
+        android:paddingTop="60dp"
+        android:paddingBottom="28dp">
 
         <ScrollView
             android:id="@+id/overlay_scroll"
@@ -44,6 +35,92 @@
                 android:orientation="vertical"
                 android:gravity="center_horizontal">
 
+                <!-- Top hairline status bar: shield + Blocked on start, reclaimed minutes or
+                     Tide's breath cue on end. -->
+                <LinearLayout
+                    android:id="@+id/el_kicker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="12dp">
+
+                        <ImageView
+                            android:id="@+id/overlay_kicker_shield"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@drawable/ic_shield_white"
+                            android:contentDescription="@null" />
+
+                        <TextView
+                            android:id="@+id/overlay_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="9dp"
+                            android:layout_marginEnd="12dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/block_title"
+                            android:textColor="@color/block_text_primary"
+                            android:textSize="16sp" />
+
+                        <!-- Compact reclaimed-minutes readout (hidden on Tide so the breath cue
+                             owns the right slot cleanly). -->
+                        <LinearLayout
+                            android:id="@+id/overlay_stat_inline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:id="@+id/overlay_stat_number"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="@color/block_accent"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/overlay_stat_label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/block_min_reclaimed_unit"
+                                android:textColor="@color/block_accent"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/overlay_breath_cue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:textSize="16sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/overlay_divider_top"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#2293C5FD" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="14dp" />
+
+                <!-- Centerpiece: chronometer watch-dial bezel around the app icon. Tide's
+                     breathing rings expand smoothly right inside the bezel. -->
                 <LinearLayout
                     android:id="@+id/el_app"
                     android:layout_width="match_parent"
@@ -51,105 +128,85 @@
                     android:orientation="vertical"
                     android:gravity="center_horizontal">
 
-                    <!-- The icon sits in a frame so a theme can put breathing rings behind it
-                         (invariant 118, "Tide"). With the rings gone the frame wraps the 96dp
-                         icon exactly, so every other theme looks as it always did. -->
                     <FrameLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content">
 
+                        <com.appblocker.ui.ChronometerDialView
+                            android:id="@+id/overlay_dial"
+                            android:layout_width="196dp"
+                            android:layout_height="196dp"
+                            android:layout_gravity="center" />
+
                         <com.appblocker.ui.BreathingRingsView
                             android:id="@+id/overlay_breath"
-                            android:layout_width="216dp"
-                            android:layout_height="216dp"
+                            android:layout_width="162dp"
+                            android:layout_height="162dp"
                             android:layout_gravity="center"
                             android:visibility="gone" />
 
                         <ImageView
                             android:id="@+id/overlay_icon"
-                            android:layout_width="96dp"
-                            android:layout_height="96dp"
+                            android:layout_width="82dp"
+                            android:layout_height="82dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null" />
                     </FrameLayout>
 
                     <TextView
-                        android:id="@+id/overlay_breath_cue"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="17sp"
-                        android:visibility="gone" />
-
-                    <TextView
                         android:id="@+id/overlay_subtitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
+                        android:layout_marginTop="20dp"
                         android:gravity="center"
-                        android:fontFamily="serif"
+                        android:fontFamily="sans-serif-medium"
+                        android:textStyle="bold"
                         android:textColor="@color/block_text_primary"
-                        android:textSize="32sp"
-                        android:lineSpacingMultiplier="1.1" />
-
+                        android:textSize="26sp"
+                        android:lineSpacingMultiplier="1.15" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/el_kicker"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/overlay_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.18"
-                        android:fontFamily="sans-serif-black"
-                        android:textColor="@color/block_text_secondary"
-                        android:textSize="13sp" />
-
-                </LinearLayout>
-
+                <!-- Diamond hairline ornament + calm centered serif quote. -->
                 <LinearLayout
                     android:id="@+id/el_quote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
                     android:orientation="vertical"
                     android:gravity="center_horizontal">
+
+                    <com.appblocker.ui.BlockOrnamentView
+                        android:id="@+id/overlay_ornament"
+                        android:layout_width="148dp"
+                        android:layout_height="12dp" />
 
                     <TextView
                         android:id="@+id/overlay_quote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="28dp"
+                        android:layout_marginTop="14dp"
+                        android:paddingHorizontal="6dp"
                         android:gravity="center"
                         android:fontFamily="serif"
                         android:textColor="@color/block_text_primary"
-                        android:textSize="22sp"
-                        android:lineSpacingMultiplier="1.15" />
+                        android:textSize="21sp"
+                        android:lineSpacingMultiplier="1.24" />
 
                     <TextView
                         android:id="@+id/overlay_quote_author"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.12"
-                        android:fontFamily="sans-serif-black"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/block_accent"
-                        android:textSize="12sp" />
-
+                        android:textSize="16sp" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_weight="1" />
+                    android:layout_weight="1"
+                    android:minHeight="16dp" />
             </LinearLayout>
         </ScrollView>
 
@@ -157,6 +214,7 @@
             android:id="@+id/overlay_close"
             android:layout_width="match_parent"
             android:layout_height="56dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/overlay_btn"
             android:text="@string/block_got_it"
             android:textAllCaps="false"
@@ -165,19 +223,17 @@
             android:textStyle="bold"
             android:stateListAnimator="@null" />
 
-        <!-- "Talk to coach" (invariant 114, his pick): the moment of a block is the moment an
-             urge is strongest, so the coach is one tap away from here. Same exit as Got it. -->
         <TextView
             android:id="@+id/overlay_coach"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/block_talk_to_coach"
             android:textColor="@color/block_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:textSize="16sp" />
+    </com.appblocker.ui.MaxWidthLinearLayout>
 </FrameLayout>

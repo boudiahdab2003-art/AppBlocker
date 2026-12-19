@@ -15,7 +15,6 @@ BlockEditorScreen.kt|Select apps you want to allow. All others will be blocked.
 BlockEditorScreen.kt|Select apps, sites or words you want to block.
 BlockEditorScreen.kt|🔒 Strict Mode — you can add blocks, but not remove them.
 BlockEditorScreen.kt|🔒 Strict Mode — you can remove allowed apps, but not add them.
-BlockScreenActivity.kt|MINUTES RECLAIMED TODAY
 BlockThemePickerScreen.kt|Alignment
 BlockThemePickerScreen.kt|Block screen
 BlockThemePickerScreen.kt|Blocked

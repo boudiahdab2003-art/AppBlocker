@@ -1,20 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Paper" block-screen backdrop: the light theme's soft blue-grey wash (mirrors
-     AppGradients.backgroundLight), with a faint blue bloom from the top. -->
+<!-- "Paper" block-screen backdrop: porcelain silk wash with a quiet sapphire zenith bloom in
+     daylight. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#F4F7FC" />
+            <gradient
+                android:angle="270"
+                android:startColor="#EEF3FC"
+                android:centerColor="#F4F7FC"
+                android:centerY="0.42"
+                android:endColor="#EDF2F9" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.35"
-                android:centerY="0"
-                android:gradientRadius="95%p"
-                android:startColor="#1F2D7FF9"
+                android:centerX="0.5"
+                android:centerY="0.0"
+                android:gradientRadius="80%p"
+                android:startColor="#222563EB"
                 android:endColor="#00F4F7FC" />
         </shape>
     </item>
