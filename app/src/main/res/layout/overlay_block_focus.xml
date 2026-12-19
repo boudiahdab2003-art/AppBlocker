@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- "Sanctuary" (id: focus) block screen — Option A:
      Precision watch-dial bezel around the muted app icon (with Tide's breathing rings expanding
-     smoothly inside the dial), hairline status header with Blocked + reclaimed minutes (or breath
-     cue on Tide), diamond hairline ornament above a calm serif quote, and pinned tactile "Got it"
+     smoothly inside the dial), hairline status header with Blocked + reclaimed minutes, diamond hairline ornament above a calm serif quote, and pinned tactile "Got it"
      + recessed matte "Talk to coach" buttons outside the ScrollView. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -35,44 +34,50 @@
                 android:orientation="vertical"
                 android:gravity="center_horizontal">
 
-                <!-- Top hairline status bar: shield + Blocked on start, reclaimed minutes or
-                     Tide's breath cue on end. -->
+                <!-- Top hairline status bar: shield + Blocked on start, optional reclaimed
+                     minutes on end. Tide's breathing cue lives under the dial so long breathing
+                     lines never squeeze "Blocked" at large font sizes. -->
                 <LinearLayout
-                    android:id="@+id/el_kicker"
+                    android:id="@+id/overlay_header_group"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <LinearLayout
+                    <!-- One line while both fit whole, two when they do not (HeaderBarLayout). -->
+                    <com.appblocker.ui.HeaderBarLayout
+                        android:id="@+id/overlay_header_bar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
                         android:paddingBottom="12dp">
 
-                        <ImageView
-                            android:id="@+id/overlay_kicker_shield"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:src="@drawable/ic_shield_white"
-                            android:contentDescription="@null" />
-
-                        <TextView
-                            android:id="@+id/overlay_title"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="9dp"
-                            android:layout_marginEnd="12dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="@string/block_title"
-                            android:textColor="@color/block_text_primary"
-                            android:textSize="16sp" />
-
-                        <!-- Compact reclaimed-minutes readout (hidden on Tide so the breath cue
-                             owns the right slot cleanly). -->
                         <LinearLayout
-                            android:id="@+id/overlay_stat_inline"
+                            android:id="@+id/el_kicker"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <ImageView
+                                android:id="@+id/overlay_kicker_shield"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:src="@drawable/ic_shield_white"
+                                android:contentDescription="@null" />
+
+                            <TextView
+                                android:id="@+id/overlay_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="9dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/block_title"
+                                android:textColor="@color/block_text_primary"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+
+                        <!-- Compact reclaimed-minutes readout; toggleable in Pieces. -->
+                        <LinearLayout
+                            android:id="@+id/el_number"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal"
@@ -96,15 +101,7 @@
                                 android:textColor="@color/block_accent"
                                 android:textSize="16sp" />
                         </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/overlay_breath_cue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textSize="16sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
+                    </com.appblocker.ui.HeaderBarLayout>
 
                     <View
                         android:id="@+id/overlay_divider_top"
@@ -120,7 +117,8 @@
                     android:minHeight="14dp" />
 
                 <!-- Centerpiece: chronometer watch-dial bezel around the app icon. Tide's
-                     breathing rings expand smoothly right inside the bezel. -->
+                     breathing rings expand smoothly right inside the bezel, with the breath cue
+                     centred below so it has the full width at any font scale. -->
                 <LinearLayout
                     android:id="@+id/el_app"
                     android:layout_width="match_parent"
@@ -154,10 +152,20 @@
                     </FrameLayout>
 
                     <TextView
+                        android:id="@+id/overlay_breath_cue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:fontFamily="sans-serif-medium"
+                        android:textSize="17sp"
+                        android:visibility="gone" />
+
+                    <TextView
                         android:id="@+id/overlay_subtitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
+                        android:layout_marginTop="16dp"
                         android:gravity="center"
                         android:fontFamily="sans-serif-medium"
                         android:textStyle="bold"
@@ -172,6 +180,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:paddingBottom="14dp"
                     android:orientation="vertical"
                     android:gravity="center_horizontal">
 

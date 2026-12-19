@@ -93,6 +93,9 @@ const val LOCKS_DAY_CHIP_TAG = "locks_day_chip"
 
 private const val PROGRESS_ANIM_MS = 220
 
+/** A longer list continues in another card: one card is drawn whole, however much is off screen. */
+private const val ROWS_PER_CARD = 12
+
 /** One lockable item for the screen — pure UI model so tests can render without ViewModels. */
 internal data class LockDisplayItem(
     val kind: String,
@@ -235,32 +238,30 @@ internal fun LocksContent(
                     Spacer(Modifier.height(Space.xs))
                     LocksSectionTitle(stringResource(R.string.locks_apps))
                 }
-                item(key = "card_apps") {
-                    if (freeApps.isEmpty()) {
-                        LocksEmptyCard(stringResource(R.string.locks_apps_none))
-                    } else {
-                        UnlockableGroupCard(
-                            items = freeApps,
-                            subtitle = stringResource(R.string.locks_kind_app),
-                            onPick = { choosing = it },
-                        )
-                    }
+                if (freeApps.isEmpty()) {
+                    item(key = "none_apps") { LocksEmptyCard(stringResource(R.string.locks_apps_none)) }
+                }
+                items(freeApps.chunked(ROWS_PER_CARD), key = { "apps:" + it.first().key }) { group ->
+                    UnlockableGroupCard(
+                        items = group,
+                        subtitle = stringResource(R.string.locks_kind_app),
+                        onPick = { choosing = it },
+                    )
                 }
 
                 item(key = "hdr_words") {
                     Spacer(Modifier.height(Space.xs))
                     LocksSectionTitle(stringResource(R.string.locks_words))
                 }
-                item(key = "card_words") {
-                    if (freeWords.isEmpty()) {
-                        LocksEmptyCard(stringResource(R.string.locks_words_none))
-                    } else {
-                        UnlockableGroupCard(
-                            items = freeWords,
-                            subtitle = stringResource(R.string.locks_kind_word),
-                            onPick = { choosing = it },
-                        )
-                    }
+                if (freeWords.isEmpty()) {
+                    item(key = "none_words") { LocksEmptyCard(stringResource(R.string.locks_words_none)) }
+                }
+                items(freeWords.chunked(ROWS_PER_CARD), key = { "words:" + it.first().key }) { group ->
+                    UnlockableGroupCard(
+                        items = group,
+                        subtitle = stringResource(R.string.locks_kind_word),
+                        onPick = { choosing = it },
+                    )
                 }
             }
         }

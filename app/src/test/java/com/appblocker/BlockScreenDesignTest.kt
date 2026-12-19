@@ -1,7 +1,9 @@
 package com.appblocker
 
+import com.appblocker.data.BlockArrangement
 import com.appblocker.data.BlockLayouts
 import com.appblocker.data.BlockThemes
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -95,4 +97,90 @@ class BlockScreenDesignTest {
             "areAnimatorsEnabled()" in playEntrance,
         )
     }
+
+    @Test
+    fun `Sanctuary places Tide breathing cue under the dial and allows hiding reclaimed minutes`() {
+        val focusXml = mainFile("res/layout/overlay_block_focus.xml")
+        val headerBlock = focusXml.substringAfter("@+id/overlay_header_group").substringBefore("@+id/el_app")
+        val appBlock = focusXml.substringAfter("@+id/el_app").substringBefore("@+id/el_quote")
+        assertFalse("breath cue must not sit in the top header row", "@+id/overlay_breath_cue" in headerBlock)
+        assertTrue("breath cue must sit centred under the dial inside el_app", "@+id/overlay_breath_cue" in appBlock)
+        assertTrue("Sanctuary must expose NUMBER so Pieces can toggle reclaimed minutes", BlockArrangement.Element.NUMBER in BlockLayouts.byId("focus").elements)
+    }
+
+    @Test
+    fun `Pieces list matches each layout's real visual order and preview aligns top-start`() {
+        val sanctuaryOrder = BlockLayouts.byId("focus").orderedPieces(BlockArrangement.DEFAULT)
+        assertTrue(
+            "Sanctuary must list APP before QUOTE in Pieces: $sanctuaryOrder",
+            sanctuaryOrder.indexOf(BlockArrangement.Element.APP) < sanctuaryOrder.indexOf(BlockArrangement.Element.QUOTE),
+        )
+        val monolithOrder = BlockLayouts.byId("monolith").orderedPieces(BlockArrangement.DEFAULT)
+        assertEquals(
+            listOf(
+                BlockArrangement.Element.KICKER,
+                BlockArrangement.Element.APP,
+                BlockArrangement.Element.QUOTE,
+                BlockArrangement.Element.NUMBER,
+            ),
+            monolithOrder,
+        )
+        val picker = mainFile("java/com/appblocker/ui/BlockThemePickerScreen.kt")
+        assertTrue(
+            "BlockScreenPreview must anchor the oversized AndroidView at the left edge it is scaled towards",
+            "wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true)" in picker,
+        )
+    }
+
+    /**
+     * Every "Move up" / "Move down" the editor offers has to change what is on screen, on every
+     * layout and from every order it can reach. Sanctuary's one possible swap (quote above app)
+     * happens to spell the enum's own order, which used to mean "never touched" — so it did nothing.
+     */
+    @Test
+    fun `every move the Pieces editor offers really changes the order shown`() {
+        val stuck = mutableListOf<String>()
+        for (layout in BlockLayouts.OPTIONS) {
+            val seen = mutableSetOf<List<BlockArrangement.Element>>()
+            val queue = ArrayDeque(listOf(BlockArrangement.DEFAULT))
+            while (queue.isNotEmpty()) {
+                val now = queue.removeFirst()
+                val shown = layout.orderedPieces(now)
+                if (!seen.add(shown)) continue
+                val movable = shown.filter { it !in layout.pinnedElements }
+                movable.forEachIndexed { i, piece ->
+                    for (delta in listOf(-1, 1)) {
+                        val other = movable.getOrNull(i + delta) ?: continue
+                        val next = layout.moved(now, piece, delta)
+                        val after = layout.orderedPieces(next).filter { it !in layout.pinnedElements }
+                        val expected = movable.toMutableList().also { it[i] = other; it[i + delta] = piece }
+                        if (after != expected) stuck += "${layout.id}: $movable, $piece by $delta gave $after"
+                        queue.addLast(next)
+                    }
+                }
+            }
+        }
+        assertTrue("moves that do nothing or the wrong thing:\n" + stuck.joinToString("\n"), stuck.isEmpty())
+    }
+
+    /** A moved order survives saving, and an arrangement saved by 1.208 or older still reads the same. */
+    @Test
+    fun `a moved order is remembered and older saved arrangements still load`() {
+        val focus = BlockLayouts.byId("focus")
+        val moved = focus.moved(BlockArrangement.DEFAULT, BlockArrangement.Element.APP, 1)
+        val back = BlockArrangement.parse(BlockArrangement.format(moved))
+        assertEquals(moved, back)
+        assertEquals(
+            listOf(BlockArrangement.Element.QUOTE, BlockArrangement.Element.APP),
+            focus.orderedPieces(back).filter { it !in focus.pinnedElements },
+        )
+        // 1.208 wrote the enum's order for "never moved": each layout must keep its own order.
+        val old = BlockArrangement.parse("KICKER,NUMBER,QUOTE,APP|NUMBER|DEFAULT|APP:LARGER|LEFT")
+        assertTrue("an old untouched order must still mean the layout's own", old.usesLayoutOrder)
+        assertEquals(focus.defaultOrder, focus.orderedPieces(old))
+        assertEquals(BlockArrangement.DEFAULT, BlockArrangement.parse(BlockArrangement.format(BlockArrangement.DEFAULT)))
+        val oldMoved = BlockArrangement.parse("KICKER,APP,QUOTE,NUMBER||DEFAULT||DEFAULT")
+        assertFalse("an order he changed in 1.208 is still his", oldMoved.usesLayoutOrder)
+    }
 }
+

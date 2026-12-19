@@ -15,6 +15,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -136,8 +138,9 @@ class BlockScreenActivity : ComponentActivity() {
 }
 
 /** Fallback block screen mirroring the active [BlockThemes] and [BlockLayouts] choice. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BlockScreen(
+internal fun BlockScreen(
     theme: BlockThemes.BlockTheme,
     appIcon: Bitmap?,
     title: String,
@@ -183,94 +186,127 @@ private fun BlockScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                if (shows(BlockArrangement.Element.KICKER)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Shield,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(9.dp))
-                        Text(
-                            title,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = primaryText,
-                        )
+                val pieces = layout.orderedPieces(arrangement).filter { shows(it) }
+                val kicker = BlockArrangement.Element.KICKER in pieces
+                // Sanctuary keeps the minutes small in its top bar; a hero number is the one thing
+                // that look leaves out.
+                val smallNumber = layout.appCentred && BlockArrangement.Element.NUMBER in pieces
+                if (kicker || smallNumber) {
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (kicker) {
+                            Row(
+                                // The gap that makes the minutes wrap under it instead of touching it.
+                                Modifier.padding(end = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    Icons.Filled.Shield,
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(9.dp))
+                                Text(
+                                    title,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = primaryText,
+                                )
+                            }
+                        }
+                        if (smallNumber) {
+                            Text(
+                                "$reclaimedMinutes ${stringResource(R.string.block_min_reclaimed_unit)}",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = accent,
+                            )
+                        }
                     }
                     HorizontalDivider(color = hairline)
                 }
 
-                if (shows(BlockArrangement.Element.NUMBER) && !layout.isMonolithCard) {
-                    Column {
-                        Text(
-                            reclaimedMinutes.toString(),
-                            fontSize = 76.sp,
-                            lineHeight = 80.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = primaryText,
-                        )
-                        Text(
-                            stringResource(R.string.block_minutes_reclaimed),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = secondaryText,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                }
-
+                // The Quote look has no label of its own, so the title goes under the app's name there.
+                val titleUnderApp = title.takeIf { BlockArrangement.Element.KICKER !in layout.elements }
+                val body = pieces.filter { it != BlockArrangement.Element.KICKER }
                 if (layout.isMonolithCard) {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Color(theme.cardFill))
-                            .border(1.dp, Color(theme.cardBorder), RoundedCornerShape(20.dp))
-                            .padding(22.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        if (shows(BlockArrangement.Element.APP)) {
-                            AppContextRow(appIcon, message, primaryText, Color(theme.iconRing))
-                            HorizontalDivider(color = hairline)
-                        }
-                        if (shows(BlockArrangement.Element.QUOTE)) {
-                            QuoteBlock(quote, quoteSize, primaryText, theme, layout, arrangement, showRibbon = false)
-                        }
-                        if (shows(BlockArrangement.Element.NUMBER)) {
-                            HorizontalDivider(color = hairline)
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    stringResource(R.string.block_reclaimed_today_short),
-                                    fontSize = 16.sp,
-                                    color = secondaryText,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Text(
-                                    "$reclaimedMinutes ${stringResource(R.string.block_min_unit)}",
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = accent,
-                                )
+                    if (body.isNotEmpty()) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Color(theme.cardFill))
+                                .border(1.dp, Color(theme.cardBorder), RoundedCornerShape(20.dp))
+                                .padding(22.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            body.forEachIndexed { i, piece ->
+                                if (i > 0) HorizontalDivider(color = hairline)
+                                when (piece) {
+                                    BlockArrangement.Element.APP ->
+                                        AppContextRow(appIcon, message, titleUnderApp, primaryText, secondaryText, Color(theme.iconRing))
+                                    BlockArrangement.Element.QUOTE ->
+                                        QuoteBlock(quote, quoteSize, primaryText, theme, layout, arrangement, showRibbon = false)
+                                    BlockArrangement.Element.NUMBER ->
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                stringResource(R.string.block_reclaimed_today_short),
+                                                fontSize = 16.sp,
+                                                color = secondaryText,
+                                                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                                            )
+                                            Text(
+                                                "$reclaimedMinutes ${stringResource(R.string.block_min_unit)}",
+                                                fontSize = 17.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = accent,
+                                            )
+                                        }
+                                    BlockArrangement.Element.KICKER -> Unit // above the card
+                                }
                             }
                         }
                     }
                 } else {
-                    if (shows(BlockArrangement.Element.QUOTE)) {
-                        QuoteBlock(
-                            quote = quote,
-                            quoteSize = quoteSize,
-                            primaryText = primaryText,
-                            theme = theme,
-                            layout = layout,
-                            arrangement = arrangement,
-                            showRibbon = !layout.appCentred,
-                        )
-                    }
-                    if (shows(BlockArrangement.Element.APP)) {
-                        HorizontalDivider(color = hairline)
-                        AppContextRow(appIcon, message, primaryText, Color(theme.iconRing))
+                    body.forEach { piece ->
+                        when (piece) {
+                            BlockArrangement.Element.NUMBER -> if (!smallNumber) {
+                                Column {
+                                    Text(
+                                        reclaimedMinutes.toString(),
+                                        fontSize = 76.sp,
+                                        lineHeight = 80.sp,
+                                        fontFamily = FontFamily.Serif,
+                                        color = primaryText,
+                                    )
+                                    Text(
+                                        stringResource(R.string.block_minutes_reclaimed),
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = secondaryText,
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    )
+                                }
+                            }
+                            BlockArrangement.Element.QUOTE -> QuoteBlock(
+                                quote = quote,
+                                quoteSize = quoteSize,
+                                primaryText = primaryText,
+                                theme = theme,
+                                layout = layout,
+                                arrangement = arrangement,
+                                showRibbon = !layout.appCentred,
+                            )
+                            BlockArrangement.Element.APP -> AppContextRow(
+                                appIcon, message, titleUnderApp, primaryText, secondaryText,
+                                Color(theme.iconRing), centred = layout.appCentred,
+                            )
+                            BlockArrangement.Element.KICKER -> Unit // in the top bar
+                        }
                     }
                 }
             }
@@ -377,10 +413,17 @@ private fun QuoteBlock(
 private fun AppContextRow(
     appIcon: Bitmap?,
     message: String,
+    title: String?,
     primaryText: Color,
+    secondaryText: Color,
     iconRing: Color,
+    centred: Boolean = false,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = if (centred) Arrangement.Center else Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         val iconModifier = Modifier
             .size(46.dp)
             .clip(CircleShape)
@@ -399,11 +442,14 @@ private fun AppContextRow(
             )
         }
         Spacer(Modifier.width(14.dp))
-        Text(
-            message,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Medium,
-            color = primaryText,
-        )
+        Column(Modifier.weight(1f, fill = !centred)) {
+            Text(
+                message,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Medium,
+                color = primaryText,
+            )
+            if (title != null) Text(title, fontSize = 16.sp, color = secondaryText)
+        }
     }
 }

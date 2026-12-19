@@ -413,119 +413,122 @@ private fun EntryRow(entry: JournalEntry, wasReset: Boolean, onClick: () -> Unit
 
     AppCard(
         modifier = Modifier
-            .testTag(JOURNAL_ENTRY_CARD_TAG)
-            .clickable(onClick = onClick),
+            .testTag(JOURNAL_ENTRY_CARD_TAG),
         elevation = 3.dp,
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(0.dp),
     ) {
-        if (largeFont) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.sm),
-            ) {
-                Box(
-                    Modifier
-                        .clip(RoundedCornerShape(Radius.small))
-                        .background(tileBg)
-                        .border(1.dp, tileBorder, RoundedCornerShape(Radius.small))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+        // Clickable inside the card, which clips: outside it, the press flashed a square behind the
+        // rounded corners.
+        Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(14.dp)) {
+            if (largeFont) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.sm),
                 ) {
-                    Text(
-                        dayNum + " " + monthShort,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = tileFg,
-                    )
-                }
-                if (wasReset) {
-                    // A quiet warm dot, not red and not a word. Never a wall of failures.
-                    Box(Modifier.size(9.dp).clip(CircleShape).background(status.warm))
-                }
-                Spacer(Modifier.weight(1f))
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(Space.sm))
-            Text(
-                dayLabel(entry.day),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(Space.xs))
-            Text(
-                entry.text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        } else {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    Modifier
-                        .widthIn(min = 58.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(tileBg)
-                        .border(1.dp, tileBorder, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        dayNum,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = tileFg,
-                        maxLines = 1,
-                    )
-                    Text(
-                        monthShort,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = tileFg.copy(alpha = 0.88f),
-                        maxLines = 1,
-                    )
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(Radius.small))
+                            .background(tileBg)
+                            .border(1.dp, tileBorder, RoundedCornerShape(Radius.small))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
                         Text(
-                            dayLabel(entry.day),
-                            style = MaterialTheme.typography.titleMedium,
+                            dayNum + " " + monthShort,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
+                            color = tileFg,
                         )
-                        if (wasReset) {
-                            Spacer(Modifier.width(8.dp))
-                            // A quiet warm dot, not red and not a word. Never a wall of failures.
-                            Box(Modifier.size(9.dp).clip(CircleShape).background(status.warm))
-                        }
                     }
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        entry.text,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                    if (wasReset) {
+                        // A quiet warm dot, not red and not a word. Never a wall of failures.
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(status.warm))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.width(Space.xs))
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                Spacer(Modifier.height(Space.sm))
+                Text(
+                    dayLabel(entry.day),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
+                Spacer(Modifier.height(Space.xs))
+                Text(
+                    entry.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        Modifier
+                            .widthIn(min = 58.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(tileBg)
+                            .border(1.dp, tileBorder, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            dayNum,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = tileFg,
+                            maxLines = 1,
+                        )
+                        Text(
+                            monthShort,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = tileFg.copy(alpha = 0.88f),
+                            maxLines = 1,
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                dayLabel(entry.day),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (wasReset) {
+                                Spacer(Modifier.width(8.dp))
+                                // A quiet warm dot, not red and not a word. Never a wall of failures.
+                                Box(Modifier.size(9.dp).clip(CircleShape).background(status.warm))
+                            }
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            entry.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.width(Space.xs))
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

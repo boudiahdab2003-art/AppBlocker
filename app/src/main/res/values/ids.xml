@@ -14,4 +14,8 @@
     <!-- Original XML index of a block-screen element inside its parent stack, captured once so
          resetting to the default arrangement restores each layout's own handcrafted order. -->
     <item name="base_element_order" type="id" />
+
+    <!-- The gravity a block-screen view declared in its XML, so choosing "Default" / "Auto" again
+         gives the layout its own side back on a reused view. -->
+    <item name="base_gravity" type="id" />
 </resources>

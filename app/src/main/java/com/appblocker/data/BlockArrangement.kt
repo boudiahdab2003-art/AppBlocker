@@ -90,7 +90,17 @@ object BlockArrangement {
         val align: Align = Align.DEFAULT,
         val sizes: Map<Element, Size> = emptyMap(),
         val quoteAlign: QuoteAlign = QuoteAlign.DEFAULT,
+        /**
+         * He moved a piece himself, so [order] is followed even when it happens to spell the enum's
+         * own order. Without this, [order] equal to the default meant "untouched", and Sanctuary's
+         * only possible swap (quote above app) spells exactly that: Move up and Move down did
+         * nothing there.
+         */
+        val moved: Boolean = false,
     ) {
+        /** Nothing moved: each layout keeps its own designed order. */
+        val usesLayoutOrder: Boolean get() = !moved && order == Element.entries.toList()
+
         fun isVisible(e: Element) = e !in hidden
         fun sizeOf(e: Element) = sizes[e] ?: Size.DEFAULT
         fun factorFor(e: Element) = sizeOf(e).factor
@@ -99,11 +109,15 @@ object BlockArrangement {
     /** The default: every element shown, in each layout's own order, alignment untouched. */
     val DEFAULT = Arrangement()
 
-    // --- persistence: "order|hidden|align|sizes|quoteAlign", names not ordinals so reordering an
+    // --- persistence: "order|hidden|align|sizes|quoteAlign|moved", names not ordinals so reordering an
     // enum in a later version can't silently reinterpret someone's saved arrangement ---
 
-    fun load(context: Context): Arrangement {
-        val raw = SettingsStore.blockArrangement(context) ?: return DEFAULT
+    private const val MOVED = "MOVED"
+
+    fun load(context: Context): Arrangement =
+        SettingsStore.blockArrangement(context)?.let(::parse) ?: DEFAULT
+
+    internal fun parse(raw: String): Arrangement {
         return runCatching {
             val parts = raw.split('|')
             val orderPart = parts.getOrElse(0) { "" }
@@ -113,6 +127,9 @@ object BlockArrangement {
             val sizePart = parts.getOrElse(3) { "" }
             // Absent in strings written before quote alignment existed — getOrElse, not [4].
             val quoteAlignPart = parts.getOrElse(4) { "" }
+            // Absent in strings written before 1.209: the order alone then says whether it was
+            // moved, exactly as it did for those versions.
+            val movedPart = parts.getOrElse(5) { "" }
             val parsed = orderPart.split(',').mapNotNull { name ->
                 Element.entries.firstOrNull { it.name == name }
             }
@@ -140,17 +157,19 @@ object BlockArrangement {
                 // and Quote draws exactly the left-aligned quote those strings described.
                 quoteAlign = QuoteAlign.entries.firstOrNull { it.name == quoteAlignPart }
                     ?: QuoteAlign.DEFAULT,
+                moved = movedPart == MOVED,
             )
         }.getOrDefault(DEFAULT)
     }
 
-    fun save(context: Context, a: Arrangement) = SettingsStore.setBlockArrangement(
-        context,
+    fun save(context: Context, a: Arrangement) =
+        SettingsStore.setBlockArrangement(context, format(a))
+
+    internal fun format(a: Arrangement): String =
         "${a.order.joinToString(",") { it.name }}|" +
             "${a.hidden.joinToString(",") { it.name }}|${a.align.name}|" +
             "${a.sizes.entries.joinToString(",") { (e, s) -> "${e.name}:${s.name}" }}|" +
-            a.quoteAlign.name,
-    )
+            a.quoteAlign.name + if (a.moved) "|$MOVED" else ""
 
     fun reset(context: Context) = SettingsStore.setBlockArrangement(context, null)
 }

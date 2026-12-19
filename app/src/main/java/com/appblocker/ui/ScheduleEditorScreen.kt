@@ -76,6 +76,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -345,8 +346,9 @@ internal fun ScheduleEditorContent(
                         onValueChange = { name = it },
                         singleLine = true,
                         enabled = editable,
+                        // The colour is given here, so the field cannot grey itself out when locked.
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (editable) 1f else 0.48f),
                         ),
                         shape = RoundedCornerShape(Radius.medium),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -661,6 +663,7 @@ private fun TimeRuleCard(
 ) {
     val largeFont = LocalDensity.current.fontScale >= 1.35f
     val shortDays = remember { localeShortWeekdays() }
+    val narrowDays = remember { localeNarrowWeekdays() }
 
     AppCard(elevation = 3.dp) {
         CardSectionTitle(stringResource(R.string.sched_hours_days))
@@ -712,10 +715,10 @@ private fun TimeRuleCard(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                shortDays.forEachIndexed { i, shortName ->
+                narrowDays.forEachIndexed { i, narrowName ->
                     val on = (daysMask shr i) and 1 == 1
                     DayCircle(
-                        label = shortName.take(1).uppercase(Locale.getDefault()),
+                        label = narrowName,
                         selected = on,
                         enabled = editable,
                         modifier = Modifier.weight(1f),
@@ -1242,6 +1245,7 @@ private fun TimeField(
     val shape = RoundedCornerShape(Radius.medium)
     Column(
         modifier
+            .alpha(if (enabled) 1f else 0.48f)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), shape)
@@ -1301,6 +1305,7 @@ private fun DayCircle(
     Box(
         modifier
             .testTag(SCHED_DAY_CHIP_TAG)
+            .alpha(if (enabled) 1f else 0.48f)
             .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(bg)
@@ -1330,6 +1335,7 @@ private fun DayPill(
     Box(
         Modifier
             .testTag(SCHED_DAY_CHIP_TAG)
+            .alpha(if (enabled) 1f else 0.48f)
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(Radius.small))
             .background(bg)
@@ -1360,6 +1366,7 @@ private fun PresetPill(
     val borderColor = if (selected) Color.Transparent else MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
     Box(
         Modifier
+            .alpha(if (enabled) 1f else 0.48f)
             .heightIn(min = 40.dp)
             .clip(shape)
             .background(bg)
@@ -1398,6 +1405,7 @@ private fun StepperField(
     Row(
         modifier
             .testTag(SCHED_STEPPER_TAG)
+            .alpha(if (enabled) 1f else 0.52f)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), shape)
@@ -1639,6 +1647,7 @@ private fun PlaceChip(
     val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         Modifier
+            .alpha(if (enabled) 1f else 0.48f)
             .clip(RoundedCornerShape(999.dp))
             .background(bg)
             .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
@@ -1672,6 +1681,26 @@ internal fun localeShortWeekdays(locale: Locale = Locale.getDefault()): List<Str
     return (Calendar.SUNDAY..Calendar.SATURDAY).map { dayOfWeek ->
         cal.set(Calendar.DAY_OF_WEEK, dayOfWeek)
         cal.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, locale).orEmpty()
+    }
+}
+
+/**
+ * Seven localized narrow (single-letter) weekday labels starting at Sunday (bit0 = Sunday).
+ * Uses [Calendar.NARROW_STANDALONE] so languages like Arabic render seven distinct letters
+ * (ح ن ث ر خ ج س) instead of seven identical leading letters from the short names.
+ */
+internal fun localeNarrowWeekdays(locale: Locale = Locale.getDefault()): List<String> {
+    val cal = Calendar.getInstance(locale)
+    return (Calendar.SUNDAY..Calendar.SATURDAY).map { dayOfWeek ->
+        cal.set(Calendar.DAY_OF_WEEK, dayOfWeek)
+        cal.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.NARROW_STANDALONE, locale)
+            ?.takeIf { it.isNotBlank() }
+            ?: cal.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.NARROW_FORMAT, locale)
+                ?.takeIf { it.isNotBlank() }
+            ?: cal.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, locale)
+                .orEmpty()
+                .take(1)
+                .uppercase(locale)
     }
 }
 

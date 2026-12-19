@@ -424,19 +424,21 @@ private fun CounterHero(
                 color = Color.White.copy(alpha = 0.2f),
             )
 
+            // Always show when the run started (including Day 0 so back-dated resets can be verified).
+            Text(
+                stringResource(R.string.counter_since, fullMoment(startedAt)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.92f),
+            )
             if (isFreshDay) {
                 // Under a day, the record stays off the screen entirely. See the class note.
+                Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.counter_fresh),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = Color.White.copy(alpha = 0.88f),
                 )
             } else {
-                Text(
-                    stringResource(R.string.counter_since, fullMoment(startedAt)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.92f),
-                )
                 if (bestMs > elapsedMs) {
                     Spacer(Modifier.height(8.dp))
                     Box(

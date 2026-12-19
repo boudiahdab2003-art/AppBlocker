@@ -72,8 +72,14 @@ object ProtectionNotifier {
     // Once shown, don't nag again until this much time has passed while still disabled.
     private val MIN_RENOTIFY_MS = TimeUnit.HOURS.toMillis(4)
 
-    /** When the standing "blocking has stopped" alert last *floated*, monotonically.
-     *  `elapsedRealtime`, never the wall clock (invariant 9). */
+    /**
+     * When the standing "blocking has stopped" alert last *floated*, monotonically.
+     *
+     * Used to be a boolean ("have I posted this?"), which combined with `setOnlyAlertOnce(true)`
+     * let the alert peek only once per process and then sit silently in the shade while nothing was
+     * blocked. Deliberately in memory (so a restarted process re-floats immediately) and measured
+     * with `elapsedRealtime`, never the wall clock (invariant 9).
+     */
     @Volatile private var lastStalledFloatRt = 0L
 
     /**
@@ -223,8 +229,12 @@ object ProtectionNotifier {
             channelId = CHANNEL_ID_STALLED,
             alertEveryTime = true,
         )
+        // **Cancel, then post.** Re-posting under an id that is already showing updates it silently;
+        // Android only floats a new arrival. The gap is a few milliseconds.
         manager.cancel(NOTIF_ID_STALLED)
         manager.notify(NOTIF_ID_STALLED, notification)
+        // Deliberately does NOT stamp the shared cooldown: that would silence a separate
+        // "protection off" alert for the next four hours.
     }
 
     internal fun shouldRefloat(
@@ -260,6 +270,8 @@ object ProtectionNotifier {
         ) return
         lastKeepAliveFloatRt = now
         keepAliveShown = which
+        // Otherwise made only when the app's screen opens; a warning posted to a channel that does
+        // not exist yet is dropped without a word.
         createChannel(context)
 
         val w = Words.of(context)
@@ -295,6 +307,7 @@ object ProtectionNotifier {
             channelId = CHANNEL_ID_KEEPALIVE,
             alertEveryTime = true,
         )
+        // Cancel, then post: the same reason as notifyStalled.
         manager.cancel(NOTIF_ID_KEEPALIVE)
         manager.notify(NOTIF_ID_KEEPALIVE, notification)
     }
@@ -373,6 +386,8 @@ object ProtectionNotifier {
         statusTag: String,
         accentColor: Int,
         action: String,
+        /** Its own per notification: PendingIntent matching IGNORES extras, so a shared code would
+         *  let whichever was built last rewrite where the others' taps go. */
         requestCode: Int,
         openPermissions: Boolean = true,
         openRepair: Boolean = false,
@@ -408,13 +423,16 @@ object ProtectionNotifier {
             .setCategory(category)
             .setAutoCancel(!ongoing)
             .setOngoing(ongoing)
+            // Ongoing alerts re-post on health checks; suppress repeat buzz except when
+            // [alertEveryTime] is set for the stalled alert (whose rate limit lives in shouldRefloat).
             .setOnlyAlertOnce(ongoing && !alertEveryTime)
             .setContentIntent(pendingIntent)
             .addAction(0, action, pendingIntent)
             .build()
     }
 
-    /** Clears every alert — blocking being healthy means none of them still applies. */
+    /** Clears every alert — blocking being healthy means none of them still applies. Missing an id
+     *  here would leave a stale "blocking is off" notification up after it was fixed. */
     fun cancel(context: Context) {
         lastStalledFloatRt = 0L
         NotificationManagerCompat.from(context).apply {
@@ -424,7 +442,11 @@ object ProtectionNotifier {
         }
     }
 
-    /** Clears the stalled alert alone for exits from STALLED that are not a recovery. */
+    /**
+     * Clears the stalled alert alone for exits from STALLED that are not a recovery (accessibility
+     * switched off or update pause), so an undismissable warning isn't left behind. Resets the
+     * re-float stopwatch so the next real stall peeks immediately.
+     */
     fun cancelStalled(context: Context) {
         lastStalledFloatRt = 0L
         NotificationManagerCompat.from(context).cancel(NOTIF_ID_STALLED)

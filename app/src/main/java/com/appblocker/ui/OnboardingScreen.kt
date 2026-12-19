@@ -965,7 +965,6 @@ private fun RecommendedRow(p: Perm, onRequestDisclosure: (() -> Unit) -> Unit) {
 @Composable
 private fun DoneStep(grantedEssentials: Int, totalEssentials: Int, onFinish: () -> Unit) {
     val allEssential = grantedEssentials == totalEssentials
-    val status = appStatusColors()
     val bodyText = if (allEssential) {
         stringResource(R.string.onboarding_done_body_ready)
     } else {
@@ -996,7 +995,9 @@ private fun DoneStep(grantedEssentials: Int, totalEssentials: Int, onFinish: () 
             ),
             body = bodyText,
             brush = if (allEssential) AppGradients.counter else AppGradients.counterFresh,
-            badgeTint = if (allEssential) Color.White else status.warm,
+            // HeroCrestCard is always a dark twilight-blue card in both Light and Dark mode;
+            // use luminous warm amber gold so the warning icon stays crisp in Light Mode too.
+            badgeTint = if (allEssential) Color.White else Color(0xFFFCD34D),
         )
     }
 }

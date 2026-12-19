@@ -1,5 +1,6 @@
 package com.appblocker
 
+import com.appblocker.ui.localeNarrowWeekdays
 import com.appblocker.ui.localeShortWeekdays
 import java.io.File
 import java.util.Locale
@@ -51,5 +52,28 @@ class ScheduleEditorUiTest {
         val ar = localeShortWeekdays(Locale("ar"))
         assertEquals(7, ar.size)
         assertTrue("Arabic labels must all be non-blank", ar.all { it.isNotBlank() })
+    }
+
+    @Test
+    fun `localeNarrowWeekdays produces distinct Arabic letters and S M T W T F S in English`() {
+        val en = localeNarrowWeekdays(Locale.US)
+        assertEquals(listOf("S", "M", "T", "W", "T", "F", "S"), en)
+        val ar = localeNarrowWeekdays(Locale("ar"))
+        assertEquals(7, ar.size)
+        assertTrue("Arabic narrow day letters must all be non-blank", ar.all { it.isNotBlank() })
+        assertEquals(
+            "Arabic day circles must all be distinct (not 7 identical Alifs): $ar",
+            7,
+            ar.toSet().size,
+        )
+    }
+
+    @Test
+    fun `locked schedule controls visually dim when disabled during Strict Mode`() {
+        val screen = src("ui/ScheduleEditorScreen.kt")
+        for (fn in listOf("TimeField(", "DayCircle(", "DayPill(", "PresetPill(", "StepperField(")) {
+            val body = screen.substringAfter("private fun $fn").substringBefore("\n@Composable")
+            assertTrue("$fn must dim visually when disabled", ".alpha(if (enabled)" in body)
+        }
     }
 }

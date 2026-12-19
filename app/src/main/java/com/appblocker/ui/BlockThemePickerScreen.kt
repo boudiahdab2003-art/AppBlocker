@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -150,19 +152,23 @@ fun BlockThemePickerScreen(strictActive: Boolean = false, onBack: () -> Unit) {
                 )
             }
             item { PickerSectionLabel("Pieces") }
-            // Only the pieces this layout actually has. Listing all four everywhere meant Focus
-            // offered a "Quote" switch that did nothing, because that layout has no quote in it —
-            // a control that lies about what it does is worse than a missing one.
-            val piecesHere = arrangement.order.filter { it in BlockLayouts.byId(layout).elements }
+            // Listed in the actual order shown on screen for this layout (Sanctuary puts App
+            // above Quote; Monolith puts App, Quote, Reclaimed inside its card). A move only trades
+            // places with a movable piece, so every tap changes the screen (BlockLayout.moved).
+            val activeLayout = BlockLayouts.byId(layout)
+            val piecesHere = activeLayout.orderedPieces(arrangement)
+            val movablePieces = piecesHere.filter { it !in activeLayout.pinnedElements }
             items(piecesHere.size) { i ->
                 val element = piecesHere[i]
+                val movableIdx = movablePieces.indexOf(element)
                 ElementRow(
                     element = element,
                     visible = arrangement.isVisible(element),
                     size = arrangement.sizeOf(element),
                     quoteAlign = arrangement.quoteAlign,
-                    canMoveUp = i > 0,
-                    canMoveDown = i < piecesHere.lastIndex,
+                    showMove = movableIdx >= 0 && movablePieces.size > 1,
+                    canMoveUp = movableIdx > 0,
+                    canMoveDown = movableIdx in 0 until movablePieces.lastIndex,
                     enabled = editable,
                     onToggle = {
                         arrangement = arrangement.copy(
@@ -171,14 +177,7 @@ fun BlockThemePickerScreen(strictActive: Boolean = false, onBack: () -> Unit) {
                         ).also { BlockArrangement.save(context, it) }
                     },
                     onMove = { delta ->
-                        // Indices here are into the FILTERED list, so translate through the full
-                        // order — otherwise moving a piece on a layout that hides one would
-                        // reorder the wrong element.
-                        val list = arrangement.order.toMutableList()
-                        val from = list.indexOf(element)
-                        val to = list.indexOf(piecesHere[i + delta])
-                        list.add(to, list.removeAt(from))
-                        arrangement = arrangement.copy(order = list)
+                        arrangement = activeLayout.moved(arrangement, element, delta)
                             .also { BlockArrangement.save(context, it) }
                     },
                     onSize = { newSize ->
@@ -193,25 +192,30 @@ fun BlockThemePickerScreen(strictActive: Boolean = false, onBack: () -> Unit) {
                 )
             }
 
-            item { PickerSectionLabel("Alignment") }
-            item {
-                // "As designed" was too long for a third of the width and broke across two lines,
-                // making its cell taller than the other two. The word moves to the caption below,
-                // where there is room to say what it actually means.
-                SegmentedRow(
-                    labels = listOf("Default", "Left", "Centred"),
-                    selectedIndex = arrangement.align.ordinal,
-                    enabled = editable,
-                ) {
-                    arrangement = arrangement.copy(align = BlockArrangement.Align.entries[it])
-                        .also { a -> BlockArrangement.save(context, a) }
+            // Only where it does something: on Sanctuary and Quote every piece spans the width.
+            if (activeLayout.canAlign) {
+                item { PickerSectionLabel("Alignment") }
+                item {
+                    // "As designed" was too long for a third of the width and broke across two lines,
+                    // making its cell taller than the other two. The word moves to the caption below,
+                    // where there is room to say what it actually means.
+                    SegmentedRow(
+                        labels = listOf("Default", "Left", "Centred"),
+                        selectedIndex = arrangement.align.ordinal,
+                        enabled = editable,
+                    ) {
+                        arrangement = arrangement.copy(align = BlockArrangement.Align.entries[it])
+                            .also { a -> BlockArrangement.save(context, a) }
+                    }
+                    Text(
+                        "Default keeps each layout's own alignment.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 14.dp),
+                    )
                 }
-                Text(
-                    "Default keeps each layout's own alignment.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 14.dp),
-                )
+            }
+            item {
                 if (arrangement != BlockArrangement.DEFAULT) {
                     TextButton(
                         onClick = {
@@ -505,6 +509,7 @@ private fun ElementRow(
     visible: Boolean,
     size: BlockArrangement.Size,
     quoteAlign: BlockArrangement.QuoteAlign,
+    showMove: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     enabled: Boolean,
@@ -566,13 +571,14 @@ private fun ElementRow(
             ) { onQuoteAlign(BlockArrangement.QuoteAlign.entries[it]) }
         }
     }
-    // Reorder last, and quiet: it moves the piece up or down the block screen, which matters far
-    // less often than the switch above.
-    MoveControl(
-        canMoveUp = enabled && canMoveUp,
-        canMoveDown = enabled && canMoveDown,
-        onMove = onMove,
-    )
+    // Reorder last, and quiet: only shown for pieces that can actually move in this layout.
+    if (showMove) {
+        MoveControl(
+            canMoveUp = enabled && canMoveUp,
+            canMoveDown = enabled && canMoveDown,
+            onMove = onMove,
+        )
+    }
   }
 }
 
@@ -815,7 +821,7 @@ private fun BlockScreenPreview(
             Modifier.fillMaxWidth().height(screenH * scale)
                 .clip(AppShapes.medium)
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), AppShapes.medium),
-            contentAlignment = Alignment.TopStart,
+            contentAlignment = AbsoluteAlignment.TopLeft,
         ) {
             // key(): AndroidView's factory does not re-run on its own, so switching layout has to
             // recreate the view rather than try to re-render a different layout's widgets.
@@ -855,10 +861,15 @@ private fun BlockScreenPreview(
                         v.findViewById<ImageView>(R.id.overlay_icon)
                             ?.setImageResource(AppIcons.current(context).previewRes)
                     },
-                    modifier = Modifier.requiredSize(screenW, screenH).graphicsLayer {
-                        scaleX = scale; scaleY = scale
-                        transformOrigin = TransformOrigin(0f, 0f)
-                    },
+                    modifier = Modifier
+                        // Absolute: the scale below shrinks towards the LEFT edge in every language,
+                        // so a right-to-left "start" pushed the whole picture out of the box.
+                        .wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true)
+                        .requiredSize(screenW, screenH)
+                        .graphicsLayer {
+                            scaleX = scale; scaleY = scale
+                            transformOrigin = TransformOrigin(0f, 0f)
+                        },
                 )
             }
         }

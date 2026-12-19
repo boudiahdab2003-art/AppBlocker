@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -409,25 +410,25 @@ private fun DurationSetupCard(
         Spacer(Modifier.height(Space.md))
 
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             PresetChip(
                 label = stringResource(R.string.strict_preset_30m),
                 selected = minutes == 30,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 onClick = { minutes = 30 },
             )
             PresetChip(
                 label = stringResource(R.string.strict_preset_1h),
                 selected = minutes == 60,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 onClick = { minutes = 60 },
             )
             PresetChip(
                 label = stringResource(R.string.strict_preset_2h),
                 selected = minutes == 120,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 onClick = { minutes = 120 },
             )
         }

@@ -1,6 +1,7 @@
 package com.appblocker
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -89,10 +90,18 @@ class BlockScreenMatrixTest {
      * does: a second implementation of "what the block screen looks like" would drift from the
      * first, which is the shape behind most of this app's past bugs.
      */
-    private fun render(layout: BlockLayouts.BlockLayout, widthPx: Int, heightPx: Int): View {
+    private fun render(
+        layout: BlockLayouts.BlockLayout,
+        widthPx: Int,
+        heightPx: Int,
+        fontScale: Float? = null,
+    ): View {
         lateinit var root: View
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val v = LayoutInflater.from(context).inflate(layout.layoutRes, null)
+            val themed = if (fontScale == null) context else context.createConfigurationContext(
+                Configuration(context.resources.configuration).also { it.fontScale = fontScale },
+            )
+            val v = LayoutInflater.from(themed).inflate(layout.layoutRes, null)
             fillWithRealContent(v, layout)
             BlockScreenRenderer.applyTheme(context, v)
             val arrangement = BlockScreenRenderer.applyArrangement(context, v)
@@ -364,4 +373,149 @@ class BlockScreenMatrixTest {
         }
         assertEveryCombinationHasAWayOut()
     }
+
+    /** One measure and layout of an already rendered cover, as the next frame would do. */
+    private fun relayout(root: View, w: Int, h: Int) {
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, w, h)
+    }
+
+    /**
+     * **"Blocked" is one word on every look.** Sanctuary shares its top line with the minutes, which
+     * used to take their width first: at a large font, or with the minutes on Huge, the title was cut
+     * into "Block / ed". Seen on the emulator on 19 Dec 2026.
+     */
+    @Test
+    fun theTitleIsNeverCutInHalfByTheMinutesBesideIt() {
+        val cut = mutableListOf<String>()
+        val huge = BlockArrangement.Arrangement(
+            sizes = BlockArrangement.Element.entries.associateWith { BlockArrangement.Size.HUGE },
+        )
+        for (arrangement in listOf(BlockArrangement.DEFAULT, huge)) {
+            BlockArrangement.save(context, arrangement)
+            for (layout in BlockLayouts.OPTIONS) for (scale in listOf(1f, 1.3f, 1.5f, 2f)) {
+                val root = render(layout, 1080, 2340, scale)
+                val title = root.findViewById<TextView>(R.id.overlay_title)
+                if (title.lineCount != 1) cut += "${layout.id} at $scale: ${title.lineCount} lines"
+                val number = root.findViewById<View>(R.id.el_number) ?: continue
+                if (bottomWithin(root, number) <= 0 || number.width <= 0) cut += "${layout.id} at $scale: no minutes"
+                // Side by side on Sanctuary: whole is not enough if one is drawn over the other.
+                val label = root.findViewById<View>(R.id.el_kicker)
+                if (label != null && label.parent === number.parent &&
+                    label.right > number.left && number.right > label.left &&
+                    label.bottom > number.top && number.bottom > label.top
+                ) cut += "${layout.id} at $scale: the minutes are drawn over the title"
+            }
+        }
+        org.junit.Assert.assertTrue("\"Blocked\" does not stand whole:\n" + cut.joinToString("\n"), cut.isEmpty())
+    }
+
+    /** A line stands between two pieces, whatever the order and whatever is switched off. */
+    @Test
+    fun dividersNeverHangAboveTheFirstPieceOrBelowTheLast() {
+        val wrong = mutableListOf<String>()
+        for (layout in BlockLayouts.OPTIONS.filter { it.id == "monolith" || it.id == "quote" || it.id == "editorial" }) {
+            val pieces = layout.defaultOrder
+            for (hidden in listOf(emptySet(), setOf(BlockArrangement.Element.QUOTE), setOf(BlockArrangement.Element.APP))) {
+                for (order in pieces.permutations()) {
+                    BlockArrangement.save(
+                        context,
+                        BlockArrangement.Arrangement(order = order, hidden = hidden, moved = true),
+                    )
+                    val root = render(layout, 1080, 2340)
+                    val stack = root.findViewById<ViewGroup>(R.id.overlay_card)
+                        ?: root.findViewById<ViewGroup>(R.id.overlay_scroll).getChildAt(0) as ViewGroup
+                    val shown = (0 until stack.childCount).map(stack::getChildAt)
+                        .filter { it.visibility == View.VISIBLE && it.id != View.NO_ID }
+                    if (shown.isEmpty()) continue
+                    val above = shown.first().findViewById<View>(R.id.overlay_divider_bot)
+                    val below = shown.last().findViewById<View>(R.id.overlay_divider_top)
+                    if (above?.visibility == View.VISIBLE) wrong += "${layout.id} $order -$hidden: a line above the first piece"
+                    if (below?.visibility == View.VISIBLE) wrong += "${layout.id} $order -$hidden: a line below the last piece"
+                }
+            }
+        }
+        org.junit.Assert.assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    private fun <T> List<T>.permutations(): List<List<T>> =
+        if (size <= 1) listOf(this) else flatMap { first -> (this - first).permutations().map { listOf(first) + it } }
+
+    /** A three-figure number at Huge is wider than the phone: it gets smaller, never "12 / 6". */
+    @Test
+    fun theMinutesStayInOnePieceAtEverySize() {
+        val split = mutableListOf<String>()
+        BlockArrangement.save(
+            context,
+            BlockArrangement.Arrangement(sizes = mapOf(BlockArrangement.Element.NUMBER to BlockArrangement.Size.HUGE)),
+        )
+        for (layout in BlockLayouts.OPTIONS) for (scale in listOf(1f, 1.5f)) {
+            val root = render(layout, 1080, 2340, scale)
+            val number = root.findViewById<TextView>(R.id.overlay_stat_number) ?: continue
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                number.text = "1260"
+                var steps = 0
+                do relayout(root, 1080, 2340) while (BlockScreenRenderer.shrinkNumberOnce(root) && ++steps < 24)
+            }
+            if (number.lineCount != 1) split += "${layout.id} at $scale: ${number.lineCount} lines"
+        }
+        org.junit.Assert.assertTrue("the number is split:\n" + split.joinToString("\n"), split.isEmpty())
+    }
+
+    /**
+     * **What the piece editor says is what the cover shows**: a move really swaps the pieces on
+     * screen, and going back to Default / Auto gives the layout its own sides and order again on the
+     * very same view, because the cover's view is reused from block to block.
+     */
+    @Test
+    fun movesAndAlignmentReachTheScreenAndCanBeTakenBack() {
+        SettingsStore.setBlockArrangement(context, null)
+        fun look(root: View) = listOf(R.id.el_kicker, R.id.el_number, R.id.el_quote, R.id.el_app, R.id.overlay_quote_author)
+            .mapNotNull { id -> root.findViewById<View>(id) }
+            .map { v -> intArrayOf(0, 0).also { at ->
+                var p: View? = v
+                while (p != null && p !== root) { at[0] += p.left; at[1] += p.top; p = p.parent as? View }
+            }.toList() }
+
+        val sides = mutableListOf<List<Int>>()
+        for (layout in BlockLayouts.OPTIONS) {
+            val root = render(layout, 1080, 2340)
+            val asShipped = look(root)
+            sides.clear()
+            sides += layout.defaultOrder.filter { it != BlockArrangement.Element.QUOTE }
+                .mapNotNull { root.findViewById<View>(it.id) }.map { it.left }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val movable = layout.defaultOrder.filter { it !in layout.pinnedElements }
+                val swapped = layout.moved(BlockArrangement.DEFAULT, movable.first(), 1)
+                BlockScreenRenderer.applyArrangement(root, swapped)
+                relayout(root, 1080, 2340)
+                val first = bottomWithin(root, root.findViewById(movable[0].id))
+                val second = bottomWithin(root, root.findViewById(movable[1].id))
+                org.junit.Assert.assertTrue("${layout.id}: moving ${movable[0]} down changed nothing", first > second)
+
+                // Scoreboard is centred already and Editorial is left already, so one of the two
+                // sides may change nothing; both doing nothing is what canAlign = false stands for.
+                val changed = listOf(BlockArrangement.Align.LEFT, BlockArrangement.Align.CENTRE).any { side ->
+                    BlockScreenRenderer.applyArrangement(
+                        root,
+                        BlockArrangement.Arrangement(align = side, quoteAlign = BlockArrangement.QuoteAlign.RIGHT),
+                    )
+                    relayout(root, 1080, 2340)
+                    val stackPieces = layout.defaultOrder.filter { it != BlockArrangement.Element.QUOTE }
+                        .mapNotNull { root.findViewById<View>(it.id) }
+                    sides += stackPieces.map { it.left }
+                    sides.distinct().size > 1
+                }
+                org.junit.Assert.assertEquals("${layout.id}: canAlign does not match what alignment does", layout.canAlign, changed)
+                sides.clear()
+                BlockScreenRenderer.applyArrangement(root, BlockArrangement.DEFAULT)
+                relayout(root, 1080, 2340)
+            }
+            org.junit.Assert.assertEquals("${layout.id}: Default did not bring its own look back", asShipped, look(root))
+        }
+    }
 }
+

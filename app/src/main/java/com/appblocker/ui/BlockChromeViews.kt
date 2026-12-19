@@ -10,9 +10,11 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import com.appblocker.R
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -41,6 +43,66 @@ class MaxWidthLinearLayout @JvmOverloads constructor(
 
     companion object {
         const val MAX_WIDTH_DP = 640
+    }
+}
+
+/**
+ * Sanctuary's top bar: "Blocked" at the start, the reclaimed minutes at the end — on one line while
+ * both fit whole, and the minutes on a second line when they do not.
+ *
+ * A plain weighted row gave the minutes their full width first and left the title the rest, so at a
+ * large font, or with a piece set to Huge, "Blocked" was cut into "Block / ed" and "Locked during
+ * Strict Mode" stood four lines tall. Deliberately not a [LinearLayout]: the piece editor reorders
+ * and re-aligns those, and this bar keeps its own two slots.
+ */
+class HeaderBarLayout @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : ViewGroup(context, attrs) {
+
+    private val gapPx = (12 * resources.displayMetrics.density).toInt()
+    private val lineGapPx = (4 * resources.displayMetrics.density).toInt()
+
+    /** True when the two pieces stand on two lines. Visible for the rendering tests. */
+    var stacked = false
+        private set
+
+    private fun shown(): List<View> = (0 until childCount).map(::getChildAt).filter { it.visibility != GONE }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val unbounded = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED
+        val avail = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight).coerceAtLeast(0)
+        val childWidth = if (unbounded) MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        else MeasureSpec.makeMeasureSpec(avail, MeasureSpec.AT_MOST)
+        val childHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        val pieces = shown()
+        pieces.forEach { it.measure(childWidth, childHeight) }
+        val oneLine = pieces.sumOf { it.measuredWidth } + gapPx * (pieces.size - 1).coerceAtLeast(0)
+        // A title that already wrapped reports the full width, so it lands here too.
+        stacked = !unbounded && oneLine > avail
+        val contentHeight = if (stacked) {
+            pieces.sumOf { it.measuredHeight } + lineGapPx * (pieces.size - 1)
+        } else {
+            pieces.fold(0) { tallest, piece -> max(tallest, piece.measuredHeight) }
+        }
+        setMeasuredDimension(
+            if (unbounded) oneLine + paddingLeft + paddingRight else MeasureSpec.getSize(widthMeasureSpec),
+            resolveSize(contentHeight + paddingTop + paddingBottom, heightMeasureSpec),
+        )
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        val inner = height - paddingTop - paddingBottom
+        var y = paddingTop
+        shown().forEach { piece ->
+            // The minutes sit at the end of the line; on a second line, at the start.
+            val atEnd = !stacked && indexOfChild(piece) > 0
+            val x = if (atEnd == rtl) paddingLeft else width - paddingRight - piece.measuredWidth
+            val top = if (stacked) y else paddingTop + (inner - piece.measuredHeight) / 2
+            piece.layout(x, top, x + piece.measuredWidth, top + piece.measuredHeight)
+            if (stacked) y += piece.measuredHeight + lineGapPx
+        }
     }
 }
 

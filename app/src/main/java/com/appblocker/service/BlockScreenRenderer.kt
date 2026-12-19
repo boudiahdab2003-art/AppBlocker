@@ -43,21 +43,21 @@ internal object BlockScreenRenderer {
     fun applyTheme(context: Context, v: View, t: BlockThemes.BlockTheme): BlockThemes.BlockTheme {
         val density = context.resources.displayMetrics.density
         val isMonolith = v.findViewById<View>(R.id.overlay_card) != null
-        val isSanctuaryInlineStat = v.findViewById<View>(R.id.overlay_stat_inline) != null
+        val isSanctuaryHeader = v.findViewById<View>(R.id.overlay_header_group) != null
         val isEditorialRibbon = v.findViewById<View>(R.id.overlay_quote_ribbon) != null
 
         v.setBackgroundResource(t.backgroundRes)
 
         // Kicker text & shield
         v.findViewById<TextView>(R.id.overlay_title)?.setTextColor(
-            if (isMonolith || isSanctuaryInlineStat || isEditorialRibbon) t.primaryText else t.secondaryText,
+            if (isMonolith || isSanctuaryHeader || isEditorialRibbon) t.primaryText else t.secondaryText,
         )
         v.findViewById<ImageView>(R.id.overlay_kicker_shield)?.imageTintList =
             ColorStateList.valueOf(t.accent)
 
         // Reclaimed minutes number & label
         v.findViewById<TextView>(R.id.overlay_stat_number)?.apply {
-            if (isMonolith || isSanctuaryInlineStat) {
+            if (isMonolith || isSanctuaryHeader) {
                 paint.shader = null
                 setTextColor(t.accent)
             } else {
@@ -247,7 +247,6 @@ internal object BlockScreenRenderer {
     private fun applyBreath(context: Context, v: View, t: BlockThemes.BlockTheme, density: Float) {
         val rings = v.findViewById<BreathingRingsView>(R.id.overlay_breath) ?: return
         val cue = v.findViewById<TextView>(R.id.overlay_breath_cue)
-        val statInline = v.findViewById<View>(R.id.overlay_stat_inline)
         val monolithRow = v.findViewById<LinearLayout>(R.id.overlay_monolith_app_row)
         val monolithText = v.findViewById<LinearLayout>(R.id.overlay_monolith_app_text)
         val monolithSub = v.findViewById<View>(R.id.overlay_monolith_sub)
@@ -256,7 +255,6 @@ internal object BlockScreenRenderer {
         if (color == null) {
             rings.visibility = View.GONE
             cue?.visibility = View.GONE
-            statInline?.visibility = View.VISIBLE
             if (monolithRow != null && monolithText != null) {
                 monolithRow.orientation = LinearLayout.HORIZONTAL
                 monolithRow.gravity = Gravity.CENTER_VERTICAL
@@ -278,7 +276,6 @@ internal object BlockScreenRenderer {
         rings.inhaleText = context.getString(R.string.block_breathe_in)
         rings.exhaleText = context.getString(R.string.block_breathe_out)
         rings.stillText = context.getString(R.string.block_breathe_still)
-        statInline?.visibility = View.GONE
         if (monolithRow != null && monolithText != null) {
             monolithRow.orientation = LinearLayout.VERTICAL
             monolithRow.gravity = Gravity.CENTER_HORIZONTAL
@@ -325,8 +322,11 @@ internal object BlockScreenRenderer {
             val parent = pair.second.parent as? LinearLayout ?: continue
             byParent.getOrPut(parent) { mutableListOf() }.add(pair)
         }
-        val useLayoutOwnOrder = arrangement.order == BlockArrangement.DEFAULT.order
+        val useLayoutOwnOrder = arrangement.usesLayoutOrder
         for ((stack, group) in byParent) {
+            // Only vertical content stacks reorder and re-align. Sanctuary's top bar keeps its own
+            // two slots (HeaderBarLayout is not a LinearLayout, so it never gets here).
+            if (stack.orientation != LinearLayout.VERTICAL) continue
             // Capture each child's original XML position on the first pass so resetting back to
             // DEFAULT restores the handcrafted order even on a reused overlay view.
             group.forEach { (_, child) ->
@@ -347,11 +347,29 @@ internal object BlockScreenRenderer {
                     stack.addView(child, target)
                 }
             }
-            when (arrangement.align) {
-                BlockArrangement.Align.LEFT -> stack.gravity = Gravity.START
-                BlockArrangement.Align.CENTRE -> stack.gravity = Gravity.CENTER_HORIZONTAL
-                BlockArrangement.Align.DEFAULT -> Unit
+            val side = when (arrangement.align) {
+                BlockArrangement.Align.LEFT -> Gravity.START
+                BlockArrangement.Align.CENTRE -> Gravity.CENTER_HORIZONTAL
+                BlockArrangement.Align.DEFAULT -> null
             }
+            alignStack(stack, side)
+            // The number and its caption are two lines of different width in one block: moving the
+            // block alone left "126" hanging at the left edge of a centred caption.
+            group.forEach { (element, child) ->
+                if (element == BlockArrangement.Element.NUMBER && child is LinearLayout &&
+                    child.orientation == LinearLayout.VERTICAL
+                ) alignStack(child, side)
+            }
+        }
+
+        tidyDividers(v, byParent)
+
+        // On Sanctuary, hide the header group (including its hairline) when both kicker and
+        // reclaimed minutes are hidden, and keep the horizontal header row in its natural order.
+        v.findViewById<ViewGroup>(R.id.overlay_header_group)?.let { header ->
+            val kickerVis = v.findViewById<View>(R.id.el_kicker)?.visibility == View.VISIBLE
+            val numVis = v.findViewById<View>(R.id.el_number)?.visibility == View.VISIBLE
+            header.visibility = if (kickerVis || numVis) View.VISIBLE else View.GONE
         }
 
         // On Monolith, hide the floating card container itself if every piece inside it is hidden.
@@ -362,20 +380,91 @@ internal object BlockScreenRenderer {
         return arrangement
     }
 
+    /**
+     * Hairlines separate two pieces, so they follow the order and the switches: never a line above
+     * the first piece or below the last one, never two on top of each other. Each layout draws its
+     * lines inside a piece (`overlay_divider_top` under the app, `overlay_divider_bot` over the app
+     * or the number), which is right only in the layout's own order with everything shown.
+     */
+    private fun tidyDividers(v: View, stacks: Map<LinearLayout, List<Pair<BlockArrangement.Element, View>>>) {
+        val density = v.resources.displayMetrics.density
+        for ((stack, group) in stacks) {
+            val shown = group.map { it.second }.filter { it.visibility == View.VISIBLE }
+                .sortedBy { stack.indexOfChild(it) }
+            var lineJustDrawn = false
+            shown.forEachIndexed { i, piece ->
+                val last = i == shown.lastIndex
+                piece.findViewById<View>(R.id.overlay_divider_bot)?.visibility = when {
+                    i == 0 -> View.GONE
+                    lineJustDrawn -> View.INVISIBLE // the gap stays, the second line does not
+                    else -> View.VISIBLE
+                }
+                val below = piece.findViewById<View>(R.id.overlay_divider_top)
+                below?.visibility = if (last) View.GONE else View.VISIBLE
+                lineJustDrawn = below != null && !last
+                // Monolith's minutes row is the card's foot: above another piece it needs its own air.
+                if (stack.id == R.id.overlay_card && piece.id == R.id.el_number) {
+                    piece.setPadding(0, 0, 0, if (last) 0 else (14 * density).toInt())
+                }
+            }
+        }
+    }
+
+    /**
+     * [side], or the stack's own XML gravity when null. The view is reused across blocks, so
+     * "Default" has to put the layout's side back: leaving it untouched kept the last choice until
+     * the service restarted.
+     */
+    private fun alignStack(stack: LinearLayout, side: Int?) {
+        val own = stack.getTag(R.id.base_gravity) as? Int
+            ?: stack.gravity.also { stack.setTag(R.id.base_gravity, it) }
+        stack.gravity = side ?: own
+    }
+
     private fun alignQuote(v: View, align: BlockArrangement.QuoteAlign) {
-        val gravity = when (align) {
+        val side = when (align) {
             BlockArrangement.QuoteAlign.LEFT -> Gravity.START
             BlockArrangement.QuoteAlign.CENTRE -> Gravity.CENTER_HORIZONTAL
             BlockArrangement.QuoteAlign.RIGHT -> Gravity.END
-            BlockArrangement.QuoteAlign.DEFAULT -> return
+            BlockArrangement.QuoteAlign.DEFAULT -> null // the layout's own side, put back below
         }
-        v.findViewById<TextView>(R.id.overlay_quote)?.gravity = gravity
+        v.findViewById<TextView>(R.id.overlay_quote)?.let { quote ->
+            val own = quote.getTag(R.id.base_gravity) as? Int
+                ?: quote.gravity.also { quote.setTag(R.id.base_gravity, it) }
+            quote.gravity = side ?: own
+        }
         v.findViewById<TextView>(R.id.overlay_quote_author)?.let { author ->
             (author.layoutParams as? LinearLayout.LayoutParams)?.let {
-                it.gravity = gravity
+                val own = author.getTag(R.id.base_gravity) as? Int
+                    ?: it.gravity.also { g -> author.setTag(R.id.base_gravity, g) }
+                it.gravity = side ?: own
                 author.layoutParams = it
             }
         }
+    }
+
+    /**
+     * Today's minutes as text, at the size this layout and his Size choice give it. Set on every
+     * show: [shrinkNumberOnce] may have made it smaller for a longer number last time.
+     */
+    fun setNumber(v: View, minutes: Int, arrangement: BlockArrangement.Arrangement) {
+        val number = v.findViewById<TextView>(R.id.overlay_stat_number) ?: return
+        number.text = minutes.toString()
+        scaleText(number, arrangement.factorFor(BlockArrangement.Element.NUMBER))
+    }
+
+    /**
+     * One step of keeping the big number in one piece: "126" at Huge is wider than the phone and
+     * was broken into "12 / 6". Answers true when it changed the size — measure again.
+     */
+    fun shrinkNumberOnce(root: View): Boolean {
+        val number = root.findViewById<TextView>(R.id.overlay_stat_number) ?: return false
+        if ((number.layout?.lineCount ?: 1) <= 1) return false
+        val room = root.findViewById<View>(R.id.overlay_scroll)?.width ?: return false
+        val needed = number.paint.measureText(number.text.toString())
+        if (room <= 0 || needed <= 0f) return false
+        number.setTextSize(TypedValue.COMPLEX_UNIT_PX, number.textSize * (room / needed * 0.97f).coerceAtMost(0.92f))
+        return true
     }
 
     /** The quote never shrinks below this, however crowded the screen. */

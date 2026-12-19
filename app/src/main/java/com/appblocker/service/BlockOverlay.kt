@@ -205,7 +205,7 @@ internal class BlockOverlay(private val context: Context) {
             // Edge to edge, the camera's strip included (invariant 118). Left at the default, a
             // phone with a camera cut-out laid the cover out BELOW that strip: on the Android 16
             // emulator, 29 Nov 2026, YouTube's own logo showed through above the cover. Every
-            // layout keeps 72dp+ of top padding, so nothing of ours lands under the camera.
+            // layout keeps 56dp+ of top padding (BlockScreenDesignTest), so nothing of ours lands under the camera.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 CoverWindow.cutoutMode(Build.VERSION.SDK_INT)?.let { mode -> params.layoutInDisplayCutoutMode = mode }
             }
@@ -217,7 +217,9 @@ internal class BlockOverlay(private val context: Context) {
             // new each time this reused view goes up.
             val root = it
             it.viewTreeObserver.addOnPreDrawListener {
-                if (fitBudget > 0 && BlockScreenRenderer.shrinkQuoteOnce(root)) {
+                if (fitBudget > 0 &&
+                    (BlockScreenRenderer.shrinkNumberOnce(root) || BlockScreenRenderer.shrinkQuoteOnce(root))
+                ) {
                     fitBudget--
                     false
                 } else {
@@ -248,8 +250,9 @@ internal class BlockOverlay(private val context: Context) {
         v.findViewById<TextView>(R.id.overlay_title)?.text = title
         v.findViewById<TextView>(R.id.overlay_subtitle)?.text = message
         // Masthead: every dodged open counts as ~3 minutes of life back.
-        v.findViewById<TextView>(R.id.overlay_stat_number)?.text =
-            Reclaimed.minutes(AttemptCounter.totalToday(context)).toString()
+        BlockScreenRenderer.setNumber(
+            v, Reclaimed.minutes(AttemptCounter.totalToday(context)), arrangement,
+        )
         // Fresh motivation every time a NEW block appears (the view is reused across blocks).
         val quoteView = v.findViewById<TextView>(R.id.overlay_quote)
         if (quoteView != null && (freshBlock || quoteView.text.isNullOrBlank())) {
@@ -424,13 +427,15 @@ internal class BlockOverlay(private val context: Context) {
                 .setInterpolator(ENTRANCE_EASE)
                 .start()
             // The icon pops with the piece it sits in.
-            if (icon != null && !iconStarted && piece.findViewById<View>(R.id.overlay_icon) === icon) {
+            val isCard = piece.id == R.id.overlay_card
+            if (icon != null && !iconStarted && !isCard && piece.findViewById<View>(R.id.overlay_icon) === icon) {
                 popIcon(icon, delay, fade)
                 iconStarted = true
             }
             // Only a piece that is shown and named takes a turn. A hidden one costs no wait, and a
-            // layout's dividers and spacers (no id) come in together with the piece after them.
-            if (piece.visibility == View.VISIBLE && piece.id != View.NO_ID) step++
+            // layout's dividers and spacers (no id) come in together with the piece after them, and so
+            // does Monolith's card surface.
+            if (piece.visibility == View.VISIBLE && piece.id != View.NO_ID && !isCard) step++
         }
         if (icon != null && !iconStarted) popIcon(icon, first, fade)
         // When the last piece shown should have landed, plus a margin.
@@ -455,12 +460,15 @@ internal class BlockOverlay(private val context: Context) {
      */
     private fun entrancePieces(root: View): List<View> {
         val card = root.findViewById<View>(R.id.overlay_card)
-        val inStack = if (card != null) {
-            // Monolith: fade the horizon kicker, then the floating card as one calm surface.
-            listOfNotNull(root.findViewById<View>(R.id.el_kicker), card)
+        val inStack = if (card is ViewGroup) {
+            // Monolith: the label, the card's surface, then the pieces on it one by one — his words
+            // (invariant 133) are about the logo, the quote and the rest, not the box around them.
+            listOfNotNull(root.findViewById<View>(R.id.el_kicker), card) +
+                List(card.childCount, card::getChildAt)
         } else {
-            val stack = BlockArrangement.Element.entries
-                .firstNotNullOfOrNull { root.findViewById<View>(it.id) }?.parent as? ViewGroup
+            val stack = (root.findViewById<ViewGroup>(R.id.overlay_scroll)?.getChildAt(0) as? ViewGroup)
+                ?: BlockArrangement.Element.entries
+                    .firstNotNullOfOrNull { root.findViewById<View>(it.id) }?.parent as? ViewGroup
             if (stack == null) emptyList() else List(stack.childCount, stack::getChildAt)
         }
         return inStack + listOfNotNull(

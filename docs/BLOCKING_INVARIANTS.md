@@ -2490,9 +2490,9 @@ number.
     - `BlockThemes` "tide": deep-water backdrop `overlay_bg_tide.xml` (one teal glow where the rings sit),
       teal kicker/author, pale-teal "Got it", `breathColor` (rings) and `iconSaturation` 0.35 (an app's colour
       is part of its pull). Every other theme: no breath, saturation 1 (`BlockScreenTideTest` pins that).
-    - `ui/BreathingRingsView` in Focus only (`overlay_breath`, GONE by default; the icon sits in a frame that
-      wraps it exactly when the rings are gone): 10 s breath, 4 in / 6 out, eased (`breathAt`, pure, tested
-      for no jumps); the cue line follows it ("Breathe in…" / "Breathe out… it passes."); runs only while
+    - `ui/BreathingRingsView` in Sanctuary (`focus`) and Monolith (`monolith`) (`overlay_breath`, GONE by default; the icon sits in a frame that
+      wraps it cleanly when the rings are gone): 10 s breath, 4 in / 6 out, eased (`breathAt`, pure, tested
+      for no jumps); the cue line sits centred under the rings ("Breathe in…" / "Breathe out… it passes."); runs only while
       visible in an attached window; animations off → a still frame and "Breathe slowly. The urge passes."
     - Edge to edge: `layoutInDisplayCutoutMode` ALWAYS (API 30+, SHORT_EDGES on 28-29, `CoverWindow`). Seen on
       the Android 16 AVD: with the default mode the cover started below the camera strip and YouTube's logo
@@ -2850,6 +2850,26 @@ number.
       `CodeShapeTest` counts the list items instead of trusting the number.
     - Not measured on his phone: whether HyperOS shows an accessibility overlay's shadow, and how the
       card reads over a full-screen video. The design is a deep-navy card, so it reads over both.
+
+135. **The block screen's piece editor says only what is true.** 19 Dec 2026, from checking the 1.209 redesign
+    (all measured on the API 34 emulator):
+    - **"He moved something" is stored, not guessed.** `Arrangement.moved` is the sixth field of the saved
+      string. `order == default` used to mean "untouched", and Sanctuary's only possible swap (quote above
+      app) spells exactly the enum's order, so Move up / Move down did nothing there, and two of Monolith's
+      orders snapped back. Ask `usesLayoutOrder`, never compare `order` with `DEFAULT.order`. Strings from
+      1.208 and older have no sixth field and read as before.
+    - **Default / Auto puts the layout's own side back** (`base_gravity` tag). The cover's view is reused, so
+      "leave it untouched" kept the last choice until the service restarted.
+    - **A choice that changes nothing is not offered** (`BlockLayout.canAlign`: Sanctuary and Quote have only
+      full-width pieces).
+    - **Nothing is cut in half.** `HeaderBarLayout` gives the minutes a second line when they and the title do
+      not both fit whole; `shrinkNumberOnce` makes a number smaller rather than "12 / 6". Both run in the same
+      budgeted pre-draw fit as the quote.
+    - **A hairline stands between two pieces** (`tidyDividers`): never above the first or below the last, and
+      never two in one place when a piece is switched off.
+    - **Monolith's pieces fade one by one on its card** (invariant 133), the card's surface with the first.
+    - `BlockScreenDesignTest` walks every order the editor can reach; `BlockScreenMatrixTest` measures the
+      title, the number, a move, and the way back to Default on every layout.
 
 ## Device quirks these invariants exist for
 

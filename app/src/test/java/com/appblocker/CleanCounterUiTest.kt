@@ -42,6 +42,19 @@ class CleanCounterUiTest {
     }
 
     @Test
+    fun `day 0 still shows the start time while keeping the record hidden`() {
+        val screen = src("ui/CleanCounterScreen.kt")
+        val heroFooter = screen
+            .substringAfter("val isFreshDay = elapsedMs < DAY_MS")
+            .substringAfter("HorizontalDivider(")
+        val sinceIdx = heroFooter.indexOf("R.string.counter_since")
+        val freshBranchIdx = heroFooter.indexOf("if (isFreshDay)")
+        assertTrue("counter_since must exist in the hero footer", sinceIdx > 0)
+        assertTrue("if (isFreshDay) branch must exist in the hero footer", freshBranchIdx > 0)
+        assertTrue("counter_since must render before the Day-0 branch so Day 0 shows start time", sinceIdx < freshBranchIdx)
+    }
+
+    @Test
     fun `counter number still never leaks outside CleanCounterScreen`() {
         val profile = src("ui/ProfileScreen.kt")
         val blocking = src("ui/BlockingScreen.kt")

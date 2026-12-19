@@ -13,7 +13,7 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
-    VersionLog("1.209", "Dec 18, 2026", "A calmer, clearer look across every older screen", listOf(
+    VersionLog("1.209", "Dec 19, 2026", "A calmer, clearer look across every older screen", listOf(
         "**Strict Mode now matches your Blocking and Insights tabs** with the Calm Shield Card look you picked.",
         "**While locked:** a deep indigo shield card shows your live countdown, when the lock ends, and a smooth progress bar. Right underneath, you can add 15 minutes, 30 minutes, an hour, or a custom time in one tap, and see the three protections holding strong for you.",
         "**Before starting:** pick 30 minutes, 1 hour, 2 hours, or any custom length straight from one card, with a clear summary of how many apps, schedules and words will be locked.",
@@ -26,6 +26,8 @@ val changelog: List<VersionLog> = listOf(
         "**Fixed Light Mode home banners:** Finish setup, Blocking is paused after update, and Blocking has stopped now adapt cleanly to Light Mode instead of showing dark text on dark brown or dark maroon.",
         "**Cleaner, more professional notifications (Editorial Minimal):** removed the clashing yellow-and-purple double shields and the loud ALL-CAPS expanded banner. Every notification now uses one crisp shield icon coloured by meaning (blue for updates, setup help and test alerts; warm amber when paused or off; deep crimson when blocking has stopped), a short status label in the header, clear expandable text, and full Arabic support.",
         "**Three refined block screen styles in Profile ▸ Block screen — Sanctuary, Monolith, and Editorial:** Sanctuary frames the blocked app in a fine watch-dial bezel (with Tide's breathing rings pulsing right inside the dial), a diamond hairline quote, and a top hairline bar; Monolith floats a crisp glass card beneath a curved horizon arc with a subtle quote watermark and high-contrast Got it button; Editorial pairs silk corner arcs with a metallic reclaimed-minutes numeral and a slim blue ribbon beside the quote. Scoreboard and Quote get the same clean buttons, 16sp+ readable text, recessed Talk to coach button, tablet width cap, instant 0 ms cover speed, and fixed Light Mode (Paper) contrast — plus a fixed piece-order bug that used to flip quotes above the app icon.",
+        "**Profile ▸ Block screen now does what it says:** Move up and Move down really swap the app and the quote (on Sanctuary they did nothing), going back to Default or Auto brings the original look back at once, Alignment only shows on the styles it can change, and the preview fills its box.",
+        "**Nothing on the block screen gets cut in half:** with large text or a piece set to Huge, \"Blocked\" stays one word and the minutes stay one number. On Monolith, the app, the quote and the minutes now fade in one after another like on the other styles.",
         "**Bigger text everywhere, full Arabic support, and better Light Mode contrast.** Every line is comfortable to read even with your phone set to large text, works cleanly on tablets, and respects your phone's \"Remove animations\" setting.",
     )),
     VersionLog("1.208", "Dec 16, 2026", "Time check-ins, and a block screen fade-in you can see", listOf(
