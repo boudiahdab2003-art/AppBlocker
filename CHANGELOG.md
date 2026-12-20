@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.209
+- A calmer, clearer look for Strict Mode, Locks, Your counter, the Journal, the schedule editor, first-time setup, notifications and the block screen. The block screen has three refined styles, Sanctuary (which replaces Focus), Monolith and Editorial, and Profile > Block screen now really moves pieces up and down, with each style keeping its own order. Locks > Make longer only offers lengths that end later than the lock you have, schedules say what is true, and text is bigger and easier to read in Light Mode.
+
 ## v1.208
 - New: time check-ins. After 15 minutes of social media or YouTube in one go, a small card slides in at the top to tell you how long you've been there, then again every 10 minutes. It never stops you, and you can change the minutes or turn it off on the Blocking tab. The block screen's fade-in is now easy to see every time: it waits until the screen has appeared, takes a little longer, and the logo grows into place.
 
