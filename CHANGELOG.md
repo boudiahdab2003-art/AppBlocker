@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.210
+- About 140,000 adult and paid-sex websites are now blocked by name, German, Austrian and Swiss ones included (it was about 100 before). Searching for them is blocked too, in German, English and Arabic. News, health and help pages and everyday chats stay open. The list is stored scrambled, so it can recognise a site but never show a name.
+
 ## v1.209
 - A calmer, clearer look for Strict Mode, Locks, Your counter, the Journal, the schedule editor, first-time setup, notifications and the block screen. The block screen has three refined styles, Sanctuary (which replaces Focus), Monolith and Editorial, and Profile > Block screen now really moves pieces up and down, with each style keeping its own order. Locks > Make longer only offers lengths that end later than the lock you have, schedules say what is true, and text is bigger and easier to read in Light Mode.
 
