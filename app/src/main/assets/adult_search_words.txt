@@ -1,0 +1,303 @@
+# Words that only count inside a SEARCH (German, English, Arabic) - see AdultSearchWords.kt.
+# Matched whole-word against what was typed into a search box, never against a page and never
+# against the rest of an address, so a news article about the subject is not a hit.
+# Hyphen and space are the same here ("escort-service" = "escort service").
+#
+#   word      counts anywhere in the search
+#   word +    an ordinary word too: counts when it is the whole search, or beside a place
+#   @place    what counts as a place
+#   -word     settles the other meaning: with it, a "+" word never counts
+#
+# NO SITE NAMES HERE. The sites themselves are in adult_hosts.bin, which cannot be read.
+# "prostitution" is left out on purpose: it is the word of the news, the law and the help lines.
+nutte
+nutten
+hure
+huren
+hobbyhure
+hobbyhuren
+hobbynutte
+hobbynutten
+privathure
+privathuren
+prostituierte
+prostituierten
+callgirl
+callgirls
+call girl
+call girls
+callboy
+callboys
+bordell
+bordelle
+laufhaus
+laufhäuser
+laufhaeuser
+freudenhaus
+freudenhäuser
+saunaclub
+saunaclubs
+sauna club
+fkk club
+fkk clubs
+fkk sauna
+straßenstrich
+strassenstrich
+rotlichtviertel
+paysex
+pay sex
+sex gegen geld
+sex gegen bezahlung
+sex gegen taschengeld
+sex kaufen
+taschengeld ladies
+taschengeldladies
+taschengeld treffen
+taschengeldtreffen
+tg ladies
+tg treffen
+sexkontakt
+sexkontakte
+sex kontakte
+sexanzeige
+sexanzeigen
+sex anzeigen
+sexinserate
+sex inserate
+sextreff
+sextreffen
+sex treffen
+sexdate
+sexdates
+sex date
+sex dates
+sex dating
+erotikanzeigen
+erotik anzeigen
+erotikinserate
+erotikkontakte
+erotik kontakte
+erotikmassage
+erotikmassagen
+erotische massage
+erotische massagen
+tantramassage
+tantra massage
+massage mit happy end
+happy end massage
+happy ending massage
+nuru massage
+body to body massage
+parkplatzsex
+parkplatz sex
+parkplatztreff
+swingerclub
+swingerclubs
+swinger club
+dominastudio
+domina studio
+escort service
+escortservice
+escort girl
+escort girls
+escort lady
+escort ladies
+escort dame
+escort damen
+escort agentur
+escortagentur
+escort agency
+escort model
+escort models
+ficken
+fickdate
+ficktreffen
+fickkontakte
+fickfilme
+fickvideos
+sexfilm
+sexfilme
+sex film
+sex filme
+erotikfilme
+erotik filme
+nackte frauen
+nackte mädchen
+nackte weiber
+nacktbilder
+nacktfotos
+nacktvideos
+geile frauen
+geile weiber
+titten
+fotze
+fotzen
+wichsen
+wichsvorlage
+wichsvorlagen
+gruppensex
+omasex
+# English
+hookers
+prostitute
+prostitutes
+brothel
+brothels
+whores
+whorehouse
+red light district
+sex for money
+# Arabic
+شرموطة
+شراميط
+عاهرة
+عاهرات
+قحبة
+قحاب
+بنات ليل
+بنات الليل
+بيت دعارة
+بيوت دعارة
+# Ordinary words too
+escort +
+escorts +
+puff +
+sex +
+erotik +
+domina +
+swinger +
+hooker +
+stripclub +
+strip club +
+tabledance +
+table dance +
+دعارة +
+# The other meaning
+-ford
+-rs2000
+-pastry
+-blätterteig
+-rezept
+-daddy
+-vape
+-security
+-transport
+# Places
+@in der nähe
+@in meiner nähe
+@nähe
+@naehe
+@umgebung
+@near me
+@nearby
+@nrw
+@ruhrgebiet
+@ruhrpott
+@preise
+@adresse
+@berlin
+@hamburg
+@münchen
+@muenchen
+@munich
+@köln
+@koeln
+@cologne
+@frankfurt
+@stuttgart
+@düsseldorf
+@duesseldorf
+@leipzig
+@dortmund
+@essen
+@bremen
+@dresden
+@hannover
+@nürnberg
+@nuernberg
+@duisburg
+@bochum
+@wuppertal
+@bielefeld
+@bonn
+@münster
+@muenster
+@mannheim
+@karlsruhe
+@augsburg
+@wiesbaden
+@mönchengladbach
+@moenchengladbach
+@gelsenkirchen
+@aachen
+@braunschweig
+@chemnitz
+@kiel
+@halle
+@magdeburg
+@freiburg
+@krefeld
+@mainz
+@lübeck
+@luebeck
+@erfurt
+@oberhausen
+@rostock
+@kassel
+@hagen
+@potsdam
+@saarbrücken
+@hamm
+@ludwigshafen
+@mülheim
+@muelheim
+@oldenburg
+@osnabrück
+@leverkusen
+@heidelberg
+@darmstadt
+@solingen
+@herne
+@neuss
+@regensburg
+@paderborn
+@ingolstadt
+@offenbach
+@würzburg
+@fürth
+@ulm
+@heilbronn
+@pforzheim
+@wolfsburg
+@göttingen
+@goettingen
+@bottrop
+@recklinghausen
+@remscheid
+@koblenz
+@bergisch gladbach
+@erlangen
+@moers
+@siegen
+@hildesheim
+@witten
+@velbert
+@ratingen
+@marl
+@gladbeck
+@dorsten
+@fulda
+@marburg
+@gießen
+@wien
+@vienna
+@graz
+@linz
+@salzburg
+@zürich
+@zurich
+@basel
+@bern
+@amsterdam
+@برلين
+@المانيا

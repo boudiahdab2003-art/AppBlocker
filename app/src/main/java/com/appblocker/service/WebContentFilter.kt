@@ -70,6 +70,10 @@ class WebContentFilter internal constructor(
      * Arabic block screen.
      */
     private val words: Words,
+    /** The big list of sites, by the address only (invariant 136). */
+    private val hostList: AdultHostList = AdultHostList.EMPTY,
+    /** Words that count in a search and nowhere else (invariant 136). */
+    private val searchWords: AdultSearchWords = AdultSearchWords.EMPTY,
 ) {
     /** [site] = matched because the user blocked an app and this is that app's WEBSITE (not a
      *  typed word). Callers treat site hits more gently (cover the page, but don't lock the
@@ -326,7 +330,9 @@ class WebContentFilter internal constructor(
 
     /**
      * The adult layers — pack words, then the adult site list, then the adult search list —
-     * matched against [url] alone, in the order [check] runs them.
+     * matched against [url] alone, in the order [check] runs them. Then the two that have nothing
+     * but the address to go by (invariant 136): the big list of sites, and the words that count only
+     * in a search. They come last because the readable lists can say what they found.
      *
      * Kept separate from [checkUrl] rather than folded into it because in [check] these three
      * match the **page text**, not the address: an adult page that never names itself in its URL
@@ -368,6 +374,11 @@ class WebContentFilter internal constructor(
             for (k in adultKeywords) {
                 if (lower.contains(k)) return adultSearchHit(k)
             }
+            // Read from the address as it stands, not from [lower]: decoding turns an escaped slash
+            // or question mark inside a search into one that looks like part of the address.
+            val raw = url.lowercase()
+            hostList.match(AdultHostList.hostIn(raw))?.let { return adultSiteHit(it) }
+            searchWords.match(raw)?.let { return adultSearchHit(it) }
         }
         return null
     }
@@ -402,7 +413,7 @@ class WebContentFilter internal constructor(
                 INSTANCE ?: run {
                     // A partial load is retried, but not on every single scan. Refusing to cache
                     // it at all meant that while an asset was unreadable, every content event in
-                    // every browser re-opened four files and re-parsed them — the word pack and
+                    // every browser re-opened all the files and re-parsed them — the word pack and
                     // the 288-entry danger list included — on the way to deciding whether to
                     // block. The retry is what matters, not its frequency: the condition this
                     // recovers from is an update swapping the assets under a live process, which
@@ -413,11 +424,15 @@ class WebContentFilter internal constructor(
                     val keywords = readLines(context, "adult_keywords.txt")
                     val pack = readLines(context, "adult_words_pack.txt")?.map(::normalizeArabic)
                     val danger = readLines(context, "danger_words.txt")?.map(::normalizeArabic)
+                    val hosts = readHosts(context)
+                    val search = readLines(context, "adult_search_words.txt")
                     val loaded = domains != null && keywords != null && pack != null &&
-                        danger != null
+                        danger != null && hosts != null && search != null
                     WebContentFilter(
                         domains.orEmpty(), keywords.orEmpty(), pack.orEmpty(), danger.orEmpty(),
                         words = Words.of(context),
+                        hostList = hosts ?: AdultHostList.EMPTY,
+                        searchWords = AdultSearchWords(search.orEmpty()),
                     ).also {
                         if (loaded) {
                             INSTANCE = it
@@ -446,12 +461,22 @@ class WebContentFilter internal constructor(
                         .filter { it.isNotEmpty() && !it.startsWith("#") }
                         .toList()
                 }
-            }.onFailure {
-                if (!loadFailureReported) {
-                    loadFailureReported = true
-                    ServiceHealth.recordError(context, "assets/$asset", it)
-                }
-            }.getOrNull()
+            }.onFailure { reportLoadFailure(context, asset, it) }.getOrNull()
+
+        /** The big site list, or null when it could not be read or is not whole. */
+        private fun readHosts(context: Context): AdultHostList? =
+            runCatching {
+                val bytes = context.assets.open(HOSTS_ASSET).use { it.readBytes() }
+                checkNotNull(AdultHostList.of(bytes)) { "${bytes.size} bytes is not a site list" }
+            }.onFailure { reportLoadFailure(context, HOSTS_ASSET, it) }.getOrNull()
+
+        private const val HOSTS_ASSET = "adult_hosts.bin"
+
+        private fun reportLoadFailure(context: Context, asset: String, error: Throwable) {
+            if (loadFailureReported) return
+            loadFailureReported = true
+            ServiceHealth.recordError(context, "assets/$asset", error)
+        }
 
         /** A typed search arrives at the address bar as a URL, where the spaces he typed have
          *  become "+" or "%20". Over half of `adult_words_pack.txt` is multi-word ("big black

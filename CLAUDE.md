@@ -227,6 +227,11 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   `service/InstagramBan.kt`, `service/GrokBan.kt`, `service/MiBrowserBan.kt`): asked first in `decideBlock`
   (Instagram and Grok in `checkUrl` too; Mi Browser is the app only). A new layer that lists or suggests
   apps must leave all three out. The Grok tab inside the X app is X's screen and is not covered.
+- **The big site list cannot be read, on purpose** (invariant 136, `service/AdultHostList.kt`,
+  `tools/build_adult_hosts.py`): about 140,000 sex and prostitution sites as hashes, because this repo is
+  public and he must never be handed the names. Add, check and remove through the script; never list names in a
+  file, a commit or a reply. German and other words that are news or insults on a page go in
+  `adult_search_words.txt`, which reads searches only.
 - **"I'm struggling" — the one-tap lock** (invariant 132, `data/PanicLock.kt`, `ui/PanicButton.kt`): top of
   the Blocking tab; locks every social app except WhatsApp (and the other messengers), plus YouTube, until
   06:00 (≥ 3 h) through `ItemLocks`, so nothing lifts it early. No confirmation and no app-list load, by his

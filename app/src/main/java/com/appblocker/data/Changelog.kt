@@ -13,6 +13,14 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.210", "Dec 21, 2026", "Sex and prostitution websites blocked, German ones included", listOf(
+        "**About 140,000 sex websites are now blocked by name,** as you asked. Until now it was about 100, all of them international, and not one German site or prostitution site was on it.",
+        "**Prostitution and escort websites are covered:** ads, brothel and club pages, review forums, sex dating and paid massage, in Germany, Austria and Switzerland first.",
+        "**Searching for it is blocked too,** in German, English and Arabic. For example, looking for a brothel together with a city name or \"near me\" stops at the search.",
+        "**Normal life stays open:** news about the subject, health and help pages, and ordinary words that only sound similar. A word counts only when you search for it, not when a page or a chat mentions it.",
+        "**Nobody can read the list, not even you.** The app stores it scrambled, so it can recognise a site but can never show you a name.",
+        "It works like the adult block you already have: the page is covered and the browser locks. It follows the same switch, with the same long wait before it can be turned off.",
+    )),
     VersionLog("1.209", "Dec 20, 2026", "A calmer, clearer look across every older screen", listOf(
         "**Strict Mode now matches your Blocking and Insights tabs** with the Calm Shield Card look you picked.",
         "**While locked:** a deep indigo shield card shows your live countdown, when the lock ends, and a smooth progress bar. Right underneath, you can add 15 minutes, 30 minutes, an hour, or a custom time in one tap, and see the three protections holding strong for you.",

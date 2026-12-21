@@ -2873,6 +2873,30 @@ number.
     - Same check, Locks: "Make longer" offers only lengths that end later than the lock it already has
       (`ItemLocks.longerChoices`). It used to open on 30 days and print that date for a 50-day lock.
 
+136. **A list nobody can read, and words that count only in a search.** 21 Dec 2026, his words: *"i want
+    sex websites and prostitutions websites blocked im in germany"*. Measured first: the readable lists
+    held about a hundred sites, no German one and no escort, brothel or sex-ad site in any language, and the
+    word pack had no German at all. A family DNS filter does know these
+    sites, but it is a phone setting that can be off, so the lists have to stand on their own.
+    - **`adult_hosts.bin` (`AdultHostList`)**: about 140,000 sites as five bytes of SHA-256 each, sorted.
+      Matched on the whole host and its parents, by the address only. ⚠️ **Never write the names down**, not in
+      the asset, a test, a commit or a reply: this repository is public and he asked not to be handed
+      them. ⚠️ An entry locks the browser for hours, so what goes in must be proven:
+      `tools/build_adult_hosts.py` says how, and the first build without those rules held a pizzeria, a
+      sclerotherapy clinic, two sites that fight pornography, a film database and the address browsers use to
+      ask whether a DNS filter is on. A wrong entry: `remove HOST`, which also keeps it out of later builds.
+    - **`adult_search_words.txt` (`AdultSearchWords`)**: "Bordell" on a page is news and "Nutte" in a chat is an
+      insult, so these are matched against the text behind `q=` and nothing else, not even the rest of the
+      address (a newspaper puts its headline there). Ordinary words ("escort", "puff") are marked `+` and need a
+      place beside them, or to be the whole search. ⚠️ **Half-typed text is not a search**: the bar hands over
+      every letter, and "escort" on the way to "escort vehicle" would lock the browser.
+    - Both follow the "adult sites" switch and its wait. `WebContentFilter.get` keeps a filter only when
+      all six files loaded, and a site list that is cut short counts as a failed read, not as "not listed".
+    - `AdultHostListTest` holds the everyday and help sites that must never be listed, the searches that must
+      block, and the ones that must not.
+    - Not covered: sites opened inside another app's own browser, where no address is read. The readable
+      lists and the word pack still read the page there.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground
