@@ -33,7 +33,8 @@ import java.util.Locale
  * ⚠️ **Fails open.** No marker, no Recents: every other phone, and HyperOS if Xiaomi renames the
  * button, behaves exactly as before. That is why the report carries `recents` ("12 seen 5 hid 0
  * odd"): a zero "seen" on his phone means the marker is wrong, and "odd" means a blocked app's name
- * was found with no card around it — the tree is not shaped the way [cardFor] expects.
+ * was found with no card around it — the tree is not shaped the way [judge] expects, and
+ * `recentsShape` says how it is shaped instead.
  *
  * ⚠️ **Not a wall, a backstop.** The panels go up once the launcher's tree can be read, a fraction
  * of a second into Recents; during the animation into it the picture can still show. Xiaomi's own
@@ -63,9 +64,20 @@ internal object RecentsScreen {
     private const val MIN_WIDTH_SHARE = 0.2
     private const val MAX_WIDTH_SHARE = 0.95
     private const val MIN_ASPECT = 1.3
+
+    /** The screen's own shape plus a title, with room to spare. A taller box of a card's width is the
+     *  column the cards sit in, and a panel over that would hide every card in it. */
+    private const val MAX_ASPECT = 3.0
     private const val MIN_HEIGHT_PER_LABEL = 4
     private const val MAX_GAP_PER_LABEL = 3
     private const val TITLE_TOP_SHARE = 0.25
+
+    // What is left of a card the screen has cut off — see [isCutCard].
+    /** Flatter than this it is a line of text, not the rest of a picture. */
+    private const val MIN_CUT_ASPECT = 0.25
+    /** A card cut at its side keeps its height, and a card is most of the screen tall there. */
+    private const val MIN_SIDE_HEIGHT_SHARE = 0.4
+    private const val EDGE_SLACK_PX = 2
 
     /** Whether [pkg] draws Recents on this phone. */
     fun isRecentsHost(pkg: String?): Boolean = pkg == MIUI_HOME
@@ -130,7 +142,11 @@ internal object RecentsScreen {
     data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
         val width: Int get() = right - left
         val height: Int get() = bottom - top
+        val area: Long get() = width.toLong() * height
         fun isEmpty(): Boolean = width <= 0 || height <= 0
+        /** The part of this box inside [o] as well; empty when they do not meet. */
+        fun within(o: Box): Box =
+            Box(maxOf(left, o.left), maxOf(top, o.top), minOf(right, o.right), minOf(bottom, o.bottom))
     }
 
     /**
@@ -141,7 +157,35 @@ internal object RecentsScreen {
     fun isWholeCard(box: Box, screenWidth: Int): Boolean =
         !box.isEmpty() && screenWidth > 0 &&
             box.width >= screenWidth * MIN_WIDTH_SHARE && box.width <= screenWidth * MAX_WIDTH_SHARE &&
-            box.height >= box.width * MIN_ASPECT
+            box.height >= box.width * MIN_ASPECT && box.height <= box.width * MAX_ASPECT
+
+    /** Whether [box] is too wide to be a card: the list they are in, or something around that. */
+    fun isWiderThanACard(box: Box, screenWidth: Int): Boolean = box.width > screenWidth * MAX_WIDTH_SHARE
+
+    /**
+     * Whether [c] is what is left of a card the edge of the screen has cut off.
+     *
+     * **Android reports a view's box clipped to whatever it scrolls in**, so a card hanging off the
+     * bottom of Recents is reported only as tall as the part that shows. Under two thirds of a card is
+     * no longer "tall", [isWholeCard] said no, and the picture stayed up. Two rows of cards fit on his
+     * screen and the third is always cut, so that was the ordinary case rather than the odd one: his
+     * phone counted 40 visits with a picture hidden and 26 with one it could not place (21 Dec 2026).
+     *
+     * So the shape is forgiven exactly where it is known to be wrong — on a box whose edge lies on the
+     * edge of [frame], the part of the screen the cards are shown in — and nowhere else. A box like
+     * that in the middle of the screen is still not a card.
+     */
+    fun isCutCard(c: Box, frame: Box, screenWidth: Int): Boolean {
+        if (c.isEmpty() || frame.isEmpty() || screenWidth <= 0) return false
+        if (c.width > screenWidth * MAX_WIDTH_SHARE) return false
+        val atTop = c.top <= frame.top + EDGE_SLACK_PX
+        val atBottom = c.bottom >= frame.bottom - EDGE_SLACK_PX
+        if (atTop && atBottom) return false // from one end to the other: what the cards sit in
+        val atSide = c.left <= frame.left + EDGE_SLACK_PX || c.right >= frame.right - EDGE_SLACK_PX
+        if (atSide && c.height >= frame.height * MIN_SIDE_HEIGHT_SHARE) return true
+        return (atTop || atBottom) && c.width >= screenWidth * MIN_WIDTH_SHARE &&
+            c.height >= c.width * MIN_CUT_ASPECT && c.height <= c.width * MAX_ASPECT
+    }
 
     /**
      * The card that [label] (an app's name, read as text) belongs to, among [candidates] — the
@@ -150,13 +194,26 @@ internal object RecentsScreen {
      */
     fun cardFor(label: Box, candidates: List<Box>, screenWidth: Int): Box? {
         if (label.isEmpty() || screenWidth <= 0) return null
-        return candidates.filter { isCardFor(label, it, screenWidth) }
-            .minByOrNull { it.width.toLong() * it.height }
+        return candidates.filter { isCardFor(label, it, screenWidth) }.minByOrNull { it.area }
     }
 
-    internal fun isCardFor(label: Box, c: Box, screenWidth: Int): Boolean {
-        if (!isWholeCard(c, screenWidth)) return false
-        if (c.height < label.height * MIN_HEIGHT_PER_LABEL) return false
+    internal fun isCardFor(label: Box, c: Box, screenWidth: Int): Boolean =
+        isWholeCard(c, screenWidth) && c.height >= label.height * MIN_HEIGHT_PER_LABEL && belongs(label, c)
+
+    /**
+     * What is left of the cut-off card [label] belongs to, or null. Asked only once [cardFor] has found
+     * no whole one. The **largest** that qualifies here, not the smallest: the row the name sits in
+     * touches the edge as well when the card does, and choosing it would cover the name and leave the
+     * picture.
+     */
+    fun cutCardFor(label: Box, candidates: List<Box>, frame: Box, screenWidth: Int): Box? {
+        if (label.isEmpty()) return null
+        return candidates.filter { isCutCard(it, frame, screenWidth) && belongs(label, it) }
+            .maxByOrNull { it.area }
+    }
+
+    /** Whether [c] is where the picture of the card named at [label] would be. */
+    private fun belongs(label: Box, c: Box): Boolean {
         // It is this name's card: under it sideways...
         val overlap = minOf(c.right, label.right) - maxOf(c.left, label.left)
         if (overlap * 2 < label.width) return false
@@ -177,6 +234,65 @@ internal object RecentsScreen {
         val top = if (titleOnTop) maxOf(card.top, label.bottom) else card.top
         return Box(card.left, top, card.right, card.bottom).takeIf { it.height >= label.height * 2 }
     }
+
+    /** One place in Recents that names an app whose picture must not show. */
+    data class Named(
+        val box: Box,
+        /** Named by its own text — a title. Otherwise by a description, which a whole card can carry. */
+        val byText: Boolean,
+        /** Whether the name itself can be seen. It scrolls out of sight before its picture does. */
+        val inSight: Boolean,
+        /** Every box its card can be: the boxes around it, and what sits beside it in the nearest few. */
+        val candidates: List<Box>,
+        /** The boxes around it that can be seen themselves. */
+        val around: List<Box>,
+        /** The part of the screen the cards are shown in: where one is cut off. */
+        val frame: Box,
+    )
+
+    /** What to do about one [Named]: the panel to put up, or that its card could not be found. */
+    data class Verdict(val patch: Box? = null, val odd: Boolean = false)
+
+    /**
+     * Where the picture for [n] is.
+     *
+     * A name that has scrolled out of sight is still in the tree, and its picture may be on show with
+     * nothing else to say whose it is: the card is then the largest of the boxes around it that has
+     * the shape of one. Finding none is not "odd" there — a card can be entirely out of sight.
+     */
+    fun judge(n: Named, screenWidth: Int): Verdict {
+        if (!n.inSight) {
+            return Verdict(
+                n.around.filter { isWholeCard(it, screenWidth) || isCutCard(it, n.frame, screenWidth) }
+                    .maxByOrNull { it.area },
+            )
+        }
+        val isItself = isWholeCard(n.box, screenWidth) ||
+            (!n.byText && isCutCard(n.box, n.frame, screenWidth))
+        if (isItself) return Verdict(n.box)
+        val card = cardFor(n.box, n.candidates, screenWidth)
+            ?: cutCardFor(n.box, n.candidates, n.frame, screenWidth)
+            // Too close to the end for a picture to fit under the name: nothing there to hide.
+            ?: return Verdict(odd = n.frame.isEmpty() || n.frame.bottom - n.box.bottom >= n.box.height * 2)
+        // No patch here means the same: a sliver of the picture, not a card gone missing.
+        return Verdict(patchFor(n.box, card))
+    }
+
+    /**
+     * The shape [judge] could not make sense of, for the report: positions as percentages of
+     * [screen], and nothing else. No name and no app, only where the boxes are — the one thing that
+     * can say why a card on a phone nobody here holds was not recognised.
+     */
+    fun shapeOf(n: Named, screen: Box): String {
+        fun pct(v: Int, whole: Int) = if (whole <= 0) 0 else v * 100 / whole
+        fun at(b: Box) = "${pct(b.left - screen.left, screen.width)},${pct(b.top - screen.top, screen.height)}," +
+            "${pct(b.right - screen.left, screen.width)},${pct(b.bottom - screen.top, screen.height)}"
+        val largest = n.candidates.filterNot { it.isEmpty() }.distinct()
+            .sortedByDescending { it.area }.take(SHAPE_BOXES)
+        return "name ${at(n.box)} in ${at(n.frame)}: " + largest.joinToString(" ") { at(it) }
+    }
+
+    private const val SHAPE_BOXES = 4
 }
 
 /** What one look at the screen found about Recents. */
@@ -185,15 +301,20 @@ internal data class RecentsReading(
     val inRecents: Boolean,
     /** Where the pictures to hide are. */
     val patches: List<RecentsScreen.Box> = emptyList(),
-    /** Blocked names found with no card shape around them — [RecentsScreen.cardFor] said no. */
+    /** Blocked names in sight with no card found around them ([RecentsScreen.judge] said odd), or a
+     *  reading that had to stop before it had seen everything. Either way a picture may be showing. */
     val unshaped: Int = 0,
+    /** What the first of those looked like ([RecentsScreen.shapeOf]). */
+    val oddShape: String? = null,
 ) {
     companion object {
         val NOT_RECENTS = RecentsReading(inRecents = false)
     }
 }
 
-private const val RECENTS_MAX_NODES = 300
+/** A dozen cards of ten or so nodes each, and the launcher's own around them: the home screen's pages
+ *  are in the same window. A name past the end of this is never found, so running out is counted. */
+private const val RECENTS_MAX_NODES = 600
 private const val RECENTS_ANCESTOR_LEVELS = 5
 private const val RECENTS_CHILD_LEVELS = 3
 private const val RECENTS_MAX_CHILDREN = 24
@@ -232,53 +353,72 @@ internal fun AccessibilityService.readRecentsCards(hiddenNames: Set<String>): Re
     val root = rootInActiveWindow ?: return RecentsReading.NOT_RECENTS
     if (!RecentsScreen.isRecentsHost(root.packageName?.toString())) return RecentsReading.NOT_RECENTS
     if (hiddenNames.isEmpty()) return RecentsReading(inRecents = true)
-    val screenWidth = root.box().width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+    val screen = root.box()
+    val screenWidth = screen.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
     val patches = LinkedHashSet<RecentsScreen.Box>()
     var unshaped = 0
+    var oddShape: String? = null
     val queue = ArrayDeque<AccessibilityNodeInfo>()
     queue.add(root)
     var visited = 0
     while (queue.isNotEmpty() && visited < RECENTS_MAX_NODES) {
         val node = queue.removeFirst()
         visited++
-        val named = RecentsScreen.names(RecentsScreen.key(node.text), hiddenNames) ||
-            RecentsScreen.names(RecentsScreen.key(node.contentDescription), hiddenNames)
-        if (named && node.isVisibleToUser) {
-            val box = node.box()
-            val patch = if (RecentsScreen.isWholeCard(box, screenWidth)) {
-                box
-            } else {
-                RecentsScreen.cardFor(box, cardCandidates(node), screenWidth)
-                    ?.let { RecentsScreen.patchFor(box, it) }
-            }
-            if (patch != null) {
-                patches += patch
-            } else {
+        val byText = RecentsScreen.names(RecentsScreen.key(node.text), hiddenNames)
+        if (byText || RecentsScreen.names(RecentsScreen.key(node.contentDescription), hiddenNames)) {
+            val named = namedAt(node, byText, screen, screenWidth)
+            val verdict = RecentsScreen.judge(named, screenWidth)
+            verdict.patch?.let { patches += it }
+            if (verdict.odd) {
                 unshaped++
+                if (oddShape == null) oddShape = RecentsScreen.shapeOf(named, screen)
             }
             // A card's own children are its title and picture; nothing under it is another card.
             continue
         }
         for (i in 0 until node.childCount) node.getChild(i)?.let { queue.add(it) }
     }
-    return RecentsReading(inRecents = true, patches = patches.toList(), unshaped = unshaped)
+    if (queue.isNotEmpty()) {
+        unshaped++
+        if (oddShape == null) oddShape = "stopped at $RECENTS_MAX_NODES parts"
+    }
+    return RecentsReading(
+        inRecents = true, patches = patches.toList(), unshaped = unshaped, oddShape = oddShape,
+    )
 }
 
-/** The boxes a card can be, for the name at [node]: its ancestors, and the children of the nearest
- *  few (a launcher may draw the name beside the picture rather than inside the card). */
-private fun cardCandidates(node: AccessibilityNodeInfo): List<RecentsScreen.Box> {
-    val out = mutableListOf<RecentsScreen.Box>()
+/**
+ * Everything [RecentsScreen.judge] needs to know about the name at [node]: its ancestors, and the
+ * children of the nearest few (a launcher may draw the name beside the picture rather than inside
+ * the card). What the cards are shown in is where every ancestor too wide to be a card overlaps —
+ * the list may stop short of the screen, and it is the list that cuts a card off.
+ */
+private fun namedAt(
+    node: AccessibilityNodeInfo,
+    byText: Boolean,
+    screen: RecentsScreen.Box,
+    screenWidth: Int,
+): RecentsScreen.Named {
+    val candidates = mutableListOf<RecentsScreen.Box>()
+    val around = mutableListOf<RecentsScreen.Box>()
+    var frame = screen
     var parent = node.parent
     var level = 0
     while (parent != null && level < RECENTS_ANCESTOR_LEVELS) {
-        out += parent.box()
+        val box = parent.box()
+        candidates += box
+        if (RecentsScreen.isWiderThanACard(box, screenWidth)) {
+            frame = frame.within(box)
+        } else if (parent.isVisibleToUser) {
+            around += box
+        }
         if (level < RECENTS_CHILD_LEVELS) {
             for (i in 0 until minOf(parent.childCount, RECENTS_MAX_CHILDREN)) {
-                parent.getChild(i)?.let { out += it.box() }
+                parent.getChild(i)?.let { candidates += it.box() }
             }
         }
         parent = parent.parent
         level++
     }
-    return out
+    return RecentsScreen.Named(node.box(), byText, node.isVisibleToUser, candidates, around, frame)
 }

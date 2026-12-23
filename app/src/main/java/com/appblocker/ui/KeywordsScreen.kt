@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.data.DeviceBoot
 import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.ItemLocks
+import com.appblocker.data.ListEdit
 import com.appblocker.data.OffSwitchGuard
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.StrictEdits
@@ -166,7 +167,7 @@ fun KeywordsScreen(
                         Spacer(Modifier.width(8.dp))
                         IconButton(enabled = newWord.isNotBlank(), onClick = {
                             val w = newWord.trim().lowercase()
-                            if (w.isNotEmpty() && w !in saved) webVm.setKeywords(saved + w)
+                            if (w.isNotEmpty() && w !in saved) webVm.editKeywords(ListEdit.add(w))
                             newWord = ""
                         }) {
                             Icon(Icons.Filled.Add, contentDescription = "Add",
@@ -198,7 +199,7 @@ fun KeywordsScreen(
                                 StrictEdits.coveringSiteWord(word, siteWords)
                             },
                             strictActive = strictActive,
-                            onRemove = { webVm.setKeywords(saved - word) },
+                            onRemove = { webVm.editKeywords(ListEdit.remove(word)) },
                         )
                     }
                 }

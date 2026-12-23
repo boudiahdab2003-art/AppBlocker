@@ -2,6 +2,7 @@ package com.appblocker.data
 
 import android.content.Context
 import java.util.Calendar
+import kotlinx.coroutines.flow.first
 
 /**
  * **The one-tap actions that only ever make blocking stronger** — shared by the smart suggestions
@@ -35,22 +36,13 @@ object QuickActions {
 
     /**
      * A daily usage limit of [minutes] on [pkg], kept in its own schedule named
-     * [scheduleName]. An existing one is enabled again and only ever lowered.
+     * [scheduleName]. An existing one is enabled again, only ever lowered, and keeps the other apps
+     * in it ([ScheduleShortcuts.dailyLimit]).
      */
     suspend fun dailyLimit(ctx: Context, pkg: String, scheduleName: String, minutes: Int) {
         if (minutes <= 0) return
         val dao = BlockerDatabase.get(ctx).scheduleDao()
-        val existing = dao.findByName(scheduleName)
-        dao.upsert(
-            Schedule(
-                id = existing?.id ?: 0L,
-                name = scheduleName,
-                type = ScheduleType.USAGE_LIMIT,
-                enabled = true,
-                limitMinutes = lowerLimit(existing?.limitMinutes, minutes),
-                packages = listOf(pkg),
-            ),
-        )
+        dao.upsert(ScheduleShortcuts.dailyLimit(scheduleName, pkg, minutes, dao.getAll().first()))
     }
 
     /** Starts Strict Mode for [minutes], or lengthens the running session by that much. */

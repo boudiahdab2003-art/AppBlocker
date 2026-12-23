@@ -89,6 +89,9 @@ class WebContentFilter internal constructor(
         val word: String? = null,
         val site: Boolean = false,
         val adult: Boolean = false,
+        /** Found by `danger_words.txt`, which holds ordinary words and is only read for a while. Such
+         *  a hit covers the page like any other and teaches the phone nothing (invariant 142). */
+        val wide: Boolean = false,
     )
 
     /**
@@ -256,6 +259,7 @@ class WebContentFilter internal constructor(
         words.get(R.string.block_danger_word_message, word),
         word,
         adult = true,
+        wide = true,
     )
 
     /** Both adult-list messages name what they found, the way the pack's already does.
@@ -364,8 +368,11 @@ class WebContentFilter internal constructor(
         // Before the switchable layers: a site caught in two different browsers was established
         // by this phone rather than shipped by me, and turning the adult lists off should not
         // quietly discard what it learned.
-        for (d in learnedDomains) {
-            if (lower.contains(d)) return learnedSiteHit(d)
+        //
+        // The site itself or a part of it, never the name turning up inside an address (invariant 142).
+        val host = if (learnedDomains.isEmpty()) null else AdultHostList.hostIn(url)
+        if (host != null) {
+            learnedDomains.firstOrNull { host == it || host.endsWith(".$it") }?.let { return learnedSiteHit(it) }
         }
         if (adultPack && packWords.isNotEmpty()) {
             val norm = normalizeArabic(lower)

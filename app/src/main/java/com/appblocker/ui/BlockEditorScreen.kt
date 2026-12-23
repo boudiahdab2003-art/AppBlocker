@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.data.ItemLocks
+import com.appblocker.data.ListEdit
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.StrictEdits
 import com.appblocker.service.AccessibilityUtil
@@ -110,25 +111,35 @@ fun BlockEditorScreen(
     // Website words live because their app is blocked — what makes a word removable mid-Strict.
     val siteWords by webVm.liveSiteWords.collectAsState()
 
-    // --- staged state (seeded from current data, mirrors until the user edits) ---
+    // --- staged state (what is stored now, with the user's own changes on top) ---
     // Blocklist and allowlist selections are staged independently so flipping the mode chooser
     // never loses either one (matches AppBlock).
+    //
+    // Each keeps what it was last filled from, so what the user changed can always be told from what
+    // changed underneath them. It used to copy the stored list until the first tap and then stop
+    // looking: a tap while the apps were still loading froze a half-empty list, and Save wrote that.
     val selectedBlock = remember { mutableStateListOf<String>() }
     val selectedAllow = remember { mutableStateListOf<String>() }
-    var editedApps by remember { mutableStateOf(false) }
+    var shownBlock by remember { mutableStateOf(emptySet<String>()) }
+    var shownAllow by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(apps) {
-        if (!editedApps && apps.isNotEmpty()) {
-            selectedBlock.clear(); selectedBlock.addAll(apps.filter { it.isBlocked }.map { it.packageName })
-            selectedAllow.clear(); selectedAllow.addAll(apps.filter { it.isAllowed }.map { it.packageName })
-        }
+        if (apps.isEmpty()) return@LaunchedEffect
+        val blockedNow = apps.filter { it.isBlocked }.mapTo(mutableSetOf()) { it.packageName }
+        val allowedNow = apps.filter { it.isAllowed }.mapTo(mutableSetOf()) { it.packageName }
+        val block = ListEdit(shownBlock, selectedBlock.toSet()).on(blockedNow)
+        val allow = ListEdit(shownAllow, selectedAllow.toSet()).on(allowedNow)
+        selectedBlock.clear(); selectedBlock.addAll(block); shownBlock = blockedNow
+        selectedAllow.clear(); selectedAllow.addAll(allow); shownAllow = allowedNow
     }
     var allowlist by remember { mutableStateOf(SettingsStore.quickBlockAllowlist(context)) }
     // The selection the pickers are currently editing.
     val selected = if (allowlist) selectedAllow else selectedBlock
     val keywords = remember { mutableStateListOf<String>() }
-    var editedKw by remember { mutableStateOf(false) }
+    var shownKeywords by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(savedKeywords) {
-        if (!editedKw) { keywords.clear(); keywords.addAll(savedKeywords) }
+        val now = savedKeywords.toSet()
+        val next = ListEdit(shownKeywords, keywords.toSet()).on(now)
+        keywords.clear(); keywords.addAll(next); shownKeywords = now
     }
     var newWord by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
@@ -158,10 +169,13 @@ fun BlockEditorScreen(
 
     fun save() {
         // Commit both selections together (the inactive one is unchanged) so switching modes is
-        // lossless and an app toggled in both lists can't clobber itself.
-        appsVm.commitQuickBlock(selectedBlock.toSet(), selectedAllow.toSet())
+        // lossless and an app toggled in both lists can't clobber itself. Only what was changed
+        // here is written, on top of whatever is stored by then (invariant 140).
+        appsVm.commitQuickBlock(
+            ListEdit(shownBlock, selectedBlock.toSet()), ListEdit(shownAllow, selectedAllow.toSet()),
+        )
         SettingsStore.setQuickBlockAllowlist(context, allowlist)
-        webVm.setKeywords(keywords.toList())
+        webVm.editKeywords(ListEdit(shownKeywords, keywords.toSet()))
         SettingsStore.setBlockAdult(context, adult)
         SettingsStore.setAddNewApps(context, addNew)
         SettingsStore.setBlockPurchases(context, purchases)
@@ -174,7 +188,6 @@ fun BlockEditorScreen(
     fun toggleApp(pkg: String, on: Boolean) {
         // Strict refuses only an untick on the blocklist; the Allowlist is outside it (invariant 97).
         if (strictActive && !allowlist && !on) return
-        editedApps = true
         if (on) selected.add(pkg) else selected.remove(pkg)
     }
 
@@ -314,7 +327,8 @@ fun BlockEditorScreen(
                             value = query, onValueChange = { query = it },
                             placeholder = { Text(stringResource(R.string.editor_search_apps)) },
                             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                            singleLine = true, enabled = ed,
+                            // Open during Strict too: finding an app to block is a strengthening.
+                            singleLine = true, enabled = true,
                             shape = RoundedCornerShape(28.dp),
                             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         )
@@ -339,13 +353,11 @@ fun BlockEditorScreen(
                             onToggle = { app, on -> toggleApp(app.packageName, on) },
                             onSelectAll = { catApps ->
                                 // Free in Allowlist mode even during Strict (invariant 97).
-                                editedApps = true
                                 catApps.forEach { if (!selected.contains(it.packageName)) selected.add(it.packageName) }
                             },
                             onClearAll = { catApps ->
                                 // Clearing loosens in Blocklist mode → locked during Strict.
                                 if (strictActive && !allowlist) return@categorizedAppItems
-                                editedApps = true
                                 // A locked app stays ticked in Blocklist mode (invariant 95).
                                 catApps.forEach {
                                     if (allowlist || it.packageName !in lockedApps) selected.remove(it.packageName)
@@ -429,7 +441,6 @@ fun BlockEditorScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             IconButton(enabled = newWord.isNotBlank(), onClick = {
-                                editedKw = true
                                 val w = newWord.trim().lowercase()
                                 if (w.isNotEmpty() && w !in keywords) keywords.add(w)
                                 newWord = ""
@@ -445,7 +456,7 @@ fun BlockEditorScreen(
                                 StrictEdits.coveringSiteWord(word, siteWords)
                             },
                             strictActive = strictActive,
-                            onRemove = { editedKw = true; keywords.remove(word) },
+                            onRemove = { keywords.remove(word) },
                         )
                     }
                 }

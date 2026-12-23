@@ -1206,8 +1206,37 @@ class WebContentFilterTest {
         assertEquals(fast?.title, full?.title)
     }
 
+    /** It was looked for anywhere inside the address: a search for the site was the site, and a short
+     *  name was found in the middle of longer ones. */
+    @Test
+    fun `a learned host is the site itself, not its name inside another address`() {
+        val learned = setOf("learned-example.com")
+        val f = filter()
+        for (on in listOf(
+            "learned-example.com", "https://www.learned-example.com/a?b=c", "de.learned-example.com/x",
+            "learned-example.com:8443",
+        )) assertNotNull(on, f.checkUrlAdult(on, adultPack = true, blockAdult = true, learnedDomains = learned))
+        for (off in listOf(
+            "google.com/search?q=learned-example.com", "notlearned-example.com/page",
+            "learned-example.com.example.org", "learned-example.community", "why is learned-example.com bad",
+        )) assertNull(off, f.checkUrlAdult(off, adultPack = true, blockAdult = true, learnedDomains = learned))
+    }
+
+    /** The wider list holds ordinary words, which is fine for an hour and not for a site that is then
+     *  blocked for good, so its hits say which list they came from. */
+    @Test
+    fun `only the wider list marks its hits as wide`() {
+        val f = filter(pack = listOf("explicit"), danger = listOf("ordinary"))
+        fun hit(text: String) = f.check(
+            text, BrowserAddress.At("example.org"), emptyList(), emptyList(),
+            adultPack = true, blockAdult = true, wideList = true,
+        )
+        assertTrue(hit("an ordinary page")!!.wide)
+        assertFalse(hit("an explicit page")!!.wide)
+    }
+
     /**
-     * ⚠️ **And it must stay an ADDRESS rule.** Learned hosts are matched as a plain substring,
+     * ⚠️ **And it must stay an ADDRESS rule.** A learned host is a place, not a subject,
      * so running them over page text would cover any page that merely mentions the site — the
      * over-block this file has been trimmed three times to remove, and the reason the no-address
      * fallback below the host branch deliberately does not get them.

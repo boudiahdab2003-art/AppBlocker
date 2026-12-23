@@ -12,7 +12,7 @@ import android.os.SystemClock
  * A lock names one blocked app (by package) or one blocked word (a website is a word, see
  * `WebContentFilter`) and a deadline. Until the deadline:
  *  - **it cannot be removed.** The rule lives on the writes, like every Strict rule
- *    (`WebFilterViewModel.setKeywords`, `AppListViewModel.commitQuickBlock`), not on the buttons —
+ *    (`WebFilterViewModel.editKeywords`, `AppListViewModel.commitQuickBlock`), not on the buttons —
  *    the editors stage their lists, and a stale staging would otherwise delete it silently;
  *  - **a locked app is blocked whatever else is going on** — Quick Block paused, between Pomodoro
  *    rounds, or in Allowlist mode. A lock that a pause could lift would be a pause with extra steps;

@@ -12,6 +12,7 @@ import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.DeviceBoot
 import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.ItemLocks
+import com.appblocker.data.ListEdit
 import com.appblocker.data.POPULAR_APPS
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.StrictEdits
@@ -108,49 +109,55 @@ class AppListViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Commit both Quick Block selections at once: an app is blocked iff it's in [blocked] and
-     * allowed iff it's in [allowed]. Writing both fields in a single row per app keeps the two
-     * selections independent and avoids a clobber when the same app is toggled in both lists.
+     * Commit what was changed about both Quick Block selections at once. Writing both fields in a
+     * single row per app keeps the two selections independent and avoids a clobber when the same app
+     * is toggled in both lists.
      *
-     * **Strict Mode is enforced here, not only by the checkbox that refuses to un-tick.** The
-     * editor stages its selection and stops re-syncing once it has been touched, so an app blocked
-     * elsewhere after it was opened — by `NewAppWatcher`, by a template, by the other screen —
-     * reads to this function as "the user un-ticked this", and an upsert that clears `isBlocked`
-     * removes protection exactly as effectively as a delete. During a session the weakening
-     * direction of whichever list is enforcing is put back
+     * **A change, not a list** (invariant 140, [ListEdit]). The editor used to pass everything it had
+     * ticked, so an app blocked elsewhere after it was opened — by `NewAppWatcher`, by a template, or
+     * simply because the list of apps had not finished loading at the first tap — read to this function
+     * as "the user un-ticked this", and an upsert that clears `isBlocked` removes protection exactly as
+     * effectively as a delete. Applied to what is stored now, an app the editor never showed keeps
+     * whatever it has.
+     *
+     * **Strict Mode is enforced here, not only by the checkbox that refuses to un-tick.** During a
+     * session the weakening direction of whichever list is enforcing is put back
      * ([StrictEdits.allowedSelections]); tightening always goes through.
      */
-    fun commitQuickBlock(blocked: Set<String>, allowed: Set<String>) {
+    fun commitQuickBlock(blocked: ListEdit, allowed: ListEdit) {
         viewModelScope.launch {
-            val live = apps.value
+            // Read here, not taken from [apps]: that one is for showing, and holds only the apps the
+            // list has got round to.
+            val rules = dao.getAll().first().associateBy { it.packageName }
+            val blockedNow = rules.values.filter { it.isBlocked }.mapTo(mutableSetOf()) { it.packageName }
+            val allowedNow = rules.values.filter { it.isAllowed }.mapTo(mutableSetOf()) { it.packageName }
             val remaining = StrictEdits.strictRemaining(
                 focusDao.get().first(), DeviceBoot.count(getApplication()),
             )
             val (strictBlocked, safeAllowed) = StrictEdits.allowedSelections(
-                currentBlocked = live.filter { it.isBlocked }.mapTo(mutableSetOf()) { it.packageName },
-                currentAllowed = live.filter { it.isAllowed }.mapTo(mutableSetOf()) { it.packageName },
-                targetBlocked = blocked,
-                targetAllowed = allowed,
+                currentBlocked = blockedNow,
+                currentAllowed = allowedNow,
+                targetBlocked = blocked.on(blockedNow),
+                targetAllowed = allowed.on(allowedNow),
                 strict = remaining > 0L,
                 allowlistMode = SettingsStore.quickBlockAllowlist(getApplication()),
             )
             // An app he locked on its own stays blocked until its lock ends (invariant 95).
             val safeBlocked = ItemLocks.keepLocked(
-                current = live.filter { it.isBlocked }.mapTo(mutableSetOf()) { it.packageName },
+                current = blockedNow,
                 target = strictBlocked,
                 locked = ItemLocks.locked(getApplication(), ItemLocks.Kind.APP),
             )
-            val changed = live.mapNotNull { a ->
-                val shouldBlock = a.packageName in safeBlocked
-                val shouldAllow = a.packageName in safeAllowed
-                if (a.isBlocked == shouldBlock && a.isAllowed == shouldAllow) null
-                else AppRule(
-                    packageName = a.packageName,
-                    appLabel = a.label,
+            val labels = apps.value.associate { it.packageName to it.label }
+            val changed = (blockedNow + allowedNow + safeBlocked + safeAllowed).mapNotNull { pkg ->
+                val shouldBlock = pkg in safeBlocked
+                val shouldAllow = pkg in safeAllowed
+                if ((pkg in blockedNow) == shouldBlock && (pkg in allowedNow) == shouldAllow) return@mapNotNull null
+                val row = rules[pkg] ?: AppRule(packageName = pkg, appLabel = pkg)
+                row.copy(
+                    appLabel = labels[pkg] ?: row.appLabel,
                     isBlocked = shouldBlock,
                     isAllowed = shouldAllow,
-                    mode = a.mode,
-                    dailyLimitMinutes = a.dailyLimitMinutes,
                 )
             }
             if (changed.isNotEmpty()) dao.upsertAll(changed)

@@ -10,6 +10,8 @@ import com.appblocker.data.GoalKind
 import com.appblocker.data.Goals
 import com.appblocker.service.BlockWhy
 import com.appblocker.service.CoverCoach
+import com.appblocker.service.GeminiTempChat
+import com.appblocker.service.ShortsExit
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -266,11 +268,27 @@ class CoachUpgradeTest {
         val overlay = source("service/BlockOverlay.kt").readText()
         assertTrue("R.id.overlay_coach)?.setOnClickListener { onCoach() }" in overlay)
         val service = source("service/BlockerAccessibilityService.kt").readText()
-        val body = service.substringAfter("private fun onCoverCoach() {").substringBefore("\n    }")
-        assertTrue("it must leave exactly as Got it does", "onCoverDismissed()" in body)
-        assertTrue(body.indexOf("onCoverDismissed()") < body.indexOf("startActivity("))
+        val tap = service.substringAfter("private fun onCoverCoach() {").substringBefore("\n    }")
+        assertTrue("it must leave exactly as Got it does", "onCoverDismissed()" in tap)
+        assertTrue(tap.indexOf("onCoverDismissed()") < tap.indexOf("openCoachOnceOut("))
+        val body = service.substringAfter("private fun openCoachOnceOut(").substringBefore("\n    }")
+        assertTrue(body.indexOf("CoverCoach.mustWait(") < body.indexOf("startActivity("))
         assertTrue("overlay.remove(now = true)" in body)
         assertTrue("MainActivity.EXTRA_OPEN_COACH" in body)
+    }
+
+    /** "Got it" on Shorts and on Gemini's temporary chat leaves in steps, for up to two seconds. The
+     *  coach used to open after a third of a second, and the next Back closed the coach instead. */
+    @Test
+    fun `the coach waits for the exit that is still pressing Back`() {
+        assertFalse("an ordinary cover opens it at the first look", CoverCoach.mustWait(false, false, 350))
+        assertTrue(CoverCoach.mustWait(walking = true, wasWalking = false, sinceAskedMs = 350))
+        // The step that ended it was a Home, which has to land first.
+        assertTrue(CoverCoach.mustWait(walking = false, wasWalking = true, sinceAskedMs = 1_400))
+        assertFalse(CoverCoach.mustWait(false, false, 1_750))
+        // And never forever, whatever the exit is doing.
+        assertFalse(CoverCoach.mustWait(true, true, CoverCoach.MAX_WAIT_MS))
+        assertTrue(CoverCoach.MAX_WAIT_MS > maxOf(ShortsExit.CLOSE_GIVE_UP_MS, GeminiTempChat.GIVE_UP_MS) + 1_000)
     }
 
     private fun source(path: String): File =

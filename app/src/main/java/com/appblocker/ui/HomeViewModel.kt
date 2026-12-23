@@ -5,10 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.Schedule
+import com.appblocker.data.ScheduleShortcuts
 import com.appblocker.data.ScheduleType
+import com.appblocker.data.StrictSessions
 import com.appblocker.data.TemplateStore
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -37,16 +40,18 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
      * template's window) and set the adult filter if asked. Templates deliberately do NOT
      * touch the blocked-words list — app-name words injected there caused innocent mentions
      * (e.g. "twitter" in an article) to trip blocks everywhere.
+     *
+     * Which schedule it may write over is [ScheduleShortcuts.fromTemplate]'s to say, not this
+     * function's: during Strict, none that is switched on.
      */
     fun applyTemplate(t: Template) {
         viewModelScope.launch {
             // Use the user's chosen apps for this template if they've customised it.
             val packages = TemplateStore.packagesFor(getApplication(), t.id) ?: t.packages.map { it.first }
             if (packages.isNotEmpty()) {
-                val existingId = db.scheduleDao().findByName(t.title)?.id ?: 0L
-                db.scheduleDao().upsert(
-                    Schedule(
-                        id = existingId,
+                val dao = db.scheduleDao()
+                ScheduleShortcuts.fromTemplate(
+                    wanted = Schedule(
                         name = t.title,
                         type = ScheduleType.TIME,
                         enabled = true,
@@ -54,8 +59,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                         endMinutes = t.endMinutes,
                         daysMask = t.daysMask,
                         packages = packages,
-                    )
-                )
+                    ),
+                    all = dao.getAll().first(),
+                    strictActive = StrictSessions.remainingMs(getApplication()) > 0L,
+                )?.let { dao.upsert(it) }
             }
             // Switch on the template's Quick Block extra options (additive — never turns any off).
             t.effectiveOptions(getApplication()).forEach { it.turnOn(getApplication()) }

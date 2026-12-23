@@ -537,12 +537,15 @@ object SettingsStore {
     /** host -> the browser packages an adult hit has landed on it in. Stored as
      *  `host|pkg,pkg`; a host that reaches [DangerZone.BROWSERS_TO_LEARN] browsers graduates to
      *  [learnedDomains] and its evidence is dropped. */
-    internal fun siteEvidence(context: Context): Map<String, Set<String>> =
-        prefs(context).getStringSet(KEY_SITE_EVIDENCE, emptySet()).orEmpty().mapNotNull { row ->
-            val host = row.substringBefore('|').takeIf { it.isNotBlank() } ?: return@mapNotNull null
+    internal fun siteEvidence(context: Context): Map<String, Set<String>> {
+        val out = mutableMapOf<String, Set<String>>()
+        for (row in prefs(context).getStringSet(KEY_SITE_EVIDENCE, emptySet()).orEmpty()) {
+            val host = DangerZone.siteFor(row.substringBefore('|')) ?: continue
             val pkgs = row.substringAfter('|', "").split(',').filter { it.isNotBlank() }.toSet()
-            if (pkgs.isEmpty()) null else host to pkgs
-        }.toMap()
+            if (pkgs.isNotEmpty()) out[host] = out[host].orEmpty() + pkgs
+        }
+        return out
+    }
 
     internal fun setSiteEvidence(context: Context, value: Map<String, Set<String>>) =
         prefs(context).edit().putStringSet(
@@ -553,9 +556,13 @@ object SettingsStore {
     /** Hosts the phone worked out for itself. **Kept in the clear, unlike the danger-zone
      *  strikes**, and the difference is deliberate: a strike is a record of what he searched and
      *  belongs to nobody, while this is a block list, and a block list nobody can read is one
-     *  nobody can correct. */
+     *  nobody can correct.
+     *
+     *  Read through [DangerZone.siteFor], so an entry an older version should never have learned (a
+     *  typed word, a search engine) is not enforced and not shown (invariant 142). */
     internal fun learnedDomains(context: Context): Set<String> =
         prefs(context).getStringSet(KEY_LEARNED_DOMAINS, emptySet()).orEmpty()
+            .mapNotNull { DangerZone.siteFor(it) }.toSet()
 
     internal fun setLearnedDomains(context: Context, value: Set<String>) =
         prefs(context).edit().putStringSet(KEY_LEARNED_DOMAINS, value.take(500).toSet()).apply()
@@ -568,6 +575,11 @@ object SettingsStore {
      *  set, deliberately cheap enough for that. */
     internal fun blockedSnapshot(context: Context): Set<String> =
         prefs(context).getStringSet(KEY_BLOCKED_SNAPSHOT, emptySet()).orEmpty()
+
+    /** Whether [blockedSnapshot] has ever been written: an empty one that has says nothing is blocked,
+     *  an empty one that has not says nothing at all. */
+    internal fun hasBlockedSnapshot(context: Context): Boolean =
+        prefs(context).contains(KEY_BLOCKED_SNAPSHOT)
 
     internal fun setBlockedSnapshot(context: Context, value: Set<String>) =
         prefs(context).edit().putStringSet(KEY_BLOCKED_SNAPSHOT, value).apply()

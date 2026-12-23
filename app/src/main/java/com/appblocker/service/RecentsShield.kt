@@ -39,18 +39,25 @@ internal class RecentsShield(
     /** Whether any panel is up. */
     val isShowing: Boolean get() = views.isNotEmpty()
 
-    /** Puts one panel over each of [patches], moving the panels already up rather than redrawing. */
+    /**
+     * Puts one panel over each of [patches]. The panels already up are **moved**, and only the
+     * difference is added or taken away: scrolling changes how many cards are in sight all the time,
+     * and taking every panel down to put one more up showed every picture for a moment each time.
+     */
     fun show(patches: List<RecentsScreen.Box>) {
         if (patches.isEmpty()) return remove()
         if (patches == shown && views.size == patches.size) return
-        if (views.size != patches.size) {
-            remove()
-            for (p in patches) {
+        while (views.size > patches.size) {
+            val v = views.removeAt(views.size - 1)
+            runCatching { wm.removeViewImmediate(v) }
+        }
+        for ((i, p) in patches.withIndex()) {
+            if (i < views.size) {
+                runCatching { wm.updateViewLayout(views[i], params(p)) }
+            } else {
                 val v = panel()
                 if (runCatching { wm.addView(v, params(p)) }.isSuccess) views += v
             }
-        } else {
-            patches.forEachIndexed { i, p -> runCatching { wm.updateViewLayout(views[i], params(p)) } }
         }
         shown = patches
     }

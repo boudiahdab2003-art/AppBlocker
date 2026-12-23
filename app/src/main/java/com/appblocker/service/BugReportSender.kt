@@ -351,6 +351,9 @@ object BugReportSender {
             val odd = SilenceLog.get(ctx, SilenceLog.RECENTS_ODD).total
             if (seen == 0) "none yet" else "$seen seen $hid hid $odd odd"
         }
+        // What the last "odd" one looked like, as percentages of the screen (RecentsScreen.shapeOf).
+        // Until 1.212 "odd" said only that a card was missed, and the reason had to be worked out.
+        field("recentsShape") { SilenceLog.recentsShape(ctx) ?: "none" }
         // The pull side of liveness. A non-zero streak in a report is the watcher saying, at the
         // moment the report was written, that it could not read a lit screen — which is the
         // "alive but deaf" case that used to take two hours to admit to.

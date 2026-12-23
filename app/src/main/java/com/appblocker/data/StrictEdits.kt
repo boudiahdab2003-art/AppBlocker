@@ -15,6 +15,26 @@ import com.appblocker.service.WebContentFilter
 /** A website word blocked because its app is, and the app that contributes it. */
 data class SiteWord(val word: String, val appLabel: String)
 
+/**
+ * **What someone changed about a list, rather than the list they ended up with** (invariant 140):
+ * what it held when they saw it ([from]) and what they left it holding ([to]).
+ *
+ * An editor used to hand its whole list to Save. Between opening it and saving, the real list can grow
+ * — a newly installed app is blocked by itself, a word is added on the other screen, the list has not
+ * finished loading yet — and everything the editor had never shown was written back as "not blocked".
+ * Outside Strict nothing stood in the way of that, and nothing on screen said it had happened.
+ */
+data class ListEdit(val from: Set<String>, val to: Set<String>) {
+
+    /** This change made to [current], which is left alone wherever the change says nothing about it. */
+    fun on(current: Set<String>): Set<String> = (current - (from - to)) + (to - from)
+
+    companion object {
+        fun add(item: String) = ListEdit(emptySet(), setOf(item))
+        fun remove(item: String) = ListEdit(setOf(item), emptySet())
+    }
+}
+
 object StrictEdits {
 
     /**

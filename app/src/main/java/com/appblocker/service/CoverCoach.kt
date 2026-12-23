@@ -11,6 +11,15 @@ package com.appblocker.service
  */
 internal object CoverCoach {
 
+    /** Longer than either step-by-step exit can take ([ShortsExit.CLOSE_GIVE_UP_MS],
+     *  [GeminiTempChat.GIVE_UP_MS]); past it the coach opens whatever the exit is doing. */
+    const val MAX_WAIT_MS = 3_500L
+
+    /** Whether the coach has to wait for the next look: an exit is still [walking], or it was at the
+     *  last look and the Home it ended on is still on its way. */
+    fun mustWait(walking: Boolean, wasWalking: Boolean, sinceAskedMs: Long): Boolean =
+        (walking || wasWalking) && sinceAskedMs < MAX_WAIT_MS
+
     fun label(why: String?, appLabel: String?): String? = when (why) {
         BlockWhy.INSTAGRAM -> "Instagram"
         BlockWhy.GROK -> "Grok"

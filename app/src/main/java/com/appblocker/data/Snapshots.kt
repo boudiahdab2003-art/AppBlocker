@@ -105,7 +105,8 @@ internal object Snapshots {
 
         step("blocked apps") {
             val blocked = RuleSnapshot.encode(db.appRuleDao().getAll().first())
-            if (blocked != SettingsStore.blockedSnapshot(app)) {
+            // Written once even when empty: only a copy that exists can say nothing is blocked.
+            if (blocked != SettingsStore.blockedSnapshot(app) || !SettingsStore.hasBlockedSnapshot(app)) {
                 SettingsStore.setBlockedSnapshot(app, blocked)
             }
         }

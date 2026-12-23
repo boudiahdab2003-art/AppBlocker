@@ -938,6 +938,37 @@ class CodeShapeTest {
                 "number that says protection was actually lost stops meaning anything.",
             "blockedSnapshot.isEmpty()" in text.substring(maxOf(0, at - 300), at),
         )
+        // An empty copy that WAS written is an answer ("nothing is blocked"). Counted as blind, it
+        // put nine losses that never happened at the top of a new space's every report.
+        assertTrue(
+            "UNREADY_BLIND must also ask whether the snapshot was ever written",
+            "!blockedSnapshotKnown" in text.substring(maxOf(0, at - 300), at),
+        )
+        val refresh = source("data/Snapshots.kt").readText()
+        assertTrue(
+            "an empty snapshot has to be written once, or it can never be told from a missing one",
+            "|| !blockedSnapshotKnown" in text && "|| !SettingsStore.hasBlockedSnapshot(app)" in refresh,
+        )
+    }
+
+    /**
+     * **Invariant 11 again, one layer up: the flag that says "loaded" is raised after everything it
+     * speaks for.** The rules, the Strict session, the words and the schedules arrive together, and
+     * every reader picks the live copy or the snapshot by this one flag. It was raised after the first
+     * of the four, from another thread than the one deciding, so for a moment after every rebind the
+     * other three read as "none".
+     */
+    @Test
+    fun `the watcher says its rules are loaded only once all of them are`() {
+        val flow = code(source("service/BlockerAccessibilityService.kt").readText())
+            .substringAfter("val firstEmission = !rulesLoaded", "").substringBefore("if (firstEmission)")
+        val raised = flow.indexOf("rulesLoaded = true")
+        assertTrue("the rule flow no longer raises rulesLoaded; this check is reading nothing", raised > 0)
+        val late = listOf(
+            "rules = ", "focusRealtimeStart = ", "focusRealtimeEnd = ", "focusWallStart = ",
+            "focusWallEnd = ", "focusBootCount = ", "userKeywords = ", "schedules = ",
+        ).filter { field -> Regex("(?m)^\\s*" + Regex.escape(field)).find(flow)?.let { it.range.first < raised } != true }
+        assertEquals("these are still the old values when rulesLoaded goes up", emptyList<String>(), late)
     }
 
     // ---- invariant 46 ------------------------------------------------------------------------
@@ -2376,6 +2407,29 @@ class CodeShapeTest {
     }
 
     /**
+     * **A site is remembered from the address the hit was found at** (invariant 142).
+     *
+     * `recordSiteEvidence` was handed `lastBrowserHost`, the last address read in that browser: the
+     * page he had been on when the address could no longer be read, or whatever he was typing. Two
+     * browsers later that site was blocked for good. And the wider list's ordinary words may not
+     * teach the phone anything, because they are only meant to count for an hour or a day.
+     */
+    @Test
+    fun `what the phone learns comes from the address that was hit`() {
+        val text = code(source("service/BlockerAccessibilityService.kt").readText())
+        val calls = Regex("(?<!fun )recordSiteEvidence\\(([^\n]*)\\)").findAll(text).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("pkg, url", "pkg, address.urlOrNull"), calls)
+        assertTrue("if (!hit.wide) recordSiteEvidence(pkg, address.urlOrNull)" in text)
+        val store = code(source("data/SettingsStore.kt").readText())
+        for (reader in listOf("fun siteEvidence(", "fun learnedDomains(")) {
+            assertTrue(
+                "$reader must drop what an older version should never have learned",
+                "DangerZone.siteFor(" in store.substringAfter(reader, "").substringBefore("internal fun set"),
+            )
+        }
+    }
+
+    /**
      * **The profile dedupe key is spelled once.**
      *
      * `BugReportSender` asks the queue whether it already has this profile *before* building one,
@@ -2572,6 +2626,35 @@ class CodeShapeTest {
         val tick = watcher.substringAfter("private fun socialNudgeTick()", "").substringBefore("\n    private fun ")
         assertTrue("BlockerAccessibilityService no longer has a socialNudgeTick to check", tick.isNotEmpty())
         assertTrue("a card must never be raised over a cover", "overlay.isShowing" in tick)
+    }
+
+    // ---- invariant 138 -----------------------------------------------------------------------
+
+    /**
+     * **Invariant 138: the mid-use check is armed through one door.**
+     *
+     * It shares its timer with the look booked for the end of a dismiss grace. Five places removed the
+     * timer and posted their own, and the commonest runs a few lines after the booking is made, so the
+     * booking was gone as soon as it existed while the flag beside it still said it stood. A blocked
+     * app that sends no more events was then left uncovered for up to thirty seconds.
+     */
+    @Test
+    fun `the mid-use re-check is armed and cancelled in one place each`() {
+        val text = code(source("service/BlockerAccessibilityService.kt").readText())
+        fun body(name: String) = text.substringAfter("private fun $name(", "").substringBefore("\n    }")
+        val arm = body("armRecheck")
+        val cancel = body("cancelRecheck")
+        assertTrue("armRecheck must ask CoverGate when to look", "CoverGate.nextLookMs(" in arm)
+        assertTrue("cancelRecheck must forget the booking with the timer", "graceRecheckAt = 0L" in cancel)
+        val touches = Regex("""\w+\(recheckRunnable\b""")
+        assertEquals(
+            "something arms or removes recheckRunnable without armRecheck / cancelRecheck",
+            touches.findAll(arm + cancel).count(), touches.findAll(text).count(),
+        )
+        val loop = text.substringAfter("private val recheckRunnable = object : Runnable {", "")
+            .substringBefore("\n    }")
+        assertTrue("the loop must go on after a swallowed error", "armRecheck(again)" in loop.substringAfter("} finally {", ""))
+        assertFalse("the loop must not post itself past armRecheck", "postDelayed(" in loop)
     }
 
     /**

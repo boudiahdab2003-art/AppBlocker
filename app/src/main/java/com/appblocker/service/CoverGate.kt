@@ -247,6 +247,28 @@ internal object CoverGate {
     }
 
     /**
+     * **When the watcher should next look at the app in front**, in milliseconds from [nowMs], or
+     * null for "no reason to look again".
+     *
+     * Two things share one timer: the look booked for the instant a dismiss grace ends
+     * ([lookBookedAt], 0 when there is none) and the ordinary mid-use tick ([tickMs], only while
+     * [matters]). Every place that armed the tick simply replaced whatever was waiting, and the most
+     * common one runs on every window event of the very app that was just declined. So the booking was
+     * thrown away a few lines after it was made and a thirty-second tick, or nothing, stood in its
+     * place: a blocked app that emits no more events sat uncovered until then. That is the gap
+     * [graceRemainingMs] was written to close, reopened by its neighbour.
+     *
+     * The rule: **a booked look is only ever brought about, never put off.** It outranks the tick, it
+     * holds for an app with no rule of its own (the decline that booked it may have been a page's), and
+     * one that is overdue is due now.
+     */
+    fun nextLookMs(nowMs: Long, lookBookedAt: Long, matters: Boolean, tickMs: Long): Long? = when {
+        lookBookedAt != 0L -> (lookBookedAt - nowMs).coerceAtLeast(0L)
+        matters -> tickMs
+        else -> null
+    }
+
+    /**
      * Whether a confirmed foreground change to [newPkg] means the dismiss grace recorded for
      * [dismissedPkg] has done its job and must be released.
      *

@@ -35,10 +35,13 @@ internal object LowBatteryLock {
     fun isLocked(r: Reading?): Boolean =
         r != null && r.percent in 0..LOCK_AT_PERCENT && !r.charging
 
-    /** The call and emergency screens, whichever dialer the phone uses — never covered. */
+    /** The call and emergency screens, whichever dialer the phone uses — never covered, and part of
+     *  [findEssentialPackages], so nothing else here may cover or read them either (invariant 141).
+     *  Several brands show a call in an app of its own that no lookup names. */
     val CALL_SURFACES = setOf(
         "com.android.phone", "com.android.server.telecom", "com.android.incallui",
-        "com.android.emergency", "com.google.android.dialer",
+        "com.android.emergency", "com.google.android.dialer", "com.android.dialer",
+        "com.samsung.android.incallui", "com.samsung.android.dialer",
     )
 
     /** Calls, messages and the phone's own essentials (home, system UI, keyboard, settings, us). */

@@ -2,10 +2,12 @@ package com.appblocker
 
 import com.appblocker.data.AppRule
 import com.appblocker.data.BlockMode
+import com.appblocker.data.ListEdit
 import com.appblocker.data.QuickSession
 import com.appblocker.data.SiteWord
 import com.appblocker.data.StrictEdits
 import com.appblocker.service.WebContentFilter
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -336,5 +338,75 @@ class StrictEditsTest {
     fun `with no session it comes down to the manual pause`() {
         assertTrue(QuickSession.enforcing(0L, false, idle(), quickBlockPaused = false))
         assertFalse(QuickSession.enforcing(0L, false, idle(), quickBlockPaused = true))
+    }
+
+    // ---- what Save writes (invariant 140) ----------------------------------------------------
+
+    /** A newly installed app is blocked by itself while the editor is open. Save used to hand over
+     *  the editor's whole list, and the app that was not on it was unblocked by nobody. */
+    @Test
+    fun `an app blocked while the editor was open stays blocked`() {
+        val shown = setOf("a", "b")
+        val left = setOf("a", "b", "c") // he ticked c
+        assertEquals(setOf("a", "b", "new", "c"), ListEdit(shown, left).on(setOf("a", "b", "new")))
+    }
+
+    /** One tap before the list of apps had finished loading froze a half-empty list, and Save then
+     *  unblocked everything that had not been on it yet. */
+    @Test
+    fun `a tap before the list has loaded changes only that one app`() {
+        assertEquals(setOf("a", "b", "c", "d"), ListEdit(emptySet(), setOf("d")).on(setOf("a", "b", "c")))
+        // The words were worse: saved before they had loaded, the list was empty and all of them went.
+        assertEquals(setOf("a", "b", "c"), ListEdit(emptySet(), emptySet()).on(setOf("a", "b", "c")))
+    }
+
+    @Test
+    fun `what he unticked goes, and nothing else does`() {
+        assertEquals(setOf("a", "new"), ListEdit(setOf("a", "b"), setOf("a")).on(setOf("a", "b", "new")))
+        // Already gone, or already there: nothing to do.
+        assertEquals(setOf("a"), ListEdit(setOf("a", "b"), setOf("a")).on(setOf("a")))
+        assertEquals(setOf("a", "b"), ListEdit.add("b").on(setOf("a", "b")))
+        assertEquals(setOf("a"), ListEdit.remove("b").on(setOf("a", "b")))
+    }
+
+    /** The editor keeps following the stored list after the first tap: each time that changes, his
+     *  own changes are put on top of the new one, and Save then writes exactly those. */
+    @Test
+    fun `the editor keeps his changes on top of a list that is still arriving`() {
+        var shown = setOf("preblocked")
+        var staged = shown + "tapped" // before the installed apps were in
+        val loaded = setOf("preblocked", "a", "b")
+        staged = ListEdit(shown, staged).on(loaded)
+        shown = loaded
+        assertEquals(setOf("preblocked", "a", "b", "tapped"), staged)
+        staged = staged - "a"
+        assertEquals(setOf("preblocked", "b", "tapped"), ListEdit(shown, staged).on(loaded))
+    }
+
+    /** Strict and the locks decide after the change is made to the stored list, as they always did. */
+    @Test
+    fun `during Strict an untick is still refused`() {
+        val now = setOf("a", "b")
+        val (blocked, _) = StrictEdits.allowedSelections(
+            currentBlocked = now, currentAllowed = emptySet(),
+            targetBlocked = ListEdit(now, setOf("a", "c")).on(now), targetAllowed = emptySet(),
+            strict = true, allowlistMode = false,
+        )
+        assertEquals(setOf("a", "b", "c"), blocked)
+    }
+
+    /** The boxes that find an app were locked with the unticking, so during Strict the one thing he
+     *  was still allowed to do in these lists, blocking another app, meant scrolling for it. */
+    @Test
+    fun `an app can be searched for during Strict`() {
+        for (screen in listOf("BlockEditorScreen", "TemplateEditorScreen")) {
+            val text = listOf(
+                File("src/main/java/com/appblocker/ui/$screen.kt"),
+                File("app/src/main/java/com/appblocker/ui/$screen.kt"),
+            ).first { it.isFile }.readText()
+            val box = text.substringAfter("value = query", "").substringBefore("modifier =")
+            assertTrue("$screen has no search box to check", box.isNotEmpty())
+            assertTrue("$screen locks its search box during Strict", "enabled = true" in box)
+        }
     }
 }

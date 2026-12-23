@@ -44,6 +44,24 @@ class LowBatteryLockTest {
         assertFalse(LowBatteryLock.allowed("com.android.chrome", false, null))
     }
 
+    /** A blocked word in a contact's name or the call log locked the phone app for six hours, and on
+     *  the brands whose calls have an app of their own, Allowlist mode covered an incoming one
+     *  (invariant 141). */
+    @Test fun nothingReadsOrCoversACall() {
+        for (pkg in listOf("com.android.incallui", "com.samsung.android.incallui", "com.android.server.telecom",
+            "com.android.emergency")) assertTrue(pkg, pkg in LowBatteryLock.CALL_SURFACES)
+        assertTrue("the essentials include every call screen",
+            "set += LowBatteryLock.CALL_SURFACES" in src("service/PackageSets.kt"))
+        val s = src("service/BlockerAccessibilityService.kt")
+        val scan = s.substringAfter("private fun shouldScanPkg(").substringBefore("\n    }")
+        val spared = scan.indexOf("if (pkg in essentialPackages) return false")
+        assertTrue("the word check must leave the phone app alone", spared > 0)
+        assertTrue("and in the danger hour too, so after the browsers and before every yes",
+            spared < scan.indexOf("return !isLauncherPkg(pkg)"))
+        assertTrue("a failed lookup must not take the dialer out again",
+            "essentialPackages = essentialPackages + findEssentialPackages(" in s)
+    }
+
     @Test fun theLockIsAskedBeforeAnyRule() {
         val s = src("service/BlockerAccessibilityService.kt")
         val i = s.indexOf("private fun handleAppBlock(")

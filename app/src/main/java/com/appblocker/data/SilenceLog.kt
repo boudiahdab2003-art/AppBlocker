@@ -63,15 +63,20 @@ object SilenceLog {
      * **Decisions taken in that window with no fallback to take them from.**
      *
      * [UNREADY_DECISIONS] counts entering the window; this counts entering it blind — `rules` had
-     * not arrived *and* [RuleSnapshot]'s stored copy was empty, so "this app is not blocked" was
-     * not an answer, it was a shrug. That is the only version of this window that loses blocking,
-     * and it is the one worth a red mark.
+     * not arrived *and* [RuleSnapshot]'s copy had never been stored, so "this app is not blocked"
+     * was not an answer, it was a shrug. That is the only version of this window that loses
+     * blocking, and it is the one worth a red mark.
      *
      * Zero is the expected reading. A non-zero one means the snapshot is not surviving to the
      * moment it is needed — check [Snapshots] first, since before 5 Sep 2026 the snapshot was
      * written only while the watcher was alive.
+     *
+     * ⚠️ Stored under a new name since 1.212. The old count took a stored copy that *was* empty for
+     * one that was missing, so a space with nothing blocked in it yet led every report of its own
+     * with nine losses that never happened, for good. Those nine cannot be told apart from real
+     * ones, so they are left behind rather than carried over.
      */
-    const val UNREADY_BLIND = "unready_blind"
+    const val UNREADY_BLIND = "unready_unsaved"
 
     /**
      * **Times the blocker decided what to cover without being told anything.**
@@ -150,8 +155,11 @@ object SilenceLog {
     const val RECENTS_HID = "recents_hid"
 
     /** Visits in which a blocked app's name was found with no card shape around it: the launcher's
-     *  layout is not what [com.appblocker.service.RecentsScreen.cardFor] expects, and that card was
-     *  shown. Anything but zero is a fault to look at. */
+     *  layout is not what [com.appblocker.service.RecentsScreen.judge] expects, and that card was
+     *  shown. Anything but zero is a fault to look at, and [recentsShape] says what it looked like.
+     *
+     *  ⚠️ Until 1.212 this also counted every card the edge of the screen had cut off, which on his
+     *  phone was 26 visits by 21 Dec 2026: read what it has grown by, not the total. */
     const val RECENTS_ODD = "recents_odd"
 
     val KINDS = listOf(
@@ -183,6 +191,20 @@ object SilenceLog {
                 .apply()
         }
     }
+
+    /** Where the boxes were the last time [RECENTS_ODD] was counted
+     *  ([com.appblocker.service.RecentsScreen.shapeOf]): percentages of the screen, nothing else. */
+    fun noteRecentsShape(context: Context, shape: String) {
+        runCatching {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_RECENTS_SHAPE, shape).apply()
+        }
+    }
+
+    fun recentsShape(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_RECENTS_SHAPE, null)
+
+    private const val KEY_RECENTS_SHAPE = "recents_shape"
 
     /** One line per counter for the diagnostics screen and the bug report body. */
     fun summary(context: Context): List<Pair<String, Count>> = KINDS.map { it to get(context, it) }

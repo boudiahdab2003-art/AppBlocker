@@ -126,6 +126,10 @@ class BlockerAccessibilityService : AccessibilityService() {
     // update, revive, Second Space switch) enforces from the first event rather than from the
     // first emission.
     @Volatile private var blockedSnapshot: Set<String> = emptySet()
+
+    /** Whether [blockedSnapshot] was ever written. Empty and written means nothing is blocked; empty
+     *  and never written means nobody has said, and only that is worth counting as a loss. */
+    @Volatile private var blockedSnapshotKnown = false
     @Volatile private var strictSnapshot: StrictSnapshot.Session = StrictSnapshot.NONE
     @Volatile private var keywordSnapshot: Set<String> = emptySet()
     @Volatile private var scheduleSnapshot: List<Schedule> = emptyList()
@@ -185,7 +189,8 @@ class BlockerAccessibilityService : AccessibilityService() {
     // chosen apps, block everything else but the essentials). Refreshed by the prefs listener.
     @Volatile private var allowlistMode: Boolean = false
     // System apps that must never be blocked in Allowlist mode or the phone becomes unusable.
-    // Resolved at connect (rarely change); the current IME is re-read live (see isEssentialAllowed).
+    // Never read for words either (invariant 141). Looked up again with the other package sets; the
+    // current IME is re-read live (see isEssentialAllowed).
     @Volatile private var essentialPackages: Set<String> = emptySet()
     private var prefsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
@@ -928,7 +933,9 @@ class BlockerAccessibilityService : AccessibilityService() {
             } finally {
                 graceRecheckFiring = false
             }
-            if (again) handler.postDelayed(this, RECHECK_MS)
+            // Through the one door too: this very run may have been declined and booked a look for
+            // the end of the grace, and a plain re-post here would leave two of these running.
+            armRecheck(again)
         }
 
         /** @return whether a later tick could still change the outcome — i.e. keep the loop alive. */
@@ -1042,10 +1049,27 @@ class BlockerAccessibilityService : AccessibilityService() {
         // A cover already up was raised by the snapshot or by a scan; leave it to its owner.
         if (!overlay.isShowing) handleAppBlock(pkg)
         // Arm the mid-use loop, which could not have been armed a moment ago for the same reason.
-        if (recheckMatters(pkg)) {
-            handler.removeCallbacks(recheckRunnable)
-            handler.postDelayed(recheckRunnable, RECHECK_MS)
-        }
+        armRecheck(recheckMatters(pkg))
+    }
+
+    /**
+     * **The only place that arms [recheckRunnable].** `CodeShapeTest` holds it to that.
+     *
+     * Five places used to remove it and post their own, and all but one threw away the look
+     * [bookGraceRecheck] had just booked, while [graceRecheckAt] went on saying it was booked — so
+     * nothing booked another. See [CoverGate.nextLookMs].
+     */
+    private fun armRecheck(matters: Boolean) {
+        handler.removeCallbacks(recheckRunnable)
+        CoverGate.nextLookMs(stopwatchNow(), graceRecheckAt, matters, RECHECK_MS)
+            ?.let { handler.postDelayed(recheckRunnable, it) }
+    }
+
+    /** Stop looking, and forget any look that was booked: a booking nobody will keep must not go on
+     *  standing in the way of the next one. */
+    private fun cancelRecheck() {
+        graceRecheckAt = 0L
+        handler.removeCallbacks(recheckRunnable)
     }
 
     /** Millis left on [pkg]'s keyword lockout, or 0 when it isn't locked. Uses the same
@@ -1165,13 +1189,16 @@ class BlockerAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * An adult hit landed on [host] in browser [pkg]. Two DIFFERENT browsers and the site is
+     * An adult hit landed on [address] in browser [pkg]. Two DIFFERENT browsers and the site is
      * blocked outright from then on — his idea and his condition, see [DangerZone.learns].
+     *
+     * ⚠️ **The address the hit was found at, never the last one read** (invariant 142): what is being
+     * recorded is kept for good. No address, or something typed into the bar, says nothing about any
+     * site, and [DangerZone.siteFor] says which ones may be remembered at all.
      */
-    private fun recordSiteEvidence(pkg: String, host: String?) {
-        val h = host?.lowercase()?.takeIf { it.isNotBlank() } ?: return
+    private fun recordSiteEvidence(pkg: String, address: String?) {
+        val h = DangerZone.siteFor(AdultHostList.hostIn(address ?: return)) ?: return
         if (pkg !in browserPackages) return
-        if (AiStoryRequest.isAiSite(h)) return // the chat was wrong, not the assistant (invariant 137)
         if (h in learnedDomains) return
         synchronized(learnedLock) {
             val evidence = SettingsStore.siteEvidence(applicationContext).toMutableMap()
@@ -1227,9 +1254,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         adultPackOn = SettingsStore.adultWordsPack(this)
         updatePaused = SettingsStore.updatePaused(this)
         allowlistMode = SettingsStore.quickBlockAllowlist(this)
-        essentialPackages = findEssentialPackages(this)
         // Before the rule flow below has emitted anything. Cheap by design: one string set.
         blockedSnapshot = SettingsStore.blockedSnapshot(this)
+        blockedSnapshotKnown = SettingsStore.hasBlockedSnapshot(this)
         // And the Strict session, for the same window and the same reason. Five numbers.
         strictSnapshot = SettingsStore.strictSnapshot(this)
         keywordSnapshot = SettingsStore.keywordSnapshot(this)
@@ -1314,19 +1341,27 @@ class BlockerAccessibilityService : AccessibilityService() {
         ) { ruleList, focus, keywords, scheduleList ->
             val firstEmission = !rulesLoaded
             rules = ruleList.associateBy { it.packageName }
-            rulesLoaded = true
-            // Keep the pre-connect fallback current. Off the main thread already (this flow runs
-            // on Dispatchers.Default), and only written when it actually changed.
-            val snapshot = RuleSnapshot.encode(ruleList)
-            if (snapshot != blockedSnapshot) {
-                blockedSnapshot = snapshot
-                runCatching { SettingsStore.setBlockedSnapshot(applicationContext, snapshot) }
-            }
             focusRealtimeStart = focus?.realtimeStartMillis ?: 0L
             focusRealtimeEnd = focus?.realtimeEndMillis ?: 0L
             focusWallStart = focus?.startTimeMillis ?: 0L
             focusWallEnd = focus?.endTimeMillis ?: 0L
             focusBootCount = focus?.bootCount ?: -1
+            userKeywords = keywords.map { it.keyword }
+            schedules = scheduleList
+            // ⚠️ **After all four, never before one of them.** This flag is what every reader asks to
+            // choose between the live copy and the snapshot, and this runs on another thread than the
+            // decisions. Raised after the rules alone, it promised a Strict session, words and
+            // schedules that were still empty: for the moment in between, all three were off.
+            rulesLoaded = true
+            // Keep the pre-connect fallback current. Off the main thread already (this flow runs
+            // on Dispatchers.Default), and only written when it actually changed — or was never
+            // written at all, because "nothing is blocked" has to be on record to be an answer.
+            val snapshot = RuleSnapshot.encode(ruleList)
+            if (snapshot != blockedSnapshot || !blockedSnapshotKnown) {
+                blockedSnapshot = snapshot
+                blockedSnapshotKnown = true
+                runCatching { SettingsStore.setBlockedSnapshot(applicationContext, snapshot) }
+            }
             // Same fallback the rules get, written whenever it changes. Cheap: five numbers.
             val strictNow = StrictSnapshot.Session(
                 focusRealtimeStart, focusRealtimeEnd, focusWallStart, focusWallEnd, focusBootCount,
@@ -1341,8 +1376,6 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (focusWallEnd > 0L || focusRealtimeEnd > 0L) {
                 handler.postDelayed(focusClearRunnable, strictRemaining() + 2_000L)
             }
-            userKeywords = keywords.map { it.keyword }
-            schedules = scheduleList
             // The same fallback the rules and the Strict session get. Invariant 11: all four
             // of these arrive on THIS flow, so all four are empty until it first emits.
             val kwNow = userKeywords.toSet()
@@ -1633,9 +1666,10 @@ class BlockerAccessibilityService : AccessibilityService() {
             ) handleAppBlock(pkg, BlockLatency.Start(eventArrivedAt, BlockLatency.Path.INSTANT))
         }
         // (Re)arm the mid-use re-check for the new foreground app; a neutral app
-        // (no rules, no session, no cover) costs nothing.
-        handler.removeCallbacks(recheckRunnable)
-        if (pkg != null && recheckMatters(pkg)) handler.postDelayed(recheckRunnable, RECHECK_MS)
+        // (no rules, no session, no cover) costs nothing. An event that names no app says nothing
+        // about which one is in front, so it leaves the running check alone — it used to stop it,
+        // and nothing started it again until the next app switch.
+        if (pkg != null) armRecheck(recheckMatters(pkg))
         lastWebText = null // new page/app: force a fresh re-check
         lastCheckedUrl = null
         forgetBrowserUrl()
@@ -1702,6 +1736,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (WordSkip.skips(pkg, wordSkipApps, isBrowser = pkg in browserPackages, dangerZoneOn = dangerZoneRemaining() > 0L)) {
             return false
         }
+        // Calls (invariant 141). A blocked word in a contact's name or the call log would lock the
+        // phone app for six hours, incoming calls and the emergency screen included.
+        if (pkg in essentialPackages) return false
         // Other porn blockers / parental controls: their whole screen is the words we block
         // ("porn", "adult", site names), so reading them covers the very apps he installed to
         // help. Structural (accessibility / VPN / device-admin), not a name list. Browsers
@@ -1968,6 +2005,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (reading.unshaped > 0 && !recentsVisitOdd) {
             recentsVisitOdd = true
             SilenceLog.record(applicationContext, SilenceLog.RECENTS_ODD)
+            reading.oddShape?.let { SilenceLog.noteRecentsShape(applicationContext, it) }
         }
         // Recents can close with no event this watcher hears — a gesture the launcher animates by
         // itself — so while it is open it is read on a timer as well, and a panel never outlives
@@ -2051,13 +2089,14 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (!rulesLoaded) {
                 // Two counts, because they mean opposite things. Entering the window is ordinary
                 // on a phone that rebinds thirty times a day and says nothing about protection —
-                // the snapshot answers. Entering it with an EMPTY snapshot is the one that loses
-                // blocking, because then "not blocked" was never an answer. Counted once per bind,
-                // not once per decision.
+                // the snapshot answers. Entering it with NO snapshot is the one that loses
+                // blocking, because then "not blocked" was never an answer. A saved copy that says
+                // nothing is blocked is an answer: a new space with no rules in it yet was counted
+                // as nine losses here in December 2026. Once per bind, not once per decision.
                 if (!unreadyCounted) {
                     unreadyCounted = true
                     SilenceLog.record(applicationContext, SilenceLog.UNREADY_DECISIONS)
-                    if (blockedSnapshot.isEmpty()) {
+                    if (blockedSnapshot.isEmpty() && !blockedSnapshotKnown) {
                         SilenceLog.record(applicationContext, SilenceLog.UNREADY_BLIND)
                     }
                 }
@@ -2668,6 +2707,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         // empty for the rest of the service's life on the strength of one reading.
         realBrowserPackages = findRealBrowserPackages(applicationContext)
         lastRealBrowserRefreshAt = SystemClock.elapsedRealtime()
+        // Added to, never replaced: a lookup that failed answers without the dialer, and an app that
+        // used to be the dialer is still a phone app.
+        essentialPackages = essentialPackages + findEssentialPackages(applicationContext)
         findLauncherPackages(applicationContext).takeIf { it.isNotEmpty() }?.let {
             launcherPackages = it
             knownNonLauncherPkgs = emptySet() // a fresh answer retires every earlier guess
@@ -2871,7 +2913,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         // its next tick if the user really is still on a Short.
         handler.removeCallbacks(webScanRunnable)
         handler.removeCallbacks(shortsScanRunnable)
-        handler.removeCallbacks(recheckRunnable)
+        cancelRecheck()
         handler.removeCallbacks(confirmForegroundRunnable)
         webScanJob?.cancel()
         urlScanJob?.cancel()
@@ -3262,7 +3304,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 if (!hit.site) addKeywordLockout(pkg, hit.word)
                 if (hit.adult) {
                     recordDangerStrike(hit.word)
-                    recordSiteEvidence(pkg, lastBrowserHost)
+                    recordSiteEvidence(pkg, url)
                 }
                 showBlockScreen(
                     title = hit.title, message = hit.message, packageName = null,
@@ -3563,7 +3605,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 if (!hit.site) addKeywordLockout(pkg, hit.word)
                 if (hit.adult) {
                     recordDangerStrike(hit.word)
-                    recordSiteEvidence(pkg, lastBrowserHost)
+                    if (!hit.wide) recordSiteEvidence(pkg, address.urlOrNull)
                 }
                 // Recorded under "web" (Insights shows one "Websites" row), but the OFFENCE is
                 // this app: the lockout just added makes handleAppBlock raise a second,
@@ -3903,8 +3945,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val delay = left + GRACE_RECHECK_MARGIN_MS
         graceRecheckAt = stopwatchNow() + delay
         resumingOffence = lastCountedOffence
-        handler.removeCallbacks(recheckRunnable)
-        handler.postDelayed(recheckRunnable, delay)
+        armRecheck(matters = true)
     }
 
     /** Where the user is now, in the same unit the dismissed cover recorded — a host for a page
@@ -4101,9 +4142,10 @@ class BlockerAccessibilityService : AccessibilityService() {
             }
         }
         // (Re)arm the mid-use re-check whenever a cover goes up: after a dismissal it
-        // re-blocks a locked-out app even when the page is static and emits no events.
-        handler.removeCallbacks(recheckRunnable)
-        handler.postDelayed(recheckRunnable, RECHECK_MS)
+        // re-blocks a locked-out app even when the page is static and emits no events. A look booked
+        // for an earlier dismissal has been answered by this cover, so it goes first.
+        cancelRecheck()
+        armRecheck(matters = true)
     }
 
     /**
@@ -4123,8 +4165,24 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun onCoverCoach() {
         val from = CoverCoach.label(lastCoverWhy, lastCoverLabel)
         onCoverDismissed()
+        openCoachOnceOut(from, askedAt = stopwatchNow(), wasWalking = false)
+    }
+
+    /**
+     * ⚠️ **Not while a Shorts or Gemini exit is still pressing Back.** Those two leave step by step for
+     * up to two seconds, and a coach opened in the middle took the next Back or Home itself: the
+     * screen he had asked for closed in front of him ([CoverCoach.mustWait]).
+     */
+    private fun openCoachOnceOut(from: String?, askedAt: Long, wasWalking: Boolean) {
         handler.postDelayed({
             guarded(applicationContext, "coverCoach") {
+                val walking = shortsExitJob?.isActive == true || geminiExitJob?.isActive == true
+                if (CoverCoach.mustWait(walking, wasWalking, stopwatchNow() - askedAt)) {
+                    openCoachOnceOut(from, askedAt, wasWalking = walking)
+                    return@guarded
+                }
+                shortsExitJob?.cancel()
+                geminiExitJob?.cancel()
                 overlay.remove(now = true)
                 startActivity(
                     Intent(this, com.appblocker.MainActivity::class.java).apply {
@@ -4147,6 +4205,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (DEBUG) Log.d(TAG, "dismissed: key=$dismissedKey pkg=$dismissedPkg dest=$dismissedDest")
         dismissedAt = stopwatchNow()
         dismissedViaBack = false
+        graceRecheckAt = 0L // booked once per dismissal, and this is a new one
         lastBlockedPkg = null
         // Re-arm word detection: coming back to the page that was just blocked must
         // block again, not read as "already handled" via the text dedup.
@@ -4479,7 +4538,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(heartbeatRunnable)
         handler.removeCallbacks(webScanRunnable)
         handler.removeCallbacks(shortsScanRunnable)
-        handler.removeCallbacks(recheckRunnable)
+        cancelRecheck()
         handler.removeCallbacks(focusClearRunnable)
         handler.removeCallbacks(exitRunnable)
         handler.removeCallbacks(confirmForegroundRunnable)

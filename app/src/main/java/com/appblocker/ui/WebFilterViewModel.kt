@@ -9,6 +9,7 @@ import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.DeviceBoot
 import com.appblocker.data.FocusState
 import com.appblocker.data.ItemLocks
+import com.appblocker.data.ListEdit
 import com.appblocker.data.QuickSession
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.SiteWord
@@ -42,7 +43,7 @@ class WebFilterViewModel(app: Application) : AndroidViewModel(app) {
      * live in preferences and are not flows. That is sound rather than lucky: this value is only
      * *consulted* during a Strict session, and during one `enforcing` is unconditionally true and
      * the Blocklist/Allowlist chip is frozen, so neither input can change while it matters. And it
-     * is never the guard — the real decision is re-taken against a fresh read in [setKeywords], so
+     * is never the guard — the real decision is re-taken against a fresh read in [editKeywords], so
      * a stale value here can only make a button look tappable that then politely declines.
      */
     val liveSiteWords: StateFlow<List<SiteWord>> =
@@ -51,22 +52,26 @@ class WebFilterViewModel(app: Application) : AndroidViewModel(app) {
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
-     * Commit a staged keyword list: insert new ones, delete removed ones.
+     * Commit a change to the blocked words: insert the new ones, delete the removed ones.
      *
-     * **Strict Mode is enforced here, not by the buttons that call this.** `BlockEditorScreen`
-     * stages its list and diffs it on Save, so a word added on the other screen after that editor
-     * was opened-and-edited reads to this function as a deletion — and a disabled bin cannot see
-     * that coming. During a session a deletion goes through only when a live site rule already
-     * blocks everything the word blocked. Insertions are never refused: adding a block is always
-     * allowed (invariant 16).
+     * **A change, not a list** (invariant 140, [ListEdit]). This took the whole list the screen
+     * happened to hold and deleted every word that was not on it, so a word added in one place could
+     * be taken out by a Save in another, and a tap before the words had loaded would have deleted all
+     * of them. Now only a word someone removed can go.
+     *
+     * **Strict Mode is enforced here, not by the buttons that call this.** During a session a deletion
+     * goes through only when a live site rule already blocks everything the word blocked. Insertions
+     * are never refused: adding a block is always allowed (invariant 16).
      *
      * Everything is read fresh inside the coroutine rather than from the cached [keywords], which
      * can be five seconds stale, because the decision belongs at the write.
      */
-    fun setKeywords(newList: List<String>) {
-        val target = newList.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+    fun editKeywords(edit: ListEdit) {
+        fun Set<String>.words() = map { it.trim().lowercase() }.filterTo(mutableSetOf()) { it.isNotEmpty() }
+        val change = ListEdit(edit.from.words(), edit.to.words())
         viewModelScope.launch {
             val current = dao.getAll().first().map { it.keyword }.toSet()
+            val target = change.on(current)
             val remaining = strictRemaining(focusDao.get().first())
             val siteWords =
                 if (remaining > 0L) siteWordsFor(ruleDao.getAll().first(), remaining)
@@ -100,7 +105,7 @@ class WebFilterViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Store the apps "check every app" leaves out (invariant 87). The Strict rule lives here, at the
-     * write, for the same reason [setKeywords]'s does: during a session nothing can be added to the
+     * write, for the same reason [editKeywords]'s does: during a session nothing can be added to the
      * list, whatever the screen let through; taking an app off always goes through.
      */
     fun setWordSkipApps(target: Set<String>) {

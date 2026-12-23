@@ -5,6 +5,7 @@ import com.appblocker.data.GuardedDeadline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,6 +134,46 @@ class DangerZoneTest {
         // never graduates. If this were a count instead, refreshing would be enough.
         val seen = setOf("com.android.chrome") + "com.android.chrome"
         assertFalse(DangerZone.learns(seen))
+    }
+
+    // ---- which site a hit is remembered against (invariant 142) ----------------------------
+
+    /** What is learned is blocked for good, and the address bar holds more than addresses. A bare
+     *  word typed in two browsers became a "site", and was then found inside every address. */
+    @Test
+    fun `something typed is never remembered as a site`() {
+        for (typed in listOf("word", "two words", "two words.de", "", "  ", "localhost", null)) {
+            assertNull("$typed", DangerZone.siteFor(typed))
+        }
+    }
+
+    /** Two searches in two browsers would have closed searching itself, on the whole phone. */
+    @Test
+    fun `a search engine is never remembered as a site`() {
+        for (engine in listOf(
+            "google.com", "www.google.de", "google.co.uk", "images.google.com", "bing.com", "duckduckgo.com",
+            "search.brave.com", "de.search.yahoo.com", "www.ecosia.org", "suche.web.de", "yandex.com.tr",
+        )) assertNull(engine, DangerZone.siteFor(engine))
+        // An address that only carries such a name is an ordinary site.
+        for (site in listOf("notgoogle.com", "google.com.example-site.net", "bingo.de")) {
+            assertEquals(site, DangerZone.siteFor(site))
+        }
+    }
+
+    @Test
+    fun `an assistant is never remembered as a site`() {
+        for (ai in listOf("claude.ai", "www.chatgpt.com", "gemini.google.com")) assertNull(ai, DangerZone.siteFor(ai))
+    }
+
+    /** Chrome hides the "www." another browser shows, so one site had two names and the second
+     *  browser's evidence never met the first's. */
+    @Test
+    fun `one site has one name in every browser`() {
+        for (spelling in listOf("example-site.com", "www.example-site.com", "m.example-site.com", "WWW.Example-Site.com.")) {
+            assertEquals("example-site.com", DangerZone.siteFor(spelling))
+        }
+        assertEquals("old.example-site.com", DangerZone.siteFor("old.example-site.com"))
+        assertEquals("m.de", DangerZone.siteFor("m.de")) // that is its name, not a prefix
     }
 
     // ---- the second tier: five words keep the wider list for a day ------------------------

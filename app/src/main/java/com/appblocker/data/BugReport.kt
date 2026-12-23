@@ -887,6 +887,9 @@ data class BugReport(
             // Counts this app measured; no app name, no picture, nothing that was on the screen.
             "unlockCovers",
             "recents",
+            // Where the boxes of a Recents card we failed to recognise were, in percent of the
+            // screen. Numbers only: not which app, and nothing that was on the card.
+            "recentsShape",
             // The watcher's own "can I still read the screen?" probe: a streak of consecutive
             // failures, and how many failures there have been in total. A count of a question the
             // app asked itself — it names nothing that was on the screen, only whether there was
@@ -1244,6 +1247,11 @@ data class BugReport(
             // Android's exit reason + our importance literal, e.g.
             // `user-requested:force-stop@fg-service` (36): cut at 24 it lost the very word that names it.
             "offKilledBy",
+            // Three counts and their labels: 22 characters by Christmas 2026, so the next hundred
+            // visits would have cut the last label off.
+            "recents",
+            // Up to six boxes of four percentages (RecentsScreen.shapeOf).
+            "recentsShape",
         )
 
         /**

@@ -111,7 +111,8 @@ fun TemplateEditorScreen(
                                 value = query, onValueChange = { query = it },
                                 placeholder = { Text("Search apps") },
                                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                                singleLine = true, enabled = ed,
+                                // Open during Strict too: finding an app to block is a strengthening.
+                                singleLine = true, enabled = true,
                                 shape = RoundedCornerShape(28.dp),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                             )

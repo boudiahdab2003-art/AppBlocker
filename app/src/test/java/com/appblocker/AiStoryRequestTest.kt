@@ -59,6 +59,6 @@ class AiStoryRequestTest {
         val scan = s.substringAfter("private suspend fun scanWebContent(").substringBefore("private enum class ExitView")
         assertTrue("if (inAiChat(pkg, isBrowser, address)) filter.checkAiChat(text, adultPackOn)" in scan)
         val learn = s.substringAfter("private fun recordSiteEvidence(").substringBefore("synchronized(learnedLock)")
-        assertTrue("if (AiStoryRequest.isAiSite(h)) return" in learn)
+        assertTrue("DangerZone.siteFor(AdultHostList.hostIn(" in learn) // DangerZoneTest: never an assistant
     }
 }

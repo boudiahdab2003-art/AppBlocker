@@ -3,6 +3,7 @@ package com.appblocker
 import com.appblocker.service.CoverGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -620,4 +621,36 @@ class CoverGateTest {
     @Test
     fun `the remaining grace is never negative`() =
         assertEquals(0L, CoverGate.graceRemainingMs(APP, APP, 60_000L, viaBack = false))
+
+    // ---- when to look again (invariant 138) -------------------------------------------------
+
+    private fun nextLook(now: Long, bookedAt: Long, matters: Boolean) =
+        CoverGate.nextLookMs(now, bookedAt, matters, tickMs = 30_000L)
+
+    /**
+     * The bug: a cover is declined, the look for the end of the grace is booked, and the very same
+     * window event then re-armed the thirty-second tick over it. The app stayed open until then.
+     */
+    @Test
+    fun `an event from the app that was just declined does not put the booked look off`() {
+        assertEquals(1_750L, nextLook(now = 10_000L, bookedAt = 11_750L, matters = true))
+    }
+
+    /** A page cover's app has no rule of its own, so nothing about it "matters" — and that is the
+     *  half that used to drop the look altogether rather than delay it. */
+    @Test
+    fun `a booked look holds for an app with no rule of its own`() {
+        assertEquals(1_750L, nextLook(now = 10_000L, bookedAt = 11_750L, matters = false))
+    }
+
+    @Test
+    fun `an overdue look is due now`() {
+        assertEquals(0L, nextLook(now = 12_000L, bookedAt = 11_750L, matters = true))
+    }
+
+    @Test
+    fun `with nothing booked only an app worth re-checking is looked at again`() {
+        assertEquals(30_000L, nextLook(now = 10_000L, bookedAt = 0L, matters = true))
+        assertNull(nextLook(now = 10_000L, bookedAt = 0L, matters = false))
+    }
 }

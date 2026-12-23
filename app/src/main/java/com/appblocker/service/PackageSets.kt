@@ -240,8 +240,13 @@ internal fun isProtectiveApp(context: Context, pkg: String): Boolean {
     }.getOrDefault(false)
 }
 
+/**
+ * The phone's own screens that must keep working whatever is blocked: the system, Settings, and
+ * everything a call or an emergency call goes through (invariant 141).
+ */
 internal fun findEssentialPackages(context: Context): Set<String> {
     val set = mutableSetOf("android", "com.android.systemui", "com.android.settings")
+    set += LowBatteryLock.CALL_SURFACES
     runCatching {
         val tm = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
         tm?.defaultDialerPackage?.let { set.add(it) }

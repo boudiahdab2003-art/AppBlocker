@@ -1,6 +1,7 @@
 package com.appblocker.data
 
 import com.appblocker.R
+import com.appblocker.service.AiStoryRequest
 
 /**
  * "You are hunting right now, so every browser closes for an hour."
@@ -140,6 +141,38 @@ internal object DangerZone {
      * somewhere else", which is a statement about intent rather than about content.
      */
     fun learns(browsers: Set<String>): Boolean = browsers.size >= BROWSERS_TO_LEARN
+
+    /**
+     * The website [host] stands for when something is remembered against it, or null when nothing may
+     * be (invariant 142). What is learned is blocked for good, so this is asked twice: before a hit is
+     * recorded, and on everything already stored.
+     *
+     *  - **Something typed is not a site.** The address bar holds his typing too, and a bare word that
+     *    was caught in two browsers became a "site" matched inside every address there is.
+     *  - **A search engine is not the site he went to.** The word searched for is what was caught, and
+     *    two searches would have closed searching itself.
+     *  - **Nor is an AI assistant** (invariant 137): the chat was wrong, not the assistant.
+     */
+    fun siteFor(host: String?): String? {
+        val h = host?.trim()?.lowercase()?.trim('.') ?: return null
+        if ('.' !in h || h.any { it.isWhitespace() || it == '/' }) return null
+        // One website, however the two browsers happen to spell it.
+        var site = h
+        for (p in listOf("www.", "m.")) if (site.startsWith(p) && '.' in site.drop(p.length)) site = site.drop(p.length)
+        return site.takeUnless { isSearchEngine(it) || AiStoryRequest.isAiSite(it) }
+    }
+
+    private val SEARCH_ENGINES = setOf(
+        "google", "bing", "duckduckgo", "yahoo", "ecosia", "startpage", "qwant", "yandex", "baidu",
+        "metager", "swisscows", "mojeek",
+    )
+
+    /** `google.de`, `www.google.co.uk`, `search.brave.com`, `suche.web.de`. */
+    private fun isSearchEngine(host: String): Boolean {
+        val parts = host.split('.')
+        if (parts.first() == "search" || parts.first() == "suche") return true
+        return parts.withIndex().any { (i, name) -> name in SEARCH_ENGINES && parts.size - i in 2..3 }
+    }
 
     /**
      * What the block screen says. His choice, from three options: **name it honestly**, with the
