@@ -15,7 +15,7 @@ data class VersionLog(
 val changelog: List<VersionLog> = listOf(
     VersionLog("1.212", "Dec 23, 2026", "The whole app checked, about 40 things fixed", listOf(
         "**You asked for a check of the whole app, so every part of it was read.** Nothing was crashing. Most of what was wrong were quiet gaps you could not have noticed. The ones that matter most come first.",
-        "**Websites you added as a full address are really blocked now.** Pasting \"https://www.example.com/\" blocked nothing, because a browser shows \"example.com\" and the two were compared letter for letter. Every way of writing it works now, and websites you added earlier start working by themselves.",
+        "**Websites you added as a full address are really blocked now.** Pasting \"https://www.example.com/\" blocked nothing, because a browser shows \"example.com\" and the two were compared letter for letter. Every way of writing it works now, and websites you added earlier start working by themselves. Opening one locks the browser for six hours, like any blocked word.",
         "**\"Porn sites blocking\" really has its long wait now.** The notes for 1.210 told you it did, but one tap and Save switched all 140,000 websites off. Turning it off now takes the typed paragraph and seven days, like the word pack. It is in Quick Block, under Extra options.",
         "**A blocked website is recognised through Google Translate and web archives too.** The app only looked at the outer address.",
         "**Strict Mode and your locks survive a restart with a wrong clock.** If the phone started without the right time, for example after the battery ran empty, both were deleted for good. Now they are kept and go on as soon as the clock is right.",

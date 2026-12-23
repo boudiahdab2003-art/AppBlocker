@@ -309,7 +309,7 @@ private val TOPICS = listOf(
         paragraphs = listOf(
             "A template is a ready-made time schedule with its own set of apps — Social Detox, " +
                 "Study, Sleep and friends. Tapping one adds it to your schedules and can switch " +
-                "on matching extras, like blocking YouTube Shorts.",
+                "on matching extras, like blocking adult sites or in-app purchases.",
             "You can choose which apps a template covers before you use it; nothing changes " +
                 "until you tap Save. Tapping it again later never takes away apps you have added " +
                 "to that schedule while a Strict session runs.",
@@ -365,7 +365,8 @@ private val TOPICS = listOf(
         points = listOf(
             "Six hours" to
                 "The app a blocked word appeared in stays locked for six hours, your browser " +
-                "included. A blocked website is gentler: only that page is covered.",
+                "included. A website you added yourself counts as a word. Only the website of an " +
+                "app you blocked is gentler: just that page is covered.",
             "Apps that are never read" to
                 "The phone app and Settings are always left alone. You can add others under " +
                 "\"Skip these apps\", except browsers, social media, dating and AI apps.",
@@ -383,8 +384,7 @@ private val TOPICS = listOf(
                 "on. Search engines and AI assistants are never learned. The list is on " +
                 "Profile ▸ What the blocker sees.",
             "Unsupported browsers" to
-                "Blocked words are read from the page in any browser. Blocking a site because " +
-                "you blocked its app needs the address bar, which AppBlocker can read in most " +
+                "Blocking a site needs the address bar, which AppBlocker can read in most " +
                 "browsers but can't promise in all of them. So a browser it can't read is " +
                 "always blocked outright — there's no switch — and can't be used as a loophole.",
             "Auto site blocking" to
@@ -413,8 +413,8 @@ private val TOPICS = listOf(
                 "your stats.",
             "\"Got it\"" to
                 "On a blocked app it takes you to your home screen. On a blocked page it goes one " +
-                "page back, so you keep your browser; if the page is still there, a second tap " +
-                "goes to the home screen.",
+                "page back; if the page is still there, a second tap goes to the home screen. If a " +
+                "blocked word or an adult site was the reason, the browser itself is locked then.",
             "\"Talk to coach\"" to
                 "Closes the block screen and opens the AI Coach, which knows what had just been " +
                 "blocked: the app's name or the kind of thing, never the word or the address.",

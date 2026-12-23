@@ -4130,6 +4130,9 @@ the ones that hold a rule are invariants 138-145, the rest are in the three "Bug
   page named "your longest run", and that page may not mention the record on the day of a reset. The rule is
   about every text on the page, not only the line that draws the record. `ShownTruthTest` now says it too, in
   seconds instead of after ten minutes on an emulator.
+- **The help page was read against the code sentence by sentence,** after one of the sentences this hunt had
+  written turned out wrong. Four more did not hold. The one to remember: **a website he typed in is a word**
+  (`Hit.site` is false, so the browser locks for six hours); only the website of an app he blocked is gentle.
 - **Clean:** the manifest and its receivers, the two string tables (same names, placeholders and plural
   forms), the migrations, the updater, `report-worker`, the pack and list files, the block-screen themes.
 - **Corrected in this file:** "`NetworkFilterScreen` recomputes its DNS state on every recomposition" (below)

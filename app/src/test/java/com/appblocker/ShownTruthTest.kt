@@ -194,9 +194,19 @@ class ShownTruthTest {
     fun `the help page describes this version`() {
         val help = ui("InstructionsScreen.kt")
         for (old in listOf("blocking pauses until you reactivate", "never back into the blocked app", "Goals live at the top", "turns it on automatically",
-            "Turning the pack off means")) {
+            "Turning the pack off means", "A blocked website is gentler",
+            "extras, like blocking YouTube Shorts", "so you keep your browser",
+            "words are read from the page in any browser")) {
             assertFalse(old, old in help)
         }
+        // A website he typed in is a word to the filter and locks the browser; a blocked app's own website is
+        // the gentle one. The page once said it of every website.
+        assertTrue("A website you added yourself counts as a word" in help)
+        val filter = source("service/WebContentFilter.kt").substringAfter("fun checkUrl(").substringBefore("\n    }\n")
+        assertFalse("his own words", "site = true" in filter.substringAfter("in userKeywords)").substringBefore("in siteKeywords)"))
+        assertTrue("a blocked app's website", "site = true" in filter.substringAfter("in siteKeywords)"))
+        assertTrue("only a site hit spares the browser",
+            source("service/BlockerAccessibilityService.kt").split("if (!hit.site) addKeywordLockout(pkg, hit.word)").size == 3)
     }
 
     // ---- both languages ----------------------------------------------------------------------------
