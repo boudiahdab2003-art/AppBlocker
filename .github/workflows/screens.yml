@@ -80,7 +80,7 @@ jobs:
     needs: look
     if: needs.look.outputs.passed != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     strategy:
       # One failing phone must not hide what the others would have said.
       fail-fast: false

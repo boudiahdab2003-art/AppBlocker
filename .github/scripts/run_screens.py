@@ -19,6 +19,8 @@ import sys
 import tempfile
 import time
 
+from already_done import gh
+
 APP, RUNNER = "com.appblocker", "androidx.test.runner.AndroidJUnitRunner"
 SAYS = {0: "ok", -1: "FAILED", -2: "FAILED", -3: "skipped", -4: "skipped"}
 
@@ -63,13 +65,6 @@ def judge(lines, say=print):
     return wrong
 
 
-def gh(*args):
-    out = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=120)
-    if out.returncode != 0:
-        raise RuntimeError(out.stderr.strip()[:300])
-    return out.stdout
-
-
 def state(jobs, files):
     """'there', 'failed' or 'busy': the build of this very run."""
     if any(f["name"] == "screens-app" and not f["expired"] for f in files):
@@ -82,19 +77,18 @@ def fetch(into):
     """Wait for the app and its tests, and return the two files."""
     here = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     start = time.time()
-    while time.time() - start < 20 * 60:
+    while time.time() - start < 15 * 60:
         try:
             now = state(*(json.loads(gh("api", f"{here}/{what}?per_page=100"))[what] for what in ("jobs", "artifacts")))
             if now == "there":
                 gh("run", "download", os.environ["GITHUB_RUN_ID"], "--repo", os.environ["GITHUB_REPOSITORY"], "-n", "screens-app", "-D", into)
                 print(f"The phone was ready {time.time() - start:.0f} s before the app.", flush=True)
                 found = sorted(glob.glob(f"{into}/**/*.apk", recursive=True), key=lambda f: "androidTest" in f)
-                assert len(found) == 2, f"expected the app and its tests, got {found}"
-                return found
+                return found if len(found) == 2 else sys.exit(f"::error::Expected the app and its tests, got {found}.")
             if now == "failed":
                 sys.exit("::error::The app could not be built. The reason is in the job \"rendering / build\".")
-        except RuntimeError as e:
-            print(f"GitHub did not answer ({e}), asking again.", flush=True)
+        except Exception as e:
+            print(f"GitHub did not answer ({type(e).__name__}: {e}), asking again.", flush=True)
         time.sleep(5)
     sys.exit("::error::The app never arrived.")
 

@@ -79,10 +79,13 @@ def name_of(tag):
 
 
 def gh(*args):
-    out = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=120)
-    if out.returncode != 0:
-        raise RuntimeError(out.stderr.strip()[:300])
-    return out.stdout
+    """GitHub's answer. A hiccup gets two more tries: giving up would cost six minutes of testing again."""
+    for pause in (3, 6, 0):
+        out = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=120)
+        if out.returncode == 0:
+            return out.stdout
+        time.sleep(pause)
+    raise RuntimeError(out.stderr.strip()[:300])
 
 
 def ask(repo, path, what):

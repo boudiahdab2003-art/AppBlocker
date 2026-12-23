@@ -13,6 +13,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent))
 import already_done  # noqa: E402
@@ -152,6 +153,26 @@ class Clock:
 
     def sleep(self, seconds):
         self.now += seconds
+
+
+def hiccups(times):
+    """What `gh` gives back when the first [times] calls fail, and how often it was called."""
+    calls, already_done.time = [], Clock()
+
+    def run(command, **_):
+        calls.append(command)
+        return SimpleNamespace(returncode=int(len(calls) <= times), stdout="an answer", stderr="HTTP 502")
+
+    already_done.subprocess = SimpleNamespace(run=run)
+    try:
+        return already_done.gh("api", "x"), len(calls)
+    except RuntimeError as e:
+        return str(e), len(calls)
+
+
+check("GitHub answers", hiccups(0), ("an answer", 1))
+check("GitHub answers at the third try", hiccups(2), ("an answer", 3))
+check("GitHub stays down", hiccups(9), ("HTTP 502", 3))
 
 
 def asks(what, runs=(), jobs=(), files=(), reuse="wait", download=True):
