@@ -976,7 +976,7 @@ private fun FactRow(fact: Fact) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                fact.detail,
+                parseBold(fact.detail),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

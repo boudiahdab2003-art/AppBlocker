@@ -623,8 +623,11 @@ private fun CoachMessage(text: String) {
 /** "1. Do this" / "2) Then that" step lines — 1-2 digits so years/plain numbers never match. */
 private val NUMBERED_LINE = Regex("""^\d{1,2}[.)] .+""")
 
+/** `*one*` or two stressed words. The words are enough, the stars only looked like a mistake. */
+private val STRESSED = Regex("""(?<![\w*])\*(?!\s)([^*]*[^\s*])\*(?![\w*])""")
+
 /** Turns `**bold**` spans into real bold; a line with unmatched markers renders plain. */
-private fun parseBold(line: String): AnnotatedString = buildAnnotatedString {
+internal fun parseBold(line: String): AnnotatedString = buildAnnotatedString {
     val parts = line.split("**")
     // Well-formed lines split into an odd count (text, bold, text, …); an even count means
     // an unmatched marker — drop the noise and render the text plain.
@@ -633,8 +636,9 @@ private fun parseBold(line: String): AnnotatedString = buildAnnotatedString {
         return@buildAnnotatedString
     }
     parts.forEachIndexed { i, part ->
-        if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) }
-        else append(part)
+        val text = part.replace(STRESSED, "$1")
+        if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text) }
+        else append(text)
     }
 }
 

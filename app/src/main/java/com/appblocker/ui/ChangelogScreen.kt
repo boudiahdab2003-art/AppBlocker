@@ -117,7 +117,7 @@ private fun VersionCard(log: VersionLog, isCurrent: Boolean) {
                         .background(AppGradients.accent)
                 )
                 Spacer(Modifier.width(10.dp))
-                Text(point, style = MaterialTheme.typography.bodyMedium,
+                Text(remember(point) { parseBold(point) }, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface)
             }
         }

@@ -22,6 +22,7 @@ val changelog: List<VersionLog> = listOf(
         "**It is slow on purpose:** tap the bin, type the paragraph, wait seven days, then tap the bin again within half an hour. That is the same wait as for the adult filter, and it never works during Strict Mode. A website you took off is not learned again, but its pages are still checked for blocked words.",
         "**On a new phone the set-up asks about the coach first.** It used to send the names of your apps to be sorted before the first page had explained anything. And a quick double tap there no longer skips a page.",
         "**In Arabic, two things ran the wrong way.** On Insights the bars went from left to right and the hours and days under them from right to left, so almost every bar stood over the wrong one. And a schedule you swiped away moved against your finger. Both are right now, and every page writes its numbers as 1, 2, 3.",
+        "**The bold sentences on this page are bold now.** Until this version you saw stars around them.",
     )),
     VersionLog("1.212", "Dec 23, 2026", "The whole app checked, about 40 things fixed", listOf(
         "**You asked for a check of the whole app, so every part of it was read.** Nothing was crashing. Most of what was wrong were quiet gaps you could not have noticed. The ones that matter most come first.",

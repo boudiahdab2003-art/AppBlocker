@@ -1,6 +1,7 @@
 package com.appblocker
 
 import com.appblocker.data.changelog
+import com.appblocker.ui.parseBold
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -52,6 +53,17 @@ class ChangelogTest {
                 it.points.any(String::isBlank)
         }.map { it.version }
         assertEquals("Entries missing a title, date or points", emptyList<String>(), empty)
+    }
+
+    /** The notes are written with stars for bold, and the page showed the stars: `ChangelogScreenTest` has the page. */
+    @Test
+    fun noNoteShowsAStar() {
+        val shown = changelog.flatMap { log -> (log.points + log.title).map { log.version to parseBold(it) } }
+        assertEquals(emptyList<String>(), shown.filter { '*' in it.second.text }.map { "${it.first}: ${it.second.text}" })
+        assertEquals(emptyList<String>(), changelog.filter { '*' in it.title }.map { it.version })
+        val first = parseBold("**Bold** and *stressed*, 2 * 3 * 4.")
+        assertEquals("Bold and stressed, 2 * 3 * 4.", first.text)
+        assertEquals(listOf(0 to 4), first.spanStyles.map { it.start to it.end })
     }
 
     /**
