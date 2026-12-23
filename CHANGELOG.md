@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.211
+- Claude is now checked for blocked words, and requests for adult stories are caught in every AI app.
+
 ## v1.210
 - About 140,000 adult and paid-sex websites are now blocked by name, German, Austrian and Swiss ones included (it was about 100 before). Searching for them is blocked too, in German, English and Arabic. News, health and help pages and everyday chats stay open. The list is stored scrambled, so it can recognise a site but never show a name.
 
