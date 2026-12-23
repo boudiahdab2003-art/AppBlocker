@@ -251,11 +251,13 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
             item {
                 Text(
-                    "Your blocked words, sites and apps are never sent anywhere. Automatic reports " +
-                        "carry counts and facts about this phone, like its brand, its browsers and " +
-                        "whether blocking is running; Profile has the switch for them. Only the " +
-                        "website name of the last page is kept — never the full address, and " +
-                        "never a history.",
+                    "Automatic reports carry counts and facts about this phone, like its brand, its " +
+                        "browsers and whether blocking is running, " +
+                        "never the words, websites or apps on your lists. " +
+                        "Profile has the switch for them. " +
+                        "The AI Coach is told which apps you use and block, " +
+                        "so it can help, but no words or websites. Only the website name of the last " +
+                        "page is kept — never the full address, and never a history.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = Space.sm),

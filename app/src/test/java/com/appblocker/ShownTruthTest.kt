@@ -189,6 +189,23 @@ class ShownTruthTest {
         assertTrue("never your journal" in help)
     }
 
+    /** This page said nothing is sent anywhere, and then that no app is ever named. A report names none from
+     *  his lists; the coach is told some, and hears about words only how many there are. */
+    @Test
+    fun `the page about the blocker says who is told what`() {
+        val page = ui("DiagnosticsScreen.kt")
+        assertFalse("Nothing on this page is sent anywhere" in page)
+        assertFalse("sites and apps are never sent" in page)
+        assertTrue("never the words, websites or apps on your lists" in page)
+        assertTrue("The AI Coach is told which apps you use and block" in page)
+
+        val coach = source("data/AiCoach.kt")
+        assertTrue("the coach is told apps by name", "rules.take(8).joinToString { it.appLabel }" in coach)
+        val words = Regex("""blockedKeywordDao\(\)""").findAll(coach).toList()
+        assertTrue(words.isNotEmpty())
+        for (w in words) assertTrue("only how many", coach.startsWith(".getAll().first().size", w.range.last + 1))
+    }
+
     /** Things the help page said that stopped being so. */
     @Test
     fun `the help page describes this version`() {
