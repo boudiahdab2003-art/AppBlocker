@@ -21,8 +21,9 @@ on:
 permissions:
   contents: write
 
+# Per branch: releases (always master) still go one at a time, and a rehearsal never makes one wait.
 concurrency:
-  group: publish
+  group: publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,55 +35,16 @@ jobs:
   # screen usable. Every one of those was found by the owner, on his phone, after it shipped —
   # because the pipeline verified that the code compiled and never that a screen was usable.
   #
-  # It costs roughly ten minutes per publish. That is the trade, and it is deliberate: ten minutes
-  # is cheaper than one more release that ships a button underneath the keyboard.
+  # The gate is as strict as it was, but it no longer tests a commit twice: if the Build check has already
+  # passed on this exact commit, that is the proof, and the release goes on after a few seconds. If the
+  # Build check is testing it right now, this waits for it. Otherwise the tests run here, as before.
   rendering:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      # v5, not v6: gradle/actions v6 moved its caching into a proprietary component whose Terms of
-      # Use are accepted by upgrading (see the v6 release notes). That is the owner's decision, not a
-      # version bump. v5 is MIT-licensed and already runs on Node 24.
-      - uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: "8.9"
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
-            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Run rendering tests on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          emulator-options: >-
-            -no-window -gpu swangle_indirect -noaudio -no-boot-anim
-            -no-snapshot -camera-back none
-          disable-animations: true
-          script: gradle -p . :app:connectedGithubDebugAndroidTest
-
-      - name: Keep the test report when something fails
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: rendering-test-report
-          # The XML carries the assertion message; the HTML report only names the failing test.
-          path: |
-            app/build/reports/androidTests/
-            app/build/outputs/androidTest-results/
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/screens.yml
+    with:
+      reuse: wait
 
   publish:
     needs: rendering
@@ -185,7 +147,15 @@ jobs:
           fi
           cp "$apk" AppBlocker.apk
 
+      # Started on any other branch, this is a rehearsal: everything above happens for real (the screens, the
+      # tests, the signed app, its signature), and it ends here. Tag, release and version bump below are
+      # locked to master, so trying out a change to this file can never put a version on anyone's phone.
+      - name: Rehearsal ends here
+        if: github.ref != 'refs/heads/master'
+        run: echo "::notice::Rehearsal of ${{ steps.bump.outputs.tag }} passed. Nothing was published."
+
       - name: Update changelog, commit and tag
+        if: github.ref == 'refs/heads/master'
         run: |
           set -e
           tag="${{ steps.bump.outputs.tag }}"
@@ -216,6 +186,7 @@ jobs:
           git push origin "$tag"
 
       - name: Publish GitHub release
+        if: github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -232,6 +203,7 @@ jobs:
       # next run would compute this same version and collide on an existing tag. A red job here
       # means "the release shipped, now fast-forward master by hand" — not "the release failed".
       - name: Push the version bump to master
+        if: github.ref == 'refs/heads/master'
         run: |
           tag="${{ steps.bump.outputs.tag }}"
           branch="${{ github.ref_name }}"

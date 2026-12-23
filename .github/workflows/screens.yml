@@ -1,0 +1,121 @@
+# The rendering tests (app/src/androidTest) on simulated phones. The Build check and Publish release both
+# call this one file, so what a release is held to can never drift from what was tested before it.
+#
+# These need a real Android device because the bugs they exist for are MEASUREMENT bugs: a button under the
+# keyboard, a label clipped at a large system font, a block screen whose "Got it" has been pushed off the
+# bottom. None of them exist until something has been laid out against a real width, height, density and font
+# scale, so no JVM test can ever have them. That is why eighteen releases once went out in five days with the
+# owner finding them one at a time on his phone.
+#
+# How it got from about eleven minutes to about six (23 Dec 2026): the test app is built WHILE the phone
+# starts instead of after it, and the tests are split over three phones. And a commit that has already passed
+# is not tested again (screens_passed.py says what counts as proof).
+name: Screens
+
+on:
+  workflow_call:
+    inputs:
+      reuse:
+        description: "no: always test. yes: take over a finished result for this commit. wait: and wait for one in progress."
+        type: string
+        default: "no"
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Has this commit already passed?
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE: ${{ inputs.reuse }}
+        run: python3 .github/scripts/screens_passed.py
+
+  # ⚠️ The names "phone 1 of 3" are the proof screens_passed.py reads. Another number of phones means changing
+  # it in three places here; test_release_gate.py fails the push that forgets one.
+  phone:
+    name: phone ${{ matrix.part }} of 3
+    needs: look
+    if: needs.look.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      # One failing phone must not hide what the other two would have said.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # v5, not v6: gradle/actions v6 moved its caching into a proprietary component whose Terms of
+      # Use are accepted by upgrading (see the v6 release notes). That is the owner's decision, not a
+      # version bump. v5 is MIT-licensed and already runs on Node 24.
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.9"
+
+      # Without this the emulator falls back to software rendering and takes several times as
+      # long — GitHub's ubuntu runners expose KVM but not, by default, to the runner's user.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Goes on in the background while the next step downloads and boots the phone (about a minute and a
+      # half that used to be spent waiting). run_screens.sh waits for it, and builds again itself if it
+      # failed, so an error here is never lost and never mistaken for a pass.
+      - name: Start building the test app
+        run: |
+          nohup gradle -p . :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest \
+            > "$RUNNER_TEMP/build.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/build.pid"
+
+      - name: Run rendering tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          # swangle_indirect, NOT swiftshader_indirect. With SwiftShader the emulator process
+          # *died* part-way through the run — "Failed to start Emulator console", "device
+          # emulator-5554 not found", "Expected 12 tests, received 7" — and always on the same
+          # test. The tests that only measure views survive it (they never reach a draw pass);
+          # the one that draws FrictionGate full-screen does not, and that screen paints a
+          # full-screen radial-gradient shader. A renderer crash, not a failing assertion, which
+          # is why its recorded failure had no message at all.
+          emulator-options: >-
+            -no-window -gpu swangle_indirect -noaudio -no-boot-anim
+            -no-snapshot -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/run_screens.sh ${{ matrix.part }} 3
+
+      # The failure message names the layout, theme and screen size that broke, and that is the
+      # whole diagnostic — but only if it survives the run.
+      - name: Keep the test report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: rendering-test-report-${{ matrix.part }}
+          # Both, and the second one is the important one: the HTML report says which test failed
+          # but not WHY, and the assertion message is the entire diagnostic here — it names the
+          # layout, theme and screen size, or the height the paragraph collapsed to. The XML
+          # results carry it; the HTML does not.
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
