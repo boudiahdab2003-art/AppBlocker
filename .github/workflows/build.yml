@@ -37,15 +37,15 @@ jobs:
       - name: Run unit tests
         run: gradle -p . :app:testGithubDebugUnitTest
 
+      # The rendering tests are compiled here too, though not run: on 25 Oct 2026 one that no longer compiled
+      # was found only on master, by the gate in front of a release.
       - name: Assemble debug APK
-        run: gradle -p . :app:assembleGithubDebug
+        run: gradle -p . :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest
 
-  # The rendering tests on simulated phones (screens.yml). They cost about six minutes, so they do not run on
-  # every push to a working branch. They run where it matters: on master, on demand, and in front of every
-  # release (publish.yml), which takes over the result of a run here instead of testing the same commit twice.
-  #
-  # So the quick way to a release: start this on the working branch's last commit ("Run workflow"), then
-  # fast-forward master to that same commit. "On demand" always tests; master takes over a finished result.
+  # The rendering tests on simulated phones (screens.yml). They cost some minutes, so they do not run on every
+  # push to a working branch. They run where it matters: on master, on demand, and in front of every release
+  # (publish.yml). A commit that has passed them once is not tested again: master and a release take over the
+  # result. "On demand" always tests.
   rendering:
     if: github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
     permissions:

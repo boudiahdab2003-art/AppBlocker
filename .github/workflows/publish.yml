@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The gate. A release cannot be built until the screens have actually been drawn and measured
+  # The gate. Nothing is released until the screens have actually been drawn and measured
   # on a device.
   #
   # This is here because of what happened without it: v1.104 through v1.110 were seven consecutive
@@ -35,9 +35,9 @@ jobs:
   # screen usable. Every one of those was found by the owner, on his phone, after it shipped —
   # because the pipeline verified that the code compiled and never that a screen was usable.
   #
-  # The gate is as strict as it was, but it no longer tests a commit twice: if the Build check has already
-  # passed on this exact commit, that is the proof, and the release goes on after a few seconds. If the
-  # Build check is testing it right now, this waits for it. Otherwise the tests run here, as before.
+  # The gate is as strict as it was, but it no longer tests a commit twice: if a rehearsal or the Build check
+  # has already passed on this exact commit, that is the proof. If the Build check is testing it right now,
+  # this waits for it. Otherwise the tests run here, as before.
   rendering:
     permissions:
       contents: read
@@ -46,15 +46,14 @@ jobs:
     with:
       reuse: wait
 
-  publish:
-    needs: rendering
+  # The app: unit tests, build, release key. At the same time as the screens, since neither needs the other;
+  # the job after this one needs both.
+  app:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      NOTE: ${{ inputs.note }}
-      # Release key fingerprint; a mismatch means updates wouldn't install over
-      # the existing app, so the build is rejected (same check as publish.ps1).
-      RELEASE_CERT: 027953856e2a387cb2618b3b2e2cd35e119e3416d6b551aeff3cb9d09148b0e1
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Check secrets are configured
         env:
@@ -75,16 +74,31 @@ jobs:
 
       - uses: actions/checkout@v5
 
+      - name: Bump version
+        id: bump
+        run: bash .github/scripts/bump.sh
+
+      # A rehearsal of this very commit has already built, tested and signed this version: then that app is what
+      # gets released, and the next four steps have nothing left to do.
+      - name: Has a rehearsal already built it?
+        id: rehearsed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/already_done.py app "${{ steps.bump.outputs.tag }}"
+
       - uses: actions/setup-java@v5
+        if: steps.rehearsed.outputs.app != 'true'
         with:
           distribution: temurin
           java-version: "17"
 
       - uses: gradle/actions/setup-gradle@v5
+        if: steps.rehearsed.outputs.app != 'true'
         with:
           gradle-version: "8.9"
 
       - name: Write signing config
+        if: steps.rehearsed.outputs.app != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -98,20 +112,6 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
-
-      - name: Bump version
-        id: bump
-        run: |
-          set -e
-          old_code=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
-          old_name=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
-          new_code=$((old_code + 1))
-          new_name="${old_name%.*}.$(( ${old_name##*.} + 1 ))"
-          sed -i "s/versionCode = $old_code/versionCode = $new_code/" app/build.gradle.kts
-          sed -i "s/versionName = \"$old_name\"/versionName = \"$new_name\"/" app/build.gradle.kts
-          echo "tag=v$new_name" >> "$GITHUB_OUTPUT"
-          echo "name=$new_name" >> "$GITHUB_OUTPUT"
-          echo "Bumped $old_name (code $old_code) -> $new_name (code $new_code)"
 
       # Deliberately AFTER the bump: ChangelogTest checks the in-app "What's new" list has an
       # entry for the version being released, so a release with no entry stops here — before
@@ -128,16 +128,58 @@ jobs:
       # builds an APK with bug reporting switched off, so a fork or a contributor can still
       # publish without them.
       - name: Run unit tests and build the signed APK
+        if: steps.rehearsed.outputs.app != 'true'
         env:
           REPORT_URL: ${{ secrets.REPORT_URL }}
           REPORT_SECRET: ${{ secrets.REPORT_SECRET }}
-        run: gradle -p . :app:testGithubReleaseUnitTest :app:assembleGithubRelease
+        run: |
+          set -e
+          gradle -p . :app:testGithubReleaseUnitTest :app:assembleGithubRelease
+          cp app/build/outputs/apk/github/release/app-github-release.apk AppBlocker.apk
 
+      # For the job below, and for the release of this same commit if this is a rehearsal.
+      - name: Keep the app for the release
+        uses: actions/upload-artifact@v6
+        with:
+          name: AppBlocker-${{ steps.bump.outputs.tag }}
+          path: AppBlocker.apk
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  # Started on any other branch than master, this is a rehearsal: everything happens for real, and this job
+  # ends after checking the signature. Tag, release and version bump are locked to master, so trying out a
+  # change to this file can never put a version on anyone's phone.
+  publish:
+    needs: [rendering, app]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      NOTE: ${{ inputs.note }}
+      # Release key fingerprint; a mismatch means updates wouldn't install over
+      # the existing app, so the build is rejected (same check as publish.ps1).
+      RELEASE_CERT: 027953856e2a387cb2618b3b2e2cd35e119e3416d6b551aeff3cb9d09148b0e1
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Bump version
+        id: bump
+        run: bash .github/scripts/bump.sh
+
+      - name: Fetch the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "AppBlocker-${{ steps.bump.outputs.tag }}"
+
+      # Whoever built the app, and whenever: the right key, and the version this release is called.
       - name: Verify release signature
         run: |
           set -e
-          apk=app/build/outputs/apk/github/release/app-github-release.apk
-          [ -f "$apk" ] || { echo "::error::Build finished but no APK was produced."; exit 1; }
+          apk=AppBlocker.apk
+          [ -f "$apk" ] || { echo "::error::There is no app to release."; exit 1; }
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           fp=$("$bt/apksigner" verify --print-certs "$apk" \
             | grep -oiP 'certificate SHA-256 digest:\s*\K[0-9a-f]+' | head -1)
@@ -145,11 +187,13 @@ jobs:
             echo "::error::APK signed with the WRONG key ($fp) - publishing would break in-place updates."
             exit 1
           fi
-          cp "$apk" AppBlocker.apk
+          is=$("$bt/aapt2" dump badging "$apk" | grep -oP "^package:.* versionName='\\K[^']+")
+          if [ "$is" != "${{ steps.bump.outputs.name }}" ]; then
+            echo "::error::The APK says it is version $is, not ${{ steps.bump.outputs.name }}."
+            exit 1
+          fi
+          echo "Version $is, signed with the release key."
 
-      # Started on any other branch, this is a rehearsal: everything above happens for real (the screens, the
-      # tests, the signed app, its signature), and it ends here. Tag, release and version bump below are
-      # locked to master, so trying out a change to this file can never put a version on anyone's phone.
       - name: Rehearsal ends here
         if: github.ref != 'refs/heads/master'
         run: echo "::notice::Rehearsal of ${{ steps.bump.outputs.tag }} passed. Nothing was published."

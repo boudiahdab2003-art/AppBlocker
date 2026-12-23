@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """The rules that keep an untested version from being released, checked on every push (build.yml).
 
-A release no longer tests the screens again when this exact commit has already passed. That is only as safe as
-the answer to "has it?", and as the wiring of the workflows around it. Both are checked here, in a second.
+A release no longer tests the screens or builds the app again when this exact commit has already been through
+it. That is only as safe as three things, all checked here in a second: the answer to "has it?"
+(already_done.py), the judgement on a phone's tests (run_screens.py), and the wiring of the workflows.
 """
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from screens_passed import ours, verdict  # noqa: E402
+from already_done import app, ours, screens  # noqa: E402
+from run_screens import judge, state  # noqa: E402
 
-HERE = Path(__file__).resolve().parent.parent
-REPO = "someone/AppBlocker"
+WORKFLOWS = Path(__file__).resolve().parent.parent / "workflows"
 problems = []
 
 
@@ -30,84 +31,179 @@ def phones(*conclusions, of=3):
 
 
 LOOK, BUILD = job("rendering / look"), job("build")
+BUILDING = job("build", status="in_progress")
 ok, bad = "success", "failure"
+NOT_A_PASS = (bad, "cancelled", "timed_out", "skipped", "neutral", None)
 
-# ---- what counts as proof ---------------------------------------------------------------------------------
-check("all three phones passed", verdict("completed", [BUILD, LOOK, *phones(ok, ok, ok)]), "passed")
-check("the rest of the run does not matter", verdict("in_progress", [job("build", status="in_progress"), LOOK, *phones(ok, ok, ok)]), "passed")
-for broken in (bad, "cancelled", "timed_out", "skipped", "neutral", None):
+# ---- the screens: what counts as proof --------------------------------------------------------------------
+check("all three phones passed", screens("completed", [BUILD, LOOK, *phones(ok, ok, ok)]), "passed")
+check("the rest of the run does not matter", screens("in_progress", [BUILDING, LOOK, *phones(ok, ok, ok)]), "passed")
+for broken in NOT_A_PASS:
     for at in range(3):
         three = [ok, ok, ok]
         three[at] = broken
-        check(f"phone {at + 1} said {broken}", verdict("completed", [LOOK, *phones(*three)]), "no")
-check("a phone is missing", verdict("completed", [LOOK, *phones(ok, ok)]), "no")
-check("the first phone is missing", verdict("completed", [LOOK, *phones(ok, ok, ok)[1:]]), "no")
-check("phones of two different splits", verdict("completed", [LOOK, *phones(ok, ok, ok), *phones(ok, ok, ok, ok, of=4)[3:]]), "no")
-check("nothing but the build", verdict("completed", [BUILD]), "no")
-check("no jobs at all", verdict("completed", []), "no")
-check("took over a result, tested nothing itself", verdict("completed", [LOOK, job("rendering / phone ${{ matrix.part }} of 3", "skipped")]), "no")
-check("a push on a working branch does not test", verdict("completed", [BUILD, job("rendering", "skipped")]), "no")
-check("the names from before 23 Dec 2026", verdict("completed", [BUILD, job("rendering")]), "no")
-check("somebody else's phone", verdict("completed", [job("other / phone 1 of 1")]), "no")
+        check(f"phone {at + 1} said {broken}", screens("completed", [LOOK, *phones(*three)]), "no")
+check("a phone is missing", screens("completed", [LOOK, *phones(ok, ok)]), "no")
+check("the first phone is missing", screens("completed", [LOOK, *phones(ok, ok, ok)[1:]]), "no")
+check("phones of two different splits", screens("completed", [LOOK, *phones(ok, ok, ok), *phones(ok, ok, ok, ok, of=4)[3:]]), "no")
+check("nothing but the build", screens("completed", [BUILD]), "no")
+check("no jobs at all", screens("completed", []), "no")
+check("took over a result, tested nothing itself", screens("completed", [LOOK, job("rendering / phone ${{ matrix.part }} of 3", "skipped")]), "no")
+check("a push on a working branch does not test", screens("completed", [BUILD, job("rendering", "skipped")]), "no")
+check("the names from before 23 Dec 2026", screens("completed", [BUILD, job("rendering")]), "no")
+check("somebody else's phone", screens("completed", [job("other / phone 1 of 1")]), "no")
 
-# ---- what is worth waiting for ----------------------------------------------------------------------------
-check("just begun", verdict("queued", []), "running")
-check("still looking", verdict("in_progress", [BUILD, job("rendering / look", status="in_progress")]), "running")
-check("looked, phones not listed yet", verdict("in_progress", [job("build", status="in_progress"), LOOK]), "running")
-check("one phone still busy", verdict("in_progress", [LOOK, *phones(ok, ok), job("rendering / phone 3 of 3", status="in_progress")]), "running")
-check("busy, but one has already failed", verdict("in_progress", [LOOK, *phones(bad, ok), job("rendering / phone 3 of 3", status="in_progress")]), "no")
-check("a working branch that only builds", verdict("in_progress", [job("build", status="in_progress"), job("rendering", "skipped")]), "no")
+# ---- the screens: what is worth waiting for ---------------------------------------------------------------
+check("just begun", screens("queued", []), "running")
+check("still looking", screens("in_progress", [BUILD, job("rendering / look", status="in_progress")]), "running")
+check("looked, phones not listed yet", screens("in_progress", [BUILDING, LOOK]), "running")
+check("one phone still busy", screens("in_progress", [LOOK, *phones(ok, ok), job("rendering / phone 3 of 3", status="in_progress")]), "running")
+check("busy, but one has already failed", screens("in_progress", [LOOK, *phones(bad, ok), job("rendering / phone 3 of 3", status="in_progress")]), "no")
+check("a working branch that only builds", screens("in_progress", [BUILDING, job("rendering", "skipped")]), "no")
 
-# ---- whose runs count -------------------------------------------------------------------------------------
-run = {"id": 7, "path": ".github/workflows/build.yml", "event": "push", "head_repository": {"full_name": REPO}}
-check("our own", ours(run, REPO, "8"), True)
-check("this very run", ours(run, REPO, "7"), False)
-check("a pull request tests a merge, not the commit", ours({**run, "event": "pull_request"}, REPO, "8"), False)
-check("a copy of the project", ours({**run, "head_repository": {"full_name": "stranger/AppBlocker"}}, REPO, "8"), False)
-check("a deleted copy", ours({**run, "head_repository": None}, REPO, "8"), False)
-check("another workflow", ours({**run, "path": ".github/workflows/other.yml"}, REPO, "8"), False)
+# ---- the app: what counts as proof ------------------------------------------------------------------------
+rehearsal = {"path": ".github/workflows/publish.yml", "status": "completed", "conclusion": ok}
+APP = [job("app"), LOOK, *phones(ok, ok, ok)]
+kept = [{"name": "screens-app", "expired": False}, {"name": "AppBlocker-v1.212", "expired": False}]
+check("a rehearsal built this version", app(rehearsal, APP, kept, "v1.212"), True)
+check("the phones are still busy, the app is done", app({**rehearsal, "status": "in_progress"}, [job("app"), LOOK], kept, "v1.212"), True)
+check("it built another version", app(rehearsal, APP, kept, "v1.213"), False)
+check("a name that only begins the same", app(rehearsal, APP, kept, "v1.21"), False)
+check("it kept nothing", app(rehearsal, APP, [], "v1.212"), False)
+check("GitHub has thrown it away since", app(rehearsal, APP, [{**kept[1], "expired": True}], "v1.212"), False)
+check("still building", app(rehearsal, [job("app", status="in_progress")], kept, "v1.212"), False)
+check("no such job", app(rehearsal, APP[1:], kept, "v1.212"), False)
+check("a file of that name from the Build check", app({**rehearsal, "path": ".github/workflows/build.yml"}, APP, kept, "v1.212"), False)
+for broken in NOT_A_PASS:
+    check(f"the building ended with {broken}", app(rehearsal, [job("app", broken)], kept, "v1.212"), False)
+
+
+# ---- a phone's tests: what counts as passed ---------------------------------------------------------------
+def said(code, test="fits", total=3, **more):
+    fields = {"class": "com.appblocker.FontScaleTest", "current": 1, "numtests": total, "test": test, **more}
+    return [f"INSTRUMENTATION_STATUS: {k}={v}" for k, v in fields.items()] + [f"INSTRUMENTATION_STATUS_CODE: {code}"]
+
+
+def report(*codes, total=3, end=-1, last="OK (3 tests)"):
+    lines = [line for c in codes for line in said(1, total=total) + said(c, total=total, stack="java.lang.AssertionError: 312 px wide\n\tat x")]
+    return "\n".join(lines + ["INSTRUMENTATION_RESULT: stream=", "", "Time: 9.1", "", last, "", ""] * (last is not None)
+                     + [f"INSTRUMENTATION_CODE: {end}"] * (end is not None)).split("\n")
+
+
+def wrong(*codes, **how):
+    return [w.split("\n")[0] for w in judge(report(*codes, **how), say=lambda _: None)]
+
+
+check("three tests passed", wrong(0, 0, 0), [])
+check("one is not meant for this phone", wrong(0, -4, 0), [])
+check("one is switched off", wrong(0, -3, 0, last="OK (2 tests)"), [])
+check("a single test", wrong(0, total=1, last="OK (1 test)"), [])
+check("one failed", wrong(0, -2, 0, last="FAILURES!!!"), ["FontScaleTest.fits: java.lang.AssertionError: 312 px wide"])
+check("one threw", wrong(0, -1, 0, last="FAILURES!!!"), ["FontScaleTest.fits: java.lang.AssertionError: 312 px wide"])
+check("one failed and the runner says OK all the same", wrong(0, -2, 0), ["FontScaleTest.fits: java.lang.AssertionError: 312 px wide"])
+check("an answer nobody knows", len(wrong(0, 7, 0)), 1)
+check("the phone died after two", wrong(0, 0, last=None, end=None), ["Only 2 of 3 tests came back.", "The tests broke off before their end."])
+check("the app crashed in the third", wrong(0, 0, last=None, end=0), ["Only 2 of 3 tests came back.", "The tests broke off before their end."])
+check("all came back, but it broke off", wrong(0, 0, 0, end=None), ["The tests broke off before their end."])
+check("all came back, but it never said OK", wrong(0, 0, 0, last="Time: 9.1"), ["The runner did not call it OK."])
+check("no tests at all", wrong(total=0, last="OK (0 tests)"), ["Not a single test ran."])
+check("every single one switched off", wrong(-3, -3, -3, last="OK (0 tests)"), ["The runner did not call it OK."])
+check("silence", judge([], say=None), ["Not a single test ran.", "The tests broke off before their end."])
+crash = report(0, 0, 0)[:-1] + ["INSTRUMENTATION_RESULT: shortMsg=Process crashed.", "INSTRUMENTATION_CODE: -1"]
+check("crashed at the very end", judge(crash, say=lambda _: None), ["INSTRUMENTATION_RESULT: shortMsg=Process crashed."])
+check("not installed", "INSTRUMENTATION_FAILED: x/y" in judge(["INSTRUMENTATION_FAILED: x/y"], say=None), True)
+
+there = [{"name": "screens-app", "expired": False}]
+check("the app is there", state([], there), "there")
+check("it is still being built", state([job("rendering / build", status="in_progress")], []), "busy")
+check("its machine is just tidying up", state([job("rendering / build", status="in_progress")], there), "there")
+check("nothing listed yet", state([], []), "busy")
+check("the release's own app is another one", state([], kept[1:]), "busy")
+for broken in NOT_A_PASS:
+    check(f"building ended with {broken}", state([job("rendering / build", broken)], []), "failed")
+
+# ---- whose runs count, for both ---------------------------------------------------------------------------
+REPO, SHA = "someone/AppBlocker", "a" * 40
+run = {"id": 7, "head_sha": SHA, "path": ".github/workflows/build.yml", "event": "push", "head_repository": {"full_name": REPO}}
+check("our own", ours(run, REPO, SHA, "8"), True)
+check("a rehearsal", ours({**run, "path": ".github/workflows/publish.yml", "event": "workflow_dispatch"}, REPO, SHA, "8"), True)
+check("this very run", ours(run, REPO, SHA, "7"), False)
+check("another commit", ours(run, REPO, "b" * 40, "8"), False)
+check("a pull request tests a merge, not the commit", ours({**run, "event": "pull_request"}, REPO, SHA, "8"), False)
+check("a copy of the project", ours({**run, "head_repository": {"full_name": "stranger/AppBlocker"}}, REPO, SHA, "8"), False)
+check("a deleted copy", ours({**run, "head_repository": None}, REPO, SHA, "8"), False)
+check("another workflow", ours({**run, "path": ".github/workflows/other.yml"}, REPO, SHA, "8"), False)
 
 
 # ---- the wiring ---------------------------------------------------------------------------------------------
 def text(name):
-    return re.sub(r"(?m)^\s*#.*\n", "", (HERE / "workflows" / name).read_text(encoding="utf-8"))
+    return re.sub(r"(?m)^\s*#.*\n", "", (WORKFLOWS / name).read_text(encoding="utf-8"))
 
 
 def jobs_of(name):
     """job id -> its text"""
-    body = text(name).split("\njobs:\n", 1)[1]
-    parts = re.split(r"(?m)^  (\w+):\n", body)
+    parts = re.split(r"(?m)^  (\w+):\n", text(name).split("\njobs:\n", 1)[1])
     return dict(zip(parts[1::2], parts[2::2]))
 
 
 def steps_of(body):
-    """step name -> its text"""
+    """step name (or the action it uses) -> its text, in order"""
     parts = re.split(r"(?m)^      - ", body)[1:]
-    return {(re.search(r"(?m)^(?:\s*)name: (.+)$", p) or [None, p.split("\n")[0]])[1].strip(): p for p in parts}
+    return {re.search(r"(?m)^\s*(?:name|uses): ([^@\n]+)", p)[1]: p for p in parts}
 
 
-screens, build, publish = jobs_of("screens.yml"), jobs_of("build.yml"), jobs_of("publish.yml")
-count = re.search(r"part: \[([\d, ]+)\]", screens["phone"])
-parts = [int(x) for x in count.group(1).split(",")]
+def condition(step):
+    found = re.search(r"(?m)^        if: (.+)$", step)
+    return found and found[1]
+
+
+test, build, release = jobs_of("screens.yml"), jobs_of("build.yml"), jobs_of("publish.yml")
+parts = [int(x) for x in re.search(r"part: \[([\d, ]+)\]", test["phone"])[1].split(",")]
 check("the parts count up from 1", parts, list(range(1, len(parts) + 1)))
-check("the phones are named as screens_passed.py reads them", f"name: phone ${{{{ matrix.part }}}} of {len(parts)}\n" in screens["phone"], True)
-check("each phone is told how many there are", f"run_screens.sh ${{{{ matrix.part }}}} {len(parts)}\n" in screens["phone"], True)
-check("the phones run unless the answer is exactly true", "    if: needs.look.outputs.passed != 'true'\n" in screens["phone"], True)
-check("nothing may excuse a failing test", "continue-on-error" in "".join(map(text, ("screens.yml", "build.yml", "publish.yml"))), False)
-for name, jobs in (("build.yml", build), ("publish.yml", publish)):
+check("the phones are named as already_done.py reads them", f"name: phone ${{{{ matrix.part }}}} of {len(parts)}\n" in test["phone"], True)
+check("each phone is told how many there are", f"run_screens.py ${{{{ matrix.part }}}} {len(parts)}\n" in test["phone"], True)
+for name in ("build", "phone"):
+    check(f"'{name}' runs unless the answer is exactly true", "    if: needs.look.outputs.passed != 'true'\n" in test[name], True)
+everything = "".join(map(text, ("screens.yml", "build.yml", "publish.yml")))
+check("nothing may excuse a failure or go on after one", re.findall(r"continue-on-error|always\(\)|failure\(\)|cancelled\(\)", everything), [])
+for name, jobs in (("build.yml", build), ("publish.yml", release)):
     check(f"{name} tests the screens in the shared file", "    uses: ./.github/workflows/screens.yml\n" in jobs["rendering"], True)
-check("a release waits for the screens", "    needs: rendering\n" in publish["publish"], True)
-check("and has no way around them", re.search(r"(?m)^    if:|always\(\)|failure\(\)|cancelled\(\)", publish["publish"]), None)
 check("only the release waits for another run", re.findall(r"reuse: (.+)", text("build.yml")), ["${{ github.event_name == 'push' && 'yes' || 'no' }}"])
+check("a release needs the screens and the app", re.findall(r"(?m)^    (?:needs|if): .+$", release["publish"]), ["    needs: [rendering, app]"])
 
-# Everything that leaves the machine happens on master only, so a release can be rehearsed on any other branch.
-steps = steps_of(publish["publish"])
-outward = {n for n, s in steps.items() if re.search(r"git push|git tag|gh release|gh api|curl |upload-artifact", s)}
-check("the steps that publish", outward, {"Update changelog, commit and tag", "Publish GitHub release", "Push the version bump to master"})
-for n in sorted(outward):
-    check(f"'{n}' is locked to master", "        if: github.ref == 'refs/heads/master'\n" in steps[n], True)
-names = list(steps)
-check("the tests and the signature come first", max(names.index("Run unit tests and build the signed APK"), names.index("Verify release signature")) < min(names.index(n) for n in outward) if outward else None, True)
+# Every condition in the release, word for word. Tag, release and version bump happen on master only, so all
+# the rest can be rehearsed on any other branch; and the signature is checked whoever built the app.
+MASTER, OURSELVES = "github.ref == 'refs/heads/master'", "steps.rehearsed.outputs.app != 'true'"
+WANTED = {
+    "app": {
+        "Check secrets are configured": None,
+        "actions/checkout": None,
+        "Bump version": None,
+        "Has a rehearsal already built it?": None,
+        "actions/setup-java": OURSELVES,
+        "gradle/actions/setup-gradle": OURSELVES,
+        "Write signing config": OURSELVES,
+        "Run unit tests and build the signed APK": OURSELVES,
+        "Keep the app for the release": None,
+    },
+    "publish": {
+        "actions/checkout": None,
+        "Bump version": None,
+        "Fetch the app": None,
+        "Verify release signature": None,
+        "Rehearsal ends here": "github.ref != 'refs/heads/master'",
+        "Update changelog, commit and tag": MASTER,
+        "Publish GitHub release": MASTER,
+        "Push the version bump to master": MASTER,
+    },
+}
+check("the jobs of a release", list(release), ["rendering", *WANTED])
+for name, wanted in WANTED.items():
+    steps = steps_of(release[name])
+    check(f"the steps of '{name}', in order, and what each depends on", [(n, condition(s)) for n, s in steps.items()], list(wanted.items()))
+    out = {n for n, s in steps.items() if re.search(r"git push|git tag|gh release|gh api|curl |upload-artifact", s)}
+    check(f"what '{name}' sends out", out, {"Keep the app for the release"} if name == "app" else {n for n, c in wanted.items() if c == MASTER})
+check("the unit tests are part of building", ":app:testGithubReleaseUnitTest :app:assembleGithubRelease\n" in release["app"], True)
 
 for p in problems:
     print(f"::error::{p}")

@@ -7,9 +7,9 @@
 # scale, so no JVM test can ever have them. That is why eighteen releases once went out in five days with the
 # owner finding them one at a time on his phone.
 #
-# How it got from about eleven minutes to about six (23 Dec 2026): the test app is built WHILE the phone
-# starts instead of after it, and the tests are split over three phones. And a commit that has already passed
-# is not tested again (screens_passed.py says what counts as proof).
+# How it got faster (23 Dec 2026): the test app is built on a machine of its own WHILE the phones start, instead
+# of after it, and the tests are split over four phones. And a commit that has already passed is not tested
+# again (already_done.py says what counts as proof).
 name: Screens
 
 on:
@@ -28,7 +28,7 @@ jobs:
       contents: read
       actions: read
     outputs:
-      passed: ${{ steps.look.outputs.passed }}
+      passed: ${{ steps.look.outputs.screens }}
     steps:
       - uses: actions/checkout@v5
 
@@ -37,21 +37,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REUSE: ${{ inputs.reuse }}
-        run: python3 .github/scripts/screens_passed.py
+        run: python3 .github/scripts/already_done.py screens
 
-  # ⚠️ The names "phone 1 of 3" are the proof screens_passed.py reads. Another number of phones means changing
-  # it in three places here; test_release_gate.py fails the push that forgets one.
-  phone:
-    name: phone ${{ matrix.part }} of 3
+  # Once for all phones, and not on a phone's own machine: the two together took five minutes, this takes three.
+  build:
     needs: look
     if: needs.look.outputs.passed != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      # One failing phone must not hide what the other two would have said.
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -67,6 +60,35 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Build the app and its tests
+        run: gradle -p . :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest
+
+      # The phones are waiting for exactly this name (run_screens.py).
+      - name: Hand them to the phones
+        uses: actions/upload-artifact@v6
+        with:
+          name: screens-app
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  # ⚠️ The names "phone 1 of 4" are the proof already_done.py reads. Another number of phones means changing
+  # it in three places here; test_release_gate.py fails the push that forgets one.
+  phone:
+    name: phone ${{ matrix.part }} of 4
+    needs: look
+    if: needs.look.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      # One failing phone must not hide what the others would have said.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+
       # Without this the emulator falls back to software rendering and takes several times as
       # long — GitHub's ubuntu runners expose KVM but not, by default, to the runner's user.
       - name: Enable KVM
@@ -76,17 +98,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Goes on in the background while the next step downloads and boots the phone (about a minute and a
-      # half that used to be spent waiting). run_screens.sh waits for it, and builds again itself if it
-      # failed, so an error here is never lost and never mistaken for a pass.
-      - name: Start building the test app
-        run: |
-          nohup gradle -p . :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest \
-            > "$RUNNER_TEMP/build.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/build.pid"
-
+      # A failure names the test, the layout, theme and screen size that broke, and the reason in full, right
+      # in this step's output.
       - name: Run rendering tests on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GH_TOKEN: ${{ github.token }}
         with:
           api-level: 34
           target: google_apis
@@ -103,19 +120,4 @@ jobs:
             -no-window -gpu swangle_indirect -noaudio -no-boot-anim
             -no-snapshot -camera-back none
           disable-animations: true
-          script: bash .github/scripts/run_screens.sh ${{ matrix.part }} 3
-
-      # The failure message names the layout, theme and screen size that broke, and that is the
-      # whole diagnostic — but only if it survives the run.
-      - name: Keep the test report when something fails
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: rendering-test-report-${{ matrix.part }}
-          # Both, and the second one is the important one: the HTML report says which test failed
-          # but not WHY, and the assertion message is the entire diagnostic here — it names the
-          # layout, theme and screen size, or the height the paragraph collapsed to. The XML
-          # results carry it; the HTML does not.
-          path: |
-            app/build/reports/androidTests/
-            app/build/outputs/androidTest-results/
+          script: python3 .github/scripts/run_screens.py ${{ matrix.part }} 4
