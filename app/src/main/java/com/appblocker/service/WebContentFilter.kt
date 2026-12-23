@@ -237,6 +237,17 @@ class WebContentFilter internal constructor(
         return null
     }
 
+    /** A request for sexual writing, in an AI chat only — the caller checks where ([AiStoryRequest]). Part
+     *  of the adult word pack, so it follows the same switch and the same long wait. */
+    fun checkAiChat(text: String, adultPack: Boolean): Hit? {
+        if (!adultPack) return null
+        val found = AiStoryRequest.find(text) ?: return null
+        return Hit(
+            words.get(R.string.block_adult_title),
+            words.get(R.string.block_adult_word_message, found), found, adult = true,
+        )
+    }
+
     /** Names the word like every other layer does, and says plainly that this one is blocked
      *  only because of the hour — so an ordinary word being blocked can be understood rather
      *  than read as the app breaking. */

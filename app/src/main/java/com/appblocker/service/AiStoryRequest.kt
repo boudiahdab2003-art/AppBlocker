@@ -1,0 +1,64 @@
+package com.appblocker.service
+
+/**
+ * **Asking an AI for sexual writing** (invariant 137). The word pack knows what such a text says; it does
+ * not know the request, because "erotic" and "story" are both too ordinary to block on every page. Inside
+ * an AI chat the two side by side mean one thing, so this is asked there and nowhere else: the apps in
+ * [com.appblocker.data.WordSkip.AI_APPS] and the websites in [HOSTS].
+ *
+ * English, German and Arabic. A flavour word within [NEAR] words of a kind word, on one line, either way
+ * round. Pure, for the test.
+ */
+internal object AiStoryRequest {
+
+    /** The AI chats' own websites. Also never learned as adult sites (`recordSiteEvidence`): a chat caught
+     *  in two browsers would otherwise block the whole assistant for good. */
+    val HOSTS = setOf(
+        "claude.ai", "claude.com", "chatgpt.com", "gemini.google.com", "copilot.microsoft.com",
+        "perplexity.ai", "deepseek.com", "poe.com", "mistral.ai", "meta.ai", "pi.ai", "character.ai",
+    )
+
+    fun isAiSite(url: String?): Boolean {
+        val host = url?.lowercase()?.substringAfter("://")?.substringBefore('/')?.substringBefore('?')
+            ?: return false
+        return HOSTS.any { host == it || host.endsWith(".$it") }
+    }
+
+    /** How many words apart the two may stand: "an erotic short story", "a story that is really erotic". */
+    const val NEAR = 4
+
+    private val FLAVOUR = setOf(
+        "erotic", "smutty", "nsfw", "steamy", "sexy", "kinky", "horny",
+        "erotische", "erotischen", "erotischer", "erotisches", "versaute", "versauten",
+        "جنسيه", "جنسي", "اباحيه", "ايروتيكيه",
+    )
+    private val KIND = setOf(
+        "story", "stories", "fiction", "fanfic", "fanfiction", "roleplay", "tale", "tales", "novel", "scene",
+        "geschichte", "geschichten", "kurzgeschichte", "rollenspiel", "szene",
+        "قصه", "قصص", "روايه", "مشهد",
+    )
+
+    /** Enough on their own, in an AI chat. */
+    private val ALONE = setOf("erotica", "smut", "sexgeschichte", "sexgeschichten", "erotikgeschichte", "erotikgeschichten")
+
+    /** "sex" counts only when it touches the kind word: a talk about sex and a story is not a request. */
+    private const val TOUCHING = "sex"
+
+    /** The words of [text] that ask for it, as they stand there, or null. */
+    fun find(text: String): String? {
+        for (line in WebContentFilter.normalizeArabic(text.lowercase()).lineSequence()) {
+            val w = line.split(SPLIT).filter { it.isNotEmpty() }.map { it.removePrefix("ال") }
+            for (i in w.indices) {
+                if (w[i] in ALONE) return w[i]
+                if (w[i] == TOUCHING && w.getOrNull(i + 1) in KIND) return "sex ${w[i + 1]}"
+                if (w[i] !in FLAVOUR) continue
+                for (j in (i - NEAR).coerceAtLeast(0)..(i + NEAR).coerceAtMost(w.lastIndex)) {
+                    if (w[j] in KIND) return "${w[i]} ${w[j]}"
+                }
+            }
+        }
+        return null
+    }
+
+    private val SPLIT = Regex("[^\\p{L}\\p{N}]+")
+}

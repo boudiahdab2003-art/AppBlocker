@@ -2897,6 +2897,17 @@ number.
     - Not covered: sites opened inside another app's own browser, where no address is read. The readable
       lists and the word pack still read the page there.
 
+137. **Every AI chat is read for words, Claude included, and the request counts there.** 23 Dec 2026, his words:
+    "we need the app to check it for blocked words". **Ends invariant 96** (and the Claude half of 94 and 129):
+    `com.anthropic.claude` moved from `WordSkip.ALWAYS` to `WordSkip.AI_APPS`; `ALWAYS` is Spotify alone.
+    - **The pack alone would have missed it**: it knows explicit words, not a request for them.
+      `service/AiStoryRequest.kt` (pure; English, German, Arabic) matches a flavour word near a kind word on one line,
+      in the AI apps and on their websites only, through `WebContentFilter.checkAiChat`. Follows the adult pack's
+      switch. A hit is an ordinary word hit: cover, 6 h lock, a danger strike.
+    - ⚠️ **`recordSiteEvidence` skips the AI sites.** Two browsers catching a word on claude.ai would otherwise have
+      learned it as an adult site and blocked it for good. He needs Claude: a full ban was built and undone the same day.
+    `AiStoryRequestTest`, `WordSkipTest`.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

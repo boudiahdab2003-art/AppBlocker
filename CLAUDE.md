@@ -240,8 +240,8 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   one go on the "I'm struggling" apps, an untouchable card slides in at the top, then every 10 min. Warns,
   never blocks, so it is outside Strict (like black & white). It must come down before every cover (it stacks above it).
 - **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
-  social media, dating and AI apps are always read for words, whatever "Skip these apps" says — Claude is
-  the one AI app left out (`ALWAYS`), because he builds this app with it. His
+  social media, dating and AI apps are always read for words, whatever "Skip these apps" says, Claude
+  included since 23 Dec 2026 (invariant 137; never ban Claude outright, he needs it). His
   words on 12 Dec 2026: "how did you forget all of this". Any new "leave this app out" list must start from
   that rule, not from "every app except browsers". WhatsApp and YouTube stay skippable — his own picks.
 - **Unsupported browsers are always blocked, no switch** (invariant 130, 12 Dec 2026): the setting is

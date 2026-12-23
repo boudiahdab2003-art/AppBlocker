@@ -13,6 +13,12 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.211", "Dec 23, 2026", "Claude is checked for blocked words", listOf(
+        "**Claude is now checked for blocked words, as you asked,** in normal and incognito chats alike. It was the only AI app left out. Claude itself is not blocked and keeps working for everything else.",
+        "**Asking for a sexual story is now caught too,** in English, German and Arabic, in Claude and every other AI app on the list, and on their websites. Until now only the explicit words were known, not the request.",
+        "**What happens:** the same as everywhere else. The chat is covered, and that app locks for six hours. On a website it is the browser that locks.",
+        "**What to know:** talking about these words while working on AppBlocker locks Claude on the phone too. Do that part on your laptop.",
+    )),
     VersionLog("1.210", "Dec 21, 2026", "Sex and prostitution websites blocked, German ones included", listOf(
         "**About 140,000 sex websites are now blocked by name,** as you asked. Until now it was about 100, all of them international, and not one German site or prostitution site was on it.",
         "**Prostitution and escort websites are covered:** ads, brothel and club pages, review forums, sex dating and paid massage, in Germany, Austria and Switzerland first.",

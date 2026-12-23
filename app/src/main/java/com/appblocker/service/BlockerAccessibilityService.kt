@@ -1171,6 +1171,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun recordSiteEvidence(pkg: String, host: String?) {
         val h = host?.lowercase()?.takeIf { it.isNotBlank() } ?: return
         if (pkg !in browserPackages) return
+        if (AiStoryRequest.isAiSite(h)) return // the chat was wrong, not the assistant (invariant 137)
         if (h in learnedDomains) return
         synchronized(learnedLock) {
             val evidence = SettingsStore.siteEvidence(applicationContext).toMutableMap()
@@ -1682,8 +1683,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (updatePauseActive()) {
             return pkg in browserPackages && (adultPackOn || SettingsStore.blockAdult(this))
         }
-        // ⚠️ **A named exception wins over the LOOSE browser set** (invariants 94, 96). That set is
-        // every app that opens an https link, and an app that opens its own (claude.ai) can land in
+        // ⚠️ **A named exception wins over the LOOSE browser set** (invariant 94). That set is
+        // every app that opens an https link, and an app that opens its own (Spotify) can land in
         // it — where the line below would read it for words before WordSkip was ever asked, and the
         // exception he was promised would silently do nothing. Never over a REAL browser, and never
         // in the danger hour.
@@ -3538,7 +3539,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 adultPackOn, blockAdult = false,
                 wideList = wideListOn(),
             )
-        }
+        } ?: if (inAiChat(pkg, isBrowser, address)) filter.checkAiChat(text, adultPackOn) else null
 
         if (hit == null) {
             lastWebText = null
@@ -3576,6 +3577,14 @@ class BlockerAccessibilityService : AccessibilityService() {
             } else lastWebText = null // left during the scan — don't cover what's there now
         }
     }
+
+    /** An AI assistant's app or website (invariant 137). A hidden address is not a "no" (invariant 4). */
+    private fun inAiChat(pkg: String, isBrowser: Boolean, address: BrowserAddress): Boolean =
+        if (!isBrowser) pkg in WordSkip.AI_APPS else when (address) {
+            is BrowserAddress.At -> AiStoryRequest.isAiSite(address.url)
+            BrowserAddress.Blank -> false
+            BrowserAddress.Unreadable -> true
+        }
 
     /** What the exit watcher can tell about the app it is trying to get the user out of. */
     private enum class ExitView {
