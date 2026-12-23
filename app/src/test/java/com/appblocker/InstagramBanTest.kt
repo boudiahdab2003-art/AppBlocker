@@ -15,8 +15,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 112 — Instagram is blocked completely, with no switch.** 26 Nov 2026, his picks
- * "Block it completely" and "Never from the phone". Nothing the phone can change may lift it.
+ * **Invariant 112 — Instagram is blocked completely, with no switch.** 26 Nov 2026, the
+ * owner's choice. Nothing the phone can change may lift it.
  */
 class InstagramBanTest {
 

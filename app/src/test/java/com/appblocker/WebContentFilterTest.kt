@@ -20,11 +20,11 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The word/site matcher is the most-fixed code in the app — v1.70 (false-positive blocks:
- * "it blocks and really there is nothing"), v1.88 (a bare "porn" covering non-sexual apps),
- * v1.89 (social sites blocking pages that merely mention the app) and v1.133 (a block screen for
- * *opening Chrome*, off the owner's own history in the start page) were all matching fixes, each
- * found on the phone rather than in a test. These pin the resulting rules down.
+ * The word/site matcher is the most-fixed code in the app — v1.70 (blocks with nothing there to
+ * block), v1.88 (a bare "porn" covering non-sexual apps), v1.89 (social sites blocking pages
+ * that merely mention the app) and v1.133 (a block screen for *opening Chrome*, off the tiles of
+ * its start page) were all matching fixes, each found on the phone rather than in a test. These
+ * pin the resulting rules down.
  *
  * [WebContentFilter.check] is pure, so no Context or Robolectric is needed.
  */
@@ -238,7 +238,7 @@ class WebContentFilterTest {
      * Tier 3 only trusts an *editable* node, on the argument that a page's links are not editable
      * and a browser's address bar is the only editable field in its chrome. Mi Browser's address
      * is a label in a bottom bar, so nothing matched and website blocking was silently off there —
-     * the owner's screenshot of instagram.com open with Instagram blocked.
+     * a blocked app's website stayed open.
      *
      * Dropping editability lets a toolbar label through, and would equally let a suggestion list
      * or a bookmarks panel through — which would raise a cover over a page the user is not on.
@@ -279,12 +279,11 @@ class WebContentFilterTest {
     // ---- Chrome finishes the address for you (21 Aug 2026) ------------------------------
 
     /**
-     * Reported as: *"the app is blocking my browsers even without opening any blocked link, and
-     * saying the link is blocked because the app is blocked"* — while typing a search, in Chrome.
+     * Reported as a block with no blocked link opened — while typing a search, in Chrome.
      *
-     * Chrome inline-autocompletes the omnibox out of his own history: two letters in, the node's
+     * Chrome inline-autocompletes the omnibox out of its own history: two letters in, the node's
      * text is the whole address with the completed half selected. The site layer read that as
-     * where he was, and covered the screen for a page he never opened.
+     * the open page, and covered the screen for a page nobody had opened.
      */
     @Test fun chromesInlineAutocompleteIsNotSomethingTheUserTyped() {
         // "yo" typed, "utube.com" completed and selected.
@@ -644,8 +643,8 @@ class WebContentFilterTest {
 
     // ---- a block the owner can read, and a report that can be acted on -------------------
 
-    /** "That search or page looks like adult content" named nothing, so when it fired on his
-     *  start page neither of us could say which word had done it. */
+    /** "That search or page looks like adult content" named nothing, so when it fired on a
+     *  browser's start page nobody could say which word had done it. */
     @Test fun theAdultListsNameWhatTheyFound() {
         val f = filter(domains = listOf("pornhub.com"), adultKeywords = listOf("porn"))
         val search = f.check("watch porn now", unreadable, emptyList(), emptyList(), false, true)
@@ -695,7 +694,7 @@ class WebContentFilterTest {
     /**
      * **The words used to talk about porn are not porn.**
      *
-     * The owner was blocked on YouTube and inside other blocker apps, because the pack carried the
+     * YouTube and other blocker apps were covered by mistake, because the pack carried the
      * general nouns and adjectives — "pornography", "porno", Arabic "اباحية" — and those are the
      * vocabulary of an anti-porn store listing, a news piece, a sermon, a recovery video. The pack
      * was blocking the material that argues against the thing it exists to block.
@@ -739,8 +738,8 @@ class WebContentFilterTest {
      */
     /**
      * The pack's third rule (9 Nov 2026): a name, an everyday insult or a meme is not evidence.
-     * His words: "some of them are just everywhere … ones in arabic that could be names in english
-     * like alex". The insults and memes moved to the danger hour's list rather than vanishing.
+     * They are everywhere, and some Arabic ones are also names (Alex). The insults and memes moved
+     * to the danger hour's list rather than vanishing.
      */
     @Test fun namesInsultsAndMemesAreNotPackWords() {
         fun read(name: String) = File("src/main/assets/$name").readLines()
@@ -857,12 +856,12 @@ class WebContentFilterTest {
     }
 
     @Test
-    fun `the family the owner named is on one list or the other`() {
-        // He said on 26 Aug 2026 that cuckold/BNWO is the one he falls for every time. Most of
-        // that vocabulary is in the always-on pack and blocks every day; the soft framing and the
+    fun `the family that stays complete is on one list or the other`() {
+        // One family of words is kept complete on purpose (see the header of the pack). Most of
+        // it is in the always-on pack and blocks every day; the soft framing and the
         // abbreviations are in the wider net because they could never be safe all day. This test
         // does not care WHICH list a term is on — it cares that a future trim of either one
-        // cannot quietly drop the thing he specifically asked to be protected from.
+        // cannot quietly drop a part of it.
         val pack = File("src/main/assets/adult_words_pack.txt").readLines()
             .map { it.trim().lowercase() }.filter { it.isNotEmpty() && !it.startsWith("#") }
         val danger = File("src/main/assets/danger_words.txt").readLines()
@@ -874,7 +873,7 @@ class WebContentFilterTest {
             "queen of spades", "qos", "snowbunny", "snow bunny", "black bull", "bull",
             "netorare", "ntr", "sissy", "chastity", "humiliation", "cheating wife",
         )) {
-            assertTrue("the owner named this family: $w is on neither list", w in covered)
+            assertTrue("this family stays complete: $w is on neither list", w in covered)
         }
     }
 
@@ -926,8 +925,8 @@ class WebContentFilterTest {
         // While the zone is armed the watcher scans EVERY app, not just browsers - browsers are
         // already shut for the hour, so that is where the wider list does its work. Which means a
         // word that appears in an ordinary app's own interface covers that app: "Gallery" and
-        // "Album" are headings in every photo app on earth, and blocking his camera roll during
-        // a bad hour is not protection, it is the app looking broken at the worst moment.
+        // "Album" are headings in every photo app on earth, and blocking the camera roll during
+        // that hour is not protection, it is the app looking broken at the worst moment.
         //
         // These were all in the first draft of the list and were taken out for this reason. The
         // test exists so the next person adding words meets the argument.
@@ -967,11 +966,10 @@ class WebContentFilterTest {
 
     @Test
     fun `talking about porn is never blocked, even inside the danger hour`() {
-        // The owner caught this: "why porn is a blocked word its weird it can be everywhere and
-        // doesnt say anything". adult_keywords.txt is matched as a plain SUBSTRING and its header
-        // promises every entry is unambiguous "inside innocent text" - a promise about a URL,
-        // where the word only appears because somebody went somewhere. In page text it matches an
-        // anti-porn app, a news piece, a thread about quitting.
+        // The bare word says nothing about a page. adult_keywords.txt is matched as a plain
+        // SUBSTRING and its header promises every entry is unambiguous "inside innocent text" - a
+        // promise about a URL, where the word only appears because somebody went somewhere. In
+        // page text it matches an anti-porn app, a news piece, a thread about quitting.
         //
         // Widening it for the hour broke the rule adult_words_pack.txt was trimmed three times to
         // establish, AND danger_words.txt's own promise that help-seeking material is never
@@ -1071,7 +1069,7 @@ class WebContentFilterTest {
 
     /**
      * The other half, and the one this file exists for: widening the site list must not have
-     * cost a single ordinary page. Run against the owner's own start page, a bank, a news site
+     * cost a single ordinary page. Run against a search page, an encyclopedia, a news site
      * and — the case v1.88 was about — material that argues AGAINST porn.
      */
     @Test fun `widening the site list blocked nothing ordinary`() {
@@ -1098,8 +1096,8 @@ class WebContentFilterTest {
      * that way.** `spacedUrl` restored `+` and `%20` so multi-word entries could fire on the
      * address, and handled nothing else — so an Arabic search arrived as raw `%D8%..` bytes that
      * no pack word matches and `normalizeArabic` cannot fold, because no Arabic characters are
-     * left in it to fold. The owner is an Arabic speaker, and the address layer exists precisely
-     * to beat the page-text walk that would otherwise be the only thing left.
+     * left in it to fold. The address layer exists precisely to beat the page-text walk that would
+     * otherwise be the only thing left.
      */
     @Test
     fun `a percent-encoded search is decoded before it is matched`() {

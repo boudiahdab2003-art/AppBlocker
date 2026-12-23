@@ -8,7 +8,7 @@ import org.junit.Test
 /**
  * How today's screen time is counted.
  *
- * The owner saw **five hours of screen time on a day he had not been awake five hours**, while the
+ * The app once showed **more screen time than the day so far could hold**, while the
  * hour-by-hour chart beside it looked right. The two were computed from different sources — the
  * chart from Android's event stream, the total from its pre-aggregated daily buckets, which return
  * whole buckets overlapping the range and so can carry yesterday's time into today. Everything now

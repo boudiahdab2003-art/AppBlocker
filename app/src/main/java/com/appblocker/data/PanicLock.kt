@@ -14,23 +14,21 @@ import java.util.Calendar
 /**
  * **One tap, and every social media app plus YouTube is locked until 6:00** (invariant 132).
  *
- * 14 Dec 2026, his words: "when i became addictive i want a 1 click protocol inside the app i dont
- * have the will to enter quick block and wait for the app to load … This 1 click protocol should
- * block all social media apps except whatsapp to a certain time include youtube until i get better".
- * His picks the same day: **until 6:00 the next morning**, and **nothing else** — not the AI apps,
- * not the browsers.
+ * 14 Dec 2026, the owner's ask: in a hard moment one tap must be enough, without opening Quick Block
+ * and waiting for its list. His picks: **until 6:00 the next morning**, and **nothing else** — not
+ * the AI apps, not the browsers.
  *
  * - **It is a lock, not a rule.** Each app gets an [ItemLocks] lock, which is what makes it
  *   unbreakable: a lock is blocked through a paused Quick Block and Allowlist mode, is kept on every
  *   write of the block list, and can be lengthened, never shortened. Nothing here is a new
  *   enforcement path; the watcher already asks `itemLocked` for every decision.
  * - **No loading.** The tap reads the installed apps straight from Android, without the icons the
- *   app pickers decode (that decoding is the wait he named). It never touches the Quick Block list.
+ *   app pickers decode (that decoding is the wait to avoid). It never touches the Quick Block list.
  * - **Which apps:** [SOCIAL_FEEDS][WordSkip.SOCIAL_FEEDS] by name (feeds, dating, Telegram,
  *   Discord), anything else the phone calls social media that is not a messenger, and YouTube and
  *   its alternative apps. **WhatsApp is spared by name**; so are the other messengers (texts, Signal,
- *   Messenger, Teams, Zoom), which are how people reach him, and the phone's essentials. Instagram,
- *   Grok and Mi Browser are left out because they are already blocked for good.
+ *   Messenger, Teams, Zoom), which are how people reach each other, and the phone's essentials.
+ *   Instagram, Grok and Mi Browser are left out because they are already blocked for good.
  *
  * Pure except [engage] and [lockedNow], so the choice of apps and the time are tested.
  */
@@ -43,7 +41,7 @@ object PanicLock {
         "org.schabi.newpipe", "com.github.libretube",
     )
 
-    /** Kept open by name — his words: "except whatsapp". */
+    /** Kept open by name: the owner's choice. */
     val SPARED: Set<String> = setOf("com.whatsapp", "com.whatsapp.w4b")
 
     /** Never shorter than this: a tap at 5:50 must not lock for ten minutes. */

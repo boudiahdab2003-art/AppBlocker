@@ -410,9 +410,9 @@ fun ProfileScreen(
             )
         }
         SettingCard {
-            // The PIN is gone from Profile (invariant 123, his word "Remove the pin from profile
-            // page"): no way to set or change one. A PIN set before keeps its Remove row, so nobody
-            // is left behind a lock with no way out of it.
+            // The PIN is gone from Profile (invariant 123, the owner's choice): no way to set or
+            // change one. A PIN set before keeps its Remove row, so nobody is left behind a lock
+            // with no way out of it.
             if (pinSet) {
                 ProfileRow(
                     icon = Icons.Filled.Delete,

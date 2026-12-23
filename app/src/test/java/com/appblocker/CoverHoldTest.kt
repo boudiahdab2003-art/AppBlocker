@@ -7,9 +7,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * A notice cover gets its moment on screen and is faded, not cut — his report of 9 Nov 2026: "it
- * blocks a real thing like the google discovery or the edit of notifications panel but then it
- * flash in an unprofessional way". The rule is [CoverHold.waitMs]; the rest pins where it is wired.
+ * A notice cover gets its moment on screen and is faded, not cut (reported 9 Nov 2026, over the
+ * news feed and the panel's Edit screen). The rule is [CoverHold.waitMs]; the rest pins where it is
+ * wired.
  */
 class CoverHoldTest {
 

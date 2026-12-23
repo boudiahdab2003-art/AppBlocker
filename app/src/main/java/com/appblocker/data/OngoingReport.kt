@@ -5,9 +5,9 @@ package com.appblocker.data
  *
  * Every stoppage report was filed by [OutageLog.end] — when blocking came BACK. A stoppage the
  * silent repair could not end therefore said nothing for as long as it lasted, and the after-update
- * pause ([PauseLog]) said nothing at all. On 24 Oct 2026 he used Instagram from after work until
- * 2 am, unblocked, and the reports inbox had not heard from his main phone in two days. Silence was
- * the one reading both failures were guaranteed to produce.
+ * pause ([PauseLog]) said nothing at all. In October 2026 a whole evening went unblocked that way,
+ * and the reports inbox had heard nothing for two days. Silence was the one reading both failures
+ * were guaranteed to produce.
  *
  * So once an open episode has lasted long enough, **with the phone in use**, one report is filed
  * mid-episode. The use test is what keeps this from being noise: a stoppage overnight on a table

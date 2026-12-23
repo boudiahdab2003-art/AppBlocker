@@ -17,9 +17,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 128 — Grok is blocked completely, with no switch.** 12 Dec 2026, his words: "Make
- * grok always blocked i just use it for these stuff". Built like the Instagram ban (invariant 112):
- * nothing the phone can change may lift it.
+ * **Invariant 128 — Grok is blocked completely, with no switch.** 12 Dec 2026, the owner's choice.
+ * Built like the Instagram ban (invariant 112): nothing the phone can change may lift it.
  */
 class GrokBanTest {
 

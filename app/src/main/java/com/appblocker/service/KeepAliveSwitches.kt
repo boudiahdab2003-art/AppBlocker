@@ -22,7 +22,7 @@ import com.appblocker.data.DeviceVendor
  * long gap in his reports — 35 h in October, 27 h on 7–8 Nov, 15 h 43 min in Second Space — had one
  * of them off.
  *
- * His ask on 10 Nov 2026: *"we need more warning if they are off"*. His picks: a warning that
+ * The owner's picks, 10 Nov 2026: a warning that
  * **stays in the shade and floats again every hour until fixed**, and **warn only** — no cover on the
  * settings pages. So this reads both switches and keeps [ProtectionNotifier.notifyKeepAliveOff] up
  * while either reads OFF.

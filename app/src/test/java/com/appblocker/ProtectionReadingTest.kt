@@ -81,7 +81,7 @@ class ProtectionReadingTest {
     // ---- how often the "blocking has stopped" alert floats again (v1.135) ---------------
 
     /**
-     * **Asked for as "make the notifications much more persisting and floating so i see them".**
+     * **Asked for: a warning that stays and floats until it is seen.**
      *
      * He wasn't seeing them because the alert could float exactly once, ever: the notification
      * carried `setOnlyAlertOnce(true)`, and an in-memory "already posted" flag stopped it being

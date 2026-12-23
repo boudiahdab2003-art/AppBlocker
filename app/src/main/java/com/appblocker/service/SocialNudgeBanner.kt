@@ -40,7 +40,7 @@ import com.appblocker.data.SocialNudge
  * And it sits ABOVE the block cover in Android's stacking, so the watcher takes it down the moment a
  * cover goes up, and never raises one over a cover.
  *
- * The look, his ask ("I want a great design"): a deep navy card with soft rounded corners and a
+ * The look: a deep navy card with soft rounded corners and a
  * shadow, the app's own icon in a ring of AppBlocker's blue-violet, a small caps label, the minutes
  * in large type, and a thin bar along the bottom that runs down the five seconds it stays.
  *

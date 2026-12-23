@@ -8,10 +8,11 @@ import org.junit.Test
 /**
  * The App-info matcher behind the Force-stop guard (Strict, and since invariant 89 the everyday guard).
  *
- * Guarding this page is the change the owner asked for after reaching Force stop mid-session, and
- * it is also the change most likely to go wrong: the broad version of this guard bounced every
- * app's App-info page and the whole Accessibility section, which is what made Strict "block the
- * whole Settings" across v1.104→v1.110. So the negatives below matter more than the positive.
+ * Guarding this page is the change the owner asked for because Force stop could be reached
+ * mid-session, and it is also the change most likely to go wrong: the broad version of this guard
+ * bounced every app's App-info page and the whole Accessibility section, which is what made
+ * Strict block the whole of Settings across v1.104→v1.110. So the negatives below matter more
+ * than the positive.
  */
 class AppInfoScreenTest {
 

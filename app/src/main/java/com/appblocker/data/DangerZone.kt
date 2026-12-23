@@ -7,21 +7,20 @@ import com.appblocker.service.WebAddress
 /**
  * "You are hunting right now, so every browser closes for an hour."
  *
- * Asked for by the owner on 26 Aug 2026, the day after a relapse, in these words: *"after some
- * violations maybe 3 that are different and connected to sexual terms … block every browser that I
- * have for 1 hr because I'm in a danger zone"*. His four choices are settled and are not to be
- * re-litigated — they are the constants below plus two rules stated here:
+ * The owner's idea (26 Aug 2026): after three different adult words in a short time, every browser
+ * is shut for an hour, because the next one is already on its way. His four choices are settled
+ * and are not to be re-litigated — they are the constants below plus two rules stated here:
  *
- *  - **Three DIFFERENT words**, within **30 minutes**. He was offered a looser window and chose the
- *    tightest one: only a real hunting session should trip this. *The same word three times must
- *    not trip it* — that is one person being stubborn about one thing, and three different words is
- *    the thing that actually looks like searching. `theSameWordThreeTimesIsNotAHunt` pins it.
+ *  - **Three DIFFERENT words**, within **30 minutes**. The owner chose the tightest window of those
+ *    offered: only a real search should trip this. *The same word three times must not trip it* —
+ *    that is one person being stubborn about one thing, and three different words is the thing that
+ *    actually looks like searching. `theSameWordThreeTimesIsNotAHunt` pins it.
  *  - **One hour, always.** No doubling on repeats; he chose predictable over harsh, on the
  *    reasoning that a cost you can predict is one you can trust.
  *
- * **Browsers only** (decided in `decideBlock`, not here) — *"just the browsers not the apps not the
- * maps not the bank app"*. That is also what makes having **no escape hatch** safe: an hour without
- * a browser is survivable in a way that an hour without maps or a banking app is not.
+ * **Browsers only** (decided in `decideBlock`, not here) — his choice: no other app, no maps, no
+ * banking. That is also what makes having **no escape hatch** safe: an hour without a browser is
+ * survivable in a way that an hour without maps or a banking app is not.
  *
  * ## Why the strikes are stored by hash
  *
@@ -29,10 +28,10 @@ import com.appblocker.service.WebAddress
  *
  *  1. [GuardedDeadline.encode] joins fields with `|`, so a key containing one would corrupt the
  *     record — the same trap that stopped the keyword lockout persisting its word at all.
- *  2. **Nothing on this phone should hold a list of what he searched for.** Counting to three needs
- *     identity, not text, and a hash gives identity. So the file that survives on disk says "three
- *     different things" and cannot say which — which is the same promise Recovery makes, applied
- *     somewhere it would have been easy not to bother.
+ *  2. **Nothing on this phone should hold a list of what was searched for.** Counting to three
+ *     needs identity, not text, and a hash gives identity. So the file that survives on disk says
+ *     "three different things" and cannot say which — which is the same promise Recovery makes,
+ *     applied somewhere it would have been easy not to bother.
  *
  * ## Why [GuardedDeadline] rather than a timestamp
  *
@@ -58,13 +57,13 @@ internal object DangerZone {
     /**
      * How long `danger_words.txt` stays in force after five different words.
      *
-     * *"after 5 violations the big list the 1 hr list should stay active for the next 24 hrs"* —
-     * 26 Aug 2026. The second tier, and it is deliberately a **different kind of thing** from the
-     * first: the hour is about ending a session, this is about the rest of the day, once the
-     * browsers are back and the ordinary list is all that would otherwise be watching.
+     * After five different words, the wider list stays on for 24 hours (26 Aug 2026). The second
+     * tier, and it is deliberately a **different kind of thing** from the first: the hour is
+     * about ending a session, this is about the rest of the day, once the browsers are back and
+     * the ordinary list is all that would otherwise be watching.
      *
-     * **Browsers reopen after the hour regardless** — he was offered a 24-hour lockdown and turned
-     * it down. A whole day without a browser is the sort of thing that eventually gets the app
+     * **Browsers reopen after the hour regardless** — the owner's choice, instead of a 24-hour
+     * lockdown. A whole day without a browser is the sort of thing that eventually gets the app
      * switched off, and an app that is switched off protects nobody.
      *
      * **Fixed, never rolling.** Being caught again inside the day does not extend it, for the same
@@ -131,12 +130,12 @@ internal object DangerZone {
     /**
      * Whether a host caught in [browsers] should now be blocked everywhere.
      *
-     * His idea, and his condition: *"if in a normal website some violations were found in
-     * different browsers the website itself would be blocked."* The cross-browser part is the
-     * whole safety argument. One adult hit on a page proves very little — a news article about
-     * porn, a forum thread about quitting, a word in a comment. **Going to a second browser and
-     * arriving at the same place is not something that happens by accident**; it is what
-     * somebody does when the first browser stopped them.
+     * The owner's idea, and his condition: a website is blocked once hits were found on it in
+     * two different browsers. The cross-browser part is the whole safety argument. One adult
+     * hit on a page proves very little — a news article about porn, a forum thread about
+     * quitting, a word in a comment. **Going to a second browser and arriving at the same place
+     * is not something that happens by accident**; it is what somebody does when the first
+     * browser stopped them.
      *
      * So this is deliberately not "we saw a bad word here twice". It is "you tried again
      * somewhere else", which is a statement about intent rather than about content.

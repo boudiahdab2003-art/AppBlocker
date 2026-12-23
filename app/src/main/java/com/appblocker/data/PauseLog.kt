@@ -9,10 +9,9 @@ import android.os.SystemClock
  * The after-update pause ([UpdatePause]) switches all blocking off except the adult layer until
  * Reactivate is tapped, with the watcher healthy and the accessibility switch reading ON. The
  * watchdog answered it with one notification every four hours and recorded nothing: no episode, no
- * stoppage line, no report. So on 24 Oct 2026 he used Instagram from after work until 2 am with
- * nothing blocking it, and his main phone — silent since the v1.176 install two days earlier — had
- * no way to say so (invariant 91). Each space pauses on its own, and the pause in the space he is
- * not looking at is the one nobody taps.
+ * stoppage line, no report. So in October 2026 blocking was off for a whole evening, and the phone
+ * — silent since the v1.176 install two days earlier — had no way to say so (invariant 91). Each
+ * space pauses on its own, and the pause in the space that is not in front is the one nobody taps.
  *
  * Kept apart from [OutageLog] and [SwitchOffLog] for the reason they are kept apart from each other:
  * those totals judge the self-repair and the switch, and a pause is neither. Only the lines are

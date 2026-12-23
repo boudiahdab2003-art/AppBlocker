@@ -7,11 +7,11 @@ import org.junit.Test
 /**
  * **A ceiling on the words shown to someone whose blocking has stopped.**
  *
- * 30 Aug 2026: *"sometimes when the app guides you to the accessibility there is a lot of talk a
- * lot of unneeded one can we make it less"*. He was right, and it had happened one honest paragraph
- * at a time — each explanation was added for a real reason, and nobody ever added up the total. The
- * repair screen reached ~460 words with roughly 200 of them **above** the button that fixes the
- * problem, and three blocks were being shown to him twice across two screens.
+ * 30 Aug 2026: the way to the accessibility switch had too much text on it. The owner said so, and
+ * it had happened one honest paragraph at a time — each explanation was added for a real reason,
+ * and nobody ever added up the total. The repair screen reached ~460 words with roughly 200 of them
+ * **above** the button that fixes the problem, and three blocks were being shown twice across
+ * two screens.
  *
  * Layout is what fixed it: the steps and the button now come first, and the explanations sit behind
  * [com.appblocker.ui.ExpandableNote] headings. But layout is not what *keeps* it fixed — the next

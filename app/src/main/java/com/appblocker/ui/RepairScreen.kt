@@ -64,10 +64,10 @@ const val REPAIR_SHORTCUT_TAG = "repair_shortcut"
  * reality.
  *
  * ⚠️ **What stops it is not known, and this screen must not pretend otherwise.** It used to open
- * by blaming Xiaomi's Second Space. He ruled that out himself on 28 Aug 2026 — *"our app doesnt
- * stop just because of second space i rarely use second space these days and it still turn off"* —
- * and naming the wrong cause confidently is worse than naming none, because it sends him to fix a
- * setting that was never the problem. `OutageLog` exists to find the real one; invariant 31.
+ * by blaming Xiaomi's Second Space. The owner ruled that out on 28 Aug 2026 — it stops without a
+ * visit there too — and naming the wrong cause confidently is worse than naming none, because it
+ * sends someone to fix a setting that was never the problem. `OutageLog` exists to find the real
+ * one; invariant 31.
  *
  * **Android does not allow the app to fix this itself.** Writing that setting needs
  * `WRITE_SECURE_SETTINGS`, which is granted over adb and to system apps only — the rule that stops
@@ -141,7 +141,7 @@ fun RepairScreen(
                 // This screen is reached by someone whose blocking has stopped and who wants it
                 // back — from the alert, the red banner, or the Profile pill. It used to open with
                 // about two hundred words of explanation and put the button that ends the problem
-                // in the fourth card down. *"a lot of talk a lot of unneeded"* (30 Aug 2026).
+                // in the fourth card down (trimmed 30 Aug 2026).
                 //
                 // Now: the four steps and the button, then the volume-key shortcut that makes the
                 // next one cost six seconds, and only then everything the app has to say about it

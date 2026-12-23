@@ -10,11 +10,11 @@ import android.os.SystemClock
  *
  * [ServiceHealth.recordFoundDead] counts outages. That number answered the question it was built
  * for — "has this happened once or fourteen times" — and then stopped, because a count is not an
- * interval. When the owner said blocking stops "frequently, more than my other blockers", there
- * was no value anywhere on the phone that could say how often, how long, or what preceded it. That
- * is invariant 26 a second time: *an instrument that thresholds an interval has thrown the interval
- * away* — the same mistake [BlockLatency] was written to correct for block speed, repeated for the
- * failure that costs more than slowness ever did.
+ * interval. When blocking was reported to stop often, there was no value anywhere on the phone that
+ * could say how often, how long, or what preceded it. That is invariant 26 a second time: *an
+ * instrument that thresholds an interval has thrown the interval away* — the same mistake
+ * [BlockLatency] was written to correct for block speed, repeated for the failure that costs more
+ * than slowness ever did.
  *
  * ## What it is really for
  *
@@ -837,7 +837,7 @@ object OutageLog {
      * Everything except the routine case does: a stoppage [EndedBy.AFTER_REPAIR] ended within
      * [OWN_REPORT_AFTER_MS]. That is the repair doing its job (`selfToggle 33/31/2/0` by 17 Oct
      * 2026), and filed one by one it was two or three issues a day saying so — 157 of the 262 open
-     * in his inbox on 19 Oct, which he read as "my GitHub is full". He chose to stop them.
+     * on 19 Oct. The owner chose to stop them.
      *
      * ⚠️ **Not filing is not forgetting.** The episode is still written to the log, still in every
      * total, and still a line in the stoppage list every weekly and profile report carries. Only the

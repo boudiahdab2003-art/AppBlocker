@@ -4,8 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * **The saved copy of the app list**, so opening AppBlocker shows his apps at once instead of
- * "Loading apps…" every time (v1.205, his ask on 15 Dec 2026: "very dumb and inefficient").
+ * **The saved copy of the app list**, so opening AppBlocker shows the apps at once instead of
+ * "Loading apps…" every time (v1.205).
  *
  * The list has to be let go of from memory when the screens close: the watcher shares the process
  * and a copy still holding them measured 58 MB against its own 11 (see

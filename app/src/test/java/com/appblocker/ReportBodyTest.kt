@@ -49,9 +49,9 @@ class ReportBodyTest {
     // --- the owner's requirement, as a test --------------------------------------------------
 
     /**
-     * "The report should be so telling and detailed that it doesn't need my comment." Everything
-     * the report knows is gathered by the app, so removing his words must remove **only** his
-     * words — if any section is thinner without them, the report was leaning on him.
+     * A report must be complete without a comment. Everything it knows is gathered by the app,
+     * so removing the written note must remove **only** the note — if any section is thinner
+     * without it, the report was leaning on it.
      */
     @Test
     fun `a blank report says everything a typed one says`() {

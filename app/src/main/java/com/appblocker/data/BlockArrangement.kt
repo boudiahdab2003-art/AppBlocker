@@ -43,8 +43,8 @@ object BlockArrangement {
      *  on Scoreboard's 150sp number and on Editorial's 120sp one should not become the same. */
     /**
      * Five steps rather than three. The original Smaller/Default/Larger only spanned 0.8–1.25,
-     * which on a layout as icon-heavy as Focus was barely a change at all — the owner reported
-     * the buttons as "not working properly and not enough", and half of that was simply range.
+     * which on a layout as icon-heavy as Focus was barely a change at all — the buttons were
+     * reported as not working, and half of that was simply range.
      *
      * The three original *names* are kept exactly (only their labels changed), because the stored
      * arrangement is written by enum name: renaming SMALLER would silently reset a saved choice

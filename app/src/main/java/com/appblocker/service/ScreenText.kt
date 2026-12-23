@@ -343,10 +343,9 @@ private val OMNIBOX_ID_SUFFIXES = listOf(
  *    **Tier 3's safety argument turned out to be Chrome-shaped.** "The only editable field in its
  *    chrome" assumes the address bar is a field at all, and Mi Browser's is a *label* in a bottom
  *    bar that you tap to open a separate editor. So all three tiers missed it, website blocking
- *    was silently off in that browser, and the owner found instagram.com opening freely with
- *    Instagram blocked (14 Aug 2026). The two structural rules above are what replace
- *    editability: a link lives inside the WebView, and a suggestion or history list shows several
- *    addresses where a toolbar shows one.
+ *    was silently off in that browser, and a blocked app's website opened freely (14 Aug 2026).
+ *    The two structural rules above are what replace editability: a link lives inside the
+ *    WebView, and a suggestion or history list shows several addresses where a toolbar shows one.
  *
  * A browser none of the four can read behaves exactly as every non-Chrome browser did before:
  * page-text matching only. So this is still purely additive in the *site* direction — it can start
@@ -400,9 +399,9 @@ private fun AccessibilityService.omniboxRead(pkg: String, settledOnly: Boolean):
         val full = n.text?.toString() ?: return null
         val focused = runCatching { n.isFocused }.getOrDefault(true)
         // **A field being edited holds the phone's guess as well as the user's input.** Chrome
-        // inline-autocompletes the omnibox out of his own history, so only the part before the
-        // selection is his — see [typedPortion]. Sliced BEFORE the trim, because the indices
-        // the node reports are into the text the node reports.
+        // inline-autocompletes the omnibox out of the browser's own history, so only the part
+        // before the selection is the user's — see [typedPortion]. Sliced BEFORE the trim,
+        // because the indices the node reports are into the text the node reports.
         val own = if (focused) {
             typedPortion(
                 full,
@@ -497,8 +496,7 @@ private fun AccessibilityService.omniboxRead(pkg: String, settledOnly: Boolean):
  * safe because it only accepts an *editable* node: "a page's links are not editable; a browser's
  * address bar is the only editable field in its chrome". True of Chrome, and false of Mi Browser,
  * which shows its address in a bottom bar that is a label — you tap it to open a separate editor.
- * So the site layer was silently off there, and the owner found instagram.com opening freely with
- * Instagram blocked.
+ * So the site layer was silently off there, and a blocked app's website opened freely.
  *
  * Dropping the editable requirement means the toolbar's label qualifies — and so would a
  * suggestion list, a bookmarks panel or a "recently closed" row, any of which would raise a cover
@@ -543,9 +541,9 @@ internal fun looksLikeHost(text: String): Boolean {
  *
  * **Chrome finishes the address for you, out of your own history.** Type `yo` into the omnibox
  * and the node's text is already `youtube.com`, with `utube.com` selected. That completed half
- * is the phone's guess about where he *might* be going — not a page he opened. Read whole, it
- * made the site layer answer *"which site is this?"* with a site he had never visited, and the
- * cover came up mid-search over a link he never followed (reported 21 Aug 2026).
+ * is the phone's guess about where the user *might* be going — not a page anybody opened. Read
+ * whole, it made the site layer answer *"which site is this?"* with a site nobody had visited,
+ * and the cover came up mid-search over a link nobody followed (reported 21 Aug 2026).
  *
  * That is invariant 20 one step further in. The start-page fix took away the tiles, the
  * suggestion list and the feed — all of it *what the phone shows him about where he has already

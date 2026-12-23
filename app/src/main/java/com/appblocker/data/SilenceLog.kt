@@ -13,10 +13,10 @@ import com.appblocker.service.CoverGate
  * run, and the third was a bare `return`.
  *
  * That is why the eight-second dismiss-grace hole (invariant 20) survived from v1.135 to 26 Aug
- * 2026 and was found by the owner relapsing through it. `docs/BLOCKING_INVARIANTS.md` says at the
- * top that **under-blocking is invisible to him** — he notices a cover that should not be there,
- * never one that never came — and then gave him no dial that could have shown it. A count of
- * "the blocker went quiet while you were still in the app" would have been screaming for months.
+ * 2026, and nothing in the app had noticed it. `docs/BLOCKING_INVARIANTS.md` says at the top that
+ * **under-blocking is invisible to him** — he notices a cover that should not be there, never one
+ * that never came — and then gave him no dial that could have shown it. A count of "the blocker
+ * went quiet while you were still in the app" would have been screaming for months.
  *
  * It follows the reasoning already used for the device profile reports: **the healthy ones are
  * filed too, because that is what makes silence mean something.** A zero here is information.

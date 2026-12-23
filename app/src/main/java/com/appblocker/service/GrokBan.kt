@@ -3,9 +3,8 @@ package com.appblocker.service
 /**
  * **Grok is blocked on this phone, completely and for good** (invariant 128).
  *
- * 12 Dec 2026, his words: "Make grok always blocked i just use it for these stuff" — Grok is not a
- * tool he needs, it is somewhere a relapse happens. Built exactly like [InstagramBan] (invariant
- * 112), because his answer then — "Never from the phone" — is the shape he asked for again:
+ * 12 Dec 2026, the owner's choice: always blocked. Built exactly like [InstagramBan] (invariant
+ * 112), never to be lifted from the phone:
  *  - **The app**: every package under xAI's own name (`ai.x.`), the Grok app and anything new.
  *  - **The websites**: grok.com, xAI's own site (`x.ai`, which carries grok.x.ai and the login),
  *    and Grok inside X's website (`x.com/i/grok`, `twitter.com/i/grok`) — in every browser.

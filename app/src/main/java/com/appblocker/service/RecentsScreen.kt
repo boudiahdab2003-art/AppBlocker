@@ -8,12 +8,11 @@ import java.util.Locale
 /**
  * **What Recents keeps of a blocked screen** (invariant 126).
  *
- * 4 Dec 2026, his words: *"when instagram is blocked … i can minimize all tabs and see what image i
- * clicked, it caused me to relapse"*, then a screenshot of Recents with *"I can see what i already
- * opened from here"*. Every cover in this app is a window drawn **over** the blocked app. Android's
- * picture of a task for Recents is taken from the app's own window, without anything drawn over it,
- * so the card of a covered app shows exactly what the cover was hiding: the image he had tapped, the
- * blocked page, the feed. A block screen protects the moment; Recents keeps the picture for days.
+ * 4 Dec 2026: the picture of a blocked app stayed visible in Recents. Every cover in this app is a
+ * window drawn **over** the blocked app. Android's picture of a task for Recents is taken from the
+ * app's own window, without anything drawn over it, so the card of a covered app shows exactly what
+ * the cover was hiding: the picture, the blocked page, the feed. A block screen protects the moment;
+ * Recents keeps the picture for days.
  *
  * So, while Recents is on screen, the card of any app that is blocked right now (Instagram, the apps
  * on his list, a browser locked by a word), or that left the front while a cover was over it

@@ -84,9 +84,9 @@ const val DIAGNOSTICS_PHONE_TAG = "diagnostics_phone"
  *
  * The project's whole doctrine (`docs/BLOCKING_INVARIANTS.md`) is that **under-blocking is
  * invisible**: the owner notices a block screen that shouldn't be there, and never one that
- * failed to appear. That doctrine had no tool attached to it. When he asked why Instagram wasn't
- * blocked in Brave, there was no way to answer except to read the source, form a theory and ship
- * it — and the first theory was wrong, which cost a release to find out.
+ * failed to appear. That doctrine had no tool attached to it. When a blocked website opened in
+ * Brave, there was no way to answer except to read the source, form a theory and ship it — and
+ * the first theory was wrong, which cost a release to find out.
  *
  * The reason it is hard is that four separate things fail with the *same* symptom, which is
  * nothing happening at all:

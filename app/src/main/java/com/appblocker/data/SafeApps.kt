@@ -1,9 +1,8 @@
 package com.appblocker.data
 
 /**
- * Apps that "Add newly installed apps" leaves alone — his ask, 9 Nov 2026: "some apps are really
- * safe like reverso or google translate so why dont you create a free list for normal apps that
- * are really really safe".
+ * Apps that "Add newly installed apps" leaves alone — the owner's ask, 9 Nov 2026: plainly
+ * harmless tools are not blocked on arrival.
  *
  * ⚠️ **A fixed list in the code, on purpose, and never a list he can edit.** An editable "safe
  * list" is an unblock button with extra steps: add the app in a weak moment, then install it. Here

@@ -8,15 +8,15 @@ import android.provider.Telephony
 
 /**
  * **At 5 % battery or less and not charging, every app is covered except calls and messages —
- * always, no switch** (invariant 104, his choice on 8 Nov 2026: "Low-battery lock").
+ * always, no switch** (invariant 104, the owner's choice of 8 Nov 2026).
  *
  * Why: Xiaomi's hibernation is its "Extreme endurance mode" (`f7.u.f0` in `com.miui.securitycenter`,
- * read from his phone's own APK). When the battery drops from 2 % to 1 % while discharging it starts
- * a 30-second countdown with **no cancel button** — only the charger (status CHARGING) or a higher
- * level stops it — then force-stops every non-whitelisted app, AppBlocker included, and takes its
- * Accessibility entry with it. Its own switch (`preference_key_extreme_mode_button`) is hidden on his
- * phone and its pref is private to Xiaomi's app. If he then charges, Xiaomi leaves hibernation at
- * 2 % but nothing restarts AppBlocker; that cost 27 hours on 7–8 Nov.
+ * read from the test phone's own APK). When the battery drops from 2 % to 1 % while discharging it
+ * starts a 30-second countdown with **no cancel button** — only the charger (status CHARGING) or a
+ * higher level stops it — then force-stops every non-whitelisted app, AppBlocker included, and takes
+ * its Accessibility entry with it. Its own switch (`preference_key_extreme_mode_button`) is hidden
+ * there and its pref is private to Xiaomi's app. Once it charges, Xiaomi leaves hibernation at 2 %
+ * but nothing restarts AppBlocker; that once cost 27 hours.
  *
  * AppBlocker is still alive at 5 %, so it can make sure the phone is never USED down to 1 %:
  * nothing but calls and messages opens until the charger is in. Plugging in also cancels Xiaomi's

@@ -1,8 +1,7 @@
 # danger_words.txt — the wider net, and ONLY while the danger zone is armed.
 #
-# Asked for on 26 Aug 2026: "make the spectrum of terms that are considered blocked even
-# broader so normal terms that were normal to use will become blocked because the person is
-# in a danger zone." Widened again the same day, at his request, from 51 entries.
+# Added on 26 Aug 2026: in the danger hour, ordinary words that are fine on any other day
+# count too. Widened again the same day, from 51 entries.
 #
 # THE CURATION RULE, and it is the opposite of adult_words_pack.txt's.
 #
@@ -18,7 +17,7 @@
 #   1. Words needed to ask for help — recovery, quit, addiction, therapy, support, counselling.
 #      Blocking those in the exact hour someone might reach for them would be the worst thing
 #      this app could do. `WebContentFilterTest` reads this file and fails if one appears.
-#   2. Words needed for something practical he may genuinely need mid-hour: banking, directions,
+#   2. Words needed for something practical in the middle of the hour: banking, directions,
 #      work, medical. Browsers are already shut for the hour; this must not shut the rest of the
 #      phone with them. So no clinical anatomy either — "breast" belongs to breast cancer as much
 #      as to anything else, and the adult pack already covers the explicit vocabulary.
@@ -291,16 +290,16 @@ mega link
 mega folder
 
 # ---- Cuckold / BNWO, the ordinary-word end of it -------------------------------------------
-# Named by the owner on 26 Aug 2026 as the one he falls for every time. The explicit vocabulary
-# for it is ALREADY in adult_words_pack.txt and blocks all day, every day — "cuckold" and its
-# whole family, "bnwo", "blackedraw", "big black cock", "black bull", "snowbunny", "netorare",
-# "interracial porn". That pack even carries a note saying this family stays complete "even
-# where a term has another meaning", which is why it is the one exception to its own trim rule.
+# The explicit vocabulary for it is ALREADY in adult_words_pack.txt and blocks all day, every
+# day — "cuckold" and its whole family, "bnwo", "blackedraw", "big black cock", "black bull",
+# "snowbunny", "netorare", "interracial porn". That pack even carries a note saying this family
+# stays complete "even where a term has another meaning", which is why it is the one exception
+# to its own trim rule.
 #
 # So what belongs HERE is only what could never be safe all day: the soft framing, the
 # abbreviations, and the words that mean something ordinary the rest of the time. Three of them
 # — "bbc", "blacked", "bull" — will block innocent pages during the hour. The BBC's news site is
-# the obvious one. That is the trade this file exists to make, and he was told which three.
+# the obvious one. That is the trade this file exists to make.
 cuckold fantasy
 cuckold porn
 cuckold reddit

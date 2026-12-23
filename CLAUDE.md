@@ -36,7 +36,7 @@ enforcement). Owner is non-technical; explain things in plain language.
   fails; both were run to find that out rather than assumed. Getting a migration wrong does not
   crash into a report: Room refuses to open the database, and the app that will not open is the one
   holding every block plus a journal with no copy anywhere else.
-- **Profile ▸ Recovery** is the one part of the app that is about the owner rather than his phone:
+- **Profile ▸ Recovery** is the one part of the app that is about the person rather than the phone:
   a clean counter (`data/CleanStreak.kt`, prefs) and a per-day journal (`journal_entries`, Room).
   Two rules live on it. **The journal never leaves the phone** — not to the coach, not in a bug report,
   not in the profile report. The coach alone is told the count (days clean, longest run, relapse times),
@@ -111,9 +111,8 @@ com.appblocker android.permission.WRITE_SECURE_SETTINGS`, and again with `--user
 the grant is missing** (an uninstall loses it) and every kill waits for his hand again. The reinstall
 and reopen repairs are gone at his request and must not come back without his word.
 From v1.175 a stoppage the repair ended in under 10 min is **not filed as its own issue** (invariant
-90, his choice after 262 open issues filled the inbox on 19 Oct 2026). It is still in the log, the
-totals and every weekly report's stoppage list, so read the weekly for the routine ones. Close
-reports once read; that inbox had never been emptied.
+90, his choice). It is still in the log, the totals and every weekly report's stoppage list, so read
+the weekly for the routine ones. Close reports once read.
 
 **Read `notifAccess` next to every long `SWITCHED-OFF`** (invariant 105, 9 Nov 2026): the notification
 listener is the only thing Android restarts after a force stop, and every gap of hours on his phones
@@ -146,16 +145,16 @@ at all. They are never in the outage totals. Read `how=` first — `settings-ope
 hand; `screen-off`, `elsewhere` and `not-running` (off across a restart) are not the toggle — and
 `guard=true` means the accessibility page was being bounced at the time.
 
-**`recents` and `unlockCovers`** (v1.202, invariants 125-126, 4 Dec 2026, after a relapse through both
-gaps): `recents` = `N seen N hid N odd` — Recents visits recognised on HyperOS, visits in which a card's
-picture was covered, visits in which a blocked app's name had no card shape around it (that picture
-showed). **`none yet` after days of use means the marker (`com.miui.home:id/clearAnimView`) is wrong on his
-phone** and the Recents cover has never run; `odd` that keeps growing on 1.212+ means `RecentsScreen` does
-not fit his launcher, and `recentsShape` beside it says how (older totals include cards cut off by the edge of
-the screen, covered since). Ask whether Xiaomi's **Blur app previews** is on (Settings ▸ Home screen ▸ Arrange items in Recents)
-before reading much into either — it is the primary fix, ours is the backstop. `unlockCovers` counts blocks
-the look right after an unlock put back (a blocked app still open when the screen went off). The gap after a
-**return from Second Space** is Android binding the watcher late; no field closes it, don't promise one.
+**`recents` and `unlockCovers`** (v1.202, invariants 125-126): `recents` = `N seen N hid N odd` — Recents visits
+recognised on HyperOS, visits in which a card's picture was covered, visits in which a blocked app's name had no card
+shape around it (that picture showed). **`none yet` after days of use means the marker
+(`com.miui.home:id/clearAnimView`) is wrong on his phone** and the Recents cover has never run; `odd` that keeps
+growing on 1.212+ means `RecentsScreen` does not fit his launcher, and `recentsShape` beside it says how (older totals
+include cards cut off by the edge of the screen, covered since). Ask whether Xiaomi's **Blur app previews** is on
+(Settings ▸ Home screen ▸ Arrange items in Recents) before reading much into either — it is the primary fix, ours is
+the backstop. `unlockCovers` counts blocks the look right after an unlock put back (a blocked app still open when the
+screen went off). The gap after a **return from Second Space** is Android binding the watcher late; no field closes
+it, don't promise one.
 
 **`adultPack` and `adultList`** (the second from v1.212, invariant 146) are two switches, per space: the word
 pack, and the site list with its 140,000 names. `adultList false` means those sites are open in that space.
@@ -240,9 +239,9 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
 
 ## Device quirks worth remembering
 
-- Owner's phone: HyperOS (Xiaomi 25080RABDG), Android 16 (SDK 36) as its Oct 2026 reports show, gesture
-  navigation, with Second Space (user 10). Also a 24091RPADG (Android 16) and an older M2007J3SG
-  (Android 12) — see `docs/DEVICE_MATRIX.md`.
+- Main test phone: HyperOS (Xiaomi 25080RABDG), Android 16 (SDK 36) as its Oct 2026 reports show,
+  gesture navigation, with Second Space (user 10). Also a 24091RPADG (Android 16) and an older
+  M2007J3SG (Android 12) — see `docs/DEVICE_MATRIX.md`.
 - **The app is no longer written for that phone alone.** Per-brand setup advice (Samsung, Xiaomi,
   Huawei, Oppo/OnePlus, Vivo, plus a generic fallback) lives in `data/DeviceVendor.kt`; the
   guard's OEM package lists live in `service/GuardPackages.kt`. Both are unit-tested. Before
@@ -257,7 +256,7 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   apps must leave all three out. The Grok tab inside the X app is X's screen and is not covered.
 - **The big site list cannot be read, on purpose** (invariant 136, `service/AdultHostList.kt`,
   `tools/build_adult_hosts.py`): about 140,000 sex and prostitution sites as hashes, because this repo is
-  public and he must never be handed the names. Add, check and remove through the script; never list names in a
+  public and nobody is to be handed the names. Add, check and remove through the script; never list names in a
   file, a commit or a reply. German and other words that are news or insults on a page go in
   `adult_search_words.txt`, which reads searches only.
 - **"I'm struggling" — the one-tap lock** (invariant 132, `data/PanicLock.kt`, `ui/PanicButton.kt`): top of
@@ -267,11 +266,11 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
 - **Time check-ins** (invariant 134, `data/SocialNudge.kt`, `service/SocialNudgeBanner.kt`): after 15 min in
   one go on the "I'm struggling" apps, an untouchable card slides in at the top, then every 10 min. Warns,
   never blocks, so it is outside Strict (like black & white). It must come down before every cover (it stacks above it).
-- **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
-  social media, dating and AI apps are always read for words, whatever "Skip these apps" says, Claude
-  included since 23 Dec 2026 (invariant 137; never ban Claude outright, he needs it). His
-  words on 12 Dec 2026: "how did you forget all of this". Any new "leave this app out" list must start from
-  that rule, not from "every app except browsers". WhatsApp and YouTube stay skippable — his own picks.
+- **Social media, dating and AI apps are never skippable** (invariant 129,
+  `WordSkip.NEVER`/`mustBeChecked`): they are always read for words, whatever "Skip these apps" says,
+  Claude included since 23 Dec 2026 (invariant 137; never ban Claude outright, this app is developed in
+  it). Any new "leave this app out" list must start from that rule, not from "every app except browsers".
+  WhatsApp and YouTube stay skippable — his own picks.
 - **Unsupported browsers are always blocked, no switch** (invariant 130, 12 Dec 2026): the setting is
   gone, not forced on. A browser the app has never read is blocked outright and stays blocked (a blocked
   browser is never read), so a browser he really uses must be in `KNOWN_READABLE_BROWSERS` or learned.

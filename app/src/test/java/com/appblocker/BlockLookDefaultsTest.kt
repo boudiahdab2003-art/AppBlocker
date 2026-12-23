@@ -10,9 +10,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 119 — new installs start on Tide + Focus (29 Nov 2026).** His words: "can you make it
- * the default for new installs too", then "Tide + Focus". An updated install that never chose keeps
- * the look it has always had.
+ * **Invariant 119 — new installs start on Tide + Focus (29 Nov 2026).** The owner's choice. An
+ * updated install that never chose keeps the look it has always had.
  */
 class BlockLookDefaultsTest {
 

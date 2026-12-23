@@ -149,8 +149,8 @@ class StalledAlertTest {
     }
 
     /**
-     * **The three things that decide whether he ever sees it**, which is what he asked for:
-     * *"make the notifications much more persisting and floating so i see them"*.
+     * **The three things that decide whether he ever sees it**, which is what the owner
+     * asked for: a warning that stays and floats.
      *
      * All three are one builder call or one constant each — exactly the kind of thing this file
      * exists to pin, and exactly the kind that had been quietly wrong. `setOnlyAlertOnce(true)`

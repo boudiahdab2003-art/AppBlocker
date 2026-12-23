@@ -8,11 +8,11 @@ import android.content.Context
  *
  * Until 1.170 every direct-download install sent a profile the first time it was opened, a weekly
  * summary, and every stoppage, while the Accessibility disclosure said "no server" and the privacy
- * policy "no server-side copy". Every install that had ever reported was his, and on 25 Sep he
- * chose to leave it. On 26 Sep a stranger's PC emulator (#202 — the repository is public) sent its
- * profile the moment it was opened. Asked again, he chose "Ask first on new installs": a new install
- * asks once and sends nothing on its own until it is told yes, while his own installs keep sending
- * and never see the question.
+ * policy "no server-side copy". Every install that had ever reported was the owner's. On 26 Sep a
+ * stranger's PC emulator (#202 — the repository is public) sent its profile the moment it was
+ * opened. The owner's choice: ask first on new installs. A new install asks once and sends
+ * nothing on its own until it is told yes, while the installs from before keep sending and never
+ * see the question.
  *
  * What the owner types and sends himself (Profile ▸ Report a problem) is never held back: that
  * screen lists what goes with it, and pressing Send is the answer.
@@ -22,10 +22,10 @@ object ReportConsent {
     enum class State { UNASKED, YES, NO }
 
     /**
-     * The installs that were reporting before the question existed: his main space, its Second Space
-     * copy, his second phone and his tablet — every installId in the tracker on 28 Sep 2026 but the
-     * stranger's. They are random ids minted per install ([SettingsStore.installId]) and name nothing
-     * about anyone. A reinstall mints a new one and is asked like any other install.
+     * The installs that were reporting before the question existed, all of them the owner's: every
+     * installId in the tracker on 28 Sep 2026 but the stranger's. They are random ids minted per
+     * install ([SettingsStore.installId]) and name nothing about anyone. A reinstall mints a new one
+     * and is asked like any other install.
      */
     internal val OWNER_INSTALLS = setOf("a8dfc579", "5bf2e3b3", "868db09c", "8eef460f")
 

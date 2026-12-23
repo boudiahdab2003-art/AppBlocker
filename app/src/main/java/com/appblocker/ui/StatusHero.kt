@@ -52,11 +52,11 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 
 /**
- * **What the Blocking tab says first** (invariant 120). 29 Nov 2026, his ask "start improve the
- * blocking page in the app design"; shown three directions side by side, he picked "Status first":
- * one big card that answers "am I protected right now?" in words, with the moves that make blocking
- * STRONGER as its big buttons, and pausing as small text. The old Quick Block card made "Stop" its
- * biggest button and described itself with unlabelled icons.
+ * **What the Blocking tab says first** (invariant 120). 29 Nov 2026; of three directions shown side
+ * by side, the owner picked "Status first": one big card that answers "am I protected right now?"
+ * in words, with the moves that make blocking STRONGER as its big buttons, and pausing as small
+ * text. The old Quick Block card made "Stop" its biggest button and described itself with
+ * unlabelled icons.
  */
 internal sealed interface HeroState {
     /** Nothing to block yet. */

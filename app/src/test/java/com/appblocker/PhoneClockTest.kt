@@ -59,7 +59,7 @@ class PhoneClockTest {
         assertEquals("6:00 AM", half.morning())
     }
 
-    /** A schedule's minutes are not a moment: they read the same in Kassel, Tokyo and on the night in March. */
+    /** A schedule's minutes are not a moment: they read the same in Berlin, Tokyo and on the night in March. */
     @Test
     fun `where the phone is does not move a schedule`() {
         for (id in listOf("Europe/Berlin", "Asia/Tokyo", "America/Los_Angeles")) {

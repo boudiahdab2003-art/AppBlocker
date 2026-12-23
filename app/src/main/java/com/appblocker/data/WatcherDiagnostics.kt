@@ -6,9 +6,9 @@ import com.appblocker.service.WebAddress
 /**
  * **What the watcher actually saw, last time it looked at a browser.**
  *
- * This exists because of a question that took three wrong answers to stop guessing at: *"why
- * isn't Instagram blocked on Brave?"* Every layer involved is invisible from the outside. Whether
- * a package counts as a browser, whether the address bar could be read, what the address said,
+ * This exists because of a question that took three wrong answers to stop guessing at: why a
+ * blocked website opened in Brave. Every layer involved is invisible from the outside. Whether a
+ * package counts as a browser, whether the address bar could be read, what the address said,
  * which site words were live at that moment — none of it appears anywhere, and the symptom of all
  * four failing is identical: **nothing happens.** Under-blocking has no screen.
  *

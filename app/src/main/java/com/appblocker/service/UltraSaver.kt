@@ -1,9 +1,8 @@
 package com.appblocker.service
 
 /**
- * **Xiaomi's Ultra battery saver** — its ways in are closed, always. His report, 7 Nov 2026:
- * *"when i turn the phone to ultra battery saving or the phone enter hibernation mode … the
- * blocking turn off so i abused it and relapsed"*; his choice "Block it always". Invariant 102.
+ * **Xiaomi's Ultra battery saver** — its ways in are closed, always: it switches blocking off,
+ * so it is a way round it. The owner's choice, 7 Nov 2026. Invariant 102.
  *
  * ## Why the way IN has to be closed (measured on his phone over USB, 7 Nov 2026, HyperOS 3)
  *

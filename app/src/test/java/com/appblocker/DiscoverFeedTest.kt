@@ -8,8 +8,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Google's news feed, blocked always — invariant 101, his ask of 2 Nov 2026. The ids below were read
- * off his phone that day over USB (`uiautomator dump`), the feed open and then the home screen.
+ * Google's news feed, blocked always — invariant 101, the owner's choice of 2 Nov 2026. The ids
+ * below were read off a phone over USB (`uiautomator dump`), the feed open and then the home screen.
  */
 class DiscoverFeedTest {
 

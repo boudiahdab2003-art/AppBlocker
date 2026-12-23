@@ -8,9 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Invariant 103 (8 Nov 2026): a long gap in blocking is told to him on the phone the moment it ends,
- * and a long switch-off files its own report then. His 7 Nov battery-empty force stop cost 27 h and
- * nothing said so.
+ * Invariant 103 (8 Nov 2026): a long gap in blocking is told on the phone the moment it ends, and a
+ * long switch-off files its own report then. A force stop on an empty battery cost 27 h and nothing
+ * said so.
  */
 class OffNoticeTest {
 
@@ -33,8 +33,8 @@ class OffNoticeTest {
     }
 
     @Test fun theBatteryEmptyGapIsTold() {
-        // 7 Nov 16:53 → 8 Nov 20:11, with a restart in it: the monotonic length is only a floor
-        // from the boot, the span is the real time he went unprotected.
+        // A gap of 27 h with a restart in it: the monotonic length is only a floor from the
+        // boot, the span is the real time without protection.
         val span = (27 * 60 + 18) * 60_000L
         assertTrue(OffNotice.worthTelling(5 * 60_000L, span))
         assertEquals(span, OffNotice.shownMs(5 * 60_000L, span))

@@ -279,9 +279,9 @@ took a Galaxy to find them.
 832 x 384dp. A sixth case (`nameFieldAndSaveSurviveTheKeyboard`) did fail during the investigation,
 but only on an emulator where an artificial **tall display cutout** had been switched on for an
 earlier experiment — with the cutout off it passes, and with it on the viewport guard skips it
-honestly. Nothing was locked to portrait as a result: the app is deliberately built for the owner's
-tablet (`Modifier.pageWidth`), and a blanket `screenOrientation` would have pinned that upright to
-fix a defect that does not exist.
+honestly. Nothing was locked to portrait as a result: the app is deliberately built for tablets too
+(`Modifier.pageWidth`), and a blanket `screenOrientation` would have pinned that upright to fix a
+defect that does not exist.
 
 **What did come out of it: the cover is now measured sideways.** `BlockScreenMatrixTest` had only
 ever used portrait shapes, and the cover is the one screen that cannot be pinned — the watcher draws

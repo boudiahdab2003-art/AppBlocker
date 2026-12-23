@@ -39,8 +39,8 @@ import com.appblocker.ui.theme.AppShapes
 /**
  * **Profile's four big shortcuts** (invariant 122, his pick "Grouped and short"): the places he goes,
  * instead of three-line rows. "Your counter" is a way IN only — it never shows the count, which lives
- * on its own screen and nowhere else (his rule from the recovery screen: it does not come and find
- * him on a bad day).
+ * on its own screen and nowhere else (the recovery screen's rule: it does not come and find
+ * anybody on a bad day).
  */
 @Composable
 internal fun ProfileShortcuts(

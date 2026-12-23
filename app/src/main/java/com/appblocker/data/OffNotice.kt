@@ -1,26 +1,24 @@
 package com.appblocker.data
 
 /**
- * **Telling him, on the phone, that blocking was off for a long time** (invariant 103 — his ask on
- * 8 Nov 2026: *"detect it in report and show me notification at least"*).
+ * **Saying it, on the phone, when blocking was off for a long time** (invariant 103, 8 Nov 2026).
  *
- * On 7 Nov 2026 his battery ran down to 1 %, HyperOS force-stopped AppBlocker (`LockScreenClean`)
- * and the phone switched itself off. A force stop also removes the Accessibility entry, and a
- * force-stopped app runs NOTHING — no alarm, no worker, no boot broadcast — so after he charged the
- * phone AppBlocker stayed off for 27 hours and YouTube went through the whole of 8 Nov. Nothing on
- * the phone said so, and the stoppage tracker read 0 because the only report holding the line was
- * the weekly one.
+ * On 7 Nov 2026 the battery of a test phone ran down to 1 %, HyperOS force-stopped AppBlocker
+ * (`LockScreenClean`) and the phone switched itself off. A force stop also removes the
+ * Accessibility entry, and a force-stopped app runs NOTHING — no alarm, no worker, no boot
+ * broadcast — so after charging AppBlocker stayed off for 27 hours. Nothing on the phone said so,
+ * and the stoppage tracker read 0 because the only report holding the line was the weekly one.
  *
  * The app cannot prevent that: Android keeps a force-stopped app down until something starts it.
  * What it can do is say so **the moment it is back**: a notification on the phone, and the report
  * sent now instead of with the weekly summary.
  *
- * ⚠️ Short gaps stay silent. The silent repair's 2–3 minute kills are invisible by his choice
- * (feedback "silent repairs"); only a gap of [TELL_AFTER_MS] or more is worth interrupting him for.
+ * ⚠️ Short gaps stay silent. The silent repair's 2–3 minute kills are invisible by the owner's
+ * choice; only a gap of [TELL_AFTER_MS] or more is worth an interruption.
  */
 object OffNotice {
 
-    /** Half an hour: far above a repaired kill (2–6 min), far below the gaps that cost him days. */
+    /** Half an hour: far above a repaired kill (2–6 min), far below the gaps that last for days. */
     const val TELL_AFTER_MS = 30L * 60_000L
 
     /**

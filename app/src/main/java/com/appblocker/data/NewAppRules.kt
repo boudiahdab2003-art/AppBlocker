@@ -3,11 +3,11 @@ package com.appblocker.data
 /**
  * Whether a newly installed app should be blocked automatically.
  *
- * **The rule exists because the owner's plan is to run several blockers at once** (26 Aug 2026):
- * *"i was thinking about installing many porn blockers so if ours failed the others would
- * compensate"*. With "Add newly installed apps" on, AppBlocker blocked every new launchable app
- * — so each backup layer would have been covered by a block screen the moment it was installed,
- * and the defence he was building would have been shot down by the app he was building it around.
+ * **The rule exists because several blockers may run at once** (26 Aug 2026), so that the others
+ * still hold if this one fails. With "Add newly installed apps" on, AppBlocker blocked every new
+ * launchable app — so each backup layer would have been covered by a block screen the moment it
+ * was installed, and that defence would have been shot down by the very app it was built
+ * around.
  *
  * The signal is structural rather than a list of names: a protection app declares an
  * accessibility service, a device-admin receiver or a VPN service, because those are the only

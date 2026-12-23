@@ -4,10 +4,9 @@ import com.appblocker.service.GrokBan
 import com.appblocker.service.InstagramBan
 
 /**
- * **The apps "check every app" leaves out** (invariant 87) — his choice of 10 Oct 2026: "we don't
- * need to check for words in YouTube and Claude and WhatsApp", asked for battery. Reading an app's
- * screen for blocked words is the heaviest thing the watcher does, and in those apps it was doing
- * it for nothing he wanted.
+ * **The apps "check every app" leaves out** (invariant 87) — the owner's choice of 10 Oct 2026,
+ * for battery. Reading an app's screen for blocked words is the heaviest thing the watcher does,
+ * and in some apps it buys nothing.
  *
  * What the list never reaches:
  *  - **Browsers.** The site layer, the adult list and the blocked apps' websites all live in the
@@ -24,9 +23,9 @@ import com.appblocker.service.InstagramBan
 object WordSkip {
 
     /**
-     * **Apps never read for words, list or no list, Strict or not** (invariant 94). His choice on
-     * 25 Oct 2026: a psychology podcast about fetishes on Spotify kept being covered, and a Strict
-     * session refused Spotify on his own list. He chose "only Spotify, always" over loosening
+     * **Apps never read for words, list or no list, Strict or not** (invariant 94). The owner's
+     * choice on 25 Oct 2026: harmless titles in Spotify kept being covered, and a Strict session
+     * refuses new entries on the skip list. He chose Spotify alone, for good, over loosening
      * Strict for every app, so this is a named exception rather than a hole in the Strict rule:
      * [allowed] still refuses additions mid-session.
      *
@@ -42,12 +41,11 @@ object WordSkip {
     /**
      * **Apps that are always read for words, whatever the list says** (invariant 129).
      *
-     * 12 Dec 2026, his words: "in the skip these apps part there are apps that could get me relapsed
-     * reddit x grok and other social media how did you forget all of this". The picker offered every
-     * app that was not a browser, so the places a relapse can start — feeds full of strangers' posts,
-     * dating apps, AI chat companions — could be ticked off the word check for battery, and nothing
-     * would have said so. These never can: the picker does not show them, the write drops them, and
-     * [skips] answers no for them even if one is stored from before.
+     * 12 Dec 2026, the owner's rule. The picker offered every app that was not a browser, so the
+     * places where trouble starts — feeds full of strangers' posts, dating apps, AI chat companions —
+     * could be ticked off the word check for battery, and nothing would have said so. These never
+     * can: the picker does not show them, the write drops them, and [skips] answers no for them even
+     * if one is stored from before.
      *
      * Instagram and Grok are covered by their bans ([neverSkipped]) — blocked outright, so the word
      * check is moot there, but the list still must not hold them.
@@ -89,7 +87,7 @@ object WordSkip {
     val AI_APPS: Set<String> = setOf(
         // AI chat companions
         "ai.character.app", "com.Beauchamp.Messenger.external", "ai.replika.app",
-        // Every AI assistant (12 Dec 2026, his words: "The ai apps shouldnt be able to skip").
+        // Every AI assistant (12 Dec 2026, the owner's choice).
         "com.anthropic.claude",
         // Gemini's screens run inside the Google app (`GeminiTempChat.PACKAGES`), so skipping
         // the Google app would skip Gemini — and it is where Google searches happen too.

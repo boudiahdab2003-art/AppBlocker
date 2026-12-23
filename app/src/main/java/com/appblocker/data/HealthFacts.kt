@@ -873,7 +873,7 @@ object HealthFacts {
     /**
      * What the blocker declined to do. The only readings here whose **zero is the interesting
      * value** — see [SilenceLog]: every instrument in this app recorded its successes, the
-     * declines logged nothing, and a relapse was the only way anyone found out.
+     * declines logged nothing, and nobody could have found out.
      */
     private fun silenceFacts(r: Reading): List<Fact> = buildList {
         if (r.deafSpells > 0) {

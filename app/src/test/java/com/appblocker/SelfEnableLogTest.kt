@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * AppBlocker writing its own Accessibility entry back ON when a check finds it off (invariant 84) —
- * his choice of 28 Sep 2026, "Turn back on, always".
+ * the owner's choice of 28 Sep 2026: always.
  *
  * Pinned: that it does switch back on a switch that went off across a restart or behind the guard's
  * back, and the three it must never touch — an install that was never switched on by hand, and a
@@ -32,11 +32,11 @@ class SelfEnableLogTest {
 
     // ---- what it switches back on ---------------------------------------------------------------
 
-    /** Saturday 26 Sep: off after a restart, no unbind belongs to it — the case he chose this for. */
+    /** Off after a restart, no unbind belongs to it — the case this was chosen for. */
     @Test fun `a switch that went off while nothing was running is switched back on`() =
         assertNull(decide(guardWhenOff = null))
 
-    /** "Always", he said — a hand that got past the guard included. */
+    /** The owner's choice: always — a hand that got past the guard included. */
     @Test fun `a switch turned off with the guard up is switched back on`() =
         assertNull(decide(guardWhenOff = true))
 

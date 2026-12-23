@@ -5,13 +5,13 @@ import android.content.Context
 /**
  * **The slow way to switch "Prevent uninstall" off** (invariant 110).
  *
- * **Why this exists.** On 26 Nov 2026 the owner relapsed by uninstalling AppBlocker. Every other
- * off-switch in the app needed a served wait ([OffSwitchGuard]'s two hours); this one needed only
- * the typed paragraph, and then Profile called `disableDeviceAdmin` on the spot. With device admin
- * gone, a long-press on the home-screen icon removed the app and every block with it. The paragraph
- * stops a passing whim; it did not stop a bad evening.
+ * **Why this exists.** Until 26 Nov 2026 uninstalling AppBlocker was the quickest way out of
+ * everything. Every other off-switch in the app needed a served wait ([OffSwitchGuard]'s two
+ * hours); this one needed only the typed paragraph, and then Profile called `disableDeviceAdmin` on
+ * the spot. With device admin gone, a long-press on the home-screen icon removed the app and every
+ * block with it. The paragraph stops a passing whim and nothing stronger.
  *
- * His choice that day: turning it off must wait **longer than 24 hours**. So passing the gate now
+ * The owner's choice: turning it off must wait **longer than 24 hours**. So passing the gate now
  * only *requests* it, and the request is served by a clock-proof [GuardedDeadline] of
  * [UNLOCK_DELAY_MS], then a [UNLOCK_WINDOW_MS] in which the Profile row actually works.
  *
@@ -28,7 +28,7 @@ import android.content.Context
  */
 object UninstallUnlock {
 
-    /** His "longer than 24 hrs" (48 h), then "Very strong" the same evening: fourteen days. Always
+    /** First 48 hours, then fourteen days, the owner's pick. Always
      *  longer than [OffSwitchGuard]'s wait, or the guard would be the cheaper road to an uninstall. */
     const val UNLOCK_DELAY_MS = 14 * 24 * 60 * 60_000L
 

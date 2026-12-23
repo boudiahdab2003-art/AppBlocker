@@ -99,8 +99,8 @@ const val COUNTER_DIALOG_CONFIRM_TAG = "counter_dialog_confirm"
  * Profile ▸ Your counter: how long it has been since the last relapse, ticking.
  *
  * **The number is the whole screen, and it is the only place it appears.** The owner chose that:
- * no chip in the Profile header, no card on the home tab. He goes and looks at it when he wants
- * to; it does not come and find him on a bad day.
+ * no chip in the Profile header, no card on the home tab. It is there for whoever goes and
+ * looks; it does not come and find anybody on a bad day.
  *
  * **Seconds are deliberate.** A rounded "9 days" is the same string for twenty-four hours, which
  * makes it something you check once and stop checking. A second hand is proof the thing is

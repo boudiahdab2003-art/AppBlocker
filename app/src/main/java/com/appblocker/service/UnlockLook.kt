@@ -3,12 +3,11 @@ package com.appblocker.service
 /**
  * **A look at the screen right after an unlock** (invariant 125).
  *
- * 4 Dec 2026, his words: *"when instagram is blocked i can get through some seconds"*. One of the
- * ways in: screen-off takes every cover down and forgets which app was in front, on purpose, so an
- * unlock can never flash a stale cover over Home. But a blocked app left open under its cover is
- * still open when he unlocks, and nothing raised the cover again until that app sent an event. An
- * app showing one still picture — the image he had tapped — sends none, so it stayed on screen,
- * uncovered, until he touched it.
+ * 4 Dec 2026: a blocked app stayed usable for some seconds. One of the ways in: screen-off takes
+ * every cover down and forgets which app was in front, on purpose, so an unlock can never flash a
+ * stale cover over Home. But a blocked app left open under its cover is still open when he
+ * unlocks, and nothing raised the cover again until that app sent an event. An app showing one
+ * still picture sends none, so it stayed on screen, uncovered, until it was touched.
  *
  * Now the unlock itself is the event: Android's "user present" broadcast starts a few looks at what
  * is really in front, and the first one that can read a real app decides it exactly as that app's

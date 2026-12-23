@@ -10,7 +10,7 @@ import org.junit.Test
  * [BugReportQueue.MAX_PER_DAY] caps a day's sends, so with anything queued the drain order is not
  * cosmetic: it decides whether the reports that arrive describe this morning or last week. On
  * 2 Sep 2026 twelve week-old reports went out and eleven stayed behind, among them every one
- * covering the stoppage the owner had just watched happen.
+ * covering the stoppage that had just happened.
  */
 class BugReportQueueOrderTest {
 

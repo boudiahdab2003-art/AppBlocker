@@ -11,8 +11,8 @@ import org.junit.Test
  * The look at the screen right after an unlock — invariant 125.
  *
  * Screen-off takes every cover down and forgets the app in front. A blocked app left open was still
- * open at the unlock, and an app showing one still picture sends no event to be covered by — on
- * 4 Dec 2026 that was the image he had tapped, on screen for seconds after unlocking.
+ * open at the unlock, and an app showing one still picture sends no event to be covered by — so
+ * it stayed on screen for seconds after unlocking.
  */
 class UnlockLookTest {
 

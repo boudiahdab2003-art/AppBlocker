@@ -1,8 +1,8 @@
 package com.appblocker.service
 
 /**
- * **The home screen's own "Uninstall AppBlocker?" popup** — the screen he left through on
- * 26 Nov 2026 (invariant 110).
+ * **The home screen's own "Uninstall AppBlocker?" popup** — a way out that nothing guarded
+ * until 26 Nov 2026 (invariant 110).
  *
  * The guard only ever read Settings and Android's package installers ([GuardPackages]). On a Pixel
  * that is enough: Launcher3 hands an uninstall to the package installer, whose confirmation
@@ -17,7 +17,7 @@ package com.appblocker.service
  *    screen (see [isPopup]).
  *  - **naming AppBlocker** — another app's uninstall is none of our business. Named by the POPUP,
  *    not by an icon behind it: see [matches] (invariant 127).
- *  - **an uninstall word**, in the languages his phones run.
+ *  - **an uninstall word**, in the languages it knows.
  *
  * Blank text answers null ("can't tell") and must not bounce, exactly as `aboutUs` does: the
  * popup has only just opened, nothing can have been tapped, and its content events follow.
@@ -77,11 +77,11 @@ internal object LauncherUninstall {
     /**
      * **Whether the popup itself names us** — not merely the window it is drawn in (invariant 127).
      *
-     * 11 Dec 2026, his words: "when i press to uninstall any app it tries to block me thinking im
-     * trying to uninstall it" — seven `guard-launcher` covers in one day in report #342. The first
-     * rule read the whole window as one string, and on HyperOS the long-press menu (with its
-     * "Uninstall") is drawn in the same window as the home screen, whose icon row says
-     * "AppBlocker". Any app's menu, on a page that showed our icon, read as "Uninstall AppBlocker".
+     * 11 Dec 2026: uninstalling any other app was blocked as if it were AppBlocker — seven
+     * `guard-launcher` covers in report #342. The first rule read the whole window as one string,
+     * and on HyperOS the long-press menu (with its "Uninstall") is drawn in the same window as the
+     * home screen, whose icon row says "AppBlocker". Any app's menu, on a page that showed our
+     * icon, read as "Uninstall AppBlocker".
      *
      * So the name has to come from the popup, in one of two shapes:
      *  - one line that names us AND says uninstall — `Uninstall "AppBlocker"?`;

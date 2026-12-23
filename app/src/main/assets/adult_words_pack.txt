@@ -13,8 +13,8 @@
 # Keep it that way. Deliberate exception: the cuckold/BNWO family stays
 # complete even where a term has another meaning.
 #
-# SECOND RULE, added after the owner was blocked on YouTube and inside other
-# blocker apps: **the words used to TALK about porn are not porn.** "Porn" is
+# SECOND RULE, added after YouTube and other blocker apps were covered by
+# mistake: **the words used to TALK about porn are not porn.** "Porn" is
 # what an anti-porn app's own description says, what a news piece says, what a
 # sermon or a recovery video says — so the general nouns and adjectives
 # ("pornography", "pornographic", "porno", Arabic "اباحية"/"بورنو") blocked the
@@ -22,9 +22,8 @@
 # itself: the site and brand names, and the compounds nobody writes unless
 # they are looking for it ("free porn", "porn video", "افلام اباحية").
 
-# THIRD RULE, 9 Nov 2026, his words: "some of them are just everywhere" — and, asked which,
-# "ones in arabic that could be names in english like alex", Arabic swear words, and English
-# slang and memes. A word that is somebody's NAME, an everyday INSULT or a MEME is not evidence
+# THIRD RULE, 9 Nov 2026: some words are just everywhere — Arabic ones that are also names
+# (Alex), Arabic swear words, and English slang and memes. A word that is somebody's NAME, an everyday INSULT or a MEME is not evidence
 # of anything: it fires in chats with friends and in comment sections all day.
 #   - names and scripture, dropped outright: "الكس" (how Arabic writes Alex), "البزاز"/"بزاز"
 #     (a family name), "زبر" (Quran 18:96, iron blocks), and the bare site names "beeg" and
@@ -34,7 +33,7 @@
 #     "jizz", "dildo(s)", "gangbang(s)", "big dick", "rimming". Their explicit phrases stay here
 #     ("لحس كس", "مص زب", "gangbang porn", "big dick porn" …), and a typed search for them is
 #     still caught by adult_keywords.txt, which reads the address bar rather than the page.
-# The cuckold/BNWO family is untouched, by his answer the same day: "Leave it complete".
+# The cuckold/BNWO family is untouched: it stays complete.
 # --- porn sites & brands ---
 pornhub
 xvideos
@@ -472,7 +471,7 @@ onahole
 arab sex
 sex arab
 
-# --- added 2026-09-08 (category kept private at the owner's request) ---
+# --- added 2026-09-08 ---
 cuckold wife
 cuckold husband
 cuckold cleanup
@@ -483,7 +482,7 @@ breeding my wife
 cuckold creampie
 femdom cuckold
 
-# ---- German, 21 Dec 2026 ("im in germany") ------------------------------------------------------
+# ---- German, 21 Dec 2026 ------------------------------------------------------------------------
 # The pack had no German at all. Under the same rules: only what stands on the pages themselves.
 # "Hure", "Nutte" and "ficken" are insults, "Bordell" and "Prostituierte" are news, "Escort Service"
 # is also airports and heavy transport, and "erotische Massage" is what a proper masseur writes that

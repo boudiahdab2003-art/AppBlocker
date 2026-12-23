@@ -11,8 +11,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 124 — "What to tell my psychologist" (29 Nov 2026).** His words: "Add an option to the ai
- * coach to tell me what should i say to my psychologist about this week".
+ * **Invariant 124 — "What to tell my psychologist" (29 Nov 2026):** a short note about the week for a
+ * therapy session.
  */
 class CoachPsychologistTest {
 

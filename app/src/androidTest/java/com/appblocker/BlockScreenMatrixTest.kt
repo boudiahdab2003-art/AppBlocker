@@ -168,10 +168,10 @@ class BlockScreenMatrixTest {
     }
 
     /**
-     * **A quote far too large for the screen gives way until the pieces fit** — his report of
-     * 9 Nov 2026, "if the font size is large the quotes sometime look weird or do not fit
-     * correctly". The cover does this one step per frame; here the same step is driven by hand,
-     * with a measure and layout between steps, on the short screen with the longest quote.
+     * **A quote far too large for the screen gives way until the pieces fit** (reported 9 Nov
+     * 2026, with a large font size). The cover does this one step per frame; here the same step
+     * is driven by hand, with a measure and layout between steps, on the short screen with the
+     * longest quote.
      */
     @Test
     fun anOversizedQuoteShrinksUntilThePiecesFit() {

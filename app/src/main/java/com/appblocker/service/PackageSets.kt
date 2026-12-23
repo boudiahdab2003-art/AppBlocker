@@ -52,8 +52,8 @@ internal fun findLauncherPackages(context: Context): Set<String> = runCatching {
  *
  * **This set contains things that are not browsers, and that is fine here.** An app registering a
  * *deep link* — its own site, opening its own screen — answers the same query a browser does, so
- * the owner's phone returns WPS Office, Coinbase, SHAREit and Bing. Scanning them costs a check
- * for blocked words, which is harmless and occasionally useful. **Do not tighten this set to fix
+ * a real phone returns WPS Office, Coinbase, SHAREit and Bing. Scanning them costs a check for
+ * blocked words, which is harmless and occasionally useful. **Do not tighten this set to fix
  * that.** The harm came from the blanket block reading the same list, and the fix for it is
  * [findRealBrowserPackages], not a narrower answer here — narrowing here is how a real browser
  * goes silently unfiltered.
@@ -91,12 +91,12 @@ internal fun findBrowserPackages(context: Context): Set<String> {
  *   browser exempt from filtering, invisibly.
  * - *Blanket-blocking* ("block unsupported browsers") uses this one. Here the mistake reverses:
  *   including something wrongly means the app is **blocked outright**, which is how WPS Office,
- *   Coinbase and SHAREit ended up unusable on the owner's phone.
+ *   Coinbase and SHAREit ended up unusable.
  *
  * **Membership is by self-declaration, not by inference from intent filters.** Two attempts were
  * made at inferring it — "handles an https link", then "handles one with no host restriction" —
- * and the owner's phone defeated both: WPS Office, Coinbase, SHAREit and Bing survived the second
- * as well, and from a distance it is not decidable whether Android returned no resolved filter or
+ * and a real phone defeated both: WPS Office, Coinbase, SHAREit and Bing survived the second as
+ * well, and from a distance it is not decidable whether Android returned no resolved filter or
  * those apps really do declare a scheme-only web filter. Guessing a third time is the mistake, not
  * the specific guess. What is *not* ambiguous is whether an app says it is a browser:
  *
@@ -182,14 +182,14 @@ internal val KNOWN_BROWSERS = listOf(
  * Apps that hide a web browser inside something else, and are blocked outright by "block
  * unsupported browsers" whatever this phone has learned about them (invariant 98).
  *
- * **Mi Video is a browser the app could not see.** Its online tab opens web pages, and the owner
- * found that on his phone in Oct 2026: it declares no browser category, is never the default,
- * and was named nowhere, so it sat outside every web layer — not scanned, not blanket-blocked.
- * Naming it in [KNOWN_BROWSERS] is what makes it a browser here; naming it in this set is what
- * keeps it blocked, because the learned [com.appblocker.data.SettingsStore.readableBrowsers]
- * can promote any scanned package once one address is read, and one address read in a video
- * app is not proof that its pages are filtered. Blocked outright was his choice ("block it by
- * default"), so a later tidy-up must not move these into [KNOWN_READABLE_BROWSERS].
+ * **Mi Video is a browser the app could not see.** Its online tab opens web pages (found in Oct
+ * 2026): it declares no browser category, is never the default, and was named nowhere, so it sat
+ * outside every web layer — not scanned, not blanket-blocked. Naming it in [KNOWN_BROWSERS] is
+ * what makes it a browser here; naming it in this set is what keeps it blocked, because the
+ * learned [com.appblocker.data.SettingsStore.readableBrowsers] can promote any scanned package
+ * once one address is read, and one address read in a video app is not proof that its pages are
+ * filtered. Blocked outright was the owner's choice, so a later tidy-up must not
+ * move these into [KNOWN_READABLE_BROWSERS].
  */
 internal val NEVER_READABLE_BROWSERS = setOf("com.miui.videoplayer", "com.miui.video")
 
@@ -306,7 +306,7 @@ internal val KNOWN_READABLE_BROWSERS = setOf(
     // sibling two names back was fine. Found by the OEM-browser test below; same Chromium toolbar.
     //
     // **This one is no longer a guess — it is the only entry in this list backed by a measurement.**
-    // On 14 Aug 2026 the owner's screenshot showed instagram.com open and unfiltered here: Mi
+    // On 14 Aug 2026 a screenshot showed a blocked website open and unfiltered here: Mi
     // Browser's address is a *label* in a bottom bar, not a field, so tiers 1-3 all missed it and
     // every site block was silently off. The entry sat on probation until tier 4 (ScreenText.kt)
     // shipped in v1.130, and Profile ▸ "What the blocker sees" then reported it as **read here**

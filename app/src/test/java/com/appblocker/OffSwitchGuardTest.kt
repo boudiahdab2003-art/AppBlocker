@@ -12,7 +12,7 @@ import org.junit.Test
 /**
  * The guard on AppBlocker's own off-switch.
  *
- * This is the layer the owner walked through on a bad day: outside Strict Mode nothing defended
+ * This is the layer that was missing: outside Strict Mode nothing defended
  * the Accessibility toggle, and switching the service off takes every block in the app with it.
  * The decision below is what the watcher now asks on every dangerous page, so the states that
  * matter are the ones where it must answer "still guarded" — a pending wait, and a lapsed

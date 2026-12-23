@@ -26,7 +26,7 @@ object TypedChallenge {
      * leaving no time to wander off mid-way. Changing one without the other is how this becomes
      * either pointless or impossible, so a test asserts the ratio stays in a sane band.
      *
-     * 26 Nov 2026, his pick after uninstalling the app on a bad evening: twice as long (was 40 words
+     * 26 Nov 2026, the owner's pick: twice as long (was 40 words
      * in 3 minutes), and **exact** — capitals and punctuation must match ([EXACT]).
      */
     const val WORDS = 80

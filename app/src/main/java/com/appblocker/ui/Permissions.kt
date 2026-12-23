@@ -355,9 +355,9 @@ fun gatedFix(perm: Perm, onRequestDisclosure: (() -> Unit) -> Unit): () -> Unit 
  * exactly one caller.
  *
  * **Confirming starts a two-day wait; it does not switch anything off** (invariant 110). This used
- * to act immediately, on the reasoning that a wait "would only punish a good moment" — and on
- * 26 Nov 2026 the paragraph was typed on a bad one, admin went off on the spot, and the app was
- * uninstalled minutes later. His choice that day: longer than 24 hours. See [UninstallUnlock].
+ * to act immediately, on the reasoning that a wait "would only punish a good moment". But then
+ * one paragraph is all that stands between a weak moment and an uninstall. The owner's choice:
+ * longer than 24 hours. See [UninstallUnlock].
  *
  * The copy, not the composable: the gate is drawn over the whole window by AppRoot rather than by
  * the screen that asks for it, because every height in it is derived from the space it is handed

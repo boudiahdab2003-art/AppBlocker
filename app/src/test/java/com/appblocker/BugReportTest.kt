@@ -529,7 +529,7 @@ class BlockLogTest {
  * The guard bounces the system installer when the screen names AppBlocker, which is how it catches
  * "do you want to uninstall this app?". Installing an **update** uses the same installer and shows
  * the same app name — so the owner's updates were bounced, and a guard that blocks its own updates
- * blocks the fix for itself. He reported it as "the update is being blocked".
+ * blocks the fix for itself.
  *
  * Two independent ways out, both locale-proof, because the screen's own words are not: "install"
  * is a substring of "uninstall" in English and an unrelated word in Arabic.
@@ -549,7 +549,7 @@ class InstallPromptTest {
      * **Report #6, and the reason the stamp had to reach the disk.** It lived in a `@Volatile`
      * field, and installing our own APK is Android killing our process — so the service came back
      * with it at 0, read the "app installed / Open" screen still in front as a removal, covered it
-     * and fired HOME. *"After the update I got a blocking screen idk why."*
+     * and fired HOME: a block screen right after an update.
      *
      * A reinstall is not a reboot, so the boot count matches and the exemption must still be open
      * on the other side of it.
@@ -792,7 +792,7 @@ class ReportRoundTripTest {
  *
  * This list replaces a much longer one that also held `accessibilit`, `uninstall` and
  * `force stop` — and those three are why Strict Mode bounced the entire Accessibility section and
- * every app's App-info page. The owner reported it as "Strict blocks the whole Settings", twice.
+ * every app's App-info page. It was reported twice, as Strict blocking the whole of Settings.
  *
  * So the test is not "does it match device-admin screens" (easy, and it would still pass if
  * someone re-added the greedy words). It is **what it must NOT match**, which is the property that

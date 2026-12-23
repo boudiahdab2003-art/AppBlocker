@@ -101,10 +101,9 @@ object InstallPrompt {
      * `@Volatile` above and nowhere else, and that is precisely the screen it fails on: installing
      * our own APK makes Android kill our process, the accessibility service comes back a moment
      * later with the field reset to 0, and the "app installed / Open" screen still in front is
-     * read as an uninstall confirmation. Reported 21 Aug 2026 — *"after the update I got a
-     * blocking screen idk why"* — and the KDoc above had already named that screen as the one the
-     * five-minute window exists to cover. A window is worth nothing when the clock holding it is
-     * reset at minute zero.
+     * read as an uninstall confirmation: a block screen right after an update, reported 21 Aug 2026.
+     * The KDoc above had already named that screen as the one the five-minute window exists to
+     * cover. A window is worth nothing when the clock holding it is reset at minute zero.
      *
      * **`commit()`, not `apply()`**, for the reason `SettingsStore.setAutoInstalled` spells out:
      * `apply()` writes to memory now and to disk on a background thread, and here the process is

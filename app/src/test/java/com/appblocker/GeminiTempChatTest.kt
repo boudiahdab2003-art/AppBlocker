@@ -10,7 +10,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Gemini's temporary chat, blocked on its own — invariant 99, his ask of 31 Oct 2026.
+ * Gemini's temporary chat, blocked on its own — invariant 99, the owner's choice of 31 Oct 2026.
  *
  * The strings below are the ones read off his phone that day over USB (`uiautomator dump`, Gemini
  * in the Google app, Second Space; gemini.google.com in Chrome). What cannot be tested here —
@@ -95,7 +95,7 @@ class GeminiTempChatTest {
     // ---- always ------------------------------------------------------------------------------
 
     /**
-     * ⚠️ **His word, 31 Oct 2026: "make it blocked always".** No switch, and no waiting for Quick
+     * ⚠️ **The owner's choice, 31 Oct 2026: always.** No switch, and no waiting for Quick
      * Block. Every Gemini path in the watcher — the scheduler, the scan and the website branch — is
      * read here, and none of them may ask for a setting or for Quick Block. Reintroducing either
      * condition is how "always" would quietly become "when Quick Block is on".

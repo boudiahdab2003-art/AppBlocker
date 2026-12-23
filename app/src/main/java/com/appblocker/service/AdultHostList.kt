@@ -5,12 +5,12 @@ import java.security.MessageDigest
 /**
  * **The big list of adult and paid-sex sites, stored so that nobody can read it** (invariant 136).
  *
- * 21 Dec 2026, his words: *"i want sex websites and prostitutions websites blocked im in germany"*.
+ * 21 Dec 2026: sex and prostitution sites are to be blocked, German ones included.
  * `adult_domains.txt` holds about a hundred names, every one of them international: it had no German
  * site and no escort, brothel or sex-ad site at all, in any language. A list that covers those has
  * well over a hundred thousand names, which is too many to match as substrings on every address, and
  * writing the names down would put a directory of exactly these sites in a public repository and
- * inside the app on his phone. So the asset holds five bytes per site: the start of the SHA-256 of
+ * inside the app on the phone. So the asset holds five bytes per site: the start of the SHA-256 of
  * its name, sorted. A name can be looked up in it and none can be read out of it.
  *
  * Matching is on the **host**, whole: the name in the address bar and each of its parents

@@ -13,9 +13,9 @@ import org.junit.Test
  *
  * `fmtCountdown` stopped at `H:MM:SS`, while the duration wheel offers up to 30 days. So a 24-day
  * session put `35507:29` in the header pill — eight glyphs of minutes in a chip the width of a
- * word, wrapped onto two lines and spilling out of its own rounded shape. The owner reported it as
- * "very ugly" (20 Aug 2026). The same call renders the Strict screen's headline at 56sp, where it
- * would have read `591:47:29`.
+ * word, wrapped onto two lines and spilling out of its own rounded shape. Reported 20 Aug 2026.
+ * The same call renders the Strict screen's headline at 56sp, where it would have read
+ * `591:47:29`.
  *
  * These pin the three bands, their boundaries, and the width bound itself — the last of which is
  * the only one that would have caught the bug before it was drawn.

@@ -2,10 +2,8 @@ package com.appblocker.service
 
 /**
  * Gemini's **instructions page** — "Personal context" ▸ "Your instructions for Gemini" — blocked
- * always, so the instructions he writes on a good day cannot be rewritten or deleted on a bad one.
- * His ask, 2 Nov 2026: *"i want to give instructions to google gemini but when i relapse i enter
- * and change it … can you help block the instructions screen"*, then "Always" from the options.
- * Invariant 100.
+ * always, so instructions written on a good day cannot be rewritten or deleted in a weak moment.
+ * The owner's choice, 2 Nov 2026: always. Invariant 100.
  *
  * ## What it is recognised by, measured on his phone (2 Nov 2026, HyperOS, main space)
  *

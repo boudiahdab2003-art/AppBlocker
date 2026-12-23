@@ -514,8 +514,9 @@ object SettingsStore {
     private const val KEY_DANGER_ZONE = "danger_zone"
 
     /** The words caught recently, keyed by [DangerZone.key] — a hash, never the word itself, so
-     *  nothing on disk can say what he searched for. Same storage shape as the keyword lockouts,
-     *  and for the same reason: a deadline that must not be skippable by moving the clock. */
+     *  nothing on disk can say what was searched for. Same storage shape as the keyword
+     *  lockouts, and for the same reason: a deadline that must not be skippable by moving the
+     *  clock. */
     internal fun dangerStrikes(context: Context): Map<String, GuardedDeadline> =
         prefs(context).getStringSet(KEY_DANGER_STRIKES, emptySet()).orEmpty()
             .mapNotNull { GuardedDeadline.decode(it) }
@@ -577,9 +578,9 @@ object SettingsStore {
         ).apply()
 
     /** Hosts the phone worked out for itself. **Kept in the clear, unlike the danger-zone
-     *  strikes**, and the difference is deliberate: a strike is a record of what he searched and
-     *  belongs to nobody, while this is a block list, and a block list nobody can read is one
-     *  nobody can correct.
+     *  strikes**, and the difference is deliberate: a strike is a record of what was searched
+     *  and belongs to nobody, while this is a block list, and a block list nobody can read is
+     *  one nobody can correct.
      *
      *  Read through [DangerZone.siteFor], so an entry an older version should never have learned (a
      *  typed word, a search engine) is not enforced and not shown (invariant 142). */
@@ -703,10 +704,9 @@ object SettingsStore {
      * Whether the Accessibility / device-admin / app-info pages are bounced outside Strict Mode
      * too. See [OffSwitchGuard] for what this defends and how to get past it.
      *
-     * **Defaults to on, including for existing installs.** The owner reached the toggle on a bad
-     * day and lost the whole day's blocking to it; shipping the fix switched off by default would
-     * mean the one person it was written for never gets it. Turning it off is a deliberate,
-     * gated act — which is the point.
+     * **Defaults to on, including for existing installs.** Two taps on that toggle ended a whole
+     * day's blocking; shipping the fix switched off by default would mean the people it was
+     * written for never get it. Turning it off is a deliberate, gated act — which is the point.
      */
     fun guardOffSwitch(context: Context): Boolean =
         prefs(context).getBoolean(KEY_GUARD_OFF_SWITCH, true)

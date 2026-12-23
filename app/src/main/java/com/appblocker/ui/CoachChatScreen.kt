@@ -150,7 +150,7 @@ fun CoachChatScreen(
                     if (msg.actions.isNotEmpty()) {
                         ActionChips(msg, applied, onTap = { a -> vm.applyAction(msg, a) })
                     }
-                    // A note for his psychologist is meant to leave the chat: copy it, or share it.
+                    // A note for a psychologist is meant to leave the chat: copy it, or share it.
                     if (msg.role == "model" && msg.kind == ChatMsg.KIND_PSYCH) {
                         NoteChips(msg.text)
                     }
@@ -504,7 +504,7 @@ private fun UrgeButton(onTap: () -> Unit) {
 }
 
 /**
- * **What to tell my psychologist** (invariant 124, his ask). Quieter than the urge button above it:
+ * **What to tell my psychologist** (invariant 124). Quieter than the urge button above it:
  * this is for planning a session, not for a hard moment.
  */
 @Composable
@@ -525,7 +525,8 @@ private fun PsychButton(onTap: () -> Unit) {
 /** The note's text as it should leave the app: the coach's **bold** markers taken out. Pure. */
 internal fun plainNote(text: String): String = text.replace("**", "").trim()
 
-/** Copy and Share under a note for his psychologist. Sharing is his tap, to the app he picks. */
+/** Copy and Share under a note for a psychologist. Sharing is the user's tap, to the app they
+ *  pick. */
 @Composable
 private fun NoteChips(text: String) {
     val context = LocalContext.current

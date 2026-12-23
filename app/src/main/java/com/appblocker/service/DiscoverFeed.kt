@@ -1,9 +1,8 @@
 package com.appblocker.service
 
 /**
- * **Google's news feed (Discover)** — blocked always, wherever it is drawn. His ask, 2 Nov 2026:
- * *"it would be great also if you can block google news"*, then "Always", then he showed the page:
- * the feed one swipe right of the home screen. Invariant 101.
+ * **Google's news feed (Discover)** — blocked always, wherever it is drawn. The owner's choice, 2
+ * Nov 2026: the feed one swipe right of the home screen, always. Invariant 101.
  *
  * ## What it is recognised by, measured on his phone (2 Nov 2026, HyperOS, main space)
  *

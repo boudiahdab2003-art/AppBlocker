@@ -123,8 +123,8 @@ class CodeShapeTest {
     }
 
     /**
-     * **Invariant 92: blocking does not pause after an update.** His choice on 25 Oct 2026, after an
-     * evening of unblocked Instagram that the pause most likely caused. The flags survive only so a
+     * **Invariant 92: blocking does not pause after an update.** The owner's choice on 25 Oct 2026,
+     * after an unblocked evening that the pause most likely caused. The flags survive only so a
      * pause an older build left can be lifted; nothing may raise one again.
      */
     @Test
@@ -171,9 +171,9 @@ class CodeShapeTest {
      * **The after-update pause is never again answered by a notification alone.**
      *
      * `ProtectionState.PAUSED -> ProtectionNotifier.notifyPaused(context, force)` was the whole of
-     * it: no episode, no line, no report. On 24 Oct 2026 he used Instagram unblocked from after work
-     * until 2 am, and the only trace was two days of silence. The watchdog's PAUSED branch must time
-     * the pause and be able to file it while it lasts.
+     * it: no episode, no line, no report. In October 2026 a whole evening went unblocked that way,
+     * and the only trace was two days of silence. The watchdog's PAUSED branch must time the pause
+     * and be able to file it while it lasts.
      */
     @Test
     fun `the watchdog times the pause and reports it while it lasts`() {
@@ -455,8 +455,8 @@ class CodeShapeTest {
      * **A backlog is sent newest first, and `flush` must go through `sendOrder` to do it.**
      *
      * `MAX_PER_DAY` is 12. On 2 Sep 2026 exactly twelve reports went out and eleven stayed queued,
-     * oldest first — so what arrived described the previous week while the stoppage he had just
-     * watched happen sat behind them. He asked whether it had arrived. It had not.
+     * oldest first — so what arrived described the previous week while the stoppage that had
+     * just happened sat behind them.
      *
      * The ordering itself is pinned by `BugReportQueueOrderTest`; this stops `flush` quietly going
      * back to iterating `pending()` directly, which is the shape that produced the wrong order and
@@ -1255,8 +1255,8 @@ class CodeShapeTest {
     }
 
     /**
-     * **The two repairs he asked to be rid of stay gone** (22 Sep 2026): the reinstall ("it annoys me
-     * and doesn't work") and the reopen ("it interrupts my call"). Neither ever brought blocking back
+     * **The two repairs he asked to be rid of stay gone** (22 Sep 2026): the reinstall (in the way,
+     * and it did not help) and the reopen (it interrupted calls). Neither ever brought blocking back
      * on his phone. A repair that takes over the screen or installs anything needs his word first.
      */
     @Test
@@ -1347,7 +1347,7 @@ class CodeShapeTest {
      * only for the user on screen, so while the owner is in Second Space this copy's watcher is unbound
      * on purpose. Judged anyway, every visit on 16–18 Sep 2026 became a stoppage, an alert in a shade he
      * could not see and a reopen that could never show — and those failed reopens had stood the repair
-     * down for a day when a real stoppage cost him 35 minutes. So the guard comes before anything the
+     * down for a day when a real stoppage came. So the guard comes before anything the
      * check reads, opens, closes, alerts or reopens, and it counts what it silences.
      */
     @Test
@@ -1433,11 +1433,11 @@ class CodeShapeTest {
 
     /**
      * **Invariant 84: a switch found OFF is written back on — silently, from the OFF branch only, with
-     * the alert held while it takes effect.** His choice of 28 Sep 2026 ("Turn back on, always"), after
-     * a Saturday morning with the switch off and nobody able to say how. The refusals live in
-     * `SelfEnableLog.decide` and are pinned in `SelfEnableLogTest`; held here is that the write is
-     * handed every one of their inputs, and that it runs after the switch-off period is opened, so the
-     * guard reading of the unbind that turned the switch off exists to be read.
+     * the alert held while it takes effect.** The owner's choice of 28 Sep 2026, after the switch was
+     * found off and nobody could say how. The refusals live in `SelfEnableLog.decide` and are pinned in
+     * `SelfEnableLogTest`; held here is that the write is handed every one of their inputs, and that it
+     * runs after the switch-off period is opened, so the guard reading of the unbind that turned the
+     * switch off exists to be read.
      */
     @Test
     fun `a switch found off is written back on, from the OFF branch only`() {
@@ -1649,7 +1649,7 @@ class CodeShapeTest {
 
     /**
      * **Invariant 88: the dead-man alarm is pushed once a minute, by the heartbeat — screen on or
-     * off.** 10 Oct 2026, his request, "slow the check": v1.171's screen-on pushes every five seconds
+     * off.** 10 Oct 2026, the owner's request: v1.171's screen-on pushes every five seconds
      * (invariant 85) cost twelve AlarmManager calls a minute and he chose the battery. This pins both
      * halves: the pusher stays gone, and the two places that must still push it (connect and the
      * heartbeat) still do — an alarm nobody pushes goes off every two minutes on a healthy phone.
@@ -1686,9 +1686,9 @@ class CodeShapeTest {
 
     /**
      * **Invariant 89: our App-info page is bounced whenever the guard stands, not only in Strict.**
-     * 16 Oct 2026, his choice "Guard it always", after his phone's own record showed a Force stop
-     * from that page, outside any session, ending protection in Second Space until the next
-     * morning. A `strict &&` back in front of this arm reopens Force stop on every ordinary day.
+     * 16 Oct 2026, the owner's choice, after a phone's own record showed a Force stop from that
+     * page, outside any session, ending protection until the app was opened again. A `strict &&`
+     * back in front of this arm reopens Force stop on every ordinary day.
      */
     @Test
     fun `our app info page is guarded outside strict too`() {
@@ -2506,11 +2506,11 @@ class CodeShapeTest {
     /**
      * **"Block unsupported browsers" has no switch, and no switch may come back.**
      *
-     * His words on 12 Dec 2026: "the unsupported browsers should always be blocked i shouldnt be able
-     * to turn off the option". A setting that still exists can be written by something — a template, a
-     * restore, a toggle a later redesign brings back — so the rule is held where it is cheapest to
-     * break: nothing in the shipped code may read or write a preference for it, the decision may not
-     * take an input that could turn it off, and no template may carry it as an option.
+     * The owner's choice on 12 Dec 2026: always blocked, with no way to turn it off. A setting that
+     * still exists can be written by something — a template, a restore, a toggle a later redesign
+     * brings back — so the rule is held where it is cheapest to break: nothing in the shipped code may
+     * read or write a preference for it, the decision may not take an input that could turn it off,
+     * and no template may carry it as an option.
      */
     @Test
     fun `unsupported browsers have no switch`() {
@@ -2540,12 +2540,12 @@ class CodeShapeTest {
 
     /**
      * **The block screen's pieces always finish fading in, and the backdrop never fades with
-     * them.** 16 Dec 2026, his words: the logo, the quote and the rest fade in one after another
-     * (v1.207, replacing v1.206's shade). Three things must never quietly go: the backstop that puts
-     * every piece in place whatever happened to its animation (without it, a stalled fade is a block
-     * screen with no words and no visible Got it), the reset that stops a reused cover starting
-     * blank, and the rule that the BACKDROP is not animated by it — what is covered is covered from
-     * the first frame. A redraw of a cover already up must not fade in again either.
+     * them.** 16 Dec 2026, the owner's choice: the logo, the quote and the rest fade in one after
+     * another (v1.207, replacing v1.206's shade). Three things must never quietly go: the backstop
+     * that puts every piece in place whatever happened to its animation (without it, a stalled fade
+     * is a block screen with no words and no visible Got it), the reset that stops a reused cover
+     * starting blank, and the rule that the BACKDROP is not animated by it — what is covered is
+     * covered from the first frame. A redraw of a cover already up must not fade in again either.
      */
     @Test
     fun `the block screen's fade-in always finishes and never fades the backdrop`() {
@@ -2577,7 +2577,7 @@ class CodeShapeTest {
                 "fading in again reads as a second block",
             "if (entering) playEntrance(" in show,
         )
-        // v1.208 (his words: "Its very hard to see the fade in sometime"): the animations start on
+        // v1.208 (the fade was sometimes hard to see): the animations start on
         // the first frame really drawn, not at attach, where a quote fit skipping frames used to
         // play them unseen. That start needs its own backstop, and must leave the backdrop alone too.
         assertTrue(

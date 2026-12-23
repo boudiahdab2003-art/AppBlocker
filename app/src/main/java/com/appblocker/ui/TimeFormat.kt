@@ -40,9 +40,9 @@ internal fun fmtDuration(minutes: Int): String {
  *
  * **The day band is not a nicety — without it this had no upper bound.** The duration wheel offers
  * up to 30 days, and the header pill spent a 24-day session reading `35507:29`: eight glyphs of
- * minutes, wrapped onto two lines and spilling out of a rounded pill the owner then reported as
- * "very ugly". The same string is the Strict screen's headline at **56sp**, where it would have
- * read `591:47:29`. Both were the same missing branch.
+ * minutes, wrapped onto two lines and spilling out of a rounded pill. The same string is the
+ * Strict screen's headline at **56sp**, where it would have read `591:47:29`. Both were the
+ * same missing branch.
  *
  * Seconds are dropped past a day deliberately. They are noise at that scale — nobody watches the
  * last second of three weeks — and dropping them is what keeps the output to seven glyphs so it

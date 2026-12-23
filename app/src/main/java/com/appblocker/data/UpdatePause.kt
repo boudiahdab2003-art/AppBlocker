@@ -8,9 +8,9 @@ import android.content.Context
  * Until v1.177 every version change switched ALL blocking off except the adult layer until
  * Reactivate was tapped on the Blocking tab — separately in each space — so that someone who had just
  * installed a build would confirm it still worked. In practice it was blocking off with the watcher
- * healthy and the switch reading ON: on 24 Oct 2026 Instagram went unblocked from after work until
- * 2 am, his main phone had been silent since the v1.176 install, and two of his other phones were
- * found sitting in the pause (`updatePaused true`). An update that really breaks the watcher is what
+ * healthy and the switch reading ON: in October 2026 a whole evening went unblocked, the main test
+ * phone had been silent since the v1.176 install, and two other phones were found sitting in the
+ * pause (`updatePaused true`). An update that really breaks the watcher is what
  * [com.appblocker.service.ProtectionWatchdog] and the silent repair exist for; the pause only added
  * a way for blocking to be off by design.
  *

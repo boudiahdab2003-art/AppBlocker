@@ -209,7 +209,7 @@ class CoverGateTest {
 
     @Test
     fun `opening another page in the same app spends the grace`() {
-        // The reported relapse. "Got it" on Instagram fires HOME, HyperOS swallows it, and the
+        // The reported case. "Got it" on a blocked app fires HOME, HyperOS swallows it, and the
         // user simply carries on to the next screen - same package throughout, so the package
         // rule above never fires and the cover stayed suppressed for the full eight seconds.
         // A different destination inside the app is the user moving on, not the app leaving.
@@ -464,10 +464,9 @@ class CoverGateTest {
     // ---- which way out a dismissal earns (v1.135) ---------------------------------------
 
     /**
-     * **Reported as a loop.** He opened instagram.com in Chrome, was covered — correctly, Instagram
-     * is on his blocked list — tapped "Got it", and was sent Home. The site was still the open tab,
-     * so re-opening Chrome landed on it and covered again, with no route from the cover to a
-     * different page. *"how can i correct it if i keep getting blocked and change the page"*.
+     * **Reported as a loop.** A blocked website was opened in Chrome and covered — correctly — then
+     * "Got it", and the phone went Home. The site was still the open tab, so re-opening Chrome
+     * landed on it and covered again, with no route from the cover to a different page.
      *
      * The app already treats a site hit as the gentle one: no lockout is added, so the browser is
      * not locked. The exit was the part that did not agree.
@@ -488,10 +487,9 @@ class CoverGateTest {
     }
 
     /**
-     * **The Short that followed him home.** Reported 30 Aug 2026: *"blocking the shorts get you out
-     * of the app but doesnt close the short which follows you"* — and, asked what should happen,
-     * *"the short even when you are in home screen you can watch the short so it should get closed
-     * automatically and youtube get closed"*.
+     * **The Short that followed the user home.** Reported 30 Aug 2026: "Got it" left YouTube but
+     * did not close the Short, which went on playing over the home screen. What should happen: the
+     * Short is closed first, then YouTube.
      *
      * The cover's dismissal fired HOME. HOME is `onUserLeaveHint()`, which is precisely the signal
      * that hands a playing video to a picture-in-picture window — so the block *created* the

@@ -10,8 +10,8 @@ import android.content.Context
  * was running (`handleSettingsGuard` in the watcher). Outside one, nothing defended the toggle at
  * all: two taps in Settings switched the accessibility service off and *every* block in the app
  * with it — apps, words and websites alike, since all of them are enforced by that one service.
- * The owner hit exactly that on a bad day. `docs/BLOCKING_INVARIANTS.md` had already written the
- * hole down — "Nothing else defends that toggle" — as a known gap rather than a fixed one.
+ * `docs/BLOCKING_INVARIANTS.md` had already written that hole down — "Nothing else defends that
+ * toggle" — as a known gap rather than a fixed one.
  *
  * **The shape of the escape, and why it isn't a lock.** Turning the guard ON is instant. Turning
  * it off is a request that must be *served*: [UNLOCK_DELAY_MS] with the guard still standing,

@@ -360,19 +360,17 @@ internal class BlockOverlay(private val context: Context) {
     private var entranceQuick = false
 
     /**
-     * **Everything on the block screen fades in, one piece after another** (invariant 133, his words
-     * on 16 Dec 2026: "Remove the last effect we made and add a fade in effect to what is on the
-     * blocking page the logo and quotes and other", then "Its very hard to see the fade in sometime
-     * i think you can work more on it"). The logo or app row, the "Blocked" line, the minutes number
-     * and the quote each fade in and rise into place, in the order they stand on screen (his
-     * arrangement decides it), then Got it, then Talk to coach. The icon also pops from a little
-     * smaller, so the logo arrives visibly.
+     * **Everything on the block screen fades in, one piece after another** (invariant 133, 16 Dec
+     * 2026, the owner's choice over one effect for the whole cover; made easier to see in 1.208).
+     * The logo or app row, the "Blocked" line, the minutes number and the quote each fade in and
+     * rise into place, in the order they stand on screen (his arrangement decides it), then Got it,
+     * then Talk to coach. The icon also pops from a little smaller, so the logo arrives visibly.
      *
      * **Hidden here, started on the first real frame** ([startEntrance], from the pre-draw listener).
      * v1.207 started the animations at attach, and two things then ate them unseen: the quote fit,
      * which skips frames while it shrinks a long quote, and a slow first layout. The animations kept
      * time while nothing was drawn, so on those blocks most of the entrance was over before the
-     * screen appeared — "sometimes", exactly as he saw it.
+     * screen appeared — sometimes, exactly as reported.
      *
      * **The backdrop is not part of it.** What is being covered is covered from the first frame;
      * only the words and buttons on top of it arrive in turn. The window's own short fade
@@ -463,8 +461,8 @@ internal class BlockOverlay(private val context: Context) {
     private fun entrancePieces(root: View): List<View> {
         val card = root.findViewById<View>(R.id.overlay_card)
         val inStack = if (card is ViewGroup) {
-            // Monolith: the label, the card's surface, then the pieces on it one by one — his words
-            // (invariant 133) are about the logo, the quote and the rest, not the box around them.
+            // Monolith: the label, the card's surface, then the pieces on it one by one: invariant
+            // 133 is about the logo, the quote and the rest, not the box around them.
             listOfNotNull(root.findViewById<View>(R.id.el_kicker), card) +
                 List(card.childCount, card::getChildAt)
         } else {
@@ -565,10 +563,9 @@ internal class BlockOverlay(private val context: Context) {
  * Some covers are not a wall but a notice: the off-switch guard, Google's news feed, the Ultra
  * battery saver's ways in. They go up, the phone is sent HOME, and the launcher's own window event
  * took the cover down again a fraction of a second later — too short to read, and cut rather than
- * faded. His words, 9 Nov 2026: "it blocks a real thing … but then it flash in an unprofessional
- * way". So a notice stays [NOTICE_MS] before anything but a tap may remove it, and the window
- * fades. The longest it can stand is unchanged: each of those covers already had a safety net at
- * 1.5 s, which is past the hold and therefore still removes at once.
+ * faded (reported 9 Nov 2026). So a notice stays [NOTICE_MS] before anything but a tap may remove
+ * it, and the window fades. The longest it can stand is unchanged: each of those covers already
+ * had a safety net at 1.5 s, which is past the hold and therefore still removes at once.
  */
 internal object CoverHold {
 

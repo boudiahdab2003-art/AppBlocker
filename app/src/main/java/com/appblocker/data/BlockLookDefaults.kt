@@ -5,9 +5,8 @@ import android.content.Context
 /**
  * **What the block screen looks like before anyone picks a look** (invariant 119).
  *
- * 29 Nov 2026, his words after picking Tide for himself: "can you make it the default for new
- * installs too", and, asked about the layout (Tide's breathing rings exist only in Focus), "Tide +
- * Focus". So a NEW install starts on Tide + Focus.
+ * 29 Nov 2026, the owner's choice: a NEW install starts on Tide + Focus (Tide's breathing rings
+ * exist only in Focus).
  *
  * An install that was only UPDATED and never opened the picker keeps the look it has always shown,
  * Midnight + Editorial: it never chose it, but it is what that person has been looking at, and a

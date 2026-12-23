@@ -176,7 +176,7 @@ class TypedChallengeTest {
 
     @Test
     fun `there is enough time to type it, and not enough to wander off`() {
-        // The owner asked for "not that easy but also not impossible". Changing either number
+        // It should be neither easy nor impossible. Changing either number
         // alone is how this silently becomes pointless or unwinnable, so the ratio is asserted
         // rather than the numbers: seconds per word, kept in a band a phone typist can hit.
         val perWord = TypedChallenge.ATTEMPT_SECONDS.toDouble() / TypedChallenge.WORDS

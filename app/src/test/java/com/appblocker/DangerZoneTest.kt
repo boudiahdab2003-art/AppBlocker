@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The escalation the owner asked for the day after a relapse. His choices are the subject of
+ * The escalation of 26 Aug 2026, the owner's idea. His choices are the subject of
  * these tests, not my reading of them — above all the one that decides what the feature even
  * means: three DIFFERENT words, not the same word three times.
  */

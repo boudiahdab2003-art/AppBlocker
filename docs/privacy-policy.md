@@ -29,7 +29,7 @@ AppBlocker can count how long it has been since your last relapse, and it holds 
 This is the most personal information the app will ever contain, and it is treated accordingly:
 
 - Both are stored **only on this phone**, in the app's own database and preferences.
-- **The AI Coach never sees your journal.** Since version 1.197 — at the owner's request — the coach is told your counter: how many days clean, your longest streak, and the dates and times you recorded a relapse, so it can celebrate a streak and notice patterns. Nothing you write in the journal is ever sent.
+- **The AI Coach never sees your journal.** Since version 1.197 the coach is told your counter: how many days clean, your longest streak, and the dates and times you recorded a relapse, so it can celebrate a streak and notice patterns. Nothing you write in the journal is ever sent.
 - **They are never included in a bug report.** A report can only carry a fixed list of named settings values; there is no field in it that could hold your writing or your count.
 - They are not in any report the direct-download build sends.
 - Journal entries are **kept until you delete them**. Emptying an entry removes that day; uninstalling the app removes all of it. There is no copy anywhere else, and no way to recover one.

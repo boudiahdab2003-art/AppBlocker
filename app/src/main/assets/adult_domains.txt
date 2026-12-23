@@ -110,7 +110,7 @@ storiesonline.net
 boyfriendtv.com
 gaytube.com
 cockyboys.com
-# ---- The owner's own, named by him on 26 Aug 2026 -------------------------------------------
+# ---- One word glued to the next (26 Aug 2026) -----------------------------------------------
 # These four are why the address bar missed: "cuckold" and "hotwife" ARE in the always-on pack,
 # but the pack is matched whole-word and here the word is glued to the next one. A hostname is
 # the right place to say so.

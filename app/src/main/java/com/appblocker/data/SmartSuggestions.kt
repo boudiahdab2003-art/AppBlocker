@@ -3,10 +3,10 @@ package com.appblocker.data
 /**
  * **Smart suggestions: one-tap buttons for the apps he uses most** (invariant 113).
  *
- * 26 Nov 2026, his ask: "smart suggestions as fast buttons with emojis and app logo based on what i
- * use most". His picks: **"Smart mix"** — each button chooses the action that fits that app —
- * **no undo** (a tap is a lock, like every other lock in the app), and **the top of the Blocking
- * tab**, three buttons.
+ * 26 Nov 2026, his ask: fast one-tap buttons for the apps used most, with their logo and an emoji.
+ * His picks: **a smart mix** — each button chooses the action that fits that app — **no undo** (a
+ * tap is a lock, like every other lock in the app), and **the top of the Blocking tab**, three
+ * buttons.
  *
  * Every action only ever STRENGTHENS blocking, so none of them is refused during Strict:
  *  - [Action.LOCK_TONIGHT] 🌙 — late at night (from [NIGHT_FROM_HOUR] until [NIGHT_UNTIL_HOUR]), an
@@ -44,7 +44,8 @@ object SmartSuggestions {
     fun isNight(hour: Int): Boolean = hour >= NIGHT_FROM_HOUR || hour < NIGHT_UNTIL_HOUR
 
     /** From this hour a browser lock or a lock until morning makes sense (measured 26 Nov 2026: at
-     *  14:10 the model offered to lock Chrome until 06:00 — sixteen hours of a study tool). */
+     *  14:10 the model offered to lock Chrome until 06:00 — sixteen hours of a tool needed by
+     *  day). */
     const val EVENING_HOUR = 20
 
     /** The evening rule both the coach's picks and [fallback] obey (invariants 115, 117). */
@@ -80,7 +81,7 @@ object SmartSuggestions {
 
     /**
      * **Only distracting apps** (his pick, 26 Nov 2026): social media, video and games — and
-     * browsers, which are how a late night becomes a relapse. Never a messenger, maps, banking,
+     * browsers, which are where a late night goes wrong. Never a messenger, maps, banking,
      * school, work or a tool. Pure.
      */
     fun distracting(pkg: String, category: AppCategory, isBrowser: Boolean): Boolean =
@@ -136,10 +137,10 @@ object SmartSuggestions {
     // ---- v3 (invariant 117): moves that need no app ------------------------------------------------
 
     /**
-     * What the card offers when no app is left to suggest — 29 Nov 2026, his words: "i didnt get any
-     * suggestions i havnt even seen them". His distracting apps were all on his list already, so
-     * [suggest] found nothing and the card drew nothing at all. His pick, "Stronger moves": the card
-     * always shows, and offers what still makes blocking stronger.
+     * What the card offers when no app is left to suggest — 29 Nov 2026: with every distracting app
+     * already on the block list, [suggest] found nothing and the card drew nothing at all, so it had
+     * never been seen. His pick, "Stronger moves": the card always shows, and offers what still
+     * makes blocking stronger.
      */
     enum class Move { RESUME_QUICK_BLOCK, STRICT, BROWSER_TONIGHT }
 

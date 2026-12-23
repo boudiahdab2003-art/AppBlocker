@@ -12,8 +12,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 118 — the "Tide" block screen and an edge-to-edge cover (29 Nov 2026).** His ask:
- * "can you update the style of the blocking screen"; shown three looks side by side, he picked Tide.
+ * **Invariant 118 — the "Tide" block screen and an edge-to-edge cover (29 Nov 2026).** Of three
+ * looks shown side by side, the owner picked Tide.
  */
 class BlockScreenTideTest {
 

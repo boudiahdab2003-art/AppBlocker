@@ -112,7 +112,7 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
                     _messages.value = _messages.value + ChatMsg(
                         "model", outcome.reply.reply, outcome.reply.actions,
                         at = System.currentTimeMillis(),
-                        // A note for his psychologist gets Copy and Share under it.
+                        // A note for a psychologist gets Copy and Share under it.
                         kind = if (mode == ChatMode.PSYCHOLOGIST) ChatMsg.KIND_PSYCH else null,
                     )
                     AiCoach.saveChat(ctx, _messages.value)
@@ -178,8 +178,8 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * **"What to tell my psychologist"** (invariant 124): one tap asks the coach for a short note
-     * about this week, in his own voice, to bring to his session. Same data as every reply — never
-     * the journal.
+     * about this week, in the user's own voice, to bring to a session. Same data as every reply —
+     * never the journal.
      */
     fun psychologistNote() {
         if (_sending.value) return

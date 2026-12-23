@@ -506,11 +506,11 @@ object BugReportSender {
         // that the coach works on his phone, and on which tier. Absent = never answered.
         AiCoach.lastModelUsed(ctx)?.let { m -> field("coachModel") { m } }
         // ---- What this phone is actually set up to block -------------------------------------
-        // Added 26 Aug 2026: "i want the report to include a lot more than the last report".
-        // Every one is a COUNT or a named setting, never a subject — no app name, no word, no
-        // host — so the contract in BugReport is unchanged. All read from prefs rather than Room,
-        // because this runs on whatever thread the failure happened on and a database query there
-        // would turn a bug report into a crash.
+        // Added 26 Aug 2026, because a report said too little. Every one is a COUNT or a named
+        // setting, never a subject — no app name, no word, no host — so the contract in BugReport
+        // is unchanged. All read from prefs rather than Room, because this runs on whatever
+        // thread the failure happened on and a database query there would turn a bug report into
+        // a crash.
         //
         // These answer the question every "it didn't block X" report actually poses, which is not
         // "is the service on" but "was there anything for it to block". A report showing
@@ -548,11 +548,11 @@ object BugReportSender {
         field("learnedCount") { SettingsStore.learnedDomains(ctx).size.toString() }
         // --- the last stoppage, on EVERY report ---
         // These used to be attached only to the automatic outage report, which meant the one
-        // report shape the owner writes himself — "it stopped working" — carried no trace of the
-        // stoppage he was describing. He asked why, and he was right: the diagnostics screen shows
-        // him this and the report he sends from the same app did not. Same key names as
-        // [reportOutage]'s own map, so on an outage report that map still wins and describes the
-        // episode being filed rather than the newest one on record.
+        // report shape the owner writes himself carried no trace of the stoppage it was
+        // describing. He asked why, and he was right: the diagnostics screen shows him this and
+        // the report he sends from the same app did not. Same key names as [reportOutage]'s own
+        // map, so on an outage report that map still wins and describes the episode being filed
+        // rather than the newest one on record.
         OutageLog.last(ctx)?.let { last ->
             field("outageAt") { "${last.startedAt / 1000}" }
             field("outageMin") { minutesOrUnknown(last.durationMs) }

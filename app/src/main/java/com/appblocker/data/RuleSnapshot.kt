@@ -11,8 +11,8 @@ package com.appblocker.data
  *
  * Any service rebind hits this: boot, an update, a revive after being killed — and, the one the
  * owner reported on 25 Aug 2026, **switching Xiaomi Second Space**, which kills and rebinds the
- * service every time. His words were "it was slow after switching between spaces". It was not
- * slow; blocking was off.
+ * service every time. It was described as slow after a change of space. It was not slow;
+ * blocking was off.
  *
  * This is `docs/BLOCKING_INVARIANTS.md` invariant 11 — *an empty or failed answer is not data* —
  * applied to the rules themselves, which is the one place it had never been applied. The fix has

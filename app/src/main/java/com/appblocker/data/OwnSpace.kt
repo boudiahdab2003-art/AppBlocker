@@ -13,14 +13,14 @@ import android.os.UserManager
  * over), and switching back binds it again. Nothing is broken while that happens, and nothing in
  * this space can be opened.
  *
- * Every check here read that as the blocker failing. On 16–18 Sep 2026 the owner's main phone filed
- * a stoppage for each visit to Second Space (`deaf=true` when the process outlived the unbind,
+ * Every check here read that as the blocker failing. On 16–18 Sep 2026 the main test phone filed a
+ * stoppage for each visit to Second Space (`deaf=true` when the process outlived the unbind,
  * `killedBy=other@cached` when HyperOS then reclaimed it, and a HyperOS force stop "due to The system
- * loading is…" at almost every switch), always with `used=0`. The copy inside Second Space filed
- * the mirror image: 68 stoppages and 270 hours "unprotected", which were simply the hours he spent
- * in his main space. Worse, the reopen repair (since removed, invariant 82) fired from the
- * space behind, where no screen can open, counted those as tries that did not help, and so had
- * already given up for the day when a real stoppage cost him 35 minutes of use on 17 Sep.
+ * loading is…" at almost every switch), always with `used=0`. The copy inside Second Space filed the
+ * mirror image: 68 stoppages, which were simply the time spent in the main space. Worse, the reopen
+ * repair (since removed, invariant 82) fired from the space behind, where no screen can open, counted
+ * those as tries that did not help, and so had already given up for the day when a real stoppage came
+ * on 17 Sep.
  *
  * ⚠️ **Fails OPEN.** Older than Android 12, no service, or a throw all answer "in front", so a doubt
  * can only ever let a check run as it always did. Wrong the other way, it would hide a real stoppage

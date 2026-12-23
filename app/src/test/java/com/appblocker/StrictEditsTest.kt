@@ -18,8 +18,8 @@ import org.junit.Test
 /**
  * The rule that decides which blocked words Strict Mode can afford to let go of.
  *
- * The owner asked for exactly one thing: "if the word is a website that is already blocked, let me
- * remove it even in Strict Mode". Everything here exists to make sure "already blocked" means what
+ * The owner asked for exactly one thing: a word that is a website already blocked by its app can
+ * be removed even in Strict Mode. Everything here exists to make sure "already blocked" means what
  * it says — a word is only removable when some OTHER live rule blocks every address that word
  * blocked, so the removal cannot open anything.
  */

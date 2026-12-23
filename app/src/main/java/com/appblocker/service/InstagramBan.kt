@@ -3,19 +3,16 @@ package com.appblocker.service
 /**
  * **Instagram is blocked on this phone, completely and for good** (invariant 112).
  *
- * 26 Nov 2026, the evening he relapsed by uninstalling AppBlocker: "can we make something special
- * for instagram". Instagram is where his relapses start (his own words on 16 Oct: "all of my
- * relapses are from instagram") — not adult content, which every earlier wall guarded. The PC was
- * walled off that day; the phone was left "as it is" until now. His picks:
- *  - **"Block it completely"**: the Instagram app, Threads, instagram.com and the viewer/mirror
+ * 26 Nov 2026, the owner's choice: Instagram is closed for good. It is not adult content, which
+ * every earlier wall guarded, so it needs a wall of its own. His picks:
+ *  - **Block it completely**: the Instagram app, Threads, instagram.com and the viewer/mirror
  *    sites that show Instagram without an account, in every browser. Messages go too.
- *  - **"Never from the phone"**: no switch, no wait, no setting. It does not read the block list,
- *    Allowlist mode, Quick Block, a session or the update pause; only a new version of the app can
- *    change it. The same shape as the Ultra battery saver lock (invariant 102).
+ *  - **Never lifted from the phone**: no switch, no wait, no setting. It does not read the block
+ *    list, Allowlist mode, Quick Block, a session or the update pause; only a new version of the
+ *    app can change it. The same shape as the Ultra battery saver lock (invariant 102).
  *
- * ⚠️ Never read the mirror sites out to him — name the category, not the sites
- * (`feedback_never_name_porn_sites`, same rule). The list is the one his PC blocks
- * (`PCBlocker/personal/Block Instagram.bat`) plus Threads and Instagram's image host.
+ * ⚠️ Never read the mirror sites out — name the category, not the sites. The list is the PC
+ * blocker's, plus Threads and Instagram's image host.
  *
  * Pure, so [decideBlock] and [WebContentFilter.checkUrl] can ask it and the tests can pin it.
  */

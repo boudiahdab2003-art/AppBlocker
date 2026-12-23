@@ -90,11 +90,9 @@ class RepairScreenTest {
     /**
      * ⚠️ **The fix is at the top, and this is what stops it drifting back down.**
      *
-     * Reported 30 Aug 2026: *"sometimes when the app guides you to the accessibility there is a lot
-     * of talk a lot of unneeded one can we make it less"*. This screen had grown to ~460 words with
-     * roughly **200 of them above the fix button** — on the one screen someone opens when they want
-     * blocking back in seconds. It happened one justified paragraph at a time; nobody ever added up
-     * the total.
+     * Reported 30 Aug 2026 as too much text. This screen had grown to ~460 words with roughly **200
+     * of them above the fix button** — on the one screen someone opens when they want blocking back
+     * in seconds. It happened one justified paragraph at a time; nobody ever added up the total.
      *
      * The explanations now live behind `ExpandableNote` headings *below* the steps. Layout is what
      * fixed that, and layout is exactly what nothing was checking — so this asserts the button is

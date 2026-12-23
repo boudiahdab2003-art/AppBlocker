@@ -94,12 +94,12 @@ import java.util.Calendar
  * Still the v1 rules: **no undo** — a tap applies at once and nothing here removes anything — and
  * every action only ever makes blocking stronger ([CoachActions] / QuickActions).
  *
- * **v3 (invariant 117). "i didnt get any suggestions i havnt even seen them"** (29 Nov 2026): the
- * card drew NOTHING when it found nothing to suggest, and on his phone every distracting app was on
- * his list already, so it never once appeared. His pick, "Stronger moves": the card always shows.
- * With no app left it offers what still strengthens blocking ([SmartSuggestions.fallback]): turning
- * a paused Quick Block back on, Strict, a browser locked for the night — the coach picks among them
- * too — and when even those are spent it says he is protected, in words.
+ * **v3 (invariant 117, 29 Nov 2026).** The card drew NOTHING when it found nothing to suggest, and
+ * with every distracting app on the list already it never once appeared. His pick, "Stronger
+ * moves": the card always shows. With no app left it offers what still strengthens blocking
+ * ([SmartSuggestions.fallback]): turning a paused Quick Block back on, Strict, a browser locked for
+ * the night — the coach picks among them too — and when even those are spent it says he is
+ * protected, in words.
  */
 @Composable
 fun SuggestionsCard(

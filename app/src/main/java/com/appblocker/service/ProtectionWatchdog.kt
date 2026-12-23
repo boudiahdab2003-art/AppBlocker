@@ -275,10 +275,10 @@ object ProtectionWatchdog {
             endSwitchOff(context, offEnding)
         }
         // ⚠️ **The pause used to be answered with a notification and nothing else** (invariant 91).
-        // On 24 Oct 2026 he used Instagram unblocked from after work until 2 am, and two days of
-        // silence from his main phone was all there was to read: no line, no total, no report. Timed
-        // now, apart from the outages, like the switch-off — and, when this same check has just
-        // closed an outage, never from before now, because those minutes are already counted.
+        // In October 2026 a whole evening went unblocked that way, and two days of silence was all
+        // there was to read: no line, no total, no report. Timed now, apart from the outages, like
+        // the switch-off — and, when this same check has just closed an outage, never from before
+        // now, because those minutes are already counted.
         if (state == ProtectionState.PAUSED) {
             PauseLog.begin(context, notBefore = if (outageWasOpen) System.currentTimeMillis() else 0L)
         } else {
@@ -293,13 +293,13 @@ object ProtectionWatchdog {
                 // stopped" alert, this one would be noise.
                 KeepAliveSwitches.check(context)
             }
-            // ⭐ **Switched back on, silently** (invariant 84). His choice on 28 Sep 2026, after the
-            // switch was found off on a Saturday morning and nobody could say how: "Turn back on,
-            // always". It declines on an install whose watcher has never run, for a switch-off made
-            // with the off-switch guard down (the two-hour way out he can always take), and without
-            // the permission a computer grants. No alert while the write is taking effect: the
-            // watcher should be bound within a minute or so, and the next check that still finds
-            // it off alerts as before.
+            // ⭐ **Switched back on, silently** (invariant 84). The owner's choice of 28 Sep 2026,
+            // after the switch was found off and nobody could say how: turn it back on, always. It
+            // declines on an install whose watcher has never run, for a switch-off made with the
+            // off-switch guard down (the two-hour way out he can always take), and without the
+            // permission a computer grants. No alert while the write is taking effect: the watcher
+            // should be bound within a minute or so, and the next check that still finds it off
+            // alerts as before.
             ProtectionState.OFF -> {
                 val switching = SelfToggle.maybeSwitchOn(context)
                 if (!switching) ProtectionNotifier.notifyDisabled(context, force)
@@ -571,7 +571,7 @@ object ProtectionWatchdog {
             },
         )?.let {
             // ⚠️ Invariant 103 (8 Nov 2026): a battery run empty force-stopped AppBlocker and took
-            // its Accessibility entry with it; it stayed off 27 h and nothing told him. A long
+            // its Accessibility entry with it; it stayed off 27 h and nothing said so. A long
             // switch-off is now told on the phone the moment it ends, and its report goes NOW, not
             // with the weekly summary — which until then was the only report carrying its line.
             if (OffNotice.worthTelling(it.durationMs, it.spanMs)) {

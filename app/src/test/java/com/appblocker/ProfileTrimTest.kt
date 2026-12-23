@@ -6,8 +6,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 123 — Profile trimmed (29 Nov 2026).** His words: "Remove the pin from profile page and
- * all the unnecessary things dopamine detox and the 3 principles and the 12 SA".
+ * **Invariant 123 — Profile trimmed (29 Nov 2026).** The owner's choice: no PIN to set, no Dopamine
+ * detox guide, no Twelve Steps.
  */
 class ProfileTrimTest {
 

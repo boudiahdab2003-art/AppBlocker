@@ -5,12 +5,11 @@ import android.content.Context
 /**
  * **Time check-ins: a small card that says how long he has been on social media** (invariant 134).
  *
- * 16 Dec 2026, his words: "I was thinking about something that warns me when i use social media too
- * much". His picks the same day, of drawn options: **a small banner that slides in and goes again**
- * (not a pause screen, not black & white, not a notification), **after 15 minutes in one go, then
- * every 10 minutes** while he stays, and **the same apps as "I'm struggling"** — every social app
- * plus YouTube, never WhatsApp or the other messengers ([PanicLock.isTarget]). And: "I want a great
- * design".
+ * 16 Dec 2026, the owner's ask: something that warns after too much social media. His picks, of
+ * drawn options: **a small banner that slides in and goes again** (not a pause screen, not black &
+ * white, not a notification), **after 15 minutes in one go, then every 10 minutes** while it goes
+ * on, and **the same apps as "I'm struggling"** — every social app plus YouTube, never WhatsApp or
+ * the other messengers ([PanicLock.isTarget]).
  *
  * It warns, it never blocks: the card cannot be touched, so every tap goes through to the app under
  * it, and it leaves by itself after [SHOW_MS]. That is why it sits **outside Strict Mode** — the

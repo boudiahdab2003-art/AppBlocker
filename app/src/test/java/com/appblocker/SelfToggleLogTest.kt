@@ -134,7 +134,7 @@ class SelfToggleLogTest {
     private val lux = "com.urbandroid.lux/com.urbandroid.lux.TwilightService"
     private val milink = "com.milink.service/com.miui.circulate.world.MLAccessibilityService"
 
-    /** His own phone's list on 22 Sep 2026: two other services, both of which must survive. */
+    /** A real phone's list: two other services, both of which must survive. */
     @Test fun `the off write removes ours and keeps everyone else in order`() {
         assertEquals("$lux:$milink", AccessibilityUtil.listWithout("$lux:$milink:$ours", ours))
         assertEquals("$lux:$milink", AccessibilityUtil.listWithout("$lux:$ours:$milink", ours))

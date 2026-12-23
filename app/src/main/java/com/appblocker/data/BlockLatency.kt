@@ -9,9 +9,9 @@ import android.content.Context
  * Every other instrument here records a *state* or a *count*: whether the service is bound, how
  * many opens were covered, how many decisions were declined. [SilenceLog] came closest and still
  * stopped short — it is handed the exact interval and keeps only whether it crossed a line. So
- * when the owner said the blocking was too slow, there was no number anywhere on the phone that
- * could agree or disagree with him, and `docs/BLOCKING_INVARIANTS.md` has carried "the before/
- * after measurement is still owed" ever since the 25 Aug 2026 relapse.
+ * when blocking was reported as too slow, there was no number anywhere on the phone that could
+ * agree or disagree, and `docs/BLOCKING_INVARIANTS.md` has carried "the before/after
+ * measurement is still owed" ever since 26 Aug 2026.
  *
  * This closes that. It is the same question [SilenceLog] asks — *if this quietly got worse, what
  * number would move?* — pointed at speed instead of silence.

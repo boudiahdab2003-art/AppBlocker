@@ -10,10 +10,10 @@ import android.os.SystemClock
  * because Android unbinds this space's watcher on purpose then. What it did not cover is the way
  * back. Android binds the watcher again some seconds after this space is in front again — about
  * 30 s on the Android 16 emulator — and a check that runs in between finds the switch on, the
- * watcher gone and a process hours old: every sign of a killed watcher. On 23 Sep 2026 his main
- * phone filed that shape (report #196: `deaf=true killedBy=none used=0`, `rebound-after-repair`,
- * an orderly unbind with the process alive) minutes after he had opened AppBlocker, with his Second
- * Space copy watching a minute later — the best fit being a check inside that gap, the silent repair
+ * watcher gone and a process hours old: every sign of a killed watcher. On 23 Sep 2026 the main test
+ * phone filed that shape (report #196: `deaf=true killedBy=none used=0`, `rebound-after-repair`, an
+ * orderly unbind with the process alive) minutes after AppBlocker was opened, with the Second Space
+ * copy watching a minute later — the best fit being a check inside that gap, the silent repair
  * switching the watcher off and on, and the rebind Android was about to make anyway credited to the
  * repair, in `selfToggle`, the one number that says whether the repair works. Reproduced on the
  * emulator on 24 Sep 2026 with AppBlocker's screen on top: screen resumed +7 s after the switch

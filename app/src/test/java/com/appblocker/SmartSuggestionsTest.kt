@@ -188,7 +188,7 @@ class SmartSuggestionsTest {
         assertTrue(AiSuggestions.suitableNow(tonight, 1, browsers))
     }
 
-    // ---- v3 (invariant 117): "i didnt get any suggestions i havnt even seen them" -----------------------
+    // ---- v3 (invariant 117): nothing to suggest, and so no card at all ---------------------------------
 
     private fun fallback(
         hour: Int = 14,
@@ -199,7 +199,7 @@ class SmartSuggestionsTest {
         browsers: List<String> = listOf("chrome"),
     ) = SmartSuggestions.fallback(hour, quickPaused, quickConfigured, hasBlockedApps, strictRunning, browsers)
 
-    /** His phone on 29 Nov: Quick Block paused with 17 apps on it, no Strict, mid-morning. */
+    /** The case of 29 Nov: Quick Block paused with 17 apps on it, no Strict, mid-morning. */
     @Test
     fun `with every app already handled, a paused Quick Block comes first`() {
         val f = fallback(hour = 10, quickPaused = true)
@@ -262,7 +262,7 @@ class SmartSuggestionsTest {
         assertFalse("never offered while Quick Block is on", "resume_quick_block" in notPaused)
     }
 
-    /** The bug itself: `if (rows.isEmpty()) return` drew no card at all on his phone. */
+    /** The bug itself: `if (rows.isEmpty()) return` drew no card at all. */
     @Test
     fun `the card always shows once it has read the phone`() {
         val card = cardCode()

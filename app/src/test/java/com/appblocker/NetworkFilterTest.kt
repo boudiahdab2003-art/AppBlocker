@@ -9,8 +9,8 @@ import org.junit.Test
 
 /**
  * The network filter's one decision, pure: **what is the phone's DNS doing**. (It used to make a
- * second one — whether to shut the browsers over it — removed on 22 Oct 2026 because his
- * university's VPN reads as "filter off"; see [NetworkFilter].)
+ * second one — whether to shut the browsers over it — removed on 22 Oct 2026 because a VPN
+ * the owner needs reads as "filter off"; see [NetworkFilter].)
  */
 class NetworkFilterTest {
 
@@ -99,10 +99,10 @@ class NetworkFilterTest {
 
 
     /**
-     * **Fixed means fixed.** The list was four resolvers until he pointed out that both his
-     * devices were already on one of them: *"just make it fixed"*. So another operator's family
-     * filter — genuinely a filter, genuinely blocking this material — no longer counts, and the
-     * setup screen reads it as not filtering.
+     * **Fixed means fixed.** The list was four resolvers until the owner chose one, which his
+     * devices were already using. So another operator's family filter — genuinely a filter,
+     * genuinely blocking this material — no longer counts, and the setup screen reads it as not
+     * filtering.
      */
     @Test fun `only his resolver counts, not merely a good one`() {
         assertEquals(listOf(NetworkFilter.RECOMMENDED), NetworkFilter.KNOWN_FAMILY_RESOLVERS)

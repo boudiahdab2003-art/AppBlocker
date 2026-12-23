@@ -231,7 +231,7 @@ class CoachUpgradeTest {
         assertTrue("CleanStreak.resets(ctx)" in coach)
     }
 
-    // ---- what he is told when he is low ------------------------------------------------------------
+    // ---- what a low moment gets told ---------------------------------------------------------------
 
     @Test
     fun `the coach answers struggle without numbers, and urges at once`() {

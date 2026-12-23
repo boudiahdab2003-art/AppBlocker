@@ -20,9 +20,9 @@ import org.junit.Test
 /**
  * What Recents keeps of a blocked screen — invariant 126.
  *
- * 4 Dec 2026: Recents showed him the image he had tapped in Instagram, because Android's picture of
+ * 4 Dec 2026: Recents went on showing the picture of a blocked app, because Android's picture of
  * a task is taken without the cover drawn over it. These pin the rules that decide which card to
- * hide and where its picture is. The geometry is his phone's, from his screenshot: 1080 wide, two
+ * hide and where its picture is. The geometry is a real phone's, from a screenshot: 1080 wide, two
  * columns, each card a little under half the screen wide and twice as tall, the name above.
  */
 class RecentsScreenTest {

@@ -93,10 +93,9 @@ fun PermissionsScreen(
             // ⚠️ **Everything below the permission rows is now folded away.** These four blocks
             // ran to roughly 250 words of standing prose under the cards — the brand tips, the
             // cloned-apps hole, the spaces warning and the alert explanation — two of which are
-            // also shown to him on the repair screen. *"a lot of talk a lot of unneeded"*
-            // (30 Aug 2026). Each keeps its heading, so the screen still says what it knows; the
-            // paragraphs are one tap away instead of in the way, and the button that sends a test
-            // alert stays above its own fold.
+            // also shown on the repair screen (trimmed 30 Aug 2026). Each keeps its heading, so
+            // the screen still says what it knows; the paragraphs are one tap away instead of in
+            // the way, and the button that sends a test alert stays above its own fold.
             ExpandableNote(
                 title = stringResource(R.string.permissions_tips_title, vendor.brand),
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),

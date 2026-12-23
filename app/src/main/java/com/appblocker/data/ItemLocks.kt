@@ -4,10 +4,10 @@ import android.content.Context
 import android.os.SystemClock
 
 /**
- * **Strict Mode for one thing at a time** (invariant 95). His ask on 25 Oct 2026: "I want this
- * website — just this website — blocked 50 days strict mode, but I am able to make other changes
- * more flexible." Strict locks every weakening at once, so a long lock on one site meant a month of
- * nothing else being editable.
+ * **Strict Mode for one thing at a time** (invariant 95). The owner's ask on 25 Oct 2026: one
+ * website or app strictly blocked for a set number of days, while everything else stays flexible.
+ * Strict locks every weakening at once, so a long lock on one site meant a month of nothing else
+ * being editable.
  *
  * A lock names one blocked app (by package) or one blocked word (a website is a word, see
  * `WebContentFilter`) and a deadline. Until the deadline:

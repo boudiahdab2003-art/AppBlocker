@@ -10,17 +10,17 @@ import java.util.Locale
 /**
  * **Suggestions v2: picked by the AI coach** (invariant 115).
  *
- * 26 Nov 2026, his verdict on v1: "very very dumb" — it suggested apps he needs, always "1 h",
- * missed his real problem, and "doesn't target social media and not creative". His picks: **the AI
- * picks them**, and **only distracting apps** (social media, video, games, browsers — never a
- * messenger, maps, banking, school or work).
+ * 26 Nov 2026, because v1 fell short: it suggested apps that are needed, always "1 h", never
+ * social media, and nothing varied. The owner's picks: **the AI picks them**, and **only
+ * distracting apps** (social media, video, games, browsers — never a messenger, maps, banking,
+ * school or work).
  *
  * The coach is shown the candidates (distracting apps only, with today's minutes, the week's
- * average, the trend and today's opens), his streak, relapse times and urge presses (his 26 Nov
- * choice for the coach), what he told the coach about his temptations, and what already protects
- * him — and asked for 1-3 varied, specific buttons that go after the real problem, especially the
- * next risky hour. Every button is a [CoachActions] action, so it can only make blocking stronger,
- * and each is re-checked against the candidates on this phone before it is shown.
+ * average, the trend and today's opens), the counter's streak, relapse times and urge presses,
+ * what the user told the coach about their temptations, and what already protects them — and asked
+ * for 1-3 varied, specific buttons that go after the real problem, especially the next risky hour.
+ * Every button is a [CoachActions] action, so it can only make blocking stronger, and each is
+ * re-checked against the candidates on this phone before it is shown.
  *
  * Cached for [TTL_MS]; the rule-based [SmartSuggestions] stand in while there is no fresh answer.
  */

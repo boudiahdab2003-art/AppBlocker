@@ -186,8 +186,8 @@ object UsageTracker {
      *
      * `queryUsageStats` returns whole buckets that merely *overlap* the requested range, each
      * carrying its full period's total, so "midnight → now" can include time from before
-     * midnight. That is what showed the owner five hours of screen time on a day he had not been
-     * awake five hours, while the Day chart beside it — built from events — looked right.
+     * midnight. That is what showed more screen time than the day so far could hold, while the
+     * Day chart beside it — built from events — looked right.
      */
     fun totalMinutesToday(stats: List<UsageStats>?): Int {
         stats ?: return 0

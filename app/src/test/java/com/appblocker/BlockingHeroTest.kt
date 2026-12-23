@@ -12,9 +12,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 120 — the Blocking tab, "Status first" (29 Nov 2026).** His ask "start improve the
- * blocking page in the app design"; three directions drawn side by side, he picked A: one card that
- * says in words whether he is protected, Strict and Timer as its big buttons, pausing as small text.
+ * **Invariant 120 — the Blocking tab, "Status first" (29 Nov 2026).** Of three directions drawn side
+ * by side, the owner picked A: one card that says in words whether the phone is protected, Strict
+ * and Timer as its big buttons, pausing as small text.
  */
 class BlockingHeroTest {
 

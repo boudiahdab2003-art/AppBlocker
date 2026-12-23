@@ -15,8 +15,8 @@ import android.os.SystemClock
  * That is exactly what his own switch-off-and-on does by hand, and it is silent: no screen, no
  * install. It needs `WRITE_SECURE_SETTINGS`, which only a computer can grant (`adb shell pm grant`).
  *
- * The two repairs before it are gone, at his request: the reinstall (invariant 81 — "it annoys me
- * and doesn't work") and the reopen (invariant 74 — "it interrupts my call"). Neither ever brought
+ * The two repairs before it are gone, at his request: the reinstall (invariant 81: in the way, and
+ * it did not help) and the reopen (invariant 74: it interrupted calls). Neither ever brought
  * blocking back on his phone: 0 of 2 and 0 of 14.
  *
  * Like them, it **judges itself**:

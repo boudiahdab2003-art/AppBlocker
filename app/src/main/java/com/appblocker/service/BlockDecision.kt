@@ -12,7 +12,7 @@ import com.appblocker.data.Words
  * Why a cover was raised, from a fixed vocabulary, so a bug report can say **which rule fired**
  * without saying what it fired on.
  *
- * Report #5 is what this is for: *"the app blocked claude idk why"*. The log recorded that an app
+ * Report #5 is what this is for: a cover nobody could explain. The log recorded that an app
  * rule fired and nothing more, so the one question that mattered — was this your block list, a
  * schedule, a daily limit, or the unsupported-browser switch? — could not be answered from here,
  * and answering it wrong means shipping a fix for the wrong layer.
@@ -61,10 +61,10 @@ internal object BlockWhy {
     const val LOW_BATTERY = "low-battery"  // 5 % or less, unplugged: only calls and messages (invariant 104)
     /** The off-switch guard, split by **which** off-switch — four screens, four failure modes.
      *
-     *  One `guard` code could not answer report #7 (*"i dont know why it blocked"*): the
-     *  accessibility page relapsing is v1.127's shape, an uninstall confirmation is report #6's,
-     *  a device-admin screen is v1.107's, and App-info-during-Strict is force-stop protection.
-     *  They get opposite fixes, so a report that cannot tell them apart sends the next one to the
+     *  One `guard` code could not answer report #7, another unexplained cover: the accessibility
+     *  page coming back is v1.127's shape, an uninstall confirmation is report #6's, a
+     *  device-admin screen is v1.107's, and App-info-during-Strict is force-stop protection. They
+     *  get opposite fixes, so a report that cannot tell them apart sends the next one to the
      *  wrong screen — the same argument [ofWebHit] makes, and invariant 17.
      *
      *  [GUARD] itself stays, because the log survives an update and older entries carry it. */
@@ -167,8 +167,8 @@ internal fun decideBlock(i: BlockInputs): BlockReason? {
             why = BlockWhy.INSTAGRAM,
         )
     }
-    // Grok, the same way and for the same reason (invariant 128, 12 Dec 2026: "Make grok always
-    // blocked"). Second only to Instagram; nothing below may lift it either.
+    // Grok, the same way and for the same reason (invariant 128, the owner's choice). Second
+    // only to Instagram; nothing below may lift it either.
     if (GrokBan.isBannedApp(i.pkg)) {
         return BlockReason(
             i.words.get(R.string.block_grok_title),
@@ -176,9 +176,9 @@ internal fun decideBlock(i: BlockInputs): BlockReason? {
             why = BlockWhy.GROK,
         )
     }
-    // Mi Browser, the same way (invariant 131, 12 Dec 2026: "Mi browser should always be blocked").
-    // Asked by package, not through the browser sets: nothing below may lift it, and it must not
-    // depend on Mi Browser being recognised as a browser at all.
+    // Mi Browser, the same way (invariant 131, the owner's choice). Asked by package, not through
+    // the browser sets: nothing below may lift it, and it must not depend on Mi Browser being
+    // recognised as a browser at all.
     if (MiBrowserBan.isBannedApp(i.pkg)) {
         return BlockReason(
             i.words.get(R.string.block_mibrowser_title),
@@ -342,11 +342,11 @@ internal fun decideBlock(i: BlockInputs): BlockReason? {
     }
 
     // Unsupported browsers — always blocked, no switch and no "only while something is filtered"
-    // condition (invariant 130, 12 Dec 2026: "the unsupported browsers should always be blocked i
-    // shouldnt be able to turn off the option"). The old condition is gone with the switch on
-    // purpose: Instagram's and Grok's sites, and every blocked app's site, are read from the address
-    // bar, so there is always something an unreadable browser would get round. A browser this phone
-    // has read once ([isUnsupportedBrowser] is false for it) is filtered instead, as before.
+    // condition (invariant 130, 12 Dec 2026, the owner's choice). The old condition is gone with the
+    // switch on purpose: Instagram's and Grok's sites, and every blocked app's site, are read from
+    // the address bar, so there is always something an unreadable browser would get round. A browser
+    // this phone has read once ([isUnsupportedBrowser] is false for it) is filtered instead, as
+    // before.
     if (i.isUnsupportedBrowser) {
         return BlockReason(
             i.words.get(R.string.block_browser_title),

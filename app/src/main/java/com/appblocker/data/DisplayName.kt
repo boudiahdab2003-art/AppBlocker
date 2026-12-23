@@ -55,7 +55,7 @@ internal object DisplayName {
      */
     fun possessiveSubject(raw: String): String = sanitize(raw).ifEmpty { "the user" }
 
-    /** Up-to-two initials for the avatar circle, e.g. "Abdallah Ahdab" -> "AA". */
+    /** Up-to-two initials for the avatar circle, e.g. "Sam Miller" -> "SM". */
     fun initials(raw: String): String {
         val parts = sanitize(raw).split(' ').filter { it.isNotEmpty() }
         return when {

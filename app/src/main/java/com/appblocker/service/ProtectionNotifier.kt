@@ -36,8 +36,7 @@ object ProtectionNotifier {
      * **And they are not the same kind of message.** "Paused after an update" is routine and
      * self-inflicted; "blocking has stopped" means the phone is claiming to protect him and is
      * doing nothing. Sharing a channel meant he could not quieten the first without silencing the
-     * second. Reported as *"can you make the notifications much more persisting and floating so i
-     * see them"*.
+     * second. The owner asked for the second to stay and to float.
      */
     private const val CHANNEL_ID_STALLED = "protection_stalled"
 

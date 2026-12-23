@@ -18,11 +18,10 @@ import kotlin.math.min
 /**
  * **Rings that breathe, around the blocked app's icon** — the "Tide" block screen (invariant 118).
  *
- * 29 Nov 2026, his ask "can you update the style of the blocking screen"; shown three looks side
- * by side, he picked Tide: deep sea-blue, and rings that slowly grow and shrink so he can breathe
- * with them while the urge passes. The moment of a block is the moment the urge is strongest, and
- * an urge is a wave — it rises, peaks and falls within minutes. This gives him something to do
- * with those minutes instead of fighting the screen.
+ * 29 Nov 2026; of three looks shown side by side, the owner picked Tide: deep sea-blue, and rings
+ * that slowly grow and shrink, to breathe with while the urge passes. The moment of a block is
+ * the moment the urge is strongest, and an urge is a wave — it rises, peaks and falls within
+ * minutes. This gives those minutes something to do instead of fighting the screen.
  *
  * One breath is [BREATH_MS]: in for [INHALE_FRACTION] of it, out for the rest (a longer out-breath
  * is the calming one). [cue], when set, says which half he is in.

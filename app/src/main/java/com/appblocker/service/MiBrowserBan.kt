@@ -3,11 +3,11 @@ package com.appblocker.service
 /**
  * **Mi Browser is blocked on this phone, completely and for good** (invariant 131).
  *
- * 12 Dec 2026, his words, the same evening 1.203 went out: "Mi browser should always be blocked".
- * Built like [InstagramBan] and [GrokBan]: asked before every other rule in [decideBlock], so it does
- * not read the block list, Allowlist mode, Quick Block, a session, a lock or the unsupported-browser
- * rule — and it does not depend on Mi Browser being *recognised as a browser* either, which is the
- * question every other web layer starts with. Only a new version of the app can change it.
+ * 12 Dec 2026, the owner's choice. Built like [InstagramBan] and [GrokBan]: asked before every other
+ * rule in [decideBlock], so it does not read the block list, Allowlist mode, Quick Block, a session,
+ * a lock or the unsupported-browser rule — and it does not depend on Mi Browser being *recognised as
+ * a browser* either, which is the question every other web layer starts with. Only a new version of
+ * the app can change it.
  *
  * The app only. Websites are not touched: blocked sites stay filtered in every browser he keeps.
  *

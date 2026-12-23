@@ -207,7 +207,7 @@ class SwitchOffLogTest {
     }
 
     /**
-     * **Invariant 73, from his own report.** `off=890min+fromBoot  used=772min` — the length from a
+     * **Invariant 73, from a real report.** `off=890min+fromBoot  used=772min` — the length from a
      * restart, the use from two days before it. The window the use was counted over is printed.
      */
     @Test fun `a length from a restart is printed beside the span its use was counted over`() {

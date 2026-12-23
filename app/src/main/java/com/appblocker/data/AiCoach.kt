@@ -41,7 +41,7 @@ data class ChatMsg(
         /** Opened from the block screen's "Talk to coach". */
         const val KIND_BLOCKED = "blocked"
 
-        /** "What to tell my psychologist" (invariant 124): his request, and the coach's note — the
+        /** "What to tell my psychologist" (invariant 124): the request, and the coach's note — the
          *  screen offers Copy and Share under the note. */
         const val KIND_PSYCH = "psych"
     }
@@ -63,7 +63,7 @@ enum class ChatMode {
     URGE,
 
     /** "What to tell my psychologist" (invariant 124): a short first-person note about the week, for
-     *  his therapy session. Built from the same data as every reply — never the journal. */
+     *  a therapy session. Built from the same data as every reply — never the journal. */
     PSYCHOLOGIST,
 }
 
@@ -371,11 +371,10 @@ object AiCoach {
     """.trimIndent()
 
     /**
-     * **"What to tell my psychologist"** (invariant 124). 29 Nov 2026, his ask: "Add an option to the ai
-     * coach to tell me what should i say to my psychologist about this week". A note in HIS voice,
-     * built only from what the coach is already given — the week's numbers, the counter's relapse
-     * dates and urge times (his 26 Nov choice), goals, what he told the coach. Never the journal:
-     * it stays on the phone, as it always has.
+     * **"What to tell my psychologist"** (invariant 124). 29 Nov 2026. A note in the USER'S voice, built
+     * only from what the coach is already given — the week's numbers, the counter's relapse dates and
+     * urge times, goals, what the user told the coach. Never the journal: it stays on the phone, as it
+     * always has.
      */
     internal const val PSYCHOLOGIST_MODE =
         "PSYCHOLOGIST MODE — the user wants to know what to tell their psychologist about this past week. " +
@@ -441,11 +440,11 @@ object AiCoach {
         }
     }.getOrNull()
 
-    // --- The 🆘 button: when he asked for help with an urge (times only) ---
+    // --- The 🆘 button: when help with an urge was asked for (times only) ---
 
     private const val KEY_URGES = "urge_log"
 
-    /** Records one press of "I have an urge". Times only — never what he wrote. */
+    /** Records one press of "I have an urge". Times only — never what was written. */
     fun recordUrge(ctx: Context, at: Long = System.currentTimeMillis()) {
         val kept = (urges(ctx) + at).sorted().takeLast(60)
         p(ctx).edit().putString(KEY_URGES, kept.joinToString(",")).apply()
@@ -622,9 +621,8 @@ object AiCoach {
                 appendLine("Your job: help the user understand their usage, agree on goals together, and track progress against those goals using the data below. Suggest specific app features with concrete settings when they would help.")
                 appendLine("Language: reply in the language the user writes in.")
                 appendLine(clockRule(PhoneClock.of(ctx).h24))
-                // ⚠️ His standing preference (memory: "Support, Not Metrics"): when he is low,
-                // numbers read as a judgement. The celebratory, number-first style above is for
-                // ordinary days only.
+                // ⚠️ Support, not metrics: in a low moment numbers read as a judgement. The
+                // celebratory, number-first style above is for ordinary days only.
                 appendLine("When the user says they relapsed, slipped, feel ashamed, low, lonely or stuck, or are fighting an urge: switch completely — plain warm prose, NO numbers, NO statistics, NO goals talk, NO lists, NO lecture. Acknowledge what they feel, remind them a slip does not erase their progress, and offer ONE small, concrete next step. Never shame, never moralise.")
                 appendLine("Safety: never describe sexual content, never name adult websites or explicit search terms, even if asked — talk about the urge, not the content. If the user mentions wanting to hurt themselves or not wanting to live, respond with care, encourage them to reach out now, and give TelefonSeelsorge (free, 24/7, Germany): 0800 111 0 111 or 0800 111 0 222, and 112 for an emergency.")
                 appendLine("Never claim you changed a setting yourself. You change nothing directly: when a concrete blocking step would help, attach it as an action button (see \"actions\" below) and tell the user to tap it.")
@@ -737,7 +735,7 @@ object AiCoach {
                     salvaged = salvageReply(raw)
                     val obj = JSONObject(raw)
                     val reply = obj.getString("reply").trim()
-                    // An urge reply is a moment, not a planning session, and a note for his
+                    // An urge reply is a moment, not a planning session, and a note for a
                     // psychologist is a summary, not a conversation: whatever either says about
                     // goals, profile or advice is not applied.
                     if (mode == ChatMode.NORMAL) {

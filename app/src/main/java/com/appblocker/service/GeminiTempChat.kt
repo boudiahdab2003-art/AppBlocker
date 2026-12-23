@@ -20,9 +20,8 @@ internal enum class TempChatView {
 
 /**
  * Gemini's **temporary chat** — the mode whose chats "don't appear in recent chats" — blocked on
- * its own while the rest of Gemini keeps working. His ask, 31 Oct 2026: *"can we block gemini
- * anonymous"*, then "Temporary chat only" from the options, then *"make it blocked always"*.
- * Invariant 99.
+ * its own while the rest of Gemini keeps working. The owner's choice, 31 Oct 2026: only the
+ * temporary chat, and always. Invariant 99.
  *
  * ⚠️ **Always means always.** There is no switch for it and it does not wait for Quick Block — a
  * paused Quick Block, a Strict session or none, it is blocked. The first build had a switch under

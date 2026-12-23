@@ -1153,8 +1153,9 @@ class BlockerAccessibilityService : AccessibilityService() {
      * The adult layer caught [word]. Three DIFFERENT ones inside half an hour close every browser
      * for an hour — see [DangerZone] for the owner's choices and why they are not to be re-asked.
      *
-     * Called for adult-pack hits only, never for his own blocked words: this is meant to fire when
-     * the *content* says he is hunting, not when a word he added for his own reasons turns up.
+     * Called for adult-pack hits only, never for the user's own blocked words: this is meant to
+     * fire when the *content* says somebody is looking for more, not when a word added for other
+     * reasons turns up.
      */
     private fun recordDangerStrike(word: String?) {
         if (word.isNullOrBlank()) return
@@ -1642,8 +1643,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
         // The dismiss grace is released the moment the user has demonstrably moved on: a
         // different app, OR a different screen inside the same one. Deliberately OUTSIDE the
-        // package check above — the case the owner relapsed through never changes package
-        // (HOME swallowed on HyperOS, he simply opens the next screen), and that is precisely
+        // package check above — the case that really happens never changes package (HOME
+        // swallowed on HyperOS, the user simply opens the next screen), and that is precisely
         // the case the package-only rule could not see. See CoverGate.graceSpentBy.
         if (pkg != null && className != null) lastWindowClass = className
         if (dismissedKey != null &&
@@ -1738,8 +1739,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         // phone app for six hours, incoming calls and the emergency screen included.
         if (pkg in essentialPackages) return false
         // Other porn blockers / parental controls: their whole screen is the words we block
-        // ("porn", "adult", site names), so reading them covers the very apps he installed to
-        // help. Structural (accessibility / VPN / device-admin), not a name list. Browsers
+        // ("porn", "adult", site names), so reading them covers the very apps that are there
+        // to help. Structural (accessibility / VPN / device-admin), not a name list. Browsers
         // returned above, so a browser that happens to be a VPN is still scanned.
         if (isOtherProtectiveApp(pkg)) return false
         return !isLauncherPkg(pkg) && pkg !in KEYWORD_SCAN_EXCLUDED
@@ -2139,8 +2140,8 @@ class BlockerAccessibilityService : AccessibilityService() {
      * **This used to run only during Strict Mode**, which left the toggle completely undefended
      * the rest of the time — and killing the service kills every block in the app, because all of
      * them are enforced from here. That was a known, written-down gap
-     * (`docs/BLOCKING_INVARIANTS.md`: "Nothing else defends that toggle") until the owner walked
-     * through it on a bad day. It now also runs whenever [OffSwitchGuard] is armed.
+     * (`docs/BLOCKING_INVARIANTS.md`: "Nothing else defends that toggle"). It now also runs
+     * whenever [OffSwitchGuard] is armed.
      *
      * Strict is still checked **first**, and still bounces regardless of whether the always-on
      * guard is switched on or standing in an open unlock window — that is what keeps a Strict
@@ -2151,10 +2152,9 @@ class BlockerAccessibilityService : AccessibilityService() {
      * — the *kind* of page was enough, whoever it was about — on the reasoning that a Strict
      * session is opt-in and ends by itself, so over-blocking was affordable there. It isn't: that
      * rule bounced the whole Accessibility section (every other service with it) and *every* app's
-     * App-info page, and Strict is the mode the owner runs when he most needs the phone to keep
-     * working. He asked for it narrowed, and this is the same target v1.109 settled on for the
-     * everyday guard: the screens that actually END protection, and nothing that merely sits near
-     * them.
+     * App-info page, and Strict is the mode in which the phone most needs to keep working. The
+     * owner asked for it narrowed, and this is the same target v1.109 settled on for the everyday
+     * guard: the screens that actually END protection, and nothing that merely sits near them.
      */
     private fun handleSettingsGuard(pkg: String, className: String?): Boolean {
         val strict = strictRemaining() > 0L
@@ -2190,10 +2190,10 @@ class BlockerAccessibilityService : AccessibilityService() {
         // generous with these) opened the gate, while the text came from the app actually in front.
         // The accessibility-page test is `text.contains("appblocker uses this to detect")`, chosen
         // because Android renders our own service description "there and nowhere else" — true of
-        // Settings, and not true of a chat window in which that sentence is being discussed. The
-        // owner was reading this app's own strings.xml in a Claude conversation when his phone
-        // covered it and threw him home (report #7, 21 Aug 2026; report #5 in Claude Code is very
-        // likely the same thing, from before the log could name the rule).
+        // Settings, and not true of a chat window in which that sentence is being discussed. This
+        // app's own strings.xml was open in a Claude conversation when the phone covered it and
+        // went home (report #7, 21 Aug 2026; report #5 is very likely the same thing, from before
+        // the log could name the rule).
         //
         // Invariant 1, which every other cover path already honours and this one never did: a
         // window tree that positively names a DIFFERENT package is a contradiction, so decline.
@@ -2222,23 +2222,23 @@ class BlockerAccessibilityService : AccessibilityService() {
         //
         // It is also a SILENT one. A force stop puts us in Android's stopped state (see
         // onServiceConnected), where the WorkManager watchdog and BootReceiver cannot run either,
-        // so the "protection turned off" alert cannot fire. The owner hit exactly this during a
-        // Strict session: "no protection anymore".
+        // so the "protection turned off" alert cannot fire. Reported from inside a Strict
+        // session.
         //
         // So the fourth screen is added back at the narrowest scope that fixes it: OUR page.
         // Every other app's App-info page stays open.
         //
-        // Invariant 89 (16 Oct 2026, his choice "Guard it always"): our page now bounces
-        // whenever the guard stands, not only in Strict. Read off his phone that day: Second
-        // Space, Chrome → home → our App info → Force stop in about four seconds, outside any
-        // session, and nothing of ours ran again until he opened the app the next morning. The
-        // battery setting is still reachable: the guard's 2-hour unlock opens this page with the
-        // rest, and with the guard switched off nothing here applies at all.
-        // The accessibility page is the one screen a user is NECESSARILY on at the moment they
-        // switch the service on, and the guard used to bounce them for it — the service starts,
-        // sees its own off-switch page, and fires HOME at somebody who just turned protection on.
-        // Reported from the owner's tablet, and it broke the first run for every new user, since
-        // the disclosure screen sends them to exactly this page. See OffSwitchGuard.justEnabled.
+        // Invariant 89 (16 Oct 2026, the owner's choice): our page now bounces
+        // whenever the guard stands, not only in Strict. Read off a phone's own record: our App
+        // info → Force stop in about four seconds, outside any session, and nothing of ours ran
+        // again until the app was opened. The battery setting is still reachable: the guard's
+        // 2-hour unlock opens this page with the rest, and with the guard switched off nothing
+        // here applies at all. The accessibility page is the one screen a user is NECESSARILY on
+        // at the moment they switch the service on, and the guard used to bounce them for it —
+        // the service starts, sees its own off-switch page, and fires HOME at somebody who just
+        // turned protection on. Reported from the owner's tablet, and it broke the first run for
+        // every new user, since the disclosure screen sends them to exactly this page. See
+        // OffSwitchGuard.justEnabled.
         //
         // The grace is scoped to this arm alone. Uninstall, device-admin removal and our App-info
         // page are nothing to do with enabling the service, so they keep bouncing
@@ -2249,7 +2249,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         // chain this replaces — the only thing added is that the answer survives into the log.
         //
         // `why=guard` was one code for four screens that fail differently and get fixed
-        // differently, so report #7 ("i dont know why it blocked") could not say which one had
+        // differently, so report #7 could not say which one had
         // fired: the accessibility page is the v1.127 shape, an uninstall confirmation is report
         // #6's, device-admin is v1.107's, App-info-during-Strict is force-stop protection. That is
         // exactly the ambiguity `BlockWhy` was created to remove for report #5, left one level too
@@ -2322,10 +2322,11 @@ class BlockerAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * **The launcher's own "Uninstall AppBlocker?" popup** (invariant 110) — how he uninstalled on
-     * 26 Nov 2026, on HyperOS, whose launcher asks itself instead of handing the uninstall to the
-     * package installer the guard already watched. His choice: guarded **always**, not only in
-     * Strict; it answers to the "Prevent uninstall" two-day wait like the other uninstall arms.
+     * **The launcher's own "Uninstall AppBlocker?" popup** (invariant 110) — unguarded until 26
+     * Nov 2026: on HyperOS the launcher asks itself instead of handing the uninstall to the
+     * package installer the guard already watched. The owner's choice: guarded **always**, not
+     * only in Strict; it answers to the "Prevent uninstall" two-day wait like the other uninstall
+     * arms.
      *
      * Cheap on the home screen, which is where most launcher events come from: a dialog/popup class
      * name, or the active window's bounds, must say "popup" before a single node of text is read —
@@ -4749,9 +4750,9 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         // STRICT_GUARD_HINTS and GUARD_TEXT_MARKERS used to live here, and Strict Mode bounced any
         // page they matched. Between them that was the entire Accessibility section and every
-        // app's App-info page, which is why the owner reported Strict "blocking the whole
-        // Settings". Both are deleted rather than left beside the narrow rule — the v1.106 lesson:
-        // a superseded matcher sitting next to its replacement is how the same over-block gets
+        // app's App-info page, which is why Strict was reported to block the whole of Settings.
+        // Both are deleted rather than left beside the narrow rule — the v1.106 lesson: a
+        // superseded matcher sitting next to its replacement is how the same over-block gets
         // rebuilt later. The one case they genuinely covered on MIUI (a device-admin screen with a
         // generic class name) is now AdminScreens.MARKERS, which is testable and much narrower.
 

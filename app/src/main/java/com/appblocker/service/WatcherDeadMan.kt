@@ -21,7 +21,7 @@ import kotlin.concurrent.thread
  * noticing is the part left to shorten. On his phone HyperOS never restarts the watcher by itself
  * (proven 22 Sep 2026), so nothing else was ever going to come looking sooner.
  *
- * **Once a minute, screen on or off** — 10 Oct 2026, his request: "slow the check", for battery.
+ * **Once a minute, screen on or off** — 10 Oct 2026, the owner's request, for battery.
  * v1.171 (invariant 85) pushed it every 5 s to 9 s away while the screen was on, so a kill in use
  * was noticed in about ten seconds; that cost twelve AlarmManager calls a minute, and he chose the
  * battery. Back to the heartbeat alone: a kill is noticed two to four minutes after it (two minutes

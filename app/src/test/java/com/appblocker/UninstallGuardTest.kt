@@ -15,10 +15,10 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 110** — 26 Nov 2026, he relapsed by uninstalling AppBlocker: Profile ▸ Prevent
+ * **Invariant 110** — until 26 Nov 2026 the app could be removed in a minute: Profile ▸ Prevent
  * uninstall → typed paragraph → device admin off on the spot → long-press the home-screen icon ▸
- * Uninstall. His picks: the wait to switch it off is longer than a day (48 h); the launcher's own
- * uninstall popup is covered always.
+ * Uninstall. The owner's picks: the wait to switch it off is longer than a day (48 h); the
+ * launcher's own uninstall popup is covered always.
  */
 class UninstallGuardTest {
 
@@ -91,10 +91,10 @@ class UninstallGuardTest {
     }
 
     /**
-     * **Invariant 127** — 11 Dec 2026, "when i press to uninstall any app it tries to block me
-     * thinking im trying to uninstall it": seven `guard-launcher` covers in report #342. HyperOS
-     * draws the long-press menu in the home screen's own window, so the old whole-window rule read
-     * our icon's label next to another app's "Uninstall".
+     * **Invariant 127** — 11 Dec 2026, uninstalling any other app was taken for uninstalling ours:
+     * seven `guard-launcher` covers in report #342. HyperOS draws the long-press menu in the home
+     * screen's own window, so the old whole-window rule read our icon's label next to another
+     * app's "Uninstall".
      */
     @Test
     fun `another app's menu over a page that shows our icon is left alone`() {

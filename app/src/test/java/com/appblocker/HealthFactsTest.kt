@@ -494,8 +494,8 @@ class HealthFactsTest {
     /**
      * **The finding that reframed a week of work.** On 6 Sep 2026 every stoppage on record turned
      * out to have happened on a phone nobody was touching — 61, 191, 351 and 1181 minutes, all
-     * with zero measured use. "Unprotected for 26 hours" had been read, and quoted back to him, as
-     * if it were exposure. A blocker that is off while he is asleep costs him nothing.
+     * with zero measured use. "Unprotected for 26 hours" had been read as if it were exposure. A
+     * blocker that is off while nobody uses the phone costs nothing.
      */
     @Test
     fun `a total with no use behind it says so plainly`() {

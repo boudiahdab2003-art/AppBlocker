@@ -11,7 +11,7 @@ import org.junit.Test
  */
 class ReportConsentTest {
 
-    /** His four: main space, Second Space copy, second phone, tablet. They never see the question. */
+    /** The installs from before the question existed. They never see it. */
     @Test fun `his own installs count as yes without being asked`() {
         listOf("a8dfc579", "5bf2e3b3", "868db09c", "8eef460f").forEach {
             assertEquals(it, State.YES, ReportConsent.state(stored = null, installId = it))

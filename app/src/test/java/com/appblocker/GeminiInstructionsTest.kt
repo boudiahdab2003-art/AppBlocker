@@ -7,7 +7,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Gemini's instructions page, blocked always — invariant 100, his ask of 2 Nov 2026.
+ * Gemini's instructions page, blocked always — invariant 100, the owner's choice of 2 Nov 2026.
  *
  * The page text below is what his phone showed that day over USB: Gemini app ▸ Profile ▸ Personal
  * context opened `gemini.google.com/saved-info` in a Chrome Custom Tab.
@@ -39,7 +39,7 @@ class GeminiInstructionsTest {
     /** ⚠️ The rest of Gemini must keep working: an ordinary chat, its address, and a chat in which
      *  the heading's words were typed are not the page. */
     @Test fun ordinaryGeminiIsNotThePage() {
-        assertFalse(GeminiInstructions.isInstructionsPage("https://gemini.google.com/app", "Hello, Abdallah\nAsk Gemini"))
+        assertFalse(GeminiInstructions.isInstructionsPage("https://gemini.google.com/app", "Hello, Sam\nAsk Gemini"))
         assertFalse(GeminiInstructions.isInstructionsPage("gemini.google.com/app/abc123",
             "what are your instructions for gemini? New chat"))
         assertFalse(GeminiInstructions.isInstructionsText("Personal context"))
@@ -49,9 +49,9 @@ class GeminiInstructionsTest {
     }
 
     /**
-     * ⚠️ **His choice, 2 Nov 2026: "Always".** The website branch that covers the page must not ask
-     * for a setting or for Quick Block — that is how "always" would quietly become "when Quick Block
-     * is on", which is precisely the moment of a relapse when he pauses it.
+     * ⚠️ **The owner's choice, 2 Nov 2026: always.** The website branch that covers the page must
+     * not ask for a setting or for Quick Block — that is how "always" would quietly become "when
+     * Quick Block is on", which is precisely what gets paused in a weak moment.
      */
     @Test fun itIsBlockedAlways() {
         val text = listOf(File("src/main/java/com/appblocker/service/BlockerAccessibilityService.kt"),

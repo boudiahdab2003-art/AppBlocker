@@ -16,10 +16,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 131 — Mi Browser is blocked completely, with no switch.** 12 Dec 2026, his words: "Mi
- * browser should always be blocked". Built like the Instagram and Grok bans (invariants 112, 128):
- * nothing the phone can change may lift it, and it does not wait for Mi Browser to be recognised as
- * a browser.
+ * **Invariant 131 — Mi Browser is blocked completely, with no switch.** 12 Dec 2026, the owner's
+ * choice. Built like the Instagram and Grok bans (invariants 112, 128): nothing the phone can
+ * change may lift it, and it does not wait for Mi Browser to be recognised as a browser.
  */
 class MiBrowserBanTest {
 

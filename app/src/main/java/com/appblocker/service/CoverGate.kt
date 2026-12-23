@@ -92,10 +92,10 @@ internal object CoverGate {
      * ⚠️ And HOME was not merely the wrong scope here, it was the mechanism of a reported bug.
      * HOME fires `onUserLeaveHint()`, which is exactly the signal Android gives an app to hand a
      * playing video to a **picture-in-picture** window — BACK does not. So "Got it" on a Short
-     * put that Short in a floating window over the launcher, and the owner reported precisely
-     * that: *"the short even when you are in home screen you can watch the short"*. HOME also
-     * only backgrounds YouTube, leaving the reel on its back stack, so re-opening resumed onto
-     * the same Short. One action, both halves of his complaint.
+     * put that Short in a floating window over the launcher, and that is precisely what was
+     * reported: the Short went on playing over the home screen. HOME also only backgrounds
+     * YouTube, leaving the reel on its back stack, so re-opening resumed onto the same Short.
+     * One action, both halves of the complaint.
      *
      * **Gemini's temporary chat is a fourth scope**: a *mode* inside an app he is otherwise free to
      * use, entered from a button in every ordinary chat. HOME would leave the mode open, so the next
@@ -288,12 +288,12 @@ internal object CoverGate {
      * tests, rather than a line buried in the watcher.
      *
      * **A different package was never the only proof the user moved on** (26 Aug 2026). The
-     * package rule cannot see the case the owner actually relapsed through: HOME is swallowed
-     * on HyperOS, he stays in the blocked app, opens the *next* screen of it, and every window
-     * event returns early for the full [DISMISS_GRACE_STUCK_MS]. Worse in a browser, because
-     * since v1.135 a website block deliberately exits BACK and *keeps* him there — so "still in
-     * the same app" went from the rare stuck case to the normal one, and both web scanners sat
-     * out eight seconds after every website block.
+     * package rule cannot see the case that really happens: HOME is swallowed on HyperOS, the
+     * user stays in the blocked app, opens the *next* screen of it, and every window event
+     * returns early for the full [DISMISS_GRACE_STUCK_MS]. Worse in a browser, because since
+     * v1.135 a website block deliberately exits BACK and *keeps* the user there — so "still in the
+     * same app" went from the rare stuck case to the normal one, and both web scanners sat out
+     * eight seconds after every website block.
      *
      * So [newDest] / [dismissedDest] carry *where* inside the package: the window class name for
      * an app cover, the host for a page cover. A different destination is the user navigating; the

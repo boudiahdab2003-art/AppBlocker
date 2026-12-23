@@ -14,8 +14,7 @@ import java.io.File
 
 /**
  * **Invariants 121 + 122 — Insights "Your day in words" and Profile "Grouped and short" (29 Nov
- * 2026).** His ask "design the profile page and insights also"; three directions each, drawn side by
- * side; he picked A for both.
+ * 2026).** Three directions each, drawn side by side; the owner picked A for both.
  */
 class InsightsProfileRedesignTest {
 

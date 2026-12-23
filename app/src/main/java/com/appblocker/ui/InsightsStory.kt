@@ -35,10 +35,10 @@ import com.appblocker.ui.theme.softGlow
 import kotlin.math.abs
 
 /**
- * **Insights, "Your day in words"** (invariant 121). 29 Nov 2026, his ask "design the profile page
- * and insights also"; three directions drawn side by side, he picked A. The old hero led with
- * "632% vs your 7-day average" — a percentage that reads like a telling-off and says nothing a
- * person can act on. This one says how the day went in a sentence, then what was WON.
+ * **Insights, "Your day in words"** (invariant 121). 29 Nov 2026; three directions drawn side by
+ * side, the owner picked A. The old hero led with "632% vs your 7-day average" — a percentage that
+ * reads like a telling-off and says nothing a person can act on. This one says how the day went in
+ * a sentence, then what was WON.
  */
 internal enum class Versus { MORE, LESS, SAME }
 

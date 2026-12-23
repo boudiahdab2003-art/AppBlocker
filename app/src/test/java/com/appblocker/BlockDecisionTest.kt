@@ -104,9 +104,9 @@ class BlockDecisionTest {
     }
 
     /**
-     * His exact words when asked whether the hour should have an escape hatch: *"just the browsers
-     * not the apps not the maps not the bank app"*. That answer is only safe if this holds - it is
-     * what makes having NO way out survivable.
+     * The owner's answer to whether the hour should have an escape hatch: browsers only, no other
+     * app, no maps, no banking. That answer is only safe if this holds - it is what makes having
+     * NO way out survivable.
      */
     @Test fun dangerZoneTouchesNothingButBrowsers() {
         assertNull(decideBlock(inputs(dangerZoneRemainingMs = 47 * 60_000L, isRealBrowser = false, rule = null)))
@@ -374,10 +374,10 @@ class BlockDecisionTest {
     // ---- the reason code that reaches the bug report -----------------------------------------
 
     /**
-     * **Report #5 is why these exist.** "the app blocked claude idk why" arrived with a log saying
-     * only that an app rule had fired — so which layer did it, the block list or the
-     * unsupported-browser switch, could not be answered, and answering it wrong means fixing the
-     * wrong thing. Every decision now carries a stable code into `BlockLog`.
+     * **Report #5 is why these exist.** It arrived with a log saying only that an app rule had
+     * fired — so which layer did it, the block list or the unsupported-browser switch, could not
+     * be answered, and answering it wrong means fixing the wrong thing. Every decision now carries
+     * a stable code into `BlockLog`.
      *
      * Asserted per layer rather than in a loop: the value of a code is that it identifies **which**
      * one, and a loop over "is it non-blank" would pass with every layer reporting the same word.

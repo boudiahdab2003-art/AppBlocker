@@ -53,12 +53,12 @@ const val TEMPLATE_CARD_TAG = "template_card"
  * A one-tap preset, as a full-width card.
  *
  * **What this replaced, and why.** Six templates in a two-column grid, each a full-bleed
- * two-stop gradient with a white icon chip. The owner's verdict was "plain and flat" and "they
- * all look the same", and reading them back he was right on both counts: the six cards had an
- * identical structure and differed *only* by hue — and not even reliably, since Deep Focus used
- * the brand accent verbatim and Gaming Break's two stops were nearly the same colour. At ~154dp
- * wide there was also nowhere to put emphasis: 16sp titles, a 12dp clock glyph with padding
- * inside its own 12dp box.
+ * two-stop gradient with a white icon chip. The owner found them plain and all alike, and
+ * reading them back that was right on both counts: the six cards had an identical structure and
+ * differed *only* by hue — and not even reliably, since Deep Focus used the brand accent
+ * verbatim and Gaming Break's two stops were nearly the same colour. At ~154dp wide there was
+ * also nowhere to put emphasis: 16sp titles, a 12dp clock glyph with padding inside its own
+ * 12dp box.
  *
  * The new shape follows the AppBlock screens the owner asked for, and lands somewhere the rest of
  * this app already lives: **surface fill, hairline border, soft lift** — the same language as

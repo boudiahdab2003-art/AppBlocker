@@ -63,11 +63,10 @@ const val NETDNS_LIST_TAG = "netdns_list"
 /**
  * **The screen that sets up the one protection this app cannot run itself.**
  *
- * Asked for on 26 Aug 2026 — *"cant we include a dns in our app it will take our app to another
- * level?"* — and it does, for a reason specific to this codebase: every other layer needs the
- * accessibility service alive and a readable screen, and "switched on but dead" is the failure this
- * app has spent the most releases on. A system DNS setting has none of that exposure. It is not an
- * app, so nothing can kill it.
+ * Asked for on 26 Aug 2026, and worth it for a reason specific to this codebase: every other layer
+ * needs the accessibility service alive and a readable screen, and "switched on but dead" is the
+ * failure this app has spent the most releases on. A system DNS setting has none of that exposure.
+ * It is not an app, so nothing can kill it.
  *
  * The price is that Android will not let an app set it (that needs `WRITE_SECURE_SETTINGS`, which
  * means a cable, which this app does not ask anyone for). So this screen does what the accessibility

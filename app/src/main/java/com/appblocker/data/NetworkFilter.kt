@@ -25,10 +25,9 @@ enum class FilterState {
 /**
  * Blocking one layer below the screen.
  *
- * Asked for by the owner on 26 Aug 2026: *"cant we include a dns in our app it will take our app to
- * another level?"*, and then exactly: **a strong family-filtering DNS on by default, blocking bad
- * sites automatically, with no capability to turn it off.** He chose the resolver himself —
- * *"i want this dns family-filter-dns.cleanbrowsing.org"* — which is [RECOMMENDED].
+ * Asked for by the owner on 26 Aug 2026: **a strong family-filtering DNS on by default, blocking
+ * bad sites automatically, with no capability to turn it off.** He chose the resolver himself:
+ * [RECOMMENDED].
  *
  * ## Why a system setting rather than a VPN of our own
  *
@@ -37,7 +36,7 @@ enum class FilterState {
  * being killed while Android still reports it as on. Private DNS has none of that exposure: **it is
  * not an app**, so no battery manager can kill it, it costs nothing to run because the phone was
  * making those lookups anyway, and it is encrypted end to end. A `VpnService` of our own would
- * carry a permanent connection (against *"keep the battery as it is"*), collide with any real VPN,
+ * carry a permanent connection (which costs battery), collide with any real VPN,
  * and draw Play review. The one thing it would win is setting itself — and it cannot be set for
  * him anyway without `WRITE_SECURE_SETTINGS`, which means a cable, which this app does not ask for.
  *
@@ -46,17 +45,17 @@ enum class FilterState {
  * ## It no longer defends it
  *
  * From v1.142 a filter that stopped (switched off, or pointed at another resolver) shut every
- * browser after a minute. Removed on 22 Oct 2026 at his request: his university requires a VPN,
- * and a VPN carries its own DNS, so the phone reads as "filter off" for as long as it is connected.
- * Defending the setting would have closed his browsers for every hour of study. The screen still
- * shows whether the filter is running and how to set it up; nothing is shut over it any more.
+ * browser after a minute. Removed on 22 Oct 2026 at his request: a VPN he needs carries its own
+ * DNS, so the phone reads as "filter off" for as long as it is connected. Defending the setting
+ * would have closed the browsers for all of that time. The screen still shows whether the filter is
+ * running and how to set it up; nothing is shut over it any more.
  *
  * ## What this cannot do
  *
- * It blocks whole sites. It cannot block a search — the search happens on a site he needs — it
- * cannot read a page, and it cannot name the word he typed. [com.appblocker.service.WebContentFilter]
- * remains the layer that catches those. This one catches what the screen never shows: an in-app
- * browser, an image load, an app that draws no readable text.
+ * It blocks whole sites. It cannot block a search — the search happens on a site everybody needs — it
+ * cannot read a page, and it cannot name the word that was typed.
+ * [com.appblocker.service.WebContentFilter] remains the layer that catches those. This one catches
+ * what the screen never shows: an in-app browser, an image load, an app that draws no readable text.
  *
  * It also cannot close a browser's *own* DNS-over-HTTPS setting, which routes around the system
  * resolver entirely. That is the concrete job of the phase-2 filter and the reason it is worth
@@ -65,9 +64,8 @@ enum class FilterState {
 internal object NetworkFilter {
 
     /**
-     * The resolver, fixed. His own choice — *"i want this dns family-filter-dns.cleanbrowsing.org"*
-     * — and already set on his phone and tablet before this feature existed, which is why the app
-     * arms itself on first launch with nothing for him to do.
+     * The resolver, fixed: the owner's own choice, and already set on his devices before this
+     * feature existed, which is why the app arms itself on first launch with nothing for him to do.
      *
      * CleanBrowsing's family filter also forces SafeSearch on the big search engines, which the
      * alternatives considered here do not.
@@ -78,12 +76,11 @@ internal object NetworkFilter {
      * The resolvers this app accepts as actually filtering adult content — **exactly one**.
      *
      * It began as four (Cloudflare's family filter, AdGuard's, CleanBrowsing's two) and the owner
-     * closed it on 26 Aug 2026: *"the dns i gave you is already set on my android phone and tablet
-     * so just make it fixed"*. His phone and tablet were already pointed at [RECOMMENDED] before
-     * any of this shipped, so accepting alternatives bought nothing he wanted and cost the one
-     * thing he asked for: **changing the resolver is now indistinguishable from switching the
-     * filter off**, and costs the browsers the same way. A list of four is a list of four ways to
-     * quietly end up somewhere weaker.
+     * closed it on 26 Aug 2026: one fixed resolver. His devices were already pointed at
+     * [RECOMMENDED] before any of this shipped, so accepting alternatives bought nothing he wanted
+     * and cost the one thing he asked for: **changing the resolver is now indistinguishable from
+     * switching the filter off**, and costs the browsers the same way. A list of four is a list of
+     * four ways to quietly end up somewhere weaker.
      *
      * ⚠️ **Membership is the whole protection.** The bar is "this operator publishes it as an
      * adult filter" — never "this is a good resolver". `security.cloudflare-dns.com` and

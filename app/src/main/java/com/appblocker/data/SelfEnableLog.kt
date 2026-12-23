@@ -8,11 +8,10 @@ import android.os.SystemClock
  * that worked** (invariant 84). The write lives in [com.appblocker.service.SelfToggle.maybeSwitchOn];
  * this is the bookkeeping, kept apart so every rule is testable without a phone.
  *
- * **His choice, 28 Sep 2026.** On Saturday 26 Sep his main phone sent a report at 08:01 with the
- * switch OFF, 24 minutes after a restart — the third switch-off on record (10 Sep: fourteen hours
- * and 772 minutes of use; 16 Sep; 26 Sep) — and he could not say how it happened. Asked what
- * AppBlocker should do when it finds its own switch off, he chose "Turn back on, always": silently,
- * even when he switched it off himself. The pause inside the app is how blocking stops.
+ * **The owner's choice, 28 Sep 2026.** A report arrived with the switch OFF, 24 minutes after a
+ * restart — the third switch-off on record, and nobody could say how it happened. When AppBlocker
+ * finds its own switch off, it turns it back on, always: silently, even when it was switched off by
+ * hand. The pause inside the app is how blocking stops.
  *
  * ⚠️ **One switch-off is left alone: the one made with the off-switch guard down.** The guard's way
  * out ([OffSwitchGuard]) is a served two-hour wait, then a window in which the switch works; a

@@ -8,8 +8,8 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Xiaomi's Ultra battery saver, its ways in closed always — invariant 102, his report of 7 Nov 2026
- * (he relapsed through it). Texts and ids were read off his phone that day over USB.
+ * Xiaomi's Ultra battery saver, its ways in closed always — invariant 102, 7 Nov 2026. Texts and
+ * ids were read off a phone over USB.
  */
 class UltraSaverTest {
 
@@ -50,9 +50,10 @@ class UltraSaverTest {
     }
 
     /**
-     * ⚠️ **His choices, 7 Nov 2026: "Block it always" and "Lock the Edit screen".** No setting, no
-     * Quick Block gate; both closes only on a VISIBLE node. ⚠️ And never the 1.186 tile-list
-     * rewrite again: apps cannot read `sysui_qs_tiles` (measured — the tile put back stayed).
+     * ⚠️ **The owner's choices, 7 Nov 2026: always blocked, and the Edit screen locked.** No
+     * setting, no Quick Block gate; both closes only on a VISIBLE node. ⚠️ And never the 1.186
+     * tile-list rewrite again: apps cannot read `sysui_qs_tiles` (measured — the tile put back
+     * stayed).
      */
     @Test fun itIsBlockedAlwaysAndOnlyWhenSeen() {
         val dir = listOf(File("src/main/java/com/appblocker/service"), File("app/src/main/java/com/appblocker/service"))

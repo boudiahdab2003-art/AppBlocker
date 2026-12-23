@@ -35,11 +35,11 @@ import com.appblocker.ui.theme.Space
  *
  * ## Why this exists
  *
- * *"sometimes when the app guides you to the accessibility there is a lot of talk a lot of unneeded
- * one can we make it less"* — 30 Aug 2026. He was right, and the numbers were worse than they
- * looked: the repair screen ran to about 460 words, roughly **200 of them above the one button
- * that fixes the problem**, on the screen someone reaches precisely when they want blocking back
- * in seconds. Three of those blocks were also being shown to him twice, on two different screens.
+ * 30 Aug 2026: the way to the accessibility switch had too much text on it. The owner said so, and
+ * the numbers were worse than they looked: the repair screen ran to about 460 words, roughly **200
+ * of them above the one button that fixes the problem**, on the screen someone reaches precisely
+ * when they want blocking back in seconds. Three of those blocks were also being shown to him
+ * twice, on two different screens.
  *
  * He chose "short everywhere, details on tap" over deleting the text. That distinction is the
  * whole design: the explanations are good, they are just not what someone in a hurry needs in

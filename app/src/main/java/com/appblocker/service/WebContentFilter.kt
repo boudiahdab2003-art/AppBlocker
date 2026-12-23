@@ -13,9 +13,9 @@ import com.appblocker.data.Words
  * not read it"* (fullscreen video, a browser whose toolbar we can't parse — keep matching the page
  * text, or hiding the toolbar becomes a bypass) and *"the bar is right there and it is empty"* (a
  * start page — there is no page at all). Only the first meaning existed, so a blank bar got the
- * fullscreen treatment and everything on screen was matched. That blocked the owner for *opening
- * Chrome* (20 Aug 2026): a porn word out of his own history, sitting in a most-visited tile or the
- * suggestion list, read as "he is on an adult page" and locked the browser for half an hour.
+ * fullscreen treatment and everything on screen was matched. That blocked the user for *opening
+ * Chrome* (20 Aug 2026): a blocked word anywhere in a most-visited tile, the suggestion list or
+ * the news feed read as "this is an adult page" and locked the browser for half an hour.
  *
  * `docs/BLOCKING_INVARIANTS.md` had this function listed under "Not yet swept" — *"where else does
  * a null answer mean 'no' instead of 'don't know'?"* — which is exactly the shape it turned out to
@@ -133,9 +133,10 @@ class WebContentFilter internal constructor(
         //
         // Everything on it belongs to the phone rather than to anything the user opened: the
         // most-visited tiles, the suggestion list that drops down the moment the bar is tapped,
-        // recently closed tabs, the news feed. All of it is built out of his own history, which
-        // is why matching it was worse than useless — it blocked him for *opening Chrome*, and
-        // then locked the browser for half an hour, over a word he had not gone anywhere near.
+        // recently closed tabs, the news feed. None of it is a page anybody opened, which is
+        // why matching it was worse than useless — it blocked the user for *opening Chrome*,
+        // and then locked the browser for half an hour, over a word nobody had gone anywhere
+        // near.
         //
         // Nothing is lost by declining: the instant he types, the bar carries that text, the
         // caller hands it over as [BrowserAddress.At], and every layer below runs against it.
@@ -228,8 +229,7 @@ class WebContentFilter internal constructor(
             // trimmed three times to fix, and its header states the rule this broke: *the words
             // used to TALK about porn are not porn*. Worse, it contradicted danger_words.txt's
             // own promise that help-seeking material is never blocked — in the one hour someone
-            // is most likely to go looking for it. The owner spotted it: "why porn is a blocked
-            // word its weird it can be everywhere and doesnt say anything."
+            // is most likely to go looking for it. The bare word says nothing about a page.
             //
             // The widening the zone needs is danger_words.txt, which is curated FOR page text and
             // matched whole-word. Reaching for a second list was reaching for the wrong tool.
@@ -264,8 +264,8 @@ class WebContentFilter internal constructor(
 
     /** Both adult-list messages name what they found, the way the pack's already does.
      *
-     *  "That search or page looks like adult content" named nothing, so when it fired on the
-     *  owner's start page neither of us could say *which* word had done it — the block screen
+     *  "That search or page looks like adult content" named nothing, so when it fired on a
+     *  browser's start page nobody could say *which* word had done it — the block screen
      *  could not be argued with, and the report could not be acted on. The word stays on the
      *  device: [com.appblocker.data.BlockLog] and the bug report still carry no subjects. */
     private fun adultSiteHit(domain: String) =
@@ -512,12 +512,11 @@ class WebContentFilter internal constructor(
          * ⚠️ **Without this the address layer is blind to every non-Latin search.** A typed search
          * reaches the address bar percent-encoded in UTF-8, so an Arabic term arrives as
          * `%D8%B3%D9%83…` — bytes no pack word can match and that [normalizeArabic] cannot fold,
-         * because there are no Arabic characters left to fold. The owner is an Arabic speaker.
-         * [spacedUrl] already restored the spaces (`+`, `%20`) that multi-word entries need, but
-         * it only ever handled those two: every other escape passed through untouched, so the
-         * non-Latin half of the word pack could fire on the page-text walk alone — the slow path
-         * the address layer exists to beat, and the one that answers nothing when a page cannot
-         * be read at all.
+         * because there are no Arabic characters left to fold. [spacedUrl] already restored the
+         * spaces (`+`, `%20`) that multi-word entries need, but it only ever handled those two:
+         * every other escape passed through untouched, so the non-Latin half of the word pack
+         * could fire on the page-text walk alone — the slow path the address layer exists to
+         * beat, and the one that answers nothing when a page cannot be read at all.
          *
          * ⚠️ **`+` is replaced BEFORE decoding, and that order is load-bearing.** In a query
          * string `+` means space while `%2B` means a literal plus; decoding first would turn an

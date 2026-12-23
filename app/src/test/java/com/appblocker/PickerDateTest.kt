@@ -14,8 +14,8 @@ import java.util.TimeZone
  *
  * **A Material date picker speaks UTC and the rest of this app speaks local time**, so a date can
  * lose or gain a day at every crossing — and the failure is invisible on a machine set to UTC,
- * which is what a CI emulator is. The owner is in Germany, two hours ahead in summer, where the
- * mistake shows up as a picker that opens on yesterday and a relapse recorded on the wrong day.
+ * which is what a CI emulator is. In Central Europe, two hours ahead in summer, the mistake
+ * shows up as a picker that opens on yesterday and a date recorded on the wrong day.
  *
  * Every case below runs under an explicit timezone rather than the machine's, east and west, so it
  * measures the thing it claims to.

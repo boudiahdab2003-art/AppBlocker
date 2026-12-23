@@ -10,10 +10,10 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 111 — every wait, "Very strong"** (his pick, 26 Nov 2026, the evening he relapsed by
- * uninstalling): off-switch guard 48 h, adult filter off 7 days, uninstall 14 days, the lockout after
- * a blocked word 6 h, and every "the switch works now" window 30 minutes. A wait that quietly shrank
- * back would look exactly as strict on screen, so each number is pinned here.
+ * **Invariant 111 — every wait, "Very strong"** (the owner's pick, 26 Nov 2026): off-switch guard 48
+ * h, adult filter off 7 days, uninstall 14 days, the lockout after a blocked word 6 h, and every "the
+ * switch works now" window 30 minutes. A wait that quietly shrank back would look exactly as strict
+ * on screen, so each number is pinned here.
  */
 class GuardWaitsTest {
 

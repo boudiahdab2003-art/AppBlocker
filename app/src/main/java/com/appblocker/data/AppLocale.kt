@@ -11,9 +11,9 @@ import java.util.Locale
 /**
  * What language the app speaks, and how that choice reaches every corner of it.
  *
- * **Why the app cannot simply follow the phone.** It can, and that is the default — but the owner
- * lives in Germany with an Arabic phone and wanted to be able to force English, and somebody else
- * will want the opposite. So "follow the phone" is a *choice* here rather than the only behaviour.
+ * **Why the app cannot simply follow the phone.** It can, and that is the default — but somebody
+ * with an Arabic phone may want the app in English, and somebody else will want the opposite. So
+ * "follow the phone" is a *choice* here rather than the only behaviour.
  *
  * **The half that is easy to get wrong.** An Activity picks its language up from
  * `attachBaseContext`, which is one line each and hard to forget. Everything the accessibility

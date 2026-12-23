@@ -3,11 +3,11 @@ package com.appblocker.service
 /**
  * Recognises the system **App info** page — the Settings screen that carries Force stop.
  *
- * **Why this exists.** Force-stopping AppBlocker kills the accessibility service, and the owner
- * reached that button during an active Strict session: "no protection anymore". The page was left
- * unguarded on purpose (see handleSettingsGuard) because App info is a *hub* — battery,
- * permissions, storage and uninstall all live on it — and guarding it for everyone cost him the
- * rest. The trade assumed force-stop was survivable because the service comes back by itself.
+ * **Why this exists.** Force-stopping AppBlocker kills the accessibility service, and that button
+ * could be reached during an active Strict session. The page was left unguarded on purpose (see
+ * handleSettingsGuard) because App info is a *hub* — battery, permissions, storage and uninstall
+ * all live on it — and guarding it for everyone cost the rest. The trade assumed force-stop
+ * was survivable because the service comes back by itself.
  *
  * So this is narrow by design and used in exactly one place: with `aboutUs(text) == true`, so
  * only OUR App info page. Every other app's App info page is untouched. That narrowness is the

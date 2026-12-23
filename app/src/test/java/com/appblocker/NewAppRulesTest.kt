@@ -44,8 +44,8 @@ class NewAppRulesTest {
 
     @Test
     fun `another blocker is never auto-blocked`() {
-        // The whole point. The owner runs several blockers deliberately, so covering one of them
-        // with our own block screen would disarm the backup he installed it to be.
+        // The whole point. Several blockers may run side by side on purpose, so covering one of
+        // them with our own block screen would disarm the backup it was installed to be.
         assertFalse(decide(isProtector = true))
     }
 

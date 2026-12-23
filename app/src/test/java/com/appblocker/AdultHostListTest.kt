@@ -82,7 +82,7 @@ class AdultHostListTest {
 
     /**
      * ⚠️ The guard that matters most. The list comes from files written by strangers, and one wrong
-     * entry locks his browser for hours over his bank or his university.
+     * entry locks the browser for hours over a bank or a university.
      */
     @Test fun `no everyday site is listed`() {
         // The last one is a help site too. The older lists do block it, because its name holds the
@@ -109,8 +109,8 @@ class AdultHostListTest {
 
     @Test fun `searching for paid sex is blocked in German, English and Arabic`() {
         for (q in listOf(
-            "nutten+essen", "huren", "escort+kassel", "escort", "Escort-Service", "puff+in+der+n%C3%A4he",
-            "bordell+essen", "laufhaus", "sex+essen", "sex", "hookers+near+me", "erotische+massage+kassel",
+            "nutten+essen", "huren", "escort+bremen", "escort", "Escort-Service", "puff+in+der+n%C3%A4he",
+            "bordell+essen", "laufhaus", "sex+essen", "sex", "hookers+near+me", "erotische+massage+bremen",
             "%D8%B9%D8%A7%D9%87%D8%B1%D8%A7%D8%AA", "tg+treffen", "laufh%C3%A4user",
         )) {
             assertNotNull("$q (google)", filter.checkUrlAdult("https://www.google.com/search?q=$q", false, true))
@@ -123,7 +123,7 @@ class AdultHostListTest {
         for (t in listOf("escort", "puff", "sex", "hure", "huren", "nutte", "escort f", "sex chrom")) {
             assertNull("\"$t\" may still become something else", search.match(t))
         }
-        for (t in listOf("nutten essen", "escort in kassel", "tg treffen", "puff in der nähe")) {
+        for (t in listOf("nutten essen", "escort in bremen", "tg treffen", "puff in der nähe")) {
             assertNotNull("\"$t\" already says it", search.match(t))
         }
     }
@@ -153,7 +153,7 @@ class AdultHostListTest {
     }
 
     private companion object {
-        /** Everyday life in Germany, and what is needed on a bad day: help sites above all. */
+        /** Everyday sites in Germany, the help sites above all. */
         val EVERYDAY = listOf(
             "google.com", "google.de", "youtube.com", "gmail.com", "microsoft.com", "live.com",
             "office.com", "bing.com", "apple.com", "icloud.com", "mozilla.org", "duckduckgo.com",

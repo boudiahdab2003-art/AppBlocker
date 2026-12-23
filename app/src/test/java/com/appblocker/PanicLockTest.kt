@@ -10,9 +10,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * **Invariant 132 — the one-tap "I'm struggling" lock.** 14 Dec 2026, his words: "This 1 click
- * protocol should block all social media apps except whatsapp to a certain time include youtube
- * until i get better". His picks: until 6:00, and nothing else (no AI apps, no browsers).
+ * **Invariant 132 — the one-tap "I'm struggling" lock.** 14 Dec 2026: one tap locks every
+ * social app except WhatsApp, plus YouTube, for a while. The owner's picks: until 6:00, and
+ * nothing else (no AI apps, no browsers).
  */
 class PanicLockTest {
 

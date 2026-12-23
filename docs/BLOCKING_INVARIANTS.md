@@ -84,12 +84,12 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     map. `decideBlock` read that as "nothing is blocked" and `handleAppBlock` took the "take the
     cover down" branch: every app open, every cover removed, for as long as the database took.
     Every rebind hits it — boot, update, revive — and **Xiaomi's Second Space rebinds the service
-    on every switch**, which is why the owner reported it as *"slow after switching between
-    spaces"*. It was not slow. There was no blocking. `RuleSnapshot` keeps a plain set of blocked
-    package names, written on every emission and read synchronously on connect, and `rulesLoaded`
-    stops any cover coming down before Room has spoken. The shape to grep for: **a field whose
-    empty value is indistinguishable from its not-yet-populated value, read by something that
-    treats empty as an answer.** An asynchronous source has that shape by construction.
+    on every switch**, which is how it showed up: blocking seemed slow after changing spaces. It
+    was not slow. There was no blocking. `RuleSnapshot` keeps a plain set of blocked package
+    names, written on every emission and read synchronously on connect, and `rulesLoaded` stops
+    any cover coming down before Room has spoken. The shape to grep for: **a field whose empty
+    value is indistinguishable from its not-yet-populated value, read by something that treats
+    empty as an answer.** An asynchronous source has that shape by construction.
 12. **A protection may not hang on recognising one vendor's spelling.** Invariant 11's sibling,
     and the same failure with a narrower cause: not an empty *answer*, but a lookup that only
     knows one name for the thing it is looking for. Website blocking read the address bar as the
@@ -104,13 +104,13 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     host-shaped node" assumes the address bar is a field you can type into — true of Chrome, and
     false of Mi Browser, whose address is a **label** in a bottom bar that opens a separate editor
     when tapped. So all three tiers missed it and every site block was silently off there, found
-    only because the owner screenshotted instagram.com open with Instagram blocked. The lesson is
-    not "add another id": it is that **each fallback tier inherits an assumption from the browser
-    it was written against**, and the assumption gets less visible as the tier gets more general.
-    Tier 4 drops editability and replaces its safety argument with two structural rules — the node
-    must not be inside a `WebView` (that is the page, not the chrome) and the candidates must agree
-    on exactly one host (a toolbar shows one address; a suggestion list shows several). When
-    writing tier 5, ask what tier 4 quietly assumed.
+    only because a blocked website was seen open in it. The lesson is not "add another id": it is
+    that **each fallback tier inherits an assumption from the browser it was written against**, and
+    the assumption gets less visible as the tier gets more general. Tier 4 drops editability and
+    replaces its safety argument with two structural rules — the node must not be inside a
+    `WebView` (that is the page, not the chrome) and the candidates must agree on exactly one host
+    (a toolbar shows one address; a suggestion list shows several). When writing tier 5, ask what
+    tier 4 quietly assumed.
 
     **Tier 4 is verified, which almost nothing in this area is.** After v1.130 the owner's phone
     reported Mi Browser as *read here* rather than *assumed* on the diagnostics screen — the same
@@ -182,7 +182,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     `rootInActiveWindow?.packageName == packageName`, which is equally false when the tree cannot
     be read at all. But an unreadable tree is a *deliberate* reason to block (invariant 1) and
     happens routinely mid-transition. So the one flag meant both "this cover landed on the wrong
-    app" and "this cover was correct", and report #5 — *"the app blocked claude idk why"* — arrived
+    app" and "this cover was correct", and report #5 — a cover nobody could explain — arrived
     with two `rootOk=false` entries that could have been either. **An instrument that cannot
     distinguish the bug from the intended behaviour is not evidence**, and worse than none, because
     it invites a fix aimed at whichever meaning the reader assumed. Now three values
@@ -266,9 +266,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     running them over the whole page text, which answers a different question: **what does this
     screen mention?** A browser start page is built out of the user's own history — most-visited
     tiles, the suggestion list, recently closed tabs, the Discover feed, and (measured) Google's
-    *trending searches*, which are not even his. One word anywhere in that lot read as a visit.
-    This is v1.105's "mentions us was never the right signal" in a third place, and the word pack
-    had already learnt it from the other side when it dropped "pornography"/"porno" as the
+    *trending searches*, which are not even the user's. One word anywhere in that lot read as a
+    visit. This is v1.105's "mentions us was never the right signal" in a third place, and the word
+    pack had already learnt it from the other side when it dropped "pornography"/"porno" as the
     vocabulary of *talking about* porn. The pack keeps the page-text job, because it is curated and
     whole-word matched for exactly that; the two address lists now match the address.
 
@@ -300,14 +300,14 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     `Blank` instead of answering from the last page, which is what used to make a new tab inherit
     the site just left for ten minutes.
 
-    **Reported again 21 Aug 2026, from the other end of the same node — *"blocking my browsers
-    without opening any blocked link"*, while typing a search in Chrome.** The fix above took the
-    tiles, the suggestion list and the feed away from the matcher. It left the address bar itself
-    trusted whole, and Chrome does **inline autocomplete**: type `yo` and the node's text is
-    already `youtube.com`, with `utube.com` selected. The completion comes out of his own history
-    — it is the same "where you have already been" the start-page fix was about, moved inside the
-    one node that fix still believed. Read whole, the site layer answered *"which site is this?"*
-    with a site he had never opened, and the cover came up mid-search.
+    **Found again 21 Aug 2026, from the other end of the same node — a cover while typing a
+    search in Chrome, with no blocked link opened.** The fix above took the tiles, the suggestion
+    list and the feed away from the matcher. It left the address bar itself trusted whole, and
+    Chrome does **inline autocomplete**: type `yo` and the node's text is already `youtube.com`,
+    with `utube.com` selected. The completion comes out of the browser's own history — it is
+    the same "where you have already been" the start-page fix was about, moved inside the one
+    node that fix still believed. Read whole, the site layer answered *"which site is this?"*
+    with a site nobody had opened, and the cover came up mid-search.
 
     So, two rules, and they are the same rule pointing in two directions:
 
@@ -334,9 +334,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     the same parameter, with the same two meanings crushed into it, one call away from the file
     that had just been corrected.
 
-21. **State that must outlive the process may not live in the process.** Reported 21 Aug 2026
-    (report #6): *"after the update I got a blocking screen idk why"* — one `why=guard` line, 26
-    seconds before he wrote it, with `protection: PAUSED` proving v1.133 had just landed.
+21. **State that must outlive the process may not live in the process.** Report #6 (21 Aug 2026)
+    was a block screen right after an update — one `why=guard` line, 26 seconds before the
+    report was written, with `protection: PAUSED` proving v1.133 had just landed.
 
     The off-switch guard reads an installer screen naming AppBlocker as *"do you want to uninstall
     this app?"*, matched by **package** rather than wording so it holds in any language. Installing
@@ -374,9 +374,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     over — *"the re-read can confirm the package but can never recover the class"* — for the purchase
     check and nothing else.
 
-22. **The gate and the evidence must describe the same window.** Reported 21 Aug 2026 (report #7):
-    *"i dont know why it blocked"* — `26s ago guard why=guard`, raised over a **Claude
-    conversation** while the owner was reading this app's own `strings.xml` in it.
+22. **The gate and the evidence must describe the same window.** Report #7 (21 Aug 2026) was a
+    cover nobody could explain: `26s ago guard why=guard`, raised over a **chat app** that had
+    this app's own `strings.xml` on screen.
 
     `handleSettingsGuard` builds one decision out of two different windows. The gate — `if (pkg !in
     GUARD_PACKAGES) return false` — is the **event's** package. Everything after it is read from
@@ -397,7 +397,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     Unreadable stays "can't tell" and changes nothing — `guardScreenText` already answers `""`
     there, and the content-event re-check follows with a populated tree.
 
-    Report #5 — *"the app blocked claude idk why i was in claude code"* — is very probably this,
+    Report #5, an unexplained cover over the same chat app, is very probably this,
     from before the log could name the rule. It was filed as unexplained and stayed that way.
 
     *And the log could not say which screen.* `why=guard` was one code for four: our accessibility
@@ -409,9 +409,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     entries written before the split. **`BlockLog` truncates `why` to 16 characters**, which is a
     quiet way to rebuild the same ambiguity, so the vocabulary is length-checked in a test.
 
-23. **The way out of a cover must match the scope of what it covered.** Asked by the owner as a
-    how-do-I, which is usually how a design fault arrives: *"when i get blocked from chrome for
-    opening insta how can i correct it if i keep getting blocked and change the page"*.
+23. **The way out of a cover must match the scope of what it covered.** Asked as a how-do-I,
+    which is usually how a design fault arrives: after a blocked website in Chrome, how does
+    one reach a different page when every return to the browser is covered again?
 
     A page cover covers **one page** inside an app that is not blocked. `scanWebContent` says so
     where it decides the lockout — *"A blocked WEBSITE is gentler: cover the page so the site stays
@@ -432,9 +432,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     same reason it was wrong for a page. Worse, it was actively harmful: HOME fires
     `onUserLeaveHint()`, which is precisely the signal that hands a playing video to a
     picture-in-picture window, so "Got it" on a Short *created* a floating Short over the launcher
-    — reported 30 Aug 2026 as *"the short even when you are in home screen you can watch the
-    short"*. HOME also only backgrounds YouTube, leaving the reel on its back stack, so re-opening
-    resumed onto the same Short. One wrong action, both halves of the complaint.
+    — reported 30 Aug 2026: the Short went on playing over the home screen. HOME also only
+    backgrounds YouTube, leaving the reel on its back stack, so re-opening resumed onto the same
+    Short. One wrong action, both halves of the complaint.
 
     The dismissal is now a `when` over the `Exit` enum, which the compiler requires to be
     exhaustive — so a fourth kind of cover cannot inherit HOME by falling through an `else`, which
@@ -456,9 +456,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     blocked page covers again.
 
 24. **An alert whose whole job is to be noticed may not inherit the habits of routine ones.** Asked
-    for as *"when the accessibility is turned on and not working can you make the notifications
-    much more persisting and floating so i see them"* — the STALLED state, the worst failure this
-    app has, and one he has actually hit (`foundDead: 1` in report #7).
+    for: a warning that stays and floats while the accessibility switch is on and nothing is
+    running — the STALLED state, the worst failure this app has, and one that had really happened
+    (`foundDead: 1` in report #7).
 
     v1.132 built the alert. Three things then stopped him seeing it, and every one was a sensible
     default borrowed from a message that means something far less serious:
@@ -492,10 +492,10 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     cannot re-block during the transition. It was released by exactly one thing: a *different
     package* coming to the foreground. That is sound reasoning about the case it was written
     against — HOME lands, another app is in front, nothing is left to absorb — and it is silent
-    for the case the owner actually relapsed through on 25 Aug 2026: **HOME is swallowed on
-    HyperOS, he never leaves the app, he simply opens the next screen of it.** Same package
-    throughout, so the release never fired and `DISMISS_GRACE_STUCK_MS` ran its full eight
-    seconds with him reading the page it was meant to cover.
+    for the case that really happens: **HOME is swallowed on HyperOS, the user never leaves
+    the app and simply opens the next screen of it.** Same package throughout, so the
+    release never fired and `DISMISS_GRACE_STUCK_MS` ran its full eight seconds with the
+    page it was meant to cover in plain view.
 
     **And a fix elsewhere quietly turned the rare case into the normal one.** v1.135 made a page
     cover's "Got it" step BACK rather than HOME, deliberately keeping the user *in* the browser
@@ -561,11 +561,11 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
 
 26. **An instrument that thresholds an interval has thrown the interval away.** `SilenceLog` is
     handed the exact milliseconds since a dismissal and keeps one boolean: was it late. That was
-    the right call for the question it asks, and it meant that when the owner said *"the blocking
-    isn't fast enough"* — twice, months apart — **there was no number anywhere on the phone that
-    could agree or disagree with him.** Every instrument here recorded whether something happened;
-    none recorded how long it took. This file has said "the before/after measurement is still
-    owed" since 26 Aug 2026 and had no way to pay it.
+    the right call for the question it asks, and it meant that when blocking was reported as too
+    slow — twice, months apart — **there was no number anywhere on the phone that could agree or
+    disagree.** Every instrument here recorded whether something happened; none recorded how long
+    it took. This file has said "the before/after measurement is still owed" since 26 Aug 2026 and
+    had no way to pay it.
 
     `BlockLatency` is the dial: buckets, not an average, because an average is exactly what hides
     a tail, and the tail is what he feels. Counts only, same rule as `BlockLog`. The stopwatch
@@ -606,10 +606,10 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     phone stopped working", judged by the same standards as a layer that only raises a cover.**
 
     ⚠️ **The DNS-filter browser shutdown that taught invariants 27–29 was removed on 22 Oct 2026**,
-    at the owner's request: his university requires a VPN, a VPN carries its own DNS, and the phone
-    therefore reads as "filter off" for every hour he is connected. `NetworkFilter` still *reads*
-    the filter for the setup screen, diagnostics and reports; nothing is shut over it. The
-    invariants stand as lessons for the next layer that can cost him the phone.
+    at the owner's request: a VPN he needs carries its own DNS, and the phone therefore reads as
+    "filter off" for every hour it is connected. `NetworkFilter` still *reads* the filter for the
+    setup screen, diagnostics and reports; nothing is shut over it. The invariants stand as lessons
+    for the next layer that can cost him the phone.
 
 28. **A switch that reads "on" is not a protection; the thing it points at is.** Android's Private
     DNS can be on and filtering nothing — "automatic" mode, or any of the popular resolvers that
@@ -633,11 +633,11 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     single case the whole feature exists for. The code read as a poll, the tests were green, and
     the feature was inert.
 
-    Found by the owner asking the right question — *"so how do you know if i turned it off if i
-    wont turn it from the app"* — rather than by anything in the suite, and the suite could not
-    have found it: every pure function was correct, and what was wrong was **where they were
-    called from**. Same family as invariant 20's silent windows and the deaf-watcher problem: the
-    defect is not a wrong answer, it is an answer that stopped being asked for.
+    Found by the owner asking the right question (how does the app know the filter is off when it
+    is not switched off inside the app?) rather than by anything in the suite, and the suite
+    could not have found it: every pure function was correct, and what was wrong was **where they
+    were called from**. Same family as invariant 20's silent windows and the deaf-watcher
+    problem: the defect is not a wrong answer, it is an answer that stopped being asked for.
 
     Now a `registerDefaultNetworkCallback` — changing Private DNS *is* a link-properties change, so
     it arrives as an event within moments and costs nothing while nothing changes — plus a
@@ -671,11 +671,11 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     grep for: a threshold measured against a clock that the act of measuring resets.**
 
 31. **Instrument the interval, not the crossing — a second time.** `ServiceHealth.foundDeadCount`
-    counts outages and keeps nothing else: no start, no duration, no what-preceded-it. So when the
-    owner said blocking stops "frequently, more than my other blockers" (28 Aug 2026), there was
-    no value anywhere on the phone that could agree with him, disagree with him, or say whether a
-    fix had changed anything. That is **invariant 26 repeating itself on a different dial** —
-    `SilenceLog` kept a boolean where it had been handed an interval; this kept a count.
+    counts outages and keeps nothing else: no start, no duration, no what-preceded-it. So when
+    blocking was reported to stop often (28 Aug 2026), there was no value anywhere on the phone
+    that could confirm it, contradict it, or say whether a fix had changed anything. That is
+    **invariant 26 repeating itself on a different dial** — `SilenceLog` kept a boolean where it
+    had been handed an interval; this kept a count.
 
     Recorded as a recurrence rather than folded into 26, because the repeat says something 26 did
     not: this mistake is neither rare nor obvious at the time. Both instruments looked complete
@@ -683,7 +683,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
 
     ⚠️ **The Second Space explanation is retired.** `RepairScreen`, `DeviceVendor.spacesWarning`
     and the device-quirk entry below all named a space switch as *the* cause. The owner ruled it
-    out on 28 Aug 2026 — he rarely uses it now and blocking still stops — while confirming the
+    out on 28 Aug 2026 — blocking still stops without one — while confirming the
     symptom exactly (the switch still reads ON; only an off/on toggle revives it) and confirming
     that Auto-start, "No restrictions" and a Recents lock are all already set. **Naming the wrong
     cause confidently is worse than naming none**: it sends someone to fix a setting that was
@@ -781,7 +781,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     - **Every "can't tell" passes** — screen off, keyguard up, no `PowerManager`. Invariant 4.
     - **It costs nothing when healthy.** The probe runs only inside the heartbeat branch that has
       already seen several minutes of silence, so a working phone makes no extra binder call at
-      all. The owner's "keep the battery as it is" is met by construction, not by argument.
+      all. The rule that a repair may not cost battery is met by construction, not by argument.
     - ⚠️ **A successful nudge must never clear the streak.** The nudge fires on the same
       three-minute schedule as the probe watching it, so letting it reset the count would mean the
       count could never reach two. That is invariant 30 exactly — *a threshold measured against a
@@ -927,10 +927,10 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     WHAT is in front and never WHETHER to block it**: a second verdict would be a second copy of
     every rule in the app, which is the shape that produced a finding in every release this week.
 
-    Gated on a silence spell AND `canObserveEvents()`, so on a healthy phone it never runs — the
-    owner's "keep the battery as it is" is a hard constraint, and a binder query per minute for
-    an answer the event path already gave would break it. `CodeShapeTest` pins both gates and the
-    single call site.
+    Gated on a silence spell AND `canObserveEvents()`, so on a healthy phone it never runs —
+    costing no extra battery is a hard constraint, and a binder query per minute for an answer
+    the event path already gave would break it. `CodeShapeTest` pins both gates and the single
+    call site.
 
     **The standing question: what does each defence depend on, and what happens to it when that
     thing stops?** A layer whose only input can be switched off by someone else is not a layer.
@@ -1305,7 +1305,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     arrives as `%D8%B3%D9%83…`. `spacedUrl` restored `+` and `%20` — the spaces multi-word entries
     need — and handled nothing else, so every other escape passed through as raw bytes that no
     pack word matches and that `normalizeArabic` cannot fold, because there are no Arabic
-    characters left in it to fold. **The owner is an Arabic speaker.**
+    characters left in it to fold. **The app ships in Arabic.**
 
     The cost is not that such a search is unblocked — the page-text walk still catches it once the
     results render — it is that the *address* layer, which exists to answer sooner and to answer at
@@ -1475,8 +1475,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     **The shape to grep for: an ending or a success counter that cannot tell "it recovered" from "we
     did something, and then it recovered".**
 
-    ⚠️ **The reopen itself was removed on 22 Sep 2026, at his request** ("it interrupts my call"; 0 of
-    14 tries helped) — see invariant 82. The attribution rule stays: his own open is still a witness.
+    ⚠️ **The reopen itself was removed on 22 Sep 2026, at his request** (it took over the screen, even
+    during a call; 0 of 14 tries helped) — see invariant 82. The attribution rule stays: his own open
+    is still a witness.
 
 75. **A stretch of use ends when use does, not when its app remembers to pause.** The usage walk
     opened a stretch on a resume, closed it on a pause, and counted anything still open to the end of
@@ -1601,12 +1602,12 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     filed a stoppage per visit, always `used=0`: `deaf=true, killedBy=none` when the process outlived
     the unbind, `other@cached` when HyperOS then reclaimed it, and a HyperOS force stop "due to The
     system loading is…" (`was=cached`) at almost every switch. Proved from timing, not assumed: the
-    Second Space copy's reports went out at 00:55 and 07:40, inside main-space stoppages at
-    00:54–01:01 and 07:16–08:32, and its own stoppage began at 08:30, the minute the main one ended.
-    The Second Space copy filed the mirror image — 68 stoppages and 270 h "unprotected", which were
-    the hours he spent in his main space. And the reopen repair fired from the space behind, where
-    no screen can open: those tries were counted `notLaunched`, fed the futile streak, and had stood
-    the repair down for a day when a real kill cost him 35 minutes of use on 17 Sep at 20:02.
+    Second Space copy's reports went out inside main-space stoppages, and its own stoppage began the
+    minute the main one ended. The Second Space copy filed the mirror image — 68 stoppages and 270 h
+    "unprotected", which were simply the hours the main space was in front. And the reopen repair
+    fired from the space behind, where no screen can open: those tries were counted `notLaunched`,
+    fed the futile streak, and had stood the repair down for a day when a real kill cost 35
+    minutes of use.
 
     `checkAndNotify` now asks `OwnSpace.inFront` (`UserManager.isUserForeground`, public from API 31,
     no permission for the calling user) before it reads anything. Behind: it judges nothing — opens,
@@ -1617,10 +1618,10 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     `CodeShapeTest` holds the order and the count; `OwnSpaceTest` holds fail-open.
 
     Also from the same reports: a space switch binds every accessibility service afresh, so two of
-    the week's `rebound` endings (15:17 on 16 Sep, 15:06 on 17 Sep) were him coming back from Second
-    Space, and one ended the minute the switch was seen off and on again (00:43 on 16 Sep, most
-    likely his own toggle; nothing recorded a death then). `rebound` says when, not who; the
-    report legend and `reboundWake`'s comment no longer read cold as "Android acted alone".
+    the week's `rebound` endings were a return from Second Space, and one ended the minute the
+    switch was seen off and on again (most likely a toggle by hand; nothing recorded a death then).
+    `rebound` says when, not who; the report legend and `reboundWake`'s comment no longer read cold
+    as "Android acted alone".
 
     **The shape to grep for: a state the platform produces on purpose, read as the fault.**
 
@@ -1661,10 +1662,10 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     and `OutageLogTest` the rules.
 
     ⚠️ **Switched OFF the same evening, by his choice (v1.168).** Told the cost (an install each time,
-    with Xiaomi's scan notifications), he said he would rather the blocker were made lighter so the
-    phone stops killing it, "and not get installed each time", and chose "Switch it off now".
-    `SelfReinstall.SWITCHED_ON = false`; `CodeShapeTest` pins it, so turning it on needs his word. The
-    code stays: it is the one repair proven to revive a killed watcher.
+    with Xiaomi's scan notifications), he preferred a lighter blocker that the phone has less reason
+    to kill, and had this switched off. `SelfReinstall.SWITCHED_ON = false`; `CodeShapeTest` pins it,
+    so turning it on needs his word. The code stays: it is the one repair proven to revive a killed
+    watcher.
 
     ⚠️ **Removed entirely on 22 Sep 2026, at his request** — see invariant 82, which replaced it with a
     repair that is silent and was proven on his phone.
@@ -1719,10 +1720,10 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     with the watcher crashed and not restarted each toggled it back within two seconds
     (`self_toggle.xml`: attempts 2, helped 2).
 
-    **Removed at his request, same day:** the reinstall (invariant 81 — *"i hate this option it
-    annoys me and doesnt work"*, 0 of 2) and the reopen (invariant 74 — *"its annoying sometimes it
-    interrupts my call"*, 0 of 14 across both spaces). `CodeShapeTest` fails if either comes back. A
-    repair that takes over the screen or installs anything needs his word first.
+    **Removed at his request, same day:** the reinstall (invariant 81: 0 of 2 helped, and it was in
+    the way) and the reopen (invariant 74: 0 of 14 across both spaces, and it interrupted calls).
+    `CodeShapeTest` fails if either comes back. A repair that takes over the screen or installs
+    anything needs his word first.
 
     **Lighter, measured the same evening** (`dumpsys meminfo` on his phone): the bound watcher holds
     PSS ~11 MB (RSS ~120 MB, ~100 MB of it shared framework every app counts); a copy whose screens
@@ -1735,23 +1736,23 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     this phone never restarts — and, for the next one, any repair that shows itself.**
 
 83. **Coming back from the other space is not a stoppage either.** Report #196 (23 Sep 2026), the
-    first stoppage 1.169's silent repair answered by itself on his phone: 09:11–09:20, `deaf=true
+    first stoppage 1.169's silent repair answered by itself on his phone: nine minutes, `deaf=true
     killedBy=none used=0`, `by=unbound`, `backBy=rebound-after-repair`, `selfToggle 3/3/0/0`. Not a
     kill: the process lived through it (`processAgeMin 518`), `unbindSeen` rose by one, an ORDERLY
     `onDestroy` (the only place `connected` goes false, and the repair only runs once it is false,
-    so the unbind came first), and `awayChecks` did not move. His Second Space copy was watching at
-    09:21:59, and he had opened AppBlocker at 09:11. Invariant 79 stood checks down while the other
-    space is in front; nothing covered the way back. Android binds the watcher of a space that has
-    come back only some seconds after it is in front, and a check inside that gap finds the switch on,
-    the watcher gone and a process hours old — every sign of a kill. AppBlocker's own screen resuming
-    as he comes back is exactly such a check. The best fit for #196 (not proven on his phone: nothing
-    recorded which check ran) is that one did: it filed a stoppage, ran the silent repair, and the
-    rebind Android was about to make anyway was credited to the repair — in the one number that
-    decides whether the repair works (the other two of the three were our own test kills).
-    **Reproduced on the Android 16 emulator on 24 Sep** (real user 10, v1.169's code, AppBlocker on
-    top when switching away): screen resumed +7 s after the switch back, stoppage filed +10 s, repair
-    +13 s, bound +28 s, filed `deaf=true … unbound … rebound-after-repair … none`, `helped 1`.
-    Android alone took 33 s there, longer than the 20 s a process start is given.
+    so the unbind came first), and `awayChecks` did not move. The Second Space copy was watching two
+    minutes later, and AppBlocker's own screen had been opened the minute it began. Invariant 79 stood
+    checks down while the other space is in front; nothing covered the way back. Android binds the
+    watcher of a space that has come back only some seconds after it is in front, and a check inside
+    that gap finds the switch on, the watcher gone and a process hours old — every sign of a kill.
+    AppBlocker's own screen resuming as he comes back is exactly such a check. The best fit for #196
+    (not proven on his phone: nothing recorded which check ran) is that one did: it filed a stoppage,
+    ran the silent repair, and the rebind Android was about to make anyway was credited to the repair
+    — in the one number that decides whether the repair works (the other two of the three were our own
+    test kills). **Reproduced on the Android 16 emulator on 24 Sep** (real user 10, v1.169's code,
+    AppBlocker on top when switching away): screen resumed +7 s after the switch back, stoppage filed
+    +10 s, repair +13 s, bound +28 s, filed `deaf=true … unbound … rebound-after-repair … none`,
+    `helped 1`. Android alone took 33 s there, longer than the 20 s a process start is given.
 
     So a return is treated like a start. `onDestroy` records whether `OwnSpace.inFront` said another
     space was in front (`SpaceReturn.noteUnbind`); that leaves a return AWAITED in this boot. The
@@ -1779,13 +1780,12 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     **The shape to grep for: a guard for a state the platform makes on purpose that covers the state
     but not the way out of it.**
 
-84. **A switch found OFF is written back on — his choice, with one exit left open.** Report #201
-    (Sat 26 Sep 2026, 08:01, sent by his own hand): the switch was OFF, the phone had restarted 24
-    minutes earlier, and nothing recorded what switched it off — the third switch-off on record (10,
-    16 and 26 Sep). Asked on 28 Sep, he chose **"Turn back on, always"**: silently, even when he did it
-    himself; the pause inside the app is how blocking stops. Until then an OFF switch was his choice
-    by definition (`SelfToggleLog.decide` still refuses to touch one — the off-and-on is for an entry
-    that is on and dead).
+84. **A switch found OFF is written back on — his choice, with one exit left open.** Report #201 (26
+    Sep 2026): the switch was OFF, the phone had restarted 24 minutes earlier, and nothing recorded
+    what switched it off — the third switch-off on record. The owner's choice: **always turn it back
+    on**, silently, even when he switched it off himself; the pause inside the app is how blocking
+    stops. Until then an OFF switch was his choice by definition (`SelfToggleLog.decide` still refuses
+    to touch one — the off-and-on is for an entry that is on and dead).
 
     `SelfToggle.maybeSwitchOn`, from the OFF branch of `checkAndNotify` only, after `SwitchOffLog.begin`
     (so the period's guard reading exists), writes the entry and the master switch back on — one write,
@@ -1817,13 +1817,12 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     `open_guard_armed=false`, no write); restart with the switch off → back on once Android delivered
     `BOOT_COMPLETED` (6–11 min on that overloaded AVD), credited after the window fix. ⚠️ **NOT verified
     on HyperOS.** After a restart nothing acts before our process runs, and on his phone nothing may
-    start it: #203 (28 Sep) shows boot 86 (Sat 26 Sep 08:13) with `bootHeard 109915s` — BootReceiver
-    first ran 30.5 h in, when the switch came back on Sun 14:45 — and `bootsMissed 0` (no check of ours
-    ran before it either), though he used the phone for 683 min in between. So with the switch off, a
-    restart can leave AppBlocker not running at all until he opens it; the in-app text tells him to
-    open it once after a restart. (1.170's text first blamed the lock screen; corrected on master.)
-    18 mutations over this and the consent change below, all red
-    (scratchpad `prove_v1170b.py`).
+    start it: #203 shows boot 86 with `bootHeard 109915s` — BootReceiver first ran 30.5 h in, when the
+    switch came back on — and `bootsMissed 0` (no check of ours ran before it either), on a phone that
+    was in use in between. So with the switch off, a restart can leave AppBlocker not running at all
+    until he opens it; the in-app text tells him to open it once after a restart. (1.170's text first
+    blamed the lock screen; corrected on master.) 18 mutations over this and the consent change below,
+    all red (scratchpad `prove_v1170b.py`).
 
     **Same day, same report stream: new installs ask before reporting** (`ReportConsent`). #202 was a
     stranger's PC emulator (Android 7 "Samsung"; the repo is public), and it sent its profile the
@@ -1839,12 +1838,11 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
 85. **A watcher killed in use is noticed in seconds — while the screen is on.** ⚠️ **The screen-on
     pushes were taken back out on 10 Oct 2026 — see invariant 88.** The shorter bind wait below stays. Reports #203, #204,
     #208 and #209 (27–28 Sep 2026) are the first real kills the silent repair answered by itself: main
-    space Sun 27 Sep 18:57 `signaled:sig-9@fg-service` and Mon 12:12 `unknown@fg-service`; Second Space
-    Fri 25 Sep 13:30 `other@fg-service note=OneKeyClean` and 14:12 `low-memory@fg-service` (queued in
-    that space, delivered when he next went there). All four `backBy=rebound-after-repair`, four
+    space `signaled:sig-9@fg-service` and `unknown@fg-service`; Second Space `other@fg-service
+    note=OneKeyClean` and `low-memory@fg-service`. All four `backBy=rebound-after-repair`, four
     attempts, four helped, each down 2–4 min. The repair takes about a second; nearly all the rest was
     the dead-man alarm: two minutes of lead, up to 90 s more of inexact-alarm window, then the 20 s
-    bind grace. Asked, he chose **"Make it notice faster (a bit more battery)"** over leaving it.
+    bind grace. The owner's choice: notice it faster, for a bit more battery.
 
     **Screen on: pushed every 5 s to 9 s away** (`FAST_PUSH_MS`, `FAST_DELAY_MS`). `deadManRunnable`
     in the watcher arms for the screen it read and comes back only while it is on; connect, the new
@@ -1887,12 +1885,12 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     **The shape to grep for: a repair that works in a second, waiting minutes on the thing that calls
     it — measure which part of the gap dominates before choosing what to shorten.**
 
-86. **Only the app in front's own content events re-read it.** 10 Oct 2026: *"my battery is draining a
-    lot, can you make the app save some power"*. His reports rule out the obvious suspects:
-    `scheduleCount 0` (location updates never start), the liveness write is throttled to a minute, and
-    the background checks are a 15-minute worker and a 20-minute alarm. They also show
-    `scanEverywhere true`, which makes every app's text scannable — so the cost of each content event
-    matters more on his phone than on any default install.
+86. **Only the app in front's own content events re-read it.** 10 Oct 2026, after a complaint about
+    battery drain. The reports rule out the obvious suspects: `scheduleCount 0` (location updates
+    never start), the liveness write is throttled to a minute, and the background checks are a
+    15-minute worker and a 20-minute alarm. They also show `scanEverywhere true`, which makes every
+    app's text scannable — so the cost of each content event matters more on his phone than on any
+    default install.
 
     The content branch of `handleEvent` treated every event the same way. For an event whose package was
     not `lastForegroundPkg` it made a `rootInActiveWindow` call (cross-process, with the framework's
@@ -1927,10 +1925,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     an event from anywhere arming a read of one particular thing.**
 
 87. **"Check every app" can leave apps out — his list, with three things it never reaches.** 10 Oct
-    2026, after 86: *"we don't need to check for words in YouTube and Claude and WhatsApp"*. A word scan
-    of an app's screen is the heaviest thing the watcher does, and he named the apps where it buys him
-    nothing. This is not the old opt-in list (`keyword_scan_apps`, replaced by "every app" so that
-    nobody had to pick the apps to protect one by one). "Every app" stays the
+    2026, with 86, for battery: a word scan of an app's screen is the heaviest thing the watcher does,
+    and in some apps it buys nothing. This is not the old opt-in list (`keyword_scan_apps`, replaced by
+    "every app" so that nobody had to pick the apps to protect one by one). "Every app" stays the
     default, and the list names exceptions.
 
     `SettingsStore.wordSkipApps` (`KEY_WORD_SKIP_APPS`), decided by `WordSkip.skips` inside
@@ -1955,14 +1952,13 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     update.**
 
 88. **The dead-man alarm is pushed once a minute, by the heartbeat, screen on or off.** 10 Oct 2026,
-    the same evening as 86 and 87. Offered "slow the 5-second check-in back down to 2 minutes (a kill
-    noticed in 2–4 min instead of ~15 s)", he answered *"and slow the check"*. This reverses invariant
-    85's screen-on half only: `deadManRunnable`, `restartDeadManPush`, the `ACTION_SCREEN_ON`
-    registration and the `onScreenOff`/`onDestroy` stops are gone, and with them `FAST_PUSH_MS`,
-    `FAST_DELAY_MS`, `delayMs` and `screenOn`. `arm()` sets `DELAY_MS` unconditionally, pushed at
-    connect and by the heartbeat, which is v1.170's behaviour. **Kept:** `KILLED_BIND_WAIT_MS` and its
-    hand-off to the verdict (85's second half). It runs only after a kill, so it costs nothing on a
-    healthy phone.
+    with 86 and 87, the owner's choice for battery: a kill is noticed in 2–4 min instead of ~15 s.
+    This reverses invariant 85's screen-on half only: `deadManRunnable`, `restartDeadManPush`, the
+    `ACTION_SCREEN_ON` registration and the `onScreenOff`/`onDestroy` stops are gone, and with them
+    `FAST_PUSH_MS`, `FAST_DELAY_MS`, `delayMs` and `screenOn`. `arm()` sets `DELAY_MS`
+    unconditionally, pushed at connect and by the heartbeat, which is v1.170's behaviour. **Kept:**
+    `KILLED_BIND_WAIT_MS` and its hand-off to the verdict (85's second half). It runs only after a
+    kill, so it costs nothing on a healthy phone.
 
     **Cost and benefit, honestly.** The pushes were twelve AlarmManager binder calls a minute with the
     screen on, none of them a wakeup: small next to an accessibility service's event traffic. He chose
@@ -1977,15 +1973,15 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     mechanism, not just its constant, and pin the absence.**
 
 89. **Our App-info page is bounced whenever the guard stands, not only during Strict.** 16 Oct 2026,
-    his choice "Guard it always". Read off his phone over USB that morning (read-only): Second Space,
-    15 Oct 18:41, Chrome → home → our App info (`InstalledAppDetailsTop` handing over to HyperOS's
-    `com.miui.securitycenter/com.miui.appmanager.ApplicationsDetailsActivity`) → exit-info
-    `USER REQUESTED / FORCE STOP`, `description=stop com.appblocker due to from process:
-    com.miui.securitycenter`, importance 125, about four seconds after the page opened, then back to
-    Chrome. No session was running, so the page was open by design. The force stop removed the
-    switch, and nothing of ours ran in that space until he opened the app at 10:24 the next day. The
-    three night-time `SWITCHED-OFF` episodes of 7, 10 and 15 Oct (`selfEnable 3/3/0/0`, noticed after
-    8–13 h) are the same shape; their own records had already rolled out.
+    the owner's choice. Read off a phone over USB: home → our App info (`InstalledAppDetailsTop`
+    handing over to HyperOS's
+    `com.miui.securitycenter/com.miui.appmanager.ApplicationsDetailsActivity`) → exit-info `USER
+    REQUESTED / FORCE STOP`, `description=stop com.appblocker due to from process:
+    com.miui.securitycenter`, importance 125, about four seconds after the page opened. No session
+    was running, so the page was open by design. The force stop removed the switch, and nothing of
+    ours ran in that space until the app was opened by hand the next day. Three earlier
+    `SWITCHED-OFF` episodes (`selfEnable 3/3/0/0`, noticed after 8–13 h) are the same shape; their
+    own records had already rolled out.
 
     `handleSettingsGuard`: `ourOwnAppInfoPage(cn, text) -> GUARD_APPINFO` without `strict &&`. It runs
     only when Strict is on or `OffSwitchGuard.armed`, so the guard's 2-hour unlock opens it with the
@@ -2005,9 +2001,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     exists for arrives on an ordinary day.**
 
 90. **A short stoppage the silent repair ended is not filed as an issue of its own.** 19 Oct 2026,
-    his choice, after "my GitHub is full": the reports repo held 262 open issues, none ever closed,
-    157 of them `STOPPED` — since v1.172 nearly all `down=2-3min … backBy=rebound-after-repair`, the
-    repair working (`selfToggle 33/31/2/0`). All 262 were closed that day (closed, not deleted).
+    his choice: the reports repo held 262 open issues, none ever closed, 157 of them `STOPPED` —
+    since v1.172 nearly all `down=2-3min … backBy=rebound-after-repair`, the repair working
+    (`selfToggle 33/31/2/0`). All 262 were closed that day (closed, not deleted).
 
     `OutageLog.filesOwnReport` is the whole rule: `endedBy == AFTER_REPAIR` and a known length under
     `OWN_REPORT_AFTER_MS` (10 min) does not file; everything else does: a longer one, one whose
@@ -2020,9 +2016,9 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     **The shape to grep for: a report that files the expected outcome as news. When a fix works,
     its success belongs in the summary, not the inbox.**
 
-91. **Unprotected time must be able to report itself while it lasts.** 25 Oct 2026. He used Instagram
-    unblocked from after work until 2 am on 24 Oct, and his main phone had filed nothing since the
-    v1.176 install at 18:47 on 22 Oct. Two paths produced that silence by construction:
+91. **Unprotected time must be able to report itself while it lasts.** 25 Oct 2026: blocking had been
+    off for hours, and the phone had filed nothing since the v1.176 install two days earlier. Two
+    paths produced that silence by construction:
 
     - **The after-update pause was handled by a notification and nothing else.** `checkAndNotify`'s
       `PAUSED` branch was one `notifyPaused` call (four-hour throttle, in the shade of the space that
@@ -2050,13 +2046,12 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     ⚠️ The pause half went inert the same day: invariant 92 removed the pause. `PauseLog` and
     `STILL PAUSED` stay as the alarm for a flag that survives the lift; the stoppage half is live.
 
-92. **Blocking does not pause after an update.** 25 Oct 2026, his choice ("I was thinking about
-    removing this stop after update"), the morning after invariant 91's evening. Every version change
-    used to arm `UpdatePause`: all blocking off except the adult layer until Reactivate, per space,
-    skipped only for a silent auto-install and during Strict. Its purpose was a person confirming a
-    fresh install works; its effect was blocking off by design with the switch ON — two of his
-    other phones were sitting in it (`updatePaused true`) when he asked. An update that does break
-    the watcher is what the watchdog and the silent repair are for.
+92. **Blocking does not pause after an update.** 25 Oct 2026, his choice, following invariant 91.
+    Every version change used to arm `UpdatePause`: all blocking off except the adult layer until
+    Reactivate, per space, skipped only for a silent auto-install and during Strict. Its purpose was
+    a person confirming a fresh install works; its effect was blocking off by design with the switch
+    ON — two test phones were sitting in it (`updatePaused true`) that day. An update
+    that does break the watcher is what the watchdog and the silent repair are for.
 
     `checkVersionChange` no longer raises `pending`; on every start it **lifts** a standing pause
     (`UpdatePause.lifted`, one `writeUpdatePause`, invariant 32), so phones paused by an older build
@@ -2067,7 +2062,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     Strict Mode has no say: removing a way for blocking to be off only makes it stronger.
 
 93. **A report must say what it cost, where, and when — and go out without waiting to be opened.**
-    25 Oct 2026, his ask ("make the report even more accurate"), from what reading reports
+    25 Oct 2026, from what reading reports
     #272–#281 had needed: (a) `used=` counts any phone use, not use of what he blocked — so
     `outageBlockedMin` / `ongoingBlockedMin` (`UsageTracker.minutesInAppsInRange` over
     `blockedSnapshot`, `?` without usage access, a count only, never a package); (b) both spaces
@@ -2079,93 +2074,83 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     (sending is not judging), so every background check sends what is waiting, under the same cap.
 
 94. **Spotify is never read for words — a named exception, not a hole in Strict.** 25 Oct 2026, his
-    choice: a psychology podcast about fetishes was being covered, and the Strict session refused
-    Spotify on the skip list (invariant 87). Offered "wait for the session", "allow skips during Strict
-    behind the typed gate" and "only Spotify, always", he chose the last. `WordSkip.ALWAYS`
-    (`com.spotify.music`, `com.spotify.lite`, and from the same day `com.anthropic.claude`, invariant 96)
-    is honoured by `skips()` with no list entry, so
-    `allowed()`'s Strict rule is untouched for every other app. The danger hour still reads it
-    (that hour reads everything); a browser can never be in it. The picker shows it ticked and
-    locked. Adding another package to `ALWAYS` is a weakening that outlives every session — only on
-    his word.
-    ⚠️ **The locked row must say why** (15 Dec 2026). He wrote "Spotify should be able to be skipped
-    also" — a grey tick he could not tap read as "can't be skipped", when it is the one app skipped
-    no matter what. The row now carries `words_skip_always_row` ("Always skipped, as you chose. Only a
-    danger hour checks it."). If he means the danger hour too, that is a weakening of the one hour
-    that reads everything: his word first, never assumed.
+    choice: harmless titles in it kept being covered, and a Strict session refuses new entries on the
+    skip list (invariant 87). Of waiting for the session, allowing skips during Strict behind the typed
+    gate, and excepting only Spotify for good, he chose the last. `WordSkip.ALWAYS` (`com.spotify.music`,
+    `com.spotify.lite`, and from the same day `com.anthropic.claude`, invariant 96) is honoured by
+    `skips()` with no list entry, so `allowed()`'s Strict rule is untouched for every other app. The
+    danger hour still reads it (that hour reads everything); a browser can never be in it. The picker
+    shows it ticked and locked. Adding another package to `ALWAYS` is a weakening that outlives every
+    session — only on his word. ⚠️ **The locked row must say why** (15 Dec 2026). A grey tick that cannot
+    be tapped read as "can't be skipped", when it is the one app skipped no matter what. The row now
+    carries `words_skip_always_row` ("Always skipped, as you chose. Only a danger hour checks it.").
+    Leaving it out of the danger hour too would weaken the one hour that reads everything: his word
+    first, never assumed.
 
-95. **A lock on one item is Strict Mode for that item alone.** 25 Oct 2026, his ask: "this website,
-    just this website, blocked 50 days strict mode, but I am able to make other changes more
-    flexible." `data/ItemLocks.kt` holds one lock per blocked app (package) or blocked word, with a
-    `SessionClock` deadline (the same clock rules as Strict, and the same known post-restart gap).
-    Three rules, each where the data changes: **the writes keep a locked item** —
-    `WebFilterViewModel.editKeywords` and `AppListViewModel.commitQuickBlock` run `ItemLocks.keepLocked`
-    after the Strict rule, Strict or not; **a locked app blocks whatever Quick Block is doing** —
-    `decideBlock` checks `itemLocked` after the essentials and the lockout, before Allowlist and
-    `quickEnforcing` (a lock a pause could lift is a pause with extra steps); **a lock lengthens,
-    never shortens** (`withLock` keeps the later deadline). The Locks screen only ever adds or
-    lengthens, so nothing on it is disabled during Strict. The rows elsewhere show "Locked" and
-    refuse removal so a staged untick cannot seem to work and then come back.
-    **The shape to grep for: a new write path for blocked words or blocked apps that does not run
+95. **A lock on one item is Strict Mode for that item alone.** 25 Oct 2026, his ask: one website or app
+    strictly blocked for a set number of days, while everything else stays as flexible as before.
+    `data/ItemLocks.kt` holds one lock per blocked app (package) or blocked word, with a `SessionClock`
+    deadline (the same clock rules as Strict, and the same known post-restart gap). Three rules, each
+    where the data changes: **the writes keep a locked item** — `WebFilterViewModel.editKeywords` and
+    `AppListViewModel.commitQuickBlock` run `ItemLocks.keepLocked` after the Strict rule, Strict or not;
+    **a locked app blocks whatever Quick Block is doing** — `decideBlock` checks `itemLocked` after the
+    essentials and the lockout, before Allowlist and `quickEnforcing` (a lock a pause could lift is a
+    pause with extra steps); **a lock lengthens, never shortens** (`withLock` keeps the later deadline).
+    The Locks screen only ever adds or lengthens, so nothing on it is disabled during Strict. The rows
+    elsewhere show "Locked" and refuse removal so a staged untick cannot seem to work and then come
+    back. **The shape to grep for: a new write path for blocked words or blocked apps that does not run
     `ItemLocks.keepLocked`.**
 
 96. **Claude is never read for words either — the second named exception.** 25 Oct 2026, his ask:
-    "make claude an exception for blocked words as its hard to program the app otherwise".
-    `com.anthropic.claude` joined `WordSkip.ALWAYS` on the same terms as Spotify (invariant 94):
-    no list entry needed, Strict rule untouched for every other app, the danger hour still reads it,
-    and a browser can never be in it — so claude.ai in a browser is still read. Blocked apps,
-    Shorts and the site layer are unaffected; only the word scan of the Claude app stops.
+    this app is developed in it, and the word scan kept covering the work. `com.anthropic.claude`
+    joined `WordSkip.ALWAYS` on the same terms as Spotify (invariant 94): no list entry needed,
+    Strict rule untouched for every other app, the danger hour still reads it, and a browser can
+    never be in it — so claude.ai in a browser is still read. Blocked apps, Shorts and the site
+    layer are unaffected; only the word scan of the Claude app stops.
 
 97. **The Allowlist and Usage limits are outside Strict; Strict's blocklist is the guarantee.**
-    25 Oct 2026, his choice ("take allowlist out of strict mode and usage limit also"), after asking
-    to use an allowlist study session mid-Strict and stop it at will. Strict used to lock the mode
-    switch, refuse new allowed apps, disable Stop and force `quickEnforcing` — so an allowlist
-    started in Strict could not end before it. Now: `decideBlock` takes `allowlistEnforcing` (Quick
-    Block's own on/off, without Strict) for the Allowlist branch, and **before** that branch blocks
-    `strict && rule.isBlocked` in either mode — the line that keeps the mode switch from being an
-    exit; `allowedSelections` keeps the blocklist in both modes and commits the allowed list as
-    staged; `liveSiteWords` keeps blocked apps' websites in Allowlist mode during Strict (and a
-    locked app's always). The editor's mode switch, allowlist rows and Stop are open during Strict;
-    `USAGE_LIMIT` schedules can be switched off, edited and deleted. Time and launch-count schedules
-    stay Strict-locked.
-    **The shape to grep for: a branch in `decideBlock` that can return before the
-    `strict && isBlocked` check without blocking.**
+    25 Oct 2026, his choice: an allowlist session can be started mid-Strict and stopped at will.
+    Strict used to lock the mode switch, refuse new allowed apps, disable Stop and force
+    `quickEnforcing` — so an allowlist started in Strict could not end before it. Now: `decideBlock`
+    takes `allowlistEnforcing` (Quick Block's own on/off, without Strict) for the Allowlist branch,
+    and **before** that branch blocks `strict && rule.isBlocked` in either mode — the line that
+    keeps the mode switch from being an exit; `allowedSelections` keeps the blocklist in both modes
+    and commits the allowed list as staged; `liveSiteWords` keeps blocked apps' websites in
+    Allowlist mode during Strict (and a locked app's always). The editor's mode switch, allowlist
+    rows and Stop are open during Strict; `USAGE_LIMIT` schedules can be switched off, edited and
+    deleted. Time and launch-count schedules stay Strict-locked. **The shape to grep for: a branch
+    in `decideBlock` that can return before the `strict && isBlocked` check without blocking.**
 
-98. **Mi Video is a browser, and one that is never readable.** 30 Oct 2026, his words: "the mi video
-    is also a browser and the app couldnt detect it so block it by default". Xiaomi's Mi Video
-    (`com.miui.videoplayer`, China `com.miui.video`) opens web pages from inside, but declares no
-    `CATEGORY_APP_BROWSER`, is not the default browser and was in no list, so every web layer passed
-    it by. It is now in `KNOWN_BROWSERS` (a real browser: scanned, danger hour, DNS-off shutdown) and
-    in `NEVER_READABLE_BROWSERS`, which `isUnsupportedBrowser` checks **before** the readable seed and
-    the learned `readableBrowsers` — so with "block unsupported browsers" on (his phone, both spaces)
-    it is blocked outright and one address read inside it cannot promote it out. Pinned by
-    `WebContentFilterTest.miVideoIsBlockedOutrightEvenAfterAnAddressIsRead`.
+98. **Mi Video is a browser, and one that is never readable.** 30 Oct 2026, his choice: blocked by
+    default. Xiaomi's Mi Video (`com.miui.videoplayer`, China `com.miui.video`) opens web pages from
+    inside, but declares no `CATEGORY_APP_BROWSER`, is not the default browser and was in no list, so
+    every web layer passed it by. It is now in `KNOWN_BROWSERS` (a real browser: scanned, danger hour,
+    DNS-off shutdown) and in `NEVER_READABLE_BROWSERS`, which `isUnsupportedBrowser` checks **before**
+    the readable seed and the learned `readableBrowsers` — so with "block unsupported browsers" on
+    (his phone, both spaces) it is blocked outright and one address read inside it cannot promote it
+    out. Pinned by `WebContentFilterTest.miVideoIsBlockedOutrightEvenAfterAnAddressIsRead`.
 
-99. **Gemini's temporary chat is blocked at its start screen, and only there.** 31 Oct 2026, his ask
-    "can we block gemini anonymous", then "Temporary chat only" from the options. Measured on his
-    phone over USB the same day (Second Space): the Gemini app (`com.google.android.apps.bard`) is a
-    shell, the chat runs in the Google app (`googlequicksearchbox`, robin `MainActivity`); **the
-    "New temporary chat" button is in every ordinary chat** (content description), so matching
-    "temporary chat" anywhere would block all of Gemini; the temporary chat opens on a start screen
-    whose body reads "Temporary chats don't appear in recent chats …" inside the zero-state
-    container; and **once a message is sent nothing on screen says "temporary"** (toolbar "New chat"
-    / "More options", menu Help / Feedback). So `readGeminiTempChat` matches that sentence as node
-    TEXT inside a `zero_state` view id and nowhere else, and the block is at the entrance. Back from
-    the start screen: keyboard, then an ordinary chat — so "Got it" is `Exit.BACK_OUT_OF_MODE`
-    (`GeminiTempChat.next`: BACK while it reads OPEN, up to 3, then HOME; an unreadable reading
-    presses nothing). HOME would leave the mode open and lock him out of all of Gemini on the next
-    open. The cover key is exempt from dismiss suppression (its walk takes it down first, like
-    Shorts). gemini.google.com in a browser: the same sentence, as a page cover, beside the browser
-    Shorts branch. **Always on — no switch, not paused with Quick Block** (his "make it blocked
-    always"; a first build with an editor switch was cancelled before release). Pinned by
-    `GeminiTempChatTest`, including `itIsBlockedAlways`, which reads the watcher. ⚠️ A temporary chat started while the
-    watcher was down cannot be recognised afterwards — a limit of Gemini's screen, not a bug.
+99. **Gemini's temporary chat is blocked at its start screen, and only there.** 31 Oct 2026, his choice: only the
+    temporary chat, not the whole app. Measured on a phone over USB: the Gemini app (`com.google.android.apps.bard`)
+    is a shell, the chat runs in the Google app (`googlequicksearchbox`, robin `MainActivity`); **the "New temporary
+    chat" button is in every ordinary chat** (content description), so matching "temporary chat" anywhere would block
+    all of Gemini; the temporary chat opens on a start screen whose body reads "Temporary chats don't appear in recent
+    chats …" inside the zero-state container; and **once a message is sent nothing on screen says "temporary"**
+    (toolbar "New chat" / "More options", menu Help / Feedback). So `readGeminiTempChat` matches that sentence as node
+    TEXT inside a `zero_state` view id and nowhere else, and the block is at the entrance. Back from the start screen:
+    keyboard, then an ordinary chat — so "Got it" is `Exit.BACK_OUT_OF_MODE` (`GeminiTempChat.next`: BACK while it
+    reads OPEN, up to 3, then HOME; an unreadable reading presses nothing). HOME would leave the mode open and lock
+    him out of all of Gemini on the next open. The cover key is exempt from dismiss suppression (its walk takes it
+    down first, like Shorts). gemini.google.com in a browser: the same sentence, as a page cover, beside the browser
+    Shorts branch. **Always on — no switch, not paused with Quick Block** (his choice; a first build
+    with an editor switch was cancelled before release). Pinned by `GeminiTempChatTest`, including
+    `itIsBlockedAlways`, which reads the watcher. ⚠️ A temporary chat started while the watcher was down cannot be
+    recognised afterwards — a limit of Gemini's screen, not a bug.
 
-100. **Gemini's instructions page is covered, always.** 2 Nov 2026, his words: "i want to give
-    instructions to google gemini but when i relapse i enter and change it … can you help block the
-    instructions screen", then "Always" from the options (offered: always / only in Strict / while
-    Quick Block is on). Measured on his phone over USB the same day (main space): the Gemini app has
-    no native screen for it — Profile ▸ Personal context opens `gemini.google.com/saved-info` in a
+100. **Gemini's instructions page is covered, always.** 2 Nov 2026, his choice: what was written
+    there on a good day must not be rewritten in a weak moment, so the page is closed always, not
+    only in Strict or while Quick Block is on. Measured on a phone over USB: the Gemini app has no
+    native screen for it — Profile ▸ Personal context opens `gemini.google.com/saved-info` in a
     **Chrome Custom Tab** (`CustomTabActivity`, toolbar = page title + bare host). So it is the
     browser branch of the page scan, right after the temporary-chat branch: `GeminiInstructions`
     matches the `/saved-info` path when the address is readable, or the text "Your instructions for
@@ -2175,16 +2160,15 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     instructions' own switch sits on it). **No switch, not paused with Quick Block** — pinned by
     `GeminiInstructionsTest.itIsBlockedAlways`, which reads the watcher.
 
-101. **Google's news feed (Discover) is bounced HOME, always.** 2 Nov 2026, his words: "it would be
-    great also if you can block google news", "Always", then he showed the feed one swipe right of
-    the home screen. The Google News app is not installed in either space. Measured over USB: the
-    feed is a launcher-hosted window (`GoogleDiscoverWindow`, owner `com.miui.home`) whose nodes are
-    the Google app's, list id `googleapp_discover_recycler_view`; opening it sends a window-state
-    event from `googlequicksearchbox` (class `FrameLayout`); **HOME from it lands on the home
-    screen**; and the home screen itself carries only the search widget's ids, never the list.
-    So `scheduleDiscoverScan(eventPkg)` runs on the Google app's events (front or not — the
-    launcher hosts it) and `scanDiscoverFeed` acts only on a list that `isVisibleToUser`: cover
-    (`discover`), HOME at once, the settings guard's safety net, one bounce per 1.5 s
+101. **Google's news feed (Discover) is bounced HOME, always.** 2 Nov 2026, his choice: the feed one
+    swipe right of the home screen, always. Measured over USB: the feed is a launcher-hosted window
+    (`GoogleDiscoverWindow`, owner `com.miui.home`) whose nodes are the Google app's, list id
+    `googleapp_discover_recycler_view`; opening it sends a window-state event from
+    `googlequicksearchbox` (class `FrameLayout`); **HOME from it lands on the home screen**; and the
+    home screen itself carries only the search widget's ids, never the list. So
+    `scheduleDiscoverScan(eventPkg)` runs on the Google app's events (front or not — the launcher
+    hosts it) and `scanDiscoverFeed` acts only on a list that `isVisibleToUser`: cover (`discover`),
+    HOME at once, the settings guard's safety net, one bounce per 1.5 s
     (`DiscoverFeed.shouldBounce`). The Google app's own home feed is the same list and is covered
     too; search, Lens and Gemini do not draw it. No switch, no Quick Block condition — pinned by
     `DiscoverFeedTest.itIsBlockedAlwaysAndOnlyWhenSeen`.
@@ -2193,73 +2177,69 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
 `CodeShapeTest` / `SilenceLogTest` and are enforced there; this list stopped being updated at 37
 during the 2 Sep sweep. Read the test file for those numbers before assuming a gap means an unused
 number.
-102. **Xiaomi's Ultra battery saver: its ways in are closed, always.** 7 Nov 2026, his report: "when i
-    turn the phone to ultra battery saving or the phone enter hibernation mode … the blocking turn
-    off so i abused it and relapsed"; his choice "Block it always". Measured on his phone over USB:
-    switching Ultra on runs `SuperPowerClean.cleanAllMemory`, which force-stops AppBlocker ~1.5 s
-    after the tap (`LockScreenClean`) **even with AppBlocker on Ultra's app list**; the force stop
-    drops the Accessibility switch and nothing restarts a force-stopped app (5 Nov: off two days).
-    So only the way IN can be closed. (a) The control-panel tile goes straight into Ultra with one
-    tap: it is removed from `sysui_qs_tiles` (WRITE_SECURE_SETTINGS) at bind and by a
-    `ContentObserver` on every change (`power_supersave_tile_enabled=0` did not hide it — measured).
-    (b) Battery ▸ Current mode is a popup in `com.miui.securitycenter` whose Ultra row
-    (`android:id/title` "Ultra battery saver") switches Ultra on with no confirm: a visible row →
-    HOME + cover + safety net, 60 ms debounce. No switch, not Quick-Block gated
-    (`UltraSaverTest.itIsBlockedAlwaysAndOnlyWhenSeen`). ⚠️ Automatic low-battery hibernation
-    cannot be stopped or survived; the Private DNS filter (a phone setting) is what filters then.
-    ⚠️ **1.187 correction:** 1.186's tile-list rewrite did NOT work on his phone (the tile put back
-    stayed): from Android 12 apps cannot read hidden settings like `sysui_qs_tiles`. The tile was
-    removed by hand over USB; 1.187 locks the control panel's **Edit screen** instead (his choice):
-    a visible `…:id/mark` with description Add/Remove in SystemUI → dismiss shade + HOME + cover.
+102. **Xiaomi's Ultra battery saver: its ways in are closed, always.** 7 Nov 2026: Ultra battery
+    saving and the hibernation mode both switch blocking off, so they are a way round it; the owner's
+    choice is to close them always. Measured on a phone over USB: switching Ultra on runs
+    `SuperPowerClean.cleanAllMemory`, which force-stops AppBlocker ~1.5 s after the tap
+    (`LockScreenClean`) **even with AppBlocker on Ultra's app list**; the force stop drops the
+    Accessibility switch and nothing restarts a force-stopped app (seen: off for two days). So only
+    the way IN can be closed. (a) The control-panel tile goes straight into Ultra with one tap: it is
+    removed from `sysui_qs_tiles` (WRITE_SECURE_SETTINGS) at bind and by a `ContentObserver` on every
+    change (`power_supersave_tile_enabled=0` did not hide it — measured). (b) Battery ▸ Current mode
+    is a popup in `com.miui.securitycenter` whose Ultra row (`android:id/title` "Ultra battery saver")
+    switches Ultra on with no confirm: a visible row → HOME + cover + safety net, 60 ms debounce. No
+    switch, not Quick-Block gated (`UltraSaverTest.itIsBlockedAlwaysAndOnlyWhenSeen`). ⚠️ Automatic
+    low-battery hibernation cannot be stopped or survived; the Private DNS filter (a phone setting) is
+    what filters then. ⚠️ **1.187 correction:** 1.186's tile-list rewrite did NOT work on his phone
+    (the tile put back stayed): from Android 12 apps cannot read hidden settings like
+    `sysui_qs_tiles`. The tile was removed by hand over USB; 1.187 locks the control panel's **Edit
+    screen** instead (his choice): a visible `…:id/mark` with description Add/Remove in SystemUI →
+    dismiss shade + HOME + cover.
 
 
-103. **A long gap in blocking is told to him on the phone the moment it ends.** 8 Nov 2026, his
-    words: "today i used youtube the whole day and it should have been blocked" and, asked what he
-    wanted, "detect it in report and show me notification at least" (no outside messenger: he said
-    "Neither" to Telegram / email / ntfy). Measured over USB: 7 Nov 16:52 battery 1 %, 16:53
-    `LockScreenClean` force stop, 16:55 phone off; after charging AppBlocker stayed off until 8 Nov
-    20:11 (27 h) — a force-stopped app runs nothing and the force stop removes its Accessibility entry,
+103. **A long gap in blocking is told to him on the phone the moment it ends.** 8 Nov 2026, after a
+    whole day without blocking; his choice: a report and a notification, no outside messenger. Measured
+    over USB: battery 1 %, `LockScreenClean` force stop, phone off; after charging AppBlocker stayed
+    off for 27 h — a force-stopped app runs nothing and the force stop removes its Accessibility entry,
     so the app cannot prevent this. What it does instead (`OffNotice`): when a switch-off
     (`SwitchOffLog.end`) or a stoppage that ends with blocking back (`OutageLog.end`, state OK) lasted
     30 min or more by its wall-clock span, `ProtectionNotifier.notifyWasOff` posts "AppBlocker was off
     for …" once, and a switch-off files `BugReportSender.reportSwitchOff` NOW (key `off<start>`) —
     until then only the weekly summary carried its line, and the tracker read 0. Shorter gaps stay
     silent (the silent repair's 2–3 min kills are invisible by his choice). Strict Mode's countdown is
-    NOT given the lost time back: his choice "Leave it as it is". `OffNoticeTest` (6 tests; dropping
+    NOT given the lost time back: his choice. `OffNoticeTest` (6 tests; dropping
     `reportSwitchOff` from `endSwitchOff` turns it red).
 
 104. **At 5 % battery or less and not charging, only calls and messages open — always, no switch.**
-    8 Nov 2026, his push "we need to prevent hibernation mode in every possible way" and his pick
-    "Low-battery lock". Read from his phone's own `com.miui.securitycenter` APK (jadx via REA):
-    hibernation = Xiaomi's "Extreme endurance mode" (`f7.u.f0`): battery 2 %→1 % while discharging
-    starts a 30-second countdown (`T0`) whose dialog (`M0`) has NO cancel — only charging or a higher
-    level stops it (`extreme_cancel`); it then force-stops apps (`LockScreenClean`) and our
-    Accessibility entry. Its switch `preference_key_extreme_mode_button` is hidden on his phone
-    (`t.z()`), its pref `pc_extreme_state_value` private (shell denied). After charging, Xiaomi quits
-    it at 2 % and nothing restarts us. So `LowBatteryLock`: `handleAppBlock` asks
-    `lowBatteryReason` BEFORE any rule; allowed = essentials (home, system UI, settings, keyboard,
-    dialer, us) + `CALL_SURFACES` + the default SMS app; own cover key `low-battery` (never an
-    attempt on the app); a runtime `ACTION_BATTERY_CHANGED` receiver covers the app in front the
-    moment the level crosses in and re-decides it when the charger goes in; `recheckMatters` stays
-    true while locked. Unknown level never locks. `LowBatteryLockTest` (6).
+    8 Nov 2026, his choice, against the hibernation mode. Read from the phone's own
+    `com.miui.securitycenter` APK (jadx via REA): hibernation = Xiaomi's "Extreme endurance mode"
+    (`f7.u.f0`): battery 2 %→1 % while discharging starts a 30-second countdown (`T0`) whose dialog
+    (`M0`) has NO cancel — only charging or a higher level stops it (`extreme_cancel`); it then
+    force-stops apps (`LockScreenClean`) and our Accessibility entry. Its switch
+    `preference_key_extreme_mode_button` is hidden on his phone (`t.z()`), its pref
+    `pc_extreme_state_value` private (shell denied). After charging, Xiaomi quits it at 2 % and
+    nothing restarts us. So `LowBatteryLock`: `handleAppBlock` asks `lowBatteryReason` BEFORE any
+    rule; allowed = essentials (home, system UI, settings, keyboard, dialer, us) + `CALL_SURFACES` +
+    the default SMS app; own cover key `low-battery` (never an attempt on the app); a runtime
+    `ACTION_BATTERY_CHANGED` receiver covers the app in front the moment the level crosses in and
+    re-decides it when the charger goes in; `recheckMatters` stays true while locked. Unknown level
+    never locks. `LowBatteryLockTest` (6).
 
 105. **Notification access is part of protection, not an option.** 9 Nov 2026, from reading reports
-    #282–#305 after his ask "make it as reliable as possible". Every long `SWITCHED-OFF` on his
-    phones (35 h 18 min on 23 Oct, 27 h on 7–8 Nov, 15 h 43 min in Second Space on 15 Oct) is a force
-    stop (`LockScreenClean`, App info) after which nothing of ours ran until he opened the app, and
-    the reports read for this (#297, #300–#303, 2–7 Nov) all say `notifAccess false`; no report from
-    the October days themselves was checked (main space reads `true` from
-    #305, 9 Nov). The listener is the one component Android binds again after a force stop
-    (invariant 76), and its reconnect re-arms the scheduler and runs the check that lets
-    `SelfEnable` write the switch back. ⚠️ Inferred, not measured: on 8 Nov, with it on, five force
-    stops read `off=0–5min backBy=switched-back-on`, but nothing recorded what started the process
-    — the first `LockScreenClean` with the access on is the proof. Until this day the setup screen
-    said "Optional. Lets AppBlocker count your daily notifications for Insights" and `HealthFacts`
-    filed it as a neutral dot, "a choice, not a fault". Now: the fact is `good = false`; the
-    Blocking tab shows `NotifAccessBanner` once setup's essentials are done; the description says
-    what it is for. It is **not** `essential = true` (onboarding does not demand it) and the guard
-    does not protect its page — switching it off stops nothing by itself.
-    `HealthFactsTest` pins the fault.
+    #282–#305. Every long `SWITCHED-OFF` on his phones (35 h 18 min, 27 h, 15 h 43 min) is a force
+    stop (`LockScreenClean`, App info) after which nothing of ours ran until the app was opened by
+    hand, and the reports read for this (#297, #300–#303) all say `notifAccess false`; no report from
+    the earlier days themselves was checked (main space reads `true` from #305). The listener is the
+    one component Android binds again after a force stop (invariant 76), and its reconnect re-arms
+    the scheduler and runs the check that lets `SelfEnable` write the switch back. ⚠️ Inferred, not
+    measured: on 8 Nov, with it on, five force stops read `off=0–5min backBy=switched-back-on`, but
+    nothing recorded what started the process — the first `LockScreenClean` with the access on is the
+    proof. Until this day the setup screen said "Optional. Lets AppBlocker count your daily
+    notifications for Insights" and `HealthFacts` filed it as a neutral dot, "a choice, not a fault".
+    Now: the fact is `good = false`; the Blocking tab shows `NotifAccessBanner` once setup's
+    essentials are done; the description says what it is for. It is **not** `essential = true`
+    (onboarding does not demand it) and the guard does not protect its page — switching it off stops
+    nothing by itself. `HealthFactsTest` pins the fault.
 
     **The shape to grep for: a recovery path the app depends on, described to the user as optional.**
 
@@ -2268,13 +2248,13 @@ number.
     first second after an update (#282, #283, #291, #294, #300, #303, #305) was headed "still
     missing: 1 times". A fault now only from 2.
 
-106. **A notice cover gets its moment, and no cover is cut.** 9 Nov 2026, his words: "it blocks a
-    real thing like the google discovery or the edit of notifications panel but then it flash in an
-    unprofessional way". Not a decision bug — the six earlier guesses at "flashing" were, and this
-    one is not a seventh: the guard, the news feed and the Ultra saver all show a cover, press HOME,
-    and the launcher's window event (`handleAppBlock` → `overlay.remove()`) took it down a fraction
-    of a second later, with no animation on the window either way. Two changes, both inside
-    `BlockOverlay`, neither touching when a cover is raised:
+106. **A notice cover gets its moment, and no cover is cut.** 9 Nov 2026: a correct cover (the news
+    feed, the panel's Edit screen) flashed up and was gone before it could be read. Not a decision
+    bug — the six earlier guesses at "flashing" were, and this one is not a seventh: the guard, the
+    news feed and the Ultra saver all show a cover, press HOME, and the launcher's window event
+    (`handleAppBlock` → `overlay.remove()`) took it down a fraction of a second later, with no
+    animation on the window either way. Two changes, both inside `BlockOverlay`, neither touching
+    when a cover is raised:
     - **`CoverHold`**: those three pass `minVisibleMs = CoverHold.NOTICE_MS` (900 ms). `remove()`
       inside the hold books the removal for its end; `remove(now = true)` skips it and is what
       "Got it", screen-off and `onDestroy` call. `isShowing`, `counterKey` and `ownerPkg` stay set
@@ -2292,60 +2272,59 @@ number.
 
     **The shape to grep for: a new cover-then-HOME notice that does not pass `minVisibleMs`.**
 
-107. **The safe list for new apps is code, and only code.** 9 Nov 2026, his ask: "some apps are
-    really safe like reverso or google translate so why dont you create a free list". `SafeApps`
-    is a fixed set of package names (translators, dictionaries, sign-in code apps, document
-    editors, a calculator, DB Navigator, DHL) that `NewAppRules.shouldAutoBlock` skips — after the
-    browser check, so a browser is never safe. Only the automatic path: blocking one by hand works,
-    and Allowlist mode ignores the list. ⚠️ **Never make it editable on the phone**: an editable
-    safe list is an unblock button (add the app, then install it). `NewAppRulesTest` fails if
-    anything outside `SafeApps.kt` touches `PACKAGES`. Adding a package is a weakening that
-    outlives every session — on his word, and only for an app with no open content (no feed, no web
-    search, no built-in browser, no strangers). Package names were written from memory, not read
-    off a device; a wrong one matches nothing.
+107. **The safe list for new apps is code, and only code.** 9 Nov 2026, his ask: plainly harmless
+    tools should not be blocked on arrival. `SafeApps` is a fixed set of package names
+    (translators, dictionaries, sign-in code apps, document editors, a calculator, DB Navigator,
+    DHL) that `NewAppRules.shouldAutoBlock` skips — after the browser check, so a browser is never
+    safe. Only the automatic path: blocking one by hand works, and Allowlist mode ignores the list.
+    ⚠️ **Never make it editable on the phone**: an editable safe list is an unblock button (add the
+    app, then install it). `NewAppRulesTest` fails if anything outside `SafeApps.kt` touches
+    `PACKAGES`. Adding a package is a weakening that outlives every session — on his word, and only
+    for an app with no open content (no feed, no web search, no built-in browser, no strangers).
+    Package names were written from memory, not read off a device; a wrong one matches nothing.
 
     Same day: the quote fits itself (`BlockScreenRenderer.shrinkQuoteOnce`, driven by a pre-draw
     listener `BlockOverlay` adds on every attach, 24 steps at most, floor 15 sp) and breaks into
     balanced lines. `BlockScreenMatrixTest.anOversizedQuoteShrinksUntilThePiecesFit`.
 
-108. **A name, an insult or a meme is not a pack word** — the pack's third rule. 9 Nov 2026, his
-    words: "some of them are just everywhere", then "ones in arabic that could be names in english
-    like alex", Arabic swear words, English slang and memes. `الكس` is how Arabic writes Alex.
-    Dropped: `الكس`, `البزاز`/`بزاز`, `زبر` (Quran 18:96), bare `beeg`/`motherless`/`joi` (now
-    addresses or phrases). **Moved to `danger_words.txt`, not deleted**: bare `كس`, `زب`, `زبي`,
-    `fap`, `fapping`, `gooning`, `jizz`, `dildo(s)`, `gangbang(s)`, `big dick`, `rimming` — silent
-    on an ordinary day, blocking in the danger hour. Their explicit phrases stay in the pack and
-    `adult_keywords.txt` still catches them typed into an address bar. The cuckold/BNWO family is
-    untouched ("Leave it complete", same day). `WebContentFilterTest.namesInsultsAndMemesAreNotPackWords`.
-    ⚠️ Not changed, though the same argument reaches it: `سكسي`/`سكسية` ("sexy"). He did not name it.
+108. **A name, an insult or a meme is not a pack word** — the pack's third rule. 9 Nov 2026: Arabic words
+    that are also names, Arabic swear words, English slang and memes are everywhere and prove nothing.
+    `الكس` is how Arabic writes Alex. Dropped: `الكس`, `البزاز`/`بزاز`, `زبر` (Quran 18:96), bare
+    `beeg`/`motherless`/`joi` (now addresses or phrases). **Moved to `danger_words.txt`, not deleted**:
+    bare `كس`, `زب`, `زبي`, `fap`, `fapping`, `gooning`, `jizz`, `dildo(s)`, `gangbang(s)`, `big dick`,
+    `rimming` — silent on an ordinary day, blocking in the danger hour. Their explicit phrases stay in the
+    pack and `adult_keywords.txt` still catches them typed into an address bar. The one family the pack
+    keeps complete on purpose (see its header) is untouched.
+    `WebContentFilterTest.namesInsultsAndMemesAreNotPackWords`. ⚠️ Not changed, though the same argument
+    reaches it: `سكسي`/`سكسية` ("sexy").
 
-109. **Notification access and Autostart off = a standing warning that floats every hour.** 10 Nov
-    2026, his words: "notification access and autostart were very important without them the app
-    just stops easily so we need more warning if they are off". Proven on his phone 8 Nov: these two
-    are the only things that start a force-stopped AppBlocker again. His picks: "Stays + floats every
-    hour", "Warn only" (no cover on either settings page — both list every app).
-    `service/KeepAliveSwitches.kt` reads both: Notification access from the enabled listeners,
-    Autostart from Xiaomi's app-op `10008` via the hidden `AppOpsManager.checkOpNoThrow(int,int,String)`
-    for `Process.myUid()` (per space). Mode 0 = ON; 1/2/3 = OFF; no answer or not Xiaomi = UNKNOWN,
-    and **UNKNOWN never warns**. Checked from the watchdog's OK verdict only (never beside a "blocking
-    has stopped" alert), the watcher's minute heartbeat every 2 min (Autostart has no broadcast), and
-    the listener's own connect/disconnect 3 s later (seconds after he flips Notification access).
-    `ProtectionNotifier.notifyKeepAliveOff`: own HIGH channel `keepalive_off`, id 1005, ongoing,
-    alertEveryTime, cancel-then-post, `KEEPALIVE_REFLOAT_MS` = 1 h or at once when the set of
-    switches off changes; makes its channel itself (otherwise only `MainActivity` does). Tap →
-    `MainActivity.EXTRA_FIX_SWITCH` opens that switch's page over the permissions screen. Blocking
-    tab card names whichever is off; the Autostart permission row reads ON when the app-op does.
-    Report key `autostart` on/off/unknown + fact "Autostart is off". Emulator `appblocker_a16`:
-    posted by the first heartbeat; access on → gone in 2 s; off → back in 3 s.
-    ⚠️ The Autostart read is NOT yet seen on HyperOS: his first report must say `autostart on` (not
-    `unknown`) in both spaces. `KeepAliveSwitchesTest` + `HealthFactsTest`; 9 mutations red.
+109. **Notification access and Autostart off = a standing warning that floats every hour.** 10 Nov 2026,
+    his ask: a stronger warning while either is off. Proven on a phone: these two are the only things
+    that start a force-stopped AppBlocker again. His picks: it stays and floats every hour, and it only
+    warns (no cover on either settings page — both list every app). `service/KeepAliveSwitches.kt` reads
+    both: Notification access from the enabled listeners, Autostart from Xiaomi's app-op `10008` via the
+    hidden `AppOpsManager.checkOpNoThrow(int,int,String)` for `Process.myUid()` (per space). Mode 0 =
+    ON; 1/2/3 = OFF; no answer or not Xiaomi = UNKNOWN, and **UNKNOWN never warns**. Checked from the
+    watchdog's OK verdict only (never beside a "blocking has stopped" alert), the watcher's minute
+    heartbeat every 2 min (Autostart has no broadcast), and the listener's own connect/disconnect 3 s
+    later (seconds after he flips Notification access). `ProtectionNotifier.notifyKeepAliveOff`: own
+    HIGH channel `keepalive_off`, id 1005, ongoing, alertEveryTime, cancel-then-post,
+    `KEEPALIVE_REFLOAT_MS` = 1 h or at once when the set of switches off changes; makes its channel
+    itself (otherwise only `MainActivity` does). Tap → `MainActivity.EXTRA_FIX_SWITCH` opens that
+    switch's page over the permissions screen. Blocking tab card names whichever is off; the Autostart
+    permission row reads ON when the app-op does. Report key `autostart` on/off/unknown + fact
+    "Autostart is off". Emulator `appblocker_a16`: posted by the first heartbeat; access on → gone in 2
+    s; off → back in 3 s. ⚠️ The Autostart read is NOT yet seen on HyperOS: his first report must say
+    `autostart on` (not `unknown`) in both spaces. `KeepAliveSwitchesTest` + `HealthFactsTest`; 9
+    mutations red.
 
 110. **Uninstalling AppBlocker takes a two-day wait, and every uninstall screen is guarded.** 26 Nov
-    2026: he relapsed by uninstalling it. Profile ▸ Prevent uninstall → typed paragraph →
-    `disableDeviceAdmin` ON THE SPOT → long-press the home-screen icon ▸ Uninstall. Every other
-    off-switch needed a served wait; this one needed only typing. And HyperOS's launcher asks in its
-    own popup (`com.miui.home`), a package the guard never read. His picks: "longer than 24 hrs"
-    (48 h + a 30-min window) and "Always cover them" (not only in Strict).
+    2026: removing the app was the quickest way out of everything. Profile ▸ Prevent uninstall →
+    typed paragraph → `disableDeviceAdmin` ON THE SPOT → long-press the home-screen icon ▸
+    Uninstall. Every other off-switch needed a served wait; this one needed only typing. And
+    HyperOS's launcher asks in its own popup (`com.miui.home`), a package the guard never read. His
+    picks: a wait longer than 24 hours (48 h + a 30-min window), and the screens always covered
+    (not only in Strict).
     - `data/UninstallUnlock.kt`: the gate now STARTS a `GuardedDeadline` request
       (`SettingsStore.uninstallUnlockRequest`, its own record); the Profile row runs
       `OffSwitchGuard.phase`/`.tap` on it (one state machine, reused) and calls `disableDeviceAdmin`
@@ -2366,46 +2345,45 @@ number.
     - ⚠️ The HyperOS popup's real shape is NOT measured — verify on his phone (Second Space, before
       switching admin on: long-press ▸ Uninstall ⇒ cover).
 
-111. **Harder paragraph, "Very strong" waits.** 26 Nov 2026, the same evening, his words: "make the
-    paragraphs much harder to write and all the guards much longer". His picks: "80 words, exact"
-    (`TypedChallenge`: 80 words / 360 s, ~35 % capitalised, ~15 % comma, ~15 % full stop, last word ends
-    with "."; `matches`/`progress` are case- and punctuation-exact, only whitespace forgiven; the gate's
-    keyboard has auto-capitals OFF so a lowercase word after "." survives) and "Very strong": off-switch
-    guard 48 h, adult filter off 7 days, uninstall 14 days, keyword lockout 6 h, every window 30 min
-    (the adult pack's was 24 h). Pinned by `GuardWaitsTest` + `TypedChallengeTest`. A request already
-    running keeps its stored deadline; only new requests get the new length. "Adult filter" meant the
-    word pack alone until invariant 146 gave the site list the same seven days.
+111. **Harder paragraph, "Very strong" waits.** 26 Nov 2026, his ask: paragraphs much harder to write,
+    and every wait much longer. His picks: 80 words, exact (`TypedChallenge`: 80 words / 360 s, ~35 %
+    capitalised, ~15 % comma, ~15 % full stop, last word ends with "."; `matches`/`progress` are case-
+    and punctuation-exact, only whitespace forgiven; the gate's keyboard has auto-capitals OFF so a
+    lowercase word after "." survives) and the longest waits offered: off-switch guard 48 h, adult
+    filter off 7 days, uninstall 14 days, keyword lockout 6 h, every window 30 min (the adult
+    pack's was 24 h). Pinned by `GuardWaitsTest` + `TypedChallengeTest`. A request already running
+    keeps its stored deadline; only new requests get the new length. "Adult filter" meant the word
+    pack alone until invariant 146 gave the site list the same seven days.
 
-112. **Instagram is blocked completely, with no switch.** 26 Nov 2026, "can we make something special
-    for instagram" — Instagram is where his relapses start (16 Oct: "all of my relapses are from
-    instagram"). His picks: "Block it completely" (messages too) and "Never from the phone".
-    `service/InstagramBan.kt` (pure): every `com.instagram.*` package (Instagram, Lite, Threads
-    `barcelona`, Edits, Layout, Boomerang) and a whole-domain list (instagram.com, instagr.am, ig.me,
-    cdninstagram.com, threads.net/.com + the PC's viewer/mirror list — never name those to him).
-    Asked FIRST in `decideBlock` (before the danger zone, update pause, essentials, Allowlist) as
-    `BlockWhy.INSTAGRAM`, and FIRST in `WebContentFilter.checkUrl` (every address path) as a site hit;
-    `recheckMatters` includes it. No setting, no Context — `InstagramBanTest` fails if SettingsStore
-    ever mentions Instagram. Emulator a16: instagram.com in Chrome → "Instagram is blocked" cover.
+112. **Instagram is blocked completely, with no switch.** 26 Nov 2026, the owner's choice: blocked
+    completely (messages too), and never lifted from the phone. `service/InstagramBan.kt` (pure):
+    every `com.instagram.*` package (Instagram, Lite, Threads `barcelona`, Edits, Layout, Boomerang)
+    and a whole-domain list (instagram.com, instagr.am, ig.me, cdninstagram.com, threads.net/.com + a
+    viewer/mirror list — never print those names in a reply). Asked FIRST in `decideBlock` (before
+    the danger zone, update pause, essentials, Allowlist) as `BlockWhy.INSTAGRAM`, and FIRST in
+    `WebContentFilter.checkUrl` (every address path) as a site hit; `recheckMatters` includes it. No
+    setting, no Context — `InstagramBanTest` fails if SettingsStore ever mentions Instagram. Emulator
+    a16: instagram.com in Chrome → "Instagram is blocked" cover.
 
-113. **Smart suggestions: strengthen-only, no undo.** 26 Nov 2026, "smart suggestions as fast buttons with
-    emojis and app logo based on what i use most". His picks: "Smart mix", "No undo", "Top of the Blocking
-    tab". `data/SmartSuggestions.kt` (pure): ranks today x2 + 7-day average; late night (22-5) and 15+ min
-    today → 🌙 lock until 06:00; 7-day average 45+ min and no limit yet → ⏱ USAGE_LIMIT schedule of half the
+113. **Smart suggestions: strengthen-only, no undo.** 26 Nov 2026, his ask: one-tap buttons for the apps
+    used most. His picks: a smart mix of actions, no undo, at the top of the Blocking tab.
+    `data/SmartSuggestions.kt` (pure): ranks today x2 + 7-day average; late night (22-5) and 15+ min today
+    → 🌙 lock until 06:00; 7-day average 45+ min and no limit yet → ⏱ USAGE_LIMIT schedule of half the
     average (15-60, quarter hours); else 15+ min today → 🔒 lock 1 h; max 3. `ui/SuggestionsCard.kt`
     excludes essentials, IME, launchers, AppBlocker, blocked/locked apps and Instagram; locks go through
     `ItemLocks.lockFor` (lengthen-never-shorten), a limit already there is only ever lowered. No confirm,
     no Undo, nothing on the card removes anything; `SmartSuggestionsTest` reads the card's code for it.
     Emulator a16: card renders with logos; tapping 🔒 1 h on Clock stored a 60-min APP lock.
-    - 1.196 review (same night): "this week" read `lastWeekAppMinutes` (7-13 days ago) → new
+    - 1.196 review (same day): "this week" read `lastWeekAppMinutes` (7-13 days ago) → new
       `UsageTracker.pastWeekAppMinutes` (1-7 days ago); the default SMS app was not excluded; the tap
       rode `rememberCoroutineScope` (cancelled if the tab closed → ✅ with no lock) → `applyScope`,
       ✅ removed on failure; apps whose limit is used up today are skipped (`limits` map); "✅ Done for
       today" when the new limit is already passed; refresh every 5 min while STARTED.
 
-114. **The AI Coach: strengthen-only buttons, an urge button, the streak (never the journal).** 26 Nov 2026,
-    "check the ai assistant and improve it. A lot". His picks: action buttons, 🆘 urge button, recovery =
-    streak + dates only, Deep thinking, "Talk to coach" on the block screen.
-    - **Bugs the review found (probed through the relay that night):** `gemini-3.5-flash` HUNG to a Cloudflare
+114. **The AI Coach: strengthen-only buttons, an urge button, the streak (never the journal).** 26 Nov 2026.
+    His picks: action buttons, 🆘 urge button, recovery = streak + dates only, Deep thinking, "Talk to coach"
+    on the block screen.
+    - **Bugs the review found (probed through the relay):** `gemini-3.5-flash` HUNG to a Cloudflare
       524 and a timeout ended the model walk → `tryNextModel` now walks on timeouts and every 5xx; models that
       misbehave rest `BAD_MODEL_COOLDOWN_MS` (6 h) at the back (`modelOrder`, pure); 60 s per model;
       `gemini-3-flash-preview` (200 in 1-8 s) now precedes 3.5-flash. Thinking tokens count against
@@ -2429,9 +2407,9 @@ number.
       (app name or a category; never a word or site).
     - Reports carry `coachModel` (the model that last answered).
 
-115. **Suggestions v2: the coach picks them, only distracting apps.** 27 Nov 2026, his verdict on v1: "very very dumb"
-    — suggested apps he needs, always "1 h", missed the real problem, "doesn't target social media and not creative".
-    His picks: "AI picks them" + "Only distracting apps".
+115. **Suggestions v2: the coach picks them, only distracting apps.** 27 Nov 2026, because v1 fell short: it suggested
+    apps that are needed, always 1 h, never social media, and nothing varied. His picks: the coach picks them, and
+    only distracting apps.
     - `data/AiSuggestions.kt`: candidates = distracting apps only (`SmartSuggestions.distracting`: SOCIAL /
       ENTERTAINMENT / GAMES or a real browser, minus `MESSENGERS` — WhatsApp, Telegram, Signal, Messenger,
       Messages, Gmail…), with today's minutes, the 7-day average, the trend vs the week before and today's opens;
@@ -2458,12 +2436,12 @@ number.
     literals); `reportSwitchOff` drops `LAST_OUTAGE_EPISODE_KEYS`. `BugReportTest` (5 new; 5 mutations red,
     scratchpad `prove_v1199.py`).
 
-117. **The suggestions card always shows; with no app left it offers the moves that need none.** 29 Nov 2026,
-    his words: "i didnt get any suggestions i havnt even seen them". `SuggestionsCard` ended in
-    `if (rows.isEmpty()) return`, and on his phone every distracting app was on his list already, so the card
-    never once drew. The same read found Quick Block PAUSED since about 26 Nov (`quickPaused true` in
-    #318-#322), i.e. his 17 apps blocked only during Strict. His picks: **"Stronger moves"** and, asked
-    whether Quick Block's Stop / tile should get a wait, **"Leave Stop as it is"** (never re-offer that).
+117. **The suggestions card always shows; with no app left it offers the moves that need none.** 29 Nov 2026:
+    the card had never been seen. `SuggestionsCard` ended in `if (rows.isEmpty()) return`, and where every
+    distracting app is on the block list already it never once drew. The same read found Quick Block PAUSED
+    (`quickPaused true` in #318-#322), i.e. its apps blocked only during Strict. His picks: **stronger
+    moves** and, asked whether Quick Block's Stop / tile should get a wait, **Stop stays as it is** (never
+    re-offer that).
     - `SmartSuggestions.fallback` (pure): ▶️ turn Quick Block back on (paused AND set up, as
       `QuickBlockTileService.readState`), 🛡 Strict 60 min by day / 120 from 20:00 (only with apps on the
       block list - Strict locks exactly those - and not while one runs), a browser until morning from 20:00
@@ -2483,11 +2461,10 @@ number.
     `SmartSuggestionsTest` (7 new), `CoachUpgradeTest` (1 new; the wire set now has five), `BugReportTest` (1);
     11 mutations red (scratchpad `prove_v1199b.py`).
 
-118. **"Tide": a block screen that breathes, and a cover that reaches the top edge.** 29 Nov 2026, his ask
-    "can you update the style of the blocking screen" (the cover, not the Blocking tab). Three looks were drawn
-    side by side next to his real Ink + Focus screen (scratchpad `v1199/mock/looks.html`): Ink refined /
-    Tide / First light. His pick: **Tide**. (A streak on the cover was ruled out before drawing: his counter
-    lives only inside the counter screen, see the recovery notes.)
+118. **"Tide": a block screen that breathes, and a cover that reaches the top edge.** 29 Nov 2026, his ask: a
+    new style for the cover (not the Blocking tab). Three looks were drawn side by side next to the Ink + Focus
+    screen: Ink refined / Tide / First light. His pick: **Tide**. (A streak on the cover was ruled out before
+    drawing: the counter lives only inside the counter screen, see the recovery notes.)
     - `BlockThemes` "tide": deep-water backdrop `overlay_bg_tide.xml` (one teal glow where the rings sit),
       teal kicker/author, pale-teal "Got it", `breathColor` (rings) and `iconSaturation` 0.35 (an app's colour
       is part of its pull). Every other theme: no breath, saturation 1 (`BlockScreenTideTest` pins that).
@@ -2503,17 +2480,16 @@ number.
     - Emulator a16: Tide cover with rings + cue (three phases captured with animations on), Ink unchanged and
       now full height, picker lists Tide and previews it. The picker stays locked during Strict (unchanged).
 
-119. **A new install starts on Tide + Focus; an updated one keeps its look.** 29 Nov 2026, his words "can you
-    make it the default for new installs too", and asked about the layout (the rings exist only in Focus),
-    "Tide + Focus". `SettingsStore.blockTheme`/`blockLayout` no longer carry a fixed default: with nothing
-    stored they call `BlockLookDefaults.settle`, which decides ONCE per install and writes it down — new
-    (`firstInstallTime == lastUpdateTime`) → tide/focus; updated, or unknown → the old midnight/editorial, so
-    nobody who already had the app finds a look they never picked after an update. A stored value, chosen or
-    settled, is never overwritten. `BlockLookDefaultsTest` (4).
+119. **A new install starts on Tide + Focus; an updated one keeps its look.** 29 Nov 2026, his choice, layout
+    included (the rings exist only in Focus). `SettingsStore.blockTheme`/`blockLayout` no longer carry a
+    fixed default: with nothing stored they call `BlockLookDefaults.settle`, which decides ONCE per install
+    and writes it down — new (`firstInstallTime == lastUpdateTime`) → tide/focus; updated, or unknown → the
+    old midnight/editorial, so nobody who already had the app finds a look they never picked after an update.
+    A stored value, chosen or settled, is never overwritten. `BlockLookDefaultsTest` (4).
 
-120. **The Blocking tab says first, in words, whether he is protected ("Status first").** 29 Nov 2026, his ask
-    "start improve the blocking page in the app design"; three directions drawn side by side in light and dark
-    next to the real tab (scratchpad `v1199/mock/tab.html`: Status first / Tide / Clean & clear). His pick: A.
+120. **The Blocking tab says first, in words, whether he is protected ("Status first").** 29 Nov 2026; three
+    directions drawn side by side in light and dark next to the real tab (Status first / Tide / Clean &
+    clear). His pick: A.
     - `ui/StatusHero.kt` replaces the Quick Block card (whose biggest button was Stop, described by unlabelled
       icons). `heroStateOf` (pure): Strict first, then a Timer/Pomodoro session, then Setup / Paused /
       Protected. Protected (accent gradient): "You're protected", "Quick Block is on" + "N apps · N words · 18+
@@ -2534,12 +2510,10 @@ number.
       coach's "Strict 15 h" stayed under a running Strict until the next 5-min look.
     - Emulator a16: protected light + dark, paused (pause link → orange card → "Turn it back on" → on again),
       Strict (from the big button: "Strict until …", timer pill, coach Strict row gone). `BlockingHeroTest`
-      (6), 7 mutations red (scratchpad `prove_v1201.py`). NOT released: his word "dont release until i tell
-      you" (29 Nov).
+      (6), 7 mutations red (scratchpad `prove_v1201.py`).
 
-121. **Insights says how the day went in words ("Your day in words").** 29 Nov 2026, his ask "design the profile
-    page and insights also"; three directions per page drawn side by side next to the real pages (scratchpad
-    `v1199/mock/ip.html`). His pick for Insights: A.
+121. **Insights says how the day went in words ("Your day in words").** 29 Nov 2026; three directions per page
+    drawn side by side next to the real pages. His pick for Insights: A.
     - `ui/InsightsStory.kt` `StoryHero` replaces the hero that led with "632% vs your 7-day average": a kicker
       (today so far / this week / last 30 days), the big number, and sentences — "N more/less than your usual
       day" (`usualDayMinutes`: the days before today with any use; within `SAME_DAY_MIN` = "about the same"),
@@ -2565,36 +2539,34 @@ number.
     - `InsightsProfileRedesignTest` (7), 6 mutations red (scratchpad `prove_v1201b.py`). Emulator a16: both
       pages light + dark, the fold opened, the Guides tile scrolled.
 
-123. **Profile trimmed: no PIN to set, no Dopamine detox guide, no Twelve Steps.** 29 Nov 2026, his words "Remove
-    the pin from profile page and all the unnecessary things dopamine detox and the 3 principles and the 12 SA".
-    "The 3 principles" = the detox guide's opening "Three truths to hold" (Buddhism's three marks), gone with
-    it. `DopamineDetoxScreen.kt` and `TwelveStepsScreen.kt` deleted, their overlays and Profile rows removed;
-    Scenarios (the hard-moment guides) were not named and stay. No row sets or changes a PIN any more; a PIN
-    set before keeps its "Remove PIN" row (inside `if (pinSet)`) and the lock screen keeps asking for it until
-    removed — nobody is left behind a lock with no way out. The coach's feature list and the Instructions no
-    longer mention the removed screens or the PIN. `ProfileTrimTest` (2).
+123. **Profile trimmed: no PIN to set, no Dopamine detox guide, no Twelve Steps.** 29 Nov 2026, his choice. The
+    detox guide's opening "Three truths to hold" is gone with it. `DopamineDetoxScreen.kt` and
+    `TwelveStepsScreen.kt` deleted, their overlays and Profile rows removed; Scenarios (the hard-moment guides)
+    were not named and stay. No row sets or changes a PIN any more; a PIN set before keeps its "Remove PIN" row
+    (inside `if (pinSet)`) and the lock screen keeps asking for it until removed — nobody is left behind a lock
+    with no way out. The coach's feature list and the Instructions no longer mention the removed screens or the
+    PIN. `ProfileTrimTest` (2).
 
-124. **"What to tell my psychologist" in the AI Coach.** 29 Nov 2026, his words "Add an option to the ai coach to
-    tell me what should i say to my psychologist about this week". A button under the urge button
-    (`PsychButton`) sends `coach_psych_message` in `ChatMode.PSYCHOLOGIST` (`ChatMsg.KIND_PSYCH`; a retry keeps
-    the mode). `AiCoach.PSYCHOLOGIST_MODE`: a first-person note from the data the coach already gets (the week,
-    the counter's relapse dates and urge times, goals, what he told it) — never invented events, never the
-    journal, no explicit content, no shame; headings ending in a colon ("This week in short:", "What went
-    well:", "What was hard:", "What I noticed:", "What I'd like to work on:"), under 220 words, ending with a
-    question for the psychologist; suggestions "Write it in German" / "Make it shorter". Goals, profile and
-    advice are applied only in NORMAL mode now (an urge reply and a note change nothing). The note gets Copy
-    and Share chips (`plainNote` strips the bold markers). Emulator a16: note generated through the proxy in
-    about 8 s, headings bold after the colon rule, Copy and Share shown. `CoachPsychologistTest` (4); 6
-    mutations red for 123-124 (scratchpad `prove_v1201c.py`).
+124. **"What to tell my psychologist" in the AI Coach.** 29 Nov 2026, his ask: a short note about the week, ready
+    for a therapy session. A button under the urge button (`PsychButton`) sends `coach_psych_message` in
+    `ChatMode.PSYCHOLOGIST` (`ChatMsg.KIND_PSYCH`; a retry keeps the mode). `AiCoach.PSYCHOLOGIST_MODE`: a
+    first-person note from the data the coach already gets (the week, the counter's relapse dates and urge times,
+    goals, what he told it) — never invented events, never the journal, no explicit content, no shame; headings
+    ending in a colon ("This week in short:", "What went well:", "What was hard:", "What I noticed:", "What I'd
+    like to work on:"), under 220 words, ending with a question for the psychologist; suggestions "Write it in
+    German" / "Make it shorter". Goals, profile and advice are applied only in NORMAL mode now (an urge reply and
+    a note change nothing). The note gets Copy and Share chips (`plainNote` strips the bold markers). Emulator
+    a16: note generated through the proxy in about 8 s, headings bold after the colon rule, Copy and Share shown.
+    `CoachPsychologistTest` (4); 6 mutations red for 123-124 (scratchpad `prove_v1201c.py`).
 
-125. **The unlock is an event: what is in front is looked at straight away.** 4 Dec 2026, his words "when
-    instagram is blocked i can get through some seconds especially after switching between two spaces and i
-    can minimize all tabs and see what image i clicked it caused me to relapse". Two gaps; this is the first.
-    `onScreenOff` takes every cover down and empties `lastForegroundPkg` (on purpose: an unlock must never
-    flash a stale cover over Home), and `ACTION_USER_PRESENT` only counted the unlock. So a blocked app left
-    open under its cover was uncovered from the unlock until it sent an event — and Instagram showing one
-    tapped picture sends none until it is touched. The 15 Sep sweep had written exactly this down as "an
-    empty cache waits for one event; it does not miss one" (Not yet swept, below): the wait was the hole.
+125. **The unlock is an event: what is in front is looked at straight away.** 4 Dec 2026: a blocked app
+    stayed usable for some seconds after an unlock or a change of space, and its picture stayed visible in
+    Recents. Two gaps; this is the first. `onScreenOff` takes every cover down and empties
+    `lastForegroundPkg` (on purpose: an unlock must never flash a stale cover over Home), and
+    `ACTION_USER_PRESENT` only counted the unlock. So a blocked app left open under its cover was uncovered
+    from the unlock until it sent an event — and Instagram showing one tapped picture sends none until it is
+    touched. The 15 Sep sweep had written exactly this down as "an empty cache waits for one event; it does
+    not miss one" (Not yet swept, below): the wait was the hole.
     - `onUnlocked` → `unlockLookRunnable`: a look at 150 ms, then every 400 ms, four at most (`UnlockLook`,
       pure). A readable, non-transient app that is not the cache → `onForegroundChanged(app, null)`, exactly
       what its own window event would have done, with `eventArrivedAt = 0` so `BlockLatency` records nothing
@@ -2606,9 +2578,9 @@ number.
     - Counted by outcome, never by attempt (the `revives` lesson): `SilenceLog.UNLOCK_COVERS`, report
       `unlockCovers` — a cover the look raised that was not up before it.
     - **Not closed, and not closable from inside the app: the return from Second Space.** Android binds the
-      watcher only some seconds after he comes back (invariants 79, 83), and until then nothing of ours runs
-      at all. He was told so, and that removing the app from both spaces is the one thing that closes it —
-      his choice, offered once, not pressed.
+      watcher only some seconds after the return (invariants 79, 83), and until then nothing of ours runs at
+      all. The owner knows, and that only removing the blocked app from both spaces closes it — offered
+      once, not pressed.
     - **A wake with no keyguard to pass is the same event** (12 Dec 2026 bug hunt). "User present" is sent
       when the keyguard is *dismissed*; a screen woken inside the lock delay (Samsung's "Lock automatically
       after…", Pixel's "Lock after screen timeout") never showed one, so no broadcast came and the looks
@@ -2620,11 +2592,11 @@ number.
       `CodeShapeTest`'s dead-man check allows `ACTION_SCREEN_ON` in exactly that branch and nowhere else.
     `UnlockLookTest` (10).
 
-126. **Recents does not show what a cover hid.** Same report, then a screenshot of Recents (`com.miui.home`):
-    "I can see what i already opened from here". Android's picture of a task for Recents is taken from the
-    app's own window, **without our overlay**, so the card of every app that left the screen covered is a
-    picture of exactly what was blocked — and it stays until the app leaves the screen again uncovered. A
-    cover protects the moment; Recents kept the picture.
+126. **Recents does not show what a cover hid.** The second gap of invariant 125, in Recents
+    (`com.miui.home`). Android's picture of a task for Recents is taken from the app's own window, **without
+    our overlay**, so the card of every app that left the screen covered is a picture of exactly what was
+    blocked — and it stays until the app leaves the screen again uncovered. A cover protects the moment;
+    Recents kept the picture.
     - **The primary answer is Xiaomi's, not ours:** Blur app previews (Settings ▸ Home screen ▸ Arrange items
       in Recents ▸ Blur app previews, a switch per app and per space; Xiaomi's support pages give that path).
       It works inside the launcher with no gap and nothing for us to get wrong.
@@ -2664,13 +2636,13 @@ number.
       its tree can be read. The OS blur covers that.
     `RecentsScreenTest` (13), `RecentsTaintTest` (9); `SilenceLogTest` 9 → 13 counters.
 
-127. **An uninstall popup is about us only if the POPUP names us — not an icon behind it.** 12 Dec 2026,
-    his words: "when i press to uninstall any app it tries to block me thinking im trying to uninstall
-    it". Report #342 (1.202, main space) carried seven `guard-launcher` covers in one day. Invariant 110's
-    rule read the whole active window as one string — "a popup that names `appblocker` and an uninstall
-    word" — and on HyperOS the long-press menu is drawn **in the home screen's own window**, so the icon
-    row's "AppBlocker" label sat in the same string as another app's "Uninstall". Any app's menu, on a page
-    that showed our icon (or in the drawer, which lists every app), bounced him home.
+127. **An uninstall popup is about us only if the POPUP names us — not an icon behind it.** 12 Dec 2026:
+    uninstalling any other app was blocked as if it were ours. Report #342 (1.202) carried seven
+    `guard-launcher` covers. Invariant 110's rule read the whole active window as one string — "a popup
+    that names `appblocker` and an uninstall word" — and on HyperOS the long-press menu is drawn **in the
+    home screen's own window**, so the icon row's "AppBlocker" label sat in the same string as another
+    app's "Uninstall". Any app's menu, on a page that showed our icon (or in the drawer, which lists every
+    app), bounced him home.
     - `LauncherUninstall.mightMatch(text, popup)` is the old whole-window test, kept as a cheap filter;
       `matches(pieces, popup)` decides, on the window **node by node** (`guardScreenPieces`): one line that
       names us AND says uninstall (`Uninstall "AppBlocker"?`), or a line naming us that is **not** on an
@@ -2684,29 +2656,28 @@ number.
     - ⚠️ Still **not measured on his phone**: the guess is that HyperOS icons are long-clickable nodes. If
       they are not, the rule degrades to exactly the old one (never weaker). Device admin ("Prevent
       uninstall", `admin on` in #342) is the first line regardless — Android refuses the uninstall.
-    `UninstallGuardTest` pins his case: home icons + "app info" + "uninstall" ⇒ no cover.
+    `UninstallGuardTest` pins that case: home icons + "app info" + "uninstall" ⇒ no cover.
 
-128. **Grok is blocked completely, with no switch.** 12 Dec 2026, his words: "Make grok always blocked i
-    just use it for these stuff". Built exactly like invariant 112. `service/GrokBan.kt` (pure): every
-    `ai.x.*` package (xAI's reverse domain; the Grok app is `ai.x.grok`) and the addresses `grok.com`,
-    `x.ai` (grok.x.ai, accounts.x.ai), `x.com/i/grok` and `twitter.com/i/grok` (listed twice: the `r` in
-    "twitter" is not a word boundary). Asked SECOND in `decideBlock`, right after Instagram and before the
-    danger zone, update pause, essentials and Allowlist, as `BlockWhy.GROK`; after Instagram in
-    `WebContentFilter.checkUrl`; in `recheckMatters`, the Recents candidates, `CoverCoach` ("Grok"), the
-    suggestions filter and the coach's action filter and prompt. No setting — `GrokBanTest` fails if
-    SettingsStore ever says "grok".
+128. **Grok is blocked completely, with no switch.** 12 Dec 2026, his choice. Built exactly like invariant 112.
+    `service/GrokBan.kt` (pure): every `ai.x.*` package (xAI's reverse domain; the Grok app is
+    `ai.x.grok`) and the addresses `grok.com`, `x.ai` (grok.x.ai, accounts.x.ai), `x.com/i/grok` and
+    `twitter.com/i/grok` (listed twice: the `r` in "twitter" is not a word boundary). Asked SECOND in
+    `decideBlock`, right after Instagram and before the danger zone, update pause, essentials and
+    Allowlist, as `BlockWhy.GROK`; after Instagram in `WebContentFilter.checkUrl`; in `recheckMatters`,
+    the Recents candidates, `CoverCoach` ("Grok"), the suggestions filter and the coach's action filter
+    and prompt. No setting — `GrokBanTest` fails if SettingsStore ever says "grok".
     - ⚠️ **The Grok tab inside the X app is not covered**: it is X's own screen in X's package. Blocking X
       closes it; that is his decision, not this file's.
 
-129. **Social media, dating and AI chat apps are never left out of the word check.** 12 Dec 2026, his words:
-    "in the skip these apps part there are apps that could get me relapsed reddit x grok and other social
-    media how did you forget all of this". Invariant 87's picker offered every app except browsers.
+129. **Social media, dating and AI chat apps are never left out of the word check.** 12 Dec 2026, the
+    owner's rule: where trouble can start, words are always read. Invariant 87's picker offered every app
+    except browsers.
     - `WordSkip.NEVER` (Reddit + its third-party apps, X, TikTok, Snapchat, Facebook, Pinterest, Tumblr,
       Bluesky, Mastodon, LinkedIn, BeReal, VK, Twitch, Telegram ×4, Discord, Kik, six dating apps,
       Character.AI, Chai, Replika, and every other AI assistant — ChatGPT, Gemini, Copilot, Perplexity,
-      DeepSeek, Poe, Le Chat, Pi, Meta AI — his words the same day: "The ai apps shouldnt be able to skip
-      just claude because i use it for the app") plus the Instagram and Grok bans = `neverSkipped`: `skips` answers no
-      for them even if stored, and `allowed` drops them on every write, Strict or not (a strengthening).
+      DeepSeek, Poe, Le Chat, Pi, Meta AI — the owner's choice the same day) plus the Instagram and Grok bans =
+      `neverSkipped`: `skips` answers no for them even if stored, and `allowed` drops them on every write, Strict or
+      not (a strengthening).
     - `mustBeChecked(pkg, category)` adds **any app the picker resolves as `SOCIAL` that is not in
       `MESSENGERS`** — so a feed nobody listed is still caught. The picker does not offer these; the Blocked
       words screen takes them off the stored list as soon as the app list has loaded.
@@ -2714,10 +2685,9 @@ number.
       scan) stay skippable, Spotify and Claude stay `ALWAYS` — **Claude is the only AI app that is.** Do not add them to `NEVER` without his word.
     `WordSkipTest` (+6).
 
-130. **A browser the app cannot read is always blocked outright — no switch.** 12 Dec 2026, his words:
-    "the unsupported browsers should always be blocked i shouldnt be able to turn off the option". His
-    1.202 report said `blockUnsupported false`: the switch had been off, so every browser outside the
-    readable lists was a way round every site block, Instagram's and Grok's included.
+130. **A browser the app cannot read is always blocked outright — no switch.** 12 Dec 2026, his
+    choice. The 1.202 report said `blockUnsupported false`: the switch had been off, so every browser
+    outside the readable lists was a way round every site block, Instagram's and Grok's included.
     - **The setting is gone, not forced.** `SettingsStore` has no getter or setter (the old
       `block_unsupported_browsers` pref is inert), `BlockInputs` lost `unsupportedBrowserBlockingActive`,
       and `decideBlock`'s last branch is `if (i.isUnsupportedBrowser)` alone. Templates lost
@@ -2738,33 +2708,32 @@ number.
       option for it comes back; `BlockDecisionTest` asserts it holds with Quick Block paused and in
       Allowlist mode with the browser allowed.
 
-131. **Mi Browser is blocked completely, with no switch.** 12 Dec 2026, his words, the evening 1.203 went
-    out: "Mi browser should always be blocked". `service/MiBrowserBan.kt` (pure): `com.mi.globalbrowser`
-    (global MIUI/HyperOS — his phones), `com.mi.globalbrowser.mini`, `com.miui.browser` and
-    `com.android.browser` (the China-ROM name; on another brand that name is the old AOSP browser, and
-    blocking it too is accepted for a personal ban). Asked THIRD in `decideBlock`, after Instagram and
-    Grok, as `BlockWhy.MI_BROWSER` — **by package, not through the browser sets**, so it holds even if
-    Mi Browser is never recognised as a browser, and whatever `KNOWN_READABLE_BROWSERS` says (its Mi
-    Browser entries stay: what they record about the toolbar is still true, and they are inert while
-    the ban stands). Also in `recheckMatters`, the Recents candidates, `CoverCoach` ("Mi Browser"), the
-    suggestions filter, the coach's action filter and prompt, and Diagnostics' browser list. **The app
-    only** — no sites; blocked sites stay filtered in his other browsers. ⚠️ If Mi Browser is still the
-    default browser, every link from another app lands on its cover: the fix is his default-app setting,
-    per space, not an exception here. `MiBrowserBanTest` (7) fails if SettingsStore ever names it.
+131. **Mi Browser is blocked completely, with no switch.** 12 Dec 2026, his choice.
+    `service/MiBrowserBan.kt` (pure): `com.mi.globalbrowser` (global MIUI/HyperOS — his phones),
+    `com.mi.globalbrowser.mini`, `com.miui.browser` and `com.android.browser` (the China-ROM name; on
+    another brand that name is the old AOSP browser, and blocking it too is accepted for a personal ban).
+    Asked THIRD in `decideBlock`, after Instagram and Grok, as `BlockWhy.MI_BROWSER` — **by package, not
+    through the browser sets**, so it holds even if Mi Browser is never recognised as a browser, and
+    whatever `KNOWN_READABLE_BROWSERS` says (its Mi Browser entries stay: what they record about the
+    toolbar is still true, and they are inert while the ban stands). Also in `recheckMatters`, the
+    Recents candidates, `CoverCoach` ("Mi Browser"), the suggestions filter, the coach's action filter
+    and prompt, and Diagnostics' browser list. **The app only** — no sites; blocked sites stay filtered
+    in his other browsers. ⚠️ If Mi Browser is still the default browser, every link from another app
+    lands on its cover: the fix is his default-app setting, per space, not an exception here.
+    `MiBrowserBanTest` (7) fails if SettingsStore ever names it.
 
 132. **One tap locks every social media app except WhatsApp, plus YouTube, until 6:00.** 14 Dec 2026, his
-    words: "when i became addictive i want a 1 click protocol inside the app i dont have the will to enter
-    quick block and wait for the app to load … block all social media apps except whatsapp to a certain
-    time include youtube until i get better". His picks: **until 6:00**, and **nothing else** (no AI apps,
-    no browsers). `data/PanicLock.kt` + `ui/PanicButton.kt`, first card on the Blocking tab after the
-    banners that mean blocking is not running.
+    ask: in a hard moment one tap must be enough, without opening Quick Block and waiting for its list.
+    His picks: **until 6:00**, and **nothing else** (no AI apps, no browsers). `data/PanicLock.kt` +
+    `ui/PanicButton.kt`, first card on the Blocking tab after the banners that mean blocking is not
+    running.
     - **A lock, not a rule.** `ItemLocks.lockAllFor` (one write for every app, `commit()`; a failed write
       locks none and says so) — so it inherits invariant 95: blocked through a paused Quick Block and
       Allowlist mode, kept on every block-list write, lengthened never shortened, shown in Profile ▸ Locks.
       No new enforcement path: `decideBlock` already asks `itemLocked`.
     - **No loading:** the tap reads `getInstalledApplications(0)` and the cached AI categories, never the
-      icon-decoding picker list (`InstalledAppsRepository`), which is the wait he named. No confirmation —
-      that was the point.
+      icon-decoding picker list (`InstalledAppsRepository`), which is the wait to avoid. No confirmation —
+      that is the point.
     - **Which apps:** `WordSkip.SOCIAL_FEEDS` (the social half of `NEVER`, split out for this), anything
       else categorised SOCIAL, and `PanicLock.YOUTUBE` (YouTube, ReVanced, Vanced, NewPipe, LibreTube).
       **Spared:** WhatsApp by name, every `WordSkip.MESSENGERS` app (texts, Signal, Messenger, Teams, Zoom),
@@ -2778,8 +2747,8 @@ number.
 
 133. **The block screen's pieces fade in one after another; the backdrop never does, and the fade
     always finishes.** 16 Dec 2026. v1.206 brought the whole cover down like a shade (his pick of three
-    drawn options); the same day, after seeing it, his words: "Remove the last effect we made and add
-    a fade in effect to what is on the blocking page the logo and quotes and other". v1.207:
+    drawn options); the same day, after seeing it, he preferred the pieces on the cover fading in.
+    v1.207:
     - **The shade is gone.** The window's 120 ms fade in and 220 ms fade out (`block_cover_in`/`_out`)
       are back exactly as they were before v1.206.
     - **`BlockOverlay.playEntrance`** fades each piece in and lifts it `ENTRANCE_RISE_DP` (8 dp): the
@@ -2803,7 +2772,7 @@ number.
     - Not measured on his phone (invariant 106's window-fade question is still open; the pieces'
       fade is on the view and runs regardless). The backup Compose screen (`BlockScreenActivity`)
       keeps Android's default transition.
-    - **v1.208, his words: "Its very hard to see the fade in sometime".** Two causes, both fixed.
+    - **v1.208: the fade was sometimes hard to see.** Two causes, both fixed.
       (1) *Sometimes:* v1.207 started the animations at attach, and the quote fit's pre-draw listener
       skips frames while it shrinks a long quote (up to 24), as does a slow first layout — the
       animators kept time while nothing was drawn, so on those blocks most of the entrance was over
@@ -2819,11 +2788,11 @@ number.
       started entrance loses its backstop, or if it touches the backdrop (each broken on purpose).
 
 134. **Time check-ins: a card that never takes a touch, never sits on a cover, and counts only the
-    "I'm struggling" apps.** 16 Dec 2026, his words: "I was thinking about something that warns me when
-    i use social media too much idk what it could be", then "I want a great design". His picks of four
-    drawn options: **a small banner that slides in and goes again** (not a pause screen, not black &
-    white, not a notification), **after 15 minutes in one go, then every 10**, on **the same apps as
-    "I'm struggling"** (`PanicLock.isTarget`: social media plus YouTube, never WhatsApp or messengers).
+    "I'm struggling" apps.** 16 Dec 2026, his ask: something that warns after too much social media.
+    His picks of four drawn options: **a small banner that slides in and goes again** (not a pause
+    screen, not black & white, not a notification), **after 15 minutes in one go, then every 10**, on
+    **the same apps as "I'm struggling"** (`PanicLock.isTarget`: social media plus YouTube, never
+    WhatsApp or messengers).
     - **The clock is `data/SocialSitting`** (pure, `SocialSittingTest`): a sitting runs across every
       counting app (TikTok then Reddit is one go); a trip out shorter than `BREAK_MS` (2 min) pauses it
       and is taken out of the minutes; 2 min away — any other app, home, screen off — ends it. A card
@@ -2878,18 +2847,18 @@ number.
     - Same check, Locks: "Make longer" offers only lengths that end later than the lock it already has
       (`ItemLocks.longerChoices`). It used to open on 30 days and print that date for a 50-day lock.
 
-136. **A list nobody can read, and words that count only in a search.** 21 Dec 2026, his words: *"i want
-    sex websites and prostitutions websites blocked im in germany"*. Measured first: the readable lists
-    held about a hundred sites, no German one and no escort, brothel or sex-ad site in any language, and the
-    word pack had no German at all. A family DNS filter does know these
-    sites, but it is a phone setting that can be off, so the lists have to stand on their own.
+136. **A list nobody can read, and words that count only in a search.** 21 Dec 2026, his ask: block sex and
+    prostitution sites, German ones included. Measured first: the readable lists held about a hundred sites,
+    no German one and no escort, brothel or sex-ad site in any language, and the word pack had no German at
+    all. A family DNS filter does know these sites, but it is a phone setting that can be off, so the lists
+    have to stand on their own.
     - **`adult_hosts.bin` (`AdultHostList`)**: about 140,000 sites as five bytes of SHA-256 each, sorted.
       Matched on the whole host and its parents, by the address only. ⚠️ **Never write the names down**, not in
-      the asset, a test, a commit or a reply: this repository is public and he asked not to be handed
-      them. ⚠️ An entry locks the browser for hours, so what goes in must be proven:
-      `tools/build_adult_hosts.py` says how, and the first build without those rules held a pizzeria, a
-      sclerotherapy clinic, two sites that fight pornography, a film database and the address browsers use to
-      ask whether a DNS filter is on. A wrong entry: `remove HOST`, which also keeps it out of later builds.
+      the asset, a test, a commit or a reply: this repository is public, and nobody is to be handed them. ⚠️
+      An entry locks the browser for hours, so what goes in must be proven: `tools/build_adult_hosts.py` says
+      how, and the first build without those rules held a pizzeria, a sclerotherapy clinic, two sites that
+      fight pornography, a film database and the address browsers use to ask whether a DNS filter is on. A
+      wrong entry: `remove HOST`, which also keeps it out of later builds.
     - **`adult_search_words.txt` (`AdultSearchWords`)**: "Bordell" on a page is news and "Nutte" in a chat is an
       insult, so these are matched against the text behind `q=` and nothing else, not even the rest of the
       address (a newspaper puts its headline there). Ordinary words ("escort", "puff") are marked `+` and need a
@@ -2903,16 +2872,16 @@ number.
     - Not covered: sites opened inside another app's own browser, where no address is read. The readable
       lists and the word pack still read the page there.
 
-137. **Every AI chat is read for words, Claude included, and the request counts there.** 23 Dec 2026, his words:
-    "we need the app to check it for blocked words". **Ends invariant 96** (and the Claude half of 94 and 129):
-    `com.anthropic.claude` moved from `WordSkip.ALWAYS` to `WordSkip.AI_APPS`; `ALWAYS` is Spotify alone.
+137. **Every AI chat is read for words, Claude included, and the request counts there.** 23 Dec 2026, his
+    choice. **Ends invariant 96** (and the Claude half of 94 and 129): `com.anthropic.claude` moved from
+    `WordSkip.ALWAYS` to `WordSkip.AI_APPS`; `ALWAYS` is Spotify alone.
     - **The pack alone would have missed it**: it knows explicit words, not a request for them.
       `service/AiStoryRequest.kt` (pure; English, German, Arabic) matches a flavour word near a kind word on one line,
       in the AI apps and on their websites only, through `WebContentFilter.checkAiChat`. Follows the adult pack's
       switch. A hit is an ordinary word hit: cover, 6 h lock, a danger strike.
     - ⚠️ **An AI site is never learned** (`DangerZone.siteFor`, invariant 142). Two browsers catching a word on claude.ai would otherwise have
-      learned it as an adult site and blocked it for good. He needs Claude: a full ban was built and undone the same day.
-    `AiStoryRequestTest`, `WordSkipTest`.
+      learned it as an adult site and blocked it for good. Claude is never banned outright: a full ban was built and
+    undone the same day, because the app is needed. `AiStoryRequestTest`, `WordSkipTest`.
 
 138. **The mid-use check is armed through one door, and a booked look is only ever brought forward.** 23 Dec
     2026, bug hunt. A declined cover books a look for the moment its grace ends (`bookGraceRecheck`). Five
@@ -3123,8 +3092,8 @@ than naming packages. What was not brand-neutral was everything written *around*
   unguarded. That is the cheap substitute for owning five phones, and the first place to look when
   someone reports blocking not working on a brand nobody here has.
 - ⚠️ **SUPERSEDED as an explanation (28 Aug 2026) — see invariant 31.** The symptom below is
-  exactly right and still happens; the *cause* named here is not the owner's. He rarely uses
-  Second Space now and blocking still stops, with every keep-alive setting already granted. Read
+  exactly right and still happens; the *cause* named here is not the owner's. Blocking still
+  stops without a visit to Second Space, with every keep-alive setting already granted. Read
   what follows as one way the watcher dies, not the way. `OutageLog` is what will name the real
   one.
 - **A space switch kills the watcher, and Android's toggle keeps saying "on" (20 Aug 2026).**
@@ -3336,7 +3305,7 @@ primitive, not the feature.** The grep is what paid, and it found the clock bug 
     its throttle is live. Get bounced once, set the clock back (Date & time is not a guarded page),
     and the Accessibility toggle is reachable. Nothing else defends that toggle.
     *(No longer true as of 26 Jul 2026 — see "The off-switch guard" below. This line sat here as a
-    known gap for a day and a half before the owner walked through it.)*
+    known gap for a day and a half before it was really used.)*
   - Fixed via `stopwatchNow()`, whose KDoc is the extraction: it names what each timer guards and
     states the boundary between the three clocks. Note the *newer* throttles (`isLauncherPkg`,
     `imePackage`, `refreshCurrentLocation`) already had this right — only the older cover
@@ -3423,9 +3392,9 @@ watchdog's own `lastEventAt`). Exactly one did not.
 - the location condition — **1 bug, both directions.** `lastLocation` was set once and trusted
   forever. `considerLocation`'s guard only stops an *older* fix overwriting a newer one; it does
   nothing when **no** new fix arrives, which is the normal state of a stationary phone. So a fix
-  taken at the blocked place kept blocking everywhere the user went afterwards (visible — "it
-  blocks me at work"), and a fix taken away from the place meant returning to it never started
-  blocking (invisible, therefore never reported).
+  taken at the blocked place kept blocking everywhere the user went afterwards (visible: still
+  blocked at the next place), and a fix taken away from the place meant returning to it never
+  started blocking (invisible, therefore never reported).
   - The rule moved into `locationFixUsable` in `BlockDecision.kt` — pure, unit-tested
     (`LocationFreshnessTest`), and measured in `elapsedRealtime` nanos per invariant 9, because a
     location's age must not be measurable with a clock the user can move. A fix dated in the future
@@ -3644,10 +3613,10 @@ in two taps from inside the app. `UpdatePause`'s KDoc argues it is not an escape
 "reinstalling the same APK" won't do it — true, and it does not address the case where a genuinely
 newer release *is* available, which for this repo is often.
 
-### The off-switch guard (26 Jul 2026) — not a sweep, a reported relapse
+### The off-switch guard (26 Jul 2026) — not a sweep, a reported hole
 
-Not found by auditing. The owner turned the accessibility service off in Settings on a bad day and
-browsed everything he had blocked. Worth recording as its own entry because **the hole was already
+Not found by auditing: the accessibility service could simply be turned off in Settings, and from
+then on nothing was blocked. Worth recording as its own entry because **the hole was already
 written down in this file and read as a note rather than a bug** — sweep 5 above ends with
 *"Nothing else defends that toggle."*
 
@@ -3780,7 +3749,7 @@ cannot end a live session.
 
 ### Reported, not swept (13 Aug 2026) — reading one vendor's view id
 
-*"Why isn't Instagram blocked on Brave?"* Because website blocking could only read **Chrome's**
+Why did a blocked website open in Brave? Because website blocking could only read **Chrome's**
 address bar, and had never been able to read any other.
 
 The trace: blocking a site (`instagram.com` because the Instagram *app* is blocked) is matched
@@ -3823,12 +3792,12 @@ really was a hole — but it was not what the owner had hit, and shipping it as 
 release to disprove. **Reasoning from the source identified a defect; it did not identify the
 defect being reported.** The two are not the same thing and were treated as if they were.
 
-What it actually was, and the owner is the one who found it: *"the address bar is not fixed like
-Chrome's, it shows sometimes."* Browsers slide the toolbar away as you scroll. With it off screen
-`extractBrowserUrl` returns null, and `WebContentFilter.check` reads a null URL as **skip the site
-layer entirely** — so scrolling down a blocked site switched the site block off. Chrome escapes it
-only by accident of timing: its toolbar is up when a page loads, so the block lands before there
-is anything to scroll.
+What it actually was, and the owner is the one who found it: Brave's address bar is not always on
+screen. Browsers slide the toolbar away as you scroll. With it off screen `extractBrowserUrl`
+returns null, and `WebContentFilter.check` reads a null URL as **skip the site layer entirely** —
+so scrolling down a blocked site switched the site block off. Chrome escapes it only by accident
+of timing: its toolbar is up when a page loads, so the block lands before there is anything to
+scroll.
 
 **This is invariant 4 in a new place** — a hidden toolbar is a failed measurement, not evidence
 the user has left the site — and it is the third distinct bug from the same root as the stranded
@@ -3842,10 +3811,10 @@ not a browser, unreadable toolbar, no live site words, blocking paused — all p
 happening*, and there was no way to tell them apart on the phone. Every guess-and-ship round in
 this entry existed because the app could not be asked. It can now.
 
-### Reported, not swept (26 Aug 2026) — a relapse, and two of its three causes were silence
+### Reported, not swept (26 Aug 2026) — "too slow", and two of the three causes were silence
 
-The report was *"the blocking wasn't fast enough"*, with three specifics: the Xiaomi browser,
-switching spaces, and Instagram going straight to another Instagram page. Latency was the wrong
+The report was that blocking was too slow, with three specifics: the Xiaomi browser, switching
+spaces, and a blocked app going straight to another of its own pages. Latency was the wrong
 frame for two of the three.
 
 - **Instagram → Instagram, and every website block**: the dismiss grace released only on a package
@@ -3858,25 +3827,25 @@ frame for two of the three.
   measured.** `insidePage`'s ancestor climb is gone (invariant 25) — the reading of the code that
   the bullet below refuses to act on turned out to be right about *where* the cost was, and the
   fix took ~5,200 binder round trips per window out of every scan in that tier. That is a
-  measurement of the code, not of the phone. **Whether it is what he felt is still unproven**, and
-  Mi Browser still cannot be installed on a stock emulator. What has changed is that the phone can
-  now answer: `BlockLatency` records how long each block took, so the next report carries a number
-  instead of a feeling. Ask for one before assuming this is closed.
+  measurement of the code, not of the phone. **Whether it is the delay that was reported is still
+  unproven**, and Mi Browser still cannot be installed on a stock emulator. What has changed is
+  that the phone can now answer: `BlockLatency` records how long each block took, so the next
+  report carries a number instead of a feeling. Ask for one before assuming this is closed.
 
 - **The Xiaomi browser: NOT INVESTIGATED, and deliberately not guessed at.** Mi Browser is read
   only by `omniboxRead`'s tier 4 (400-node walk per root, plus an ancestor walk per candidate),
   which no other browser pays, and every content and scroll event schedules it. That is a reading
   of the code, not a measurement, and Mi Browser cannot be installed on a stock emulator image.
-  Nothing was changed there. The working theory is that most of what he felt in that browser was
-  the eight-second hole above, since Mi Browser is where he browses — **which is a theory, and
-  this file's own standing rule is that a theory is unproven until an experiment settles it.**
+  Nothing was changed there. The working theory is that most of the delay reported in that
+  browser was the eight-second hole above — **which is a theory, and this file's own standing
+  rule is that a theory is unproven until an experiment settles it.**
 
-Also in the same pass, from his own plan rather than a defect: **auto-blocking newly installed
-apps was about to shoot down the other blockers he intends to install as backup layers.**
-Protection apps are now recognised structurally — an accessibility service, a device-admin
-receiver or a VPN service, the only three ways to enforce anything about other apps — and are
-excluded from the *automatic* path only (`NewAppRules`, `isProtectiveApp`). A newly installed
-browser is still auto-blocked; that one really is the escape hatch.
+Also in the same pass, from a plan rather than a defect: **auto-blocking newly installed apps
+was about to shoot down other blockers installed as backup layers.** Protection apps are now
+recognised structurally — an accessibility service, a device-admin receiver or a VPN service,
+the only three ways to enforce anything about other apps — and are excluded from the
+*automatic* path only (`NewAppRules`, `isProtectiveApp`). A newly installed browser is still
+auto-blocked; that one really is the escape hatch.
 
 **What is verified and what is not.** The three rules are pure functions with 17 new unit tests,
 each watched failing before the fix. The *wiring* is not covered — the watcher has no test
@@ -3888,13 +3857,12 @@ place, and raised a real cover. The before/after measurement is still owed.
 
 ### Swept (26 Aug 2026, later) — the latency pass, under a battery budget
 
-He came back the same day with the part v1.139 did not answer: *"the time between the blocked word
-found and the app being locked should be faster, shorter."* Asked which gap, he said **all three**
-— content to cover, cover to app locked, "Got it" to next block — and set the constraint that
-shaped everything: **"keep the battery as it is."**
+The same day, the part v1.139 did not answer: the time between a blocked word being found and the
+app being locked. **All three** gaps were to get shorter — content to cover, cover to app locked,
+"Got it" to next block — under the constraint that shaped everything: **no extra battery.**
 
 That rules out the obvious lever. Cutting `WEB_SCAN_DEBOUNCE_MS`/`WEB_SCAN_MAX_WAIT_MS` means
-reading the screen more often, which is precisely what he declined. So the pass looked for two
+reading the screen more often, which is precisely what was ruled out. So the pass looked for two
 other things only: **work done twice**, and **waiting that buys nothing**. Everything shipped makes
 the app do *less* per event than before, not more.
 
@@ -3902,8 +3870,8 @@ Ruled out first, and worth recording: `notificationTimeout="0"` in
 `res/xml/accessibility_service_config.xml`, so Android imposes no per-event delay. Every
 millisecond in the path is ours.
 
-- **The tier-4 ancestor climb** — invariant 25. The largest single item, and it lands on the one
-  browser he actually uses.
+- **The tier-4 ancestor climb** — invariant 25. The largest single item, and it lands on one
+  browser only.
 - **The draw path did its paperwork first.** `AttemptCounter.record`, `BlockLog.record` (a prefs
   read, a sixty-entry split and a rebuild), a `rootInActiveWindow` lookup for the log alone, a full
   repaint of theme and arrangement, and a synchronous PNG decode of the mark all sat between
@@ -3961,10 +3929,10 @@ the argument for working the list below rather than admiring it.
 
 ### Swept (29 Aug 2026) — the liveness layer, asked for by name
 
-The owner's question was specific: *"why dont you check one more time about bugs that could make
-the app stop automatically after the phone was off or spaces switched or just like that?"* — asked
-minutes after v1.143 published. The area had never been swept: ~1,368 lines of it were three days
-old, and this file's own "Not yet swept" list did not mention it.
+The owner's question was specific: which bugs could make the app stop by itself — after the phone
+was off, after a change of space, or for no visible reason? It came minutes after v1.143 was
+published. The area had never been swept: ~1,368 lines of it were three days old, and this file's
+own "Not yet swept" list did not mention it.
 
 **Method.** Two enumerations rather than a read-through: every mechanism that keeps the watcher
 alive or notices it has died, and every piece of state that can hold blocking in a "do not block"
@@ -4105,8 +4073,8 @@ plus one usage-event stream recorded on the API 35 emulator.
 - `BootAudit.isBoot` matches Android's start record by time within 5 s, and "can't tell" still reads
   as a boot.
 
-**Recorded here as not fixed, then fixed the same day.** He said "continue ur fixing", and v1.165 was
-still unpublished, so `used=` changes in one release instead of two:
+**Recorded here as not fixed, then fixed the same day.** v1.165 was still unpublished, so `used=`
+changes in one release instead of two:
 
 - A stretch already open when a usage window starts was missed until its app resumed again. The walk
   now reads `LEAD_IN_MS` before the window (invariant 75).
@@ -4147,9 +4115,9 @@ the uninstall guard, the browser switch), so today's own code was swept with the
 The one-tap "I'm struggling" lock (invariant 132), the Mi Browser ban (invariant 131), and that morning's
 saved app list (v1.205, `AppListSnapshot`).
 
-- **Found: an unreadable app list told him there was nothing to lock.** `PanicLock.installedTargets`
+- **Found: an unreadable app list was announced as nothing to lock.** `PanicLock.installedTargets`
   turned a failed `getInstalledApplications` into an empty list, and `engage` answered an empty list
-  with `stored = true` — the toast "There was nothing to lock" at the one moment he asked for help, with
+  with `stored = true` — the toast "There was nothing to lock" at the one moment the button is for, with
   nothing locked and no reason to tap again. Invariant 10's shape, in a feature written two days ago. A
   failed or empty read is now `null`, and `engage` says the lock could not be saved.
 - **Found (his report, not a bug in the logic): Spotify's locked row in "Skip these apps" said nothing.**
@@ -4172,10 +4140,9 @@ saved app list (v1.205, `AppListSnapshot`).
 
 ### Swept (23 Dec 2026) — the whole app, asked for by name
 
-His words: *"i want you to check the whole app code and check if something can be better or if it has bugs"*.
-Every file of `service/`, `data/` and `ui/`, the manifest, both string tables, the build and publish
-scripts, the report relay, and the 300 newest reports. No crash among those reports. About fifty findings;
-the ones that hold a rule are invariants 138-145, the rest are in the three "Bug hunt" commits of that day.
+Every file of `service/`, `data/` and `ui/`, the manifest, both string tables, the build and publish scripts,
+the report relay, and the 300 newest reports. No crash among those reports. About fifty findings; the ones
+that hold a rule are invariants 138-145, the rest are in the three "Bug hunt" commits of that day.
 
 - **What paid off: asking of every write "whose copy is this, and how old is it?"** Four of the worst
   (139, 140, the schedule writes and the ended-session clear, `FocusDao.clearEnded`) were a value read
@@ -4248,7 +4215,7 @@ the ones that hold a rule are invariants 138-145, the rest are in the three "Bug
     cache through `onForegroundChanged`. An empty cache waits for one event; it does not miss one.
     ⚠️ **Revisited 4 Dec 2026 — it was a hole, in time rather than in logic.** "Waits for one event"
     is seconds of an uncovered blocked app when the app on screen is showing one still picture, which
-    sends nothing until it is touched. He relapsed through it. The unlock is now the event
+    sends nothing until it is touched. It was really hit. The unlock is now the event
     (invariant 125).
   - **The one real finding was an instrument, not a decision:** the unbind record's `?: false`
     (invariant 70, same day).
@@ -4318,10 +4285,10 @@ the ones that hold a rule are invariants 138-145, the rest are in the three "Bug
   established and clears every earlier guess on a fresh answer; `isRealBrowserPkg` re-reads only
   from empty and says why. Both were swept before and have stayed correct.
 
-- ~~**The DNS filter.**~~ **Its enforcement was removed on 22 Oct 2026** (his university's VPN reads
-  as "filter off"; see the note under invariant 27). Only `classify`/`read` remain, for the setup
-  screen and reports. The sweep below is history. **Swept 7 Sep 2026 — CLEAN end to end.** The subsystem
-  most able to make the phone unusable, and it holds up:
+- ~~**The DNS filter.**~~ **Its enforcement was removed on 22 Oct 2026** (a VPN he needs reads as
+  "filter off"; see the note under invariant 27). Only `classify`/`read` remain, for the setup screen
+  and reports. The sweep below is history. **Swept 7 Sep 2026 — CLEAN end to end.** The subsystem most
+  able to make the phone unusable, and it holds up:
   - `shouldShutBrowsers` is pure and its four refusals are all present and all tested — CANT_TELL
     costs nothing, an unvalidated network (captive portal) is not judged, the reading must hold
     still for `SETTLE_MS`, and `armed` means the filter has been *watched working* on this phone.
@@ -4784,10 +4751,11 @@ and `KEEP` leaves a running cycle alone.
 Not fixed, deliberately, and worth a decision rather than a patch: **the Quick Settings tile is a
 PIN-free, guard-free pause.** `QuickBlockTileService.onClick` flips `quickBlockPaused` in one tap
 from the shade, refusing only during a Strict session — no PIN (it never opens the app), no
-off-switch guard, no wait. Functionally it is the same door as the relapse that started this whole
-line of work, and cheaper: one tap instead of a walk through Settings. It only matters if the tile
-has actually been added to the shade, which is a manual step, so the owner was asked before
-anything is changed — the fix is either to gate it or to drop the tile, and that is his call.
+off-switch guard, no wait. Functionally it is the same door as the off-switch that started this
+whole line of work, and cheaper: one tap instead of a walk through Settings. It only matters if
+the tile has actually been added to the shade, which is a manual step, so the owner was asked
+before anything is changed — the fix is either to gate it or to drop the tile, and that is his
+call.
 
 ### Swept in the fifteenth "bug hunt" (29 Jul 2026) — schedules, and new-app auto-blocking
 
@@ -4827,9 +4795,9 @@ watcher is well-trodden ground now; the untested edges are increasingly elsewher
 
 ### Swept in the fourteenth "bug hunt" (29 Jul 2026) — two sources for one number
 
-Reported, not audited: **five hours of screen time on a day he had not been awake five hours**,
-while the hour-by-hour chart beside it looked right. That pairing is the whole diagnosis, and it is
-the recurring shape in a new place — **two sources of truth for one quantity**:
+Reported, not audited: **more screen time than the day so far could hold**, while the hour-by-hour
+chart beside it looked right. That pairing is the whole diagnosis, and it is the recurring shape in
+a new place — **two sources of truth for one quantity**:
 
 | Figure | Built from |
 |---|---|
@@ -4882,14 +4850,14 @@ settled on, and — during Strict — `byClass || guardScreenIsDangerous()`, whe
 was enough. Between `STRICT_GUARD_HINTS` (`accessibilit`, `installedappdetails`,
 `appinfodashboard`) and `GUARD_TEXT_MARKERS` (which held `accessibilit`, `uninstall`, `force stop`
 alongside the device-admin words), that bounced the entire Accessibility section and every app's
-App-info page. The owner reported it as "Strict blocks the whole Settings".
+App-info page. It was reported as Strict blocking the whole of Settings.
 
 The comment defending it said over-blocking is affordable in Strict because a session is opt-in and
-ends by itself. That is wrong in the way this file keeps finding: **Strict is the mode he runs when
-he most needs the phone to still work**, so it is the worst place to be careless, not the safest.
-Both modes now run the same three-screen rule. What Strict keeps is *unconditionality* — it bounces
-regardless of `OffSwitchGuard.armed`, so neither the guard switch being off nor an open unlock
-window stands it down — not a wider net.
+ends by itself. That is wrong in the way this file keeps finding: **Strict is the mode someone runs
+when they most need the phone to still work**, so it is the worst place to be careless, not the
+safest. Both modes now run the same three-screen rule. What Strict keeps is *unconditionality* — it
+bounces regardless of `OffSwitchGuard.armed`, so neither the guard switch being off nor an open
+unlock window stands it down — not a wider net.
 
 Both constants are **deleted**, per the v1.106 lesson. The one case they genuinely covered that the
 narrow rule did not is a device-admin screen with a generic MIUI class name; that is now

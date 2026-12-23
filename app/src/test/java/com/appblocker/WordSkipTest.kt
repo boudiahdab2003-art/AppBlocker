@@ -99,7 +99,8 @@ class WordSkipTest {
         assertTrue(WordSkip.ALWAYS.none { it == chrome })
     }
 
-    // ---- invariant 129: where a relapse can start is always read --------------------------------
+    // ---- invariant 129: feeds, dating and AI apps are always read
+    // --------------------------------
 
     private val risky = listOf(
         "com.reddit.frontpage", "com.twitter.android", "ai.x.grok", "com.zhiliaoapp.musically",
@@ -108,7 +109,7 @@ class WordSkipTest {
         "com.openai.chatgpt", "com.google.android.apps.bard", "com.microsoft.copilot",
     )
 
-    /** 12 Dec 2026, his words: "reddit x grok and other social media how did you forget all of this". */
+    /** 12 Dec 2026, the owner's rule: Reddit, X, Grok and every other feed. */
     @Test
     fun `reddit, x, grok and the other feeds are read even if they are on the list`() {
         for (p in risky) {

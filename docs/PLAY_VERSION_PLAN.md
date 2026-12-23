@@ -104,9 +104,9 @@ These are business choices. Claude will lay out options for each; the owner pick
 else, and it's the cheapest way to learn whether other people even want it.
 
 ### 1.1 Remove the baked-in personal identity
-- The owner's name ("Abdallah Ahdab") is currently the default display name in
+- The owner's name is currently the default display name in
   the settings. Replace with a neutral default (e.g. "You" / ask on first run).
-- Sweep the app for any other "this is Abdallah's phone" assumptions (defaults,
+- Sweep the app for any other "this is the owner's phone" assumptions (defaults,
   labels, sample data) and neutralise them.
 
 ### 1.2 Build a proper first-run setup wizard
@@ -451,7 +451,7 @@ viable path — not a consolation prize.
 - **Third-party text — clear as of v1.105.** The Twelve Steps screen
   (`ui/TwelveStepsScreen.kt`) contains **only original wording** plus attribution and a
   link, so it carries no licence obligation into a Play release. This was deliberate:
-  the owner asked for SAA's official text verbatim, and SAA's site prohibits reproduction
+  SAA's official text was considered first, and SAA's site prohibits reproduction
   without the written permission of ISO of SAA, Inc. (AA's original Twelve Steps are
   likewise copyrighted by AA World Services, so they are not an alternative.) **If verbatim
   text is ever added under permission, record that permission here before publishing** —

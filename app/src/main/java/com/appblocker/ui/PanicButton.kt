@@ -49,7 +49,7 @@ private val NOTHING = PanicLock.Now(0, 0L)
 /**
  * **The one-tap "I'm struggling" lock** (invariant 132, [PanicLock]).
  *
- * Written for the moment he named: no will to open Quick Block and wait for its list. So it is the
+ * Written for the hard moment: no will left to open Quick Block and wait for its list. So it is the
  * first thing on the Blocking tab, it is one tap with no confirmation, and the tap reads no app list
  * and decodes no icon. Once it has run, the card says how many apps are locked and until when; a
  * second tap only adds any social app installed since (a lock is never shortened).

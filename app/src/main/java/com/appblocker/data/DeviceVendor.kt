@@ -7,7 +7,7 @@ import android.os.Build
  *
  * **Why this exists.** Every keep-alive instruction in the app used to be addressed to one phone:
  * "On Xiaomi/MIUI, allow auto-start…", and an Auto-start button that deep-linked into MIUI's
- * security centre and nowhere else. That is the owner's phone. On a Samsung — where **"Put unused
+ * security centre and nowhere else. On a Samsung — where **"Put unused
  * apps to sleep" is on by default** and is the single most likely thing to kill blocking — the app
  * said nothing useful and the button opened a generic page.
  *
@@ -139,13 +139,13 @@ object DeviceVendor {
         // HyperOS no longer does. A path with a step that does not exist is exactly how a
         // stuck person concludes the app is describing someone else's phone.
         accessibilityPathMeasured = true,
-        // ⚠️ This used to name Second Space as THE cause. The owner ruled that out on 28 Aug
-        // 2026 — he rarely uses it now and blocking still stops — so it is listed as one cause
-        // among several rather than the explanation. Naming the wrong culprit confidently is
-        // worse than naming none: it sends someone to fix a setting that was never the problem.
-        // ⚠️ Trimmed again 30 Aug 2026, 77 words to 47 — *"a lot of talk a lot of unneeded"*. What
-        // went was the step-by-step walkthrough of Auto-start, Recents and Battery saver, which he
-        // has already set on both his phones: telling someone to do a thing they have done is the
+        // ⚠️ This used to name Second Space as THE cause. The owner ruled that out on 28 Aug 2026
+        // — blocking still stops without a visit there — so it is listed as one cause among
+        // several rather than the explanation. Naming the wrong culprit confidently is worse than
+        // naming none: it sends someone to fix a setting that was never the problem. ⚠️ Trimmed
+        // again 30 Aug 2026, 77 words to 47: it was too much text. What went was
+        // the step-by-step walkthrough of Auto-start, Recents and Battery saver, which he has
+        // already set on both his phones: telling someone to do a thing they have done is the
         // clearest possible signal that a screen is not reading their situation. They are still
         // named, because someone else's phone will not have them set.
         //
