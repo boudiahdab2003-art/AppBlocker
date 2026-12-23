@@ -155,11 +155,11 @@ adult-content-blocking description is read.
 ## 4. Before any of this is submitted
 
 - [ ] Developer account created and ID-verified (`PLAY_VERSION_PLAN.md` Phase 4.1).
-- [ ] **Confirm the privacy policy is actually reachable** at
-      <https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy>. The README and
-      the in-app link both point there; if GitHub Pages is not switched on for this
-      repo it is one toggle in Settings → Pages (source: `master`, folder `/docs`).
-      Google will not accept a listing whose policy link 404s.
+- [x] **The privacy policy is reachable** at
+      <https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy> (opened on
+      23 Dec 2026). The README and the in-app link both point there. It is published from
+      `master`, folder `/docs`, so an edit is public as soon as it is merged. Google will
+      not accept a listing whose policy link 404s: open it once more before submitting.
 - [ ] Decide whether the Play build keeps **device-admin "Prevent uninstall"**. Google
       restricts device-admin heavily and it is a plausible rejection cause;
       `PLAY_VERSION_PLAN.md` 2.3 leans towards removing it from the Play build, where

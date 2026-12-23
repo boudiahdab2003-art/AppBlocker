@@ -383,6 +383,11 @@ viable path — not a consolation prize.
 
 ## Where we are right now (update as we go)
 
+- **⚠️ "Nothing is uploaded" is not true any more, wherever this plan says it (23 Dec 2026).** Since the
+  coach runs through our relay it works from the first start, with no key and no switch, and sends the
+  user's name, the names of the installed apps, usage, goals, moods and the counter to Google's Gemini.
+  `docs/privacy-policy.md` and `docs/PLAY_SUBMISSION.md` say so; answer 2.5 and 2.6 from those two. **To
+  decide before Play:** whether the coach is in that build at all, and whether it asks first.
 - **Status:** Phase 1 has begun — the app is no longer one person's app.
 - **Phase 1.1 — de-personalise: DONE (v1.121).** `SettingsStore.userName` defaulted to
   the owner's own name, so a stranger installing the app was greeted by it on the
@@ -402,7 +407,7 @@ viable path — not a consolation prize.
   ("pick what to block" during setup).
 - **New in v1.121: a "Your profile" page** (`ui/AccountScreen.kt`, reached from
   Profile ▸ Your profile or the header pencil). Name + live preview, a plain statement
-  that there is **no account and no sign-in and nothing leaves the phone**, and "Run
+  that there is **no account and no sign-in** (and, since 1.212, that the coach is told some of it), and "Run
   setup again". It replaced an `AlertDialog` with a text field in it — dialogs report
   zero insets on the owner's device, so the keyboard covered the field. It is a full
   screen with the button pinned, and `app/src/androidTest/.../AccountScreenTest.kt`
