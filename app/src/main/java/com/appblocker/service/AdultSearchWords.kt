@@ -36,7 +36,7 @@ internal class AdultSearchWords(lines: List<String>) {
             return always.firstOrNull { has(s, it) }
                 ?: needPlace.firstOrNull { s == it || (has(s, it) && placed(s)) }
         }
-        if (AdultHostList.hostIn(address) != null) return null
+        if (WebAddress.hostIn(address) != null) return null
         val typed = fold(address)
         return always.firstOrNull { has(typed, it) && (' ' in it || placed(typed)) }
             ?: needPlace.firstOrNull { has(typed, it) && placed(typed) }
@@ -66,7 +66,7 @@ internal class AdultSearchWords(lines: List<String>) {
         /** What was searched for in [address], or null when it holds no search. */
         fun searchIn(address: String): String? {
             val query = address.substringAfter('?', "")
-            if (query.isEmpty() || AdultHostList.hostIn(address) == null) return null
+            if (query.isEmpty() || WebAddress.hostIn(address) == null) return null
             return query.substringBefore('#').split('&')
                 .firstOrNull { it.substringBefore('=').lowercase() in PARAMS && '=' in it }
                 ?.let { WebContentFilter.spacedUrl(it.substringAfter('=')) }

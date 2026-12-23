@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.DeviceBoot
 import com.appblocker.data.SessionClock
+import com.appblocker.data.SettingsStore
 import com.appblocker.data.StrictSessions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,6 +32,17 @@ class FocusViewModel(app: Application) : AndroidViewModel(app) {
     // one is still in flight (the flow re-emits the zeroed row once it lands).
     @Volatile private var clearing = false
 
+    /**
+     * What the screens go by until the database has answered. This used to be 0, which says "no Strict
+     * session", and every switch Strict locks stood open for that first moment after a start. The
+     * watcher had the same hole and the same answer: [com.appblocker.data.StrictSnapshot].
+     */
+    private val atStart: Long = SettingsStore.strictSnapshot(app).let { s ->
+        SessionClock.remaining(
+            s.realtimeStart, s.realtimeEnd, s.wallStart, s.wallEnd, s.bootCount, DeviceBoot.count(app),
+        )
+    }
+
     /** Milliseconds left in the current focus session (0 if none active). */
     val remainingMillis: StateFlow<Long> =
         combine(ticker, dao.get()) { _, state ->
@@ -42,10 +54,15 @@ class FocusViewModel(app: Application) : AndroidViewModel(app) {
                     state.bootCount, DeviceBoot.count(getApplication()),
                 )
                 // Session over: zero the row so a stale deadline can never be resurrected
-                // by a wrong clock after a reboot. Only ever fires when remaining == 0,
-                // so an active session stays un-stoppable.
+                // by a wrong clock after a reboot. Only ever fires when the session is over for
+                // good, so an active one stays un-stoppable and one a wrong clock can't judge stays.
                 val rowNotEmpty = state.endTimeMillis > 0L || state.realtimeEndMillis > 0L
-                if (remaining <= 0L && rowNotEmpty && !clearing) {
+                val over = SessionClock.isOver(
+                    state.realtimeStartMillis, state.realtimeEndMillis,
+                    state.startTimeMillis, state.endTimeMillis,
+                    state.bootCount, DeviceBoot.count(getApplication()),
+                )
+                if (over && rowNotEmpty && !clearing) {
                     clearing = true
                     viewModelScope.launch {
                         dao.clearEnded(state.endTimeMillis, state.realtimeEndMillis)
@@ -54,11 +71,11 @@ class FocusViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 remaining
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), atStart)
 
     val isActive: StateFlow<Boolean> =
         remainingMillis.map { it > 0L }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), atStart > 0L)
 
     /**
      * Fraction of the running Strict session elapsed (0f..1f), or null when inactive or when the

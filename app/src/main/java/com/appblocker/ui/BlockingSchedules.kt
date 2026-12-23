@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.appblocker.data.Schedule
 import com.appblocker.data.ScheduleType
+import com.appblocker.data.StrictEdits
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.softGlow
 import kotlinx.coroutines.launch
@@ -149,9 +150,9 @@ internal fun ScheduleCard(
     // During Strict you may turn a schedule ON (strengthen) but not OFF; the card still opens
     // (the editor itself stays read-only for an existing schedule during Strict).
     // A Usage limit is outside Strict (invariant 97, his choice): it can be switched off and deleted.
-    val outsideStrict = schedule.type == ScheduleType.USAGE_LIMIT
-    val toggleEnabled = !strictActive || !schedule.enabled || outsideStrict
-    val canDelete = onDelete != null && (!strictActive || outsideStrict)
+    val mayWeaken = StrictEdits.mayWeaken(schedule.type, strictActive)
+    val toggleEnabled = mayWeaken || !schedule.enabled
+    val canDelete = onDelete != null && mayWeaken
     var confirmDelete by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(20.dp)
     val slide = remember { Animatable(0f) }

@@ -18,6 +18,7 @@ import com.appblocker.data.SettingsStore
 import com.appblocker.data.Words
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -92,6 +93,9 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
         request(msg, mode)
     }
 
+    /** The question still waiting for its answer. */
+    private var asking: Job? = null
+
     /** One request for [msg], which is already the last user message on screen. */
     private fun request(msg: String, mode: ChatMode) {
         val ctx = getApplication<Application>()
@@ -99,7 +103,7 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
         _sendingSince.value = System.currentTimeMillis()
         _suggestions.value = emptyList()
         val from = blockedFrom?.takeIf { System.currentTimeMillis() - blockedAt < BLOCK_CONTEXT_MS }
-        viewModelScope.launch {
+        asking = viewModelScope.launch {
             val history = _messages.value
                 .filter { it.role == "user" || it.role == "model" }
                 .dropLast(1) // chat() re-appends the new message itself
@@ -227,6 +231,11 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun clearChat() {
+        // An answer still on its way belongs to the conversation being deleted. Left to arrive, it
+        // stood alone in the empty chat and was saved again.
+        asking?.cancel()
+        _sending.value = false
+        _sendingSince.value = 0L
         AiCoach.clearChat(getApplication())
         _messages.value = listOf(greeting())
         _suggestions.value = defaultSuggestions()

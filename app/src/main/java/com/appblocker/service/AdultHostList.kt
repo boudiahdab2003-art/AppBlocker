@@ -73,16 +73,5 @@ internal class AdultHostList private constructor(private val hashes: ByteArray) 
 
         private fun hash(name: String): Long =
             read(MessageDigest.getInstance("SHA-256").digest(name.toByteArray(Charsets.UTF_8)), 0)
-
-        /**
-         * The host in an address-bar text, or null when it is not an address: a search being typed,
-         * a word without a dot. Drops the scheme, a user name and the port, which an address can
-         * carry in front of or behind the name.
-         */
-        fun hostIn(address: String): String? =
-            address.trim().lowercase().substringAfter("://")
-                .substringBefore('/').substringBefore('?').substringBefore('#')
-                .substringAfterLast('@').substringBefore(':').trim('.')
-                .takeIf { h -> '.' in h && h.none { it.isWhitespace() } }
     }
 }

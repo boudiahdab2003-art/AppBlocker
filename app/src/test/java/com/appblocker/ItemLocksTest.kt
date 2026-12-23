@@ -92,6 +92,39 @@ class ItemLocksTest {
         assertEquals(50 * day, ItemLocks.remainingAt(lock, boot, rt, wall + 100 * day))
     }
 
+    // ---- a phone that starts without the right time ----------------------------------------------
+
+    private val early = wall - 300 * day
+
+    private fun left(locks: List<Lock>, bootNow: Int, nowRt: Long, nowWall: Long) =
+        ItemLocks.remainingIn(locks, ItemLocks.Kind.APP, bootNow, nowRt, nowWall).mapValues { it.value.remainingMs }
+
+    /** It reads "nothing left" on a 30-day lock, and any lock set then used to delete it for good. */
+    @Test
+    fun `a wrong clock does not delete the other locks`() {
+        val month = ItemLocks.withLock(emptyList(), ItemLocks.Kind.APP, "com.x", 30 * day, boot, rt, wall)
+        val both = ItemLocks.withLock(month, ItemLocks.Kind.APP, "com.y", day, boot + 1, 50L, early)
+        assertEquals(setOf("com.y"), left(both, boot + 1, 60L, early).keys)
+        // The network sets the clock: the month is back, with what is really left of it.
+        assertEquals(28 * day, left(both, boot + 1, 70L, wall + 2 * day)["com.x"])
+    }
+
+    @Test
+    fun `nor is a long lock traded for a short one`() {
+        val month = ItemLocks.withLock(emptyList(), ItemLocks.Kind.APP, "com.x", 30 * day, boot, rt, wall)
+        val both = ItemLocks.withLock(month, ItemLocks.Kind.APP, "com.x", day, boot + 1, 50L, early)
+        assertEquals("locked now", mapOf("com.x" to day), left(both, boot + 1, 50L, early))
+        assertEquals("and still for the month", mapOf("com.x" to 28 * day), left(both, boot + 1, 70L, wall + 2 * day))
+        // Whichever was written first.
+        assertEquals(mapOf("com.x" to 28 * day), left(both.reversed(), boot + 1, 70L, wall + 2 * day))
+        // Asked for less than is left, it changes nothing; asked for more, one lock replaces both.
+        val later = wall + 2 * day
+        assertEquals(both, ItemLocks.withLock(both, ItemLocks.Kind.APP, "com.x", 7 * day, boot + 1, 70L, later))
+        val longer = ItemLocks.withLock(both, ItemLocks.Kind.APP, "com.x", 90 * day, boot + 1, 70L, later)
+        assertEquals(1, longer.size)
+        assertEquals(mapOf("com.x" to 90 * day), left(longer, boot + 1, 70L, later))
+    }
+
     // ---- storage ------------------------------------------------------------------------------
 
     @Test

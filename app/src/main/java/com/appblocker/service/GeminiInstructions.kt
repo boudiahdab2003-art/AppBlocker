@@ -24,14 +24,14 @@ package com.appblocker.service
  */
 internal object GeminiInstructions {
 
-    /** The page's own path on gemini.google.com, when the address bar shows it. */
-    private const val PATH = "/saved-info"
+    /** The page's own path on gemini.google.com, when the address bar shows it. Google puts
+     *  `u/1/` in front of it for a second account that is signed in. */
+    private val PATH = Regex("^(u/\\d+/)?saved-info")
 
     /** Whether [url] is the instructions page. Needs [GeminiTempChat.isGeminiHost] as well. */
     fun isInstructionsUrl(url: String?): Boolean {
         if (!GeminiTempChat.isGeminiHost(url)) return false
-        val path = url!!.lowercase().substringAfter("://").substringAfter('/', "")
-        return ("/" + path).startsWith(PATH)
+        return PATH.containsMatchIn(WebAddress.withoutScheme(url!!.lowercase()).substringAfter('/', ""))
     }
 
     /**

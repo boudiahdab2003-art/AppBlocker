@@ -169,7 +169,7 @@ class WebContentFilter internal constructor(
             for (k in userKeywords) {
                 // Whole-word like the pack below: a bare keyword ("instagram") must not fire on
                 // loose UI text that merely contains it ("instagrammer", icon labels).
-                val kw = k.trim().lowercase()
+                val kw = WebAddress.entry(k)
                 if (kw.isNotEmpty() && containsWord(lower, kw)) {
                     return Hit(
                         words.get(R.string.block_word_title),
@@ -301,7 +301,7 @@ class WebContentFilter internal constructor(
      * retrying. Nothing here reads the page, so being early costs nothing.
      */
     fun checkUrl(url: String, userKeywords: List<String>, siteKeywords: List<String>): Hit? {
-        val host = spacedUrl(url.lowercase()).takeIf { it.isNotBlank() } ?: return null
+        val host = WebAddress.readable(url).takeIf { it.isNotBlank() } ?: return null
         // Instagram and the sites that show it, before the switchable layers (invariant 112). Every
         // address path — the undebounced check, the debounced scan and check() — asks here first.
         if (InstagramBan.bannedSite(host) != null) {
@@ -322,7 +322,7 @@ class WebContentFilter internal constructor(
         for (k in userKeywords) {
             // '.' and '/' are word boundaries, so a bare "instagram" still matches inside
             // "instagram.com/reels" while "instagrammer" doesn't.
-            val kw = k.trim().lowercase()
+            val kw = WebAddress.entry(k)
             if (kw.isNotEmpty() && containsWord(host, kw)) {
                 return Hit(
                         words.get(R.string.block_word_title),
@@ -364,16 +364,15 @@ class WebContentFilter internal constructor(
          *  from two different browsers, not a guess. */
         learnedDomains: Set<String> = emptySet(),
     ): Hit? {
-        val lower = spacedUrl(url.lowercase()).takeIf { it.isNotBlank() } ?: return null
+        val lower = WebAddress.readable(url).takeIf { it.isNotBlank() } ?: return null
         // Before the switchable layers: a site caught in two different browsers was established
         // by this phone rather than shipped by me, and turning the adult lists off should not
         // quietly discard what it learned.
         //
         // The site itself or a part of it, never the name turning up inside an address (invariant 142).
-        val host = if (learnedDomains.isEmpty()) null else AdultHostList.hostIn(url)
-        if (host != null) {
-            learnedDomains.firstOrNull { host == it || host.endsWith(".$it") }?.let { return learnedSiteHit(it) }
-        }
+        val sites = WebAddress.hostsIn(url)
+        learnedDomains.firstOrNull { l -> sites.any { it == l || it.endsWith(".$l") } }
+            ?.let { return learnedSiteHit(it) }
         if (adultPack && packWords.isNotEmpty()) {
             val norm = normalizeArabic(lower)
             for (w in packWords) {
@@ -395,7 +394,7 @@ class WebContentFilter internal constructor(
             // Read from the address as it stands, not from [lower]: decoding turns an escaped slash
             // or question mark inside a search into one that looks like part of the address.
             val raw = url.lowercase()
-            hostList.match(AdultHostList.hostIn(raw))?.let { return adultSiteHit(it) }
+            sites.firstNotNullOfOrNull { hostList.match(it) }?.let { return adultSiteHit(it) }
             searchWords.match(raw)?.let { return adultSearchHit(it) }
         }
         return null

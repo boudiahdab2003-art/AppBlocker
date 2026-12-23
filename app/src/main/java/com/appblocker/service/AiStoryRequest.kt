@@ -19,8 +19,7 @@ internal object AiStoryRequest {
     )
 
     fun isAiSite(url: String?): Boolean {
-        val host = url?.lowercase()?.substringAfter("://")?.substringBefore('/')?.substringBefore('?')
-            ?: return false
+        val host = WebAddress.hostIn(url ?: return false) ?: return false
         return HOSTS.any { host == it || host.endsWith(".$it") }
     }
 

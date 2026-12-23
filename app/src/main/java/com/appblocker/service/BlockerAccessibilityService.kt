@@ -270,10 +270,15 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     // Zeroes the focus row once the session it describes has expired, so a stale deadline
     // can never resurrect after a reboot with a wrong wall clock. Re-checks at fire time:
-    // only a genuinely expired session is cleared — Strict stays un-stoppable while active.
+    // only a genuinely expired session is cleared — Strict stays un-stoppable while active, and
+    // one the clock can't judge right now stays on record (SessionClock.isOverAt).
     private val focusClearRunnable = Runnable {
         guarded(applicationContext, "focusClear") {
-            if (strictRemaining() <= 0L && (focusWallEnd > 0L || focusRealtimeEnd > 0L)) {
+            val over = SessionClock.isOver(
+                focusRealtimeStart, focusRealtimeEnd, focusWallStart, focusWallEnd,
+                focusBootCount, DeviceBoot.count(applicationContext),
+            )
+            if (over && (focusWallEnd > 0L || focusRealtimeEnd > 0L)) {
                 val wallEnd = focusWallEnd
                 val realtimeEnd = focusRealtimeEnd
                 scope.launch {
@@ -1194,11 +1199,12 @@ class BlockerAccessibilityService : AccessibilityService() {
      * blocked outright from then on — his idea and his condition, see [DangerZone.learns].
      *
      * ⚠️ **The address the hit was found at, never the last one read** (invariant 142): what is being
-     * recorded is kept for good. No address, or something typed into the bar, says nothing about any
-     * site, and [DangerZone.siteFor] says which ones may be remembered at all.
+     * recorded is kept for good. No address, something typed into the bar, or an address with a second
+     * site inside it says nothing about any one site, and [DangerZone.siteFor] says which ones may be
+     * remembered at all.
      */
     private fun recordSiteEvidence(pkg: String, address: String?) {
-        val h = DangerZone.siteFor(AdultHostList.hostIn(address ?: return)) ?: return
+        val h = DangerZone.siteFor(WebAddress.onlyHostIn(address ?: return)) ?: return
         if (pkg !in browserPackages) return
         if (h in learnedDomains) return
         synchronized(learnedLock) {

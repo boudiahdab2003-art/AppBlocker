@@ -129,14 +129,18 @@ object BugReportQueue {
     fun enqueue(context: Context, report: BugReport): Boolean = runCatching {
         val p = prefs(context)
         val key = report.dedupeKey()
-        // The same question [alreadyHave] answers, asked by the one function that answers it —
-        // a caller that checks before building must not carry a second copy of this rule.
-        if (alreadyHave(context, key)) return false
+        // Read, change, write back: one at a time with [markSent] and [dropAutomatic]. A report queued
+        // while another was being ticked off as sent used to be written over and lost.
+        synchronized(this) {
+            // The same question [alreadyHave] answers, asked by the one function that answers it —
+            // a caller that checks before building must not carry a second copy of this rule.
+            if (alreadyHave(context, key)) return false
 
-        val pending = pending(context).toMutableList()
-        pending += report
-        while (pending.size > MAX_PENDING) pending.removeAt(0)
-        p.edit().putString(KEY_PENDING, encode(pending)).apply()
+            val pending = pending(context).toMutableList()
+            pending += report
+            while (pending.size > MAX_PENDING) pending.removeAt(0)
+            p.edit().putString(KEY_PENDING, encode(pending)).apply()
+        }
         true
     }.getOrDefault(false)
 
@@ -186,17 +190,19 @@ object BugReportQueue {
     /** Drops one report from the queue and remembers it, so it is never sent twice. */
     fun markSent(context: Context, report: BugReport) = runCatching {
         val p = prefs(context)
-        val remaining = pending(context).filterNot { it.dedupeKey() == report.dedupeKey() }
-        val keys = sentKeys(context).toMutableSet()
-        keys += report.dedupeKey()
-        // Bounded: an app that runs for years must not grow this forever.
-        val trimmed = if (keys.size > 200) keys.toList().takeLast(200).toSet() else keys
-        p.edit()
-            .putString(KEY_PENDING, encode(remaining))
-            .putStringSet(KEY_SENT_KEYS, trimmed)
-            .putInt(KEY_SENT_TODAY, spentToday(context) + 1)
-            .putInt(KEY_SENT_DAY, todayStamp())
-            .apply()
+        synchronized(this) {
+            val remaining = pending(context).filterNot { it.dedupeKey() == report.dedupeKey() }
+            val keys = sentKeys(context).toMutableSet()
+            keys += report.dedupeKey()
+            // Bounded: an app that runs for years must not grow this forever.
+            val trimmed = if (keys.size > 200) keys.toList().takeLast(200).toSet() else keys
+            p.edit()
+                .putString(KEY_PENDING, encode(remaining))
+                .putStringSet(KEY_SENT_KEYS, trimmed)
+                .putInt(KEY_SENT_TODAY, spentToday(context) + 1)
+                .putInt(KEY_SENT_DAY, todayStamp())
+                .apply()
+        }
     }
 
     /**
@@ -235,7 +241,9 @@ object BugReportQueue {
      */
     fun dropAutomatic(context: Context) = runCatching {
         val p = prefs(context)
-        p.edit().putString(KEY_PENDING, encode(pending(context).filter { it.sentByOwner })).apply()
+        synchronized(this) {
+            p.edit().putString(KEY_PENDING, encode(pending(context).filter { it.sentByOwner })).apply()
+        }
     }.let { }
 
     private fun sentKeys(context: Context): Set<String> =

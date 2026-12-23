@@ -4,6 +4,7 @@ import com.appblocker.data.AppRule
 import com.appblocker.data.BlockMode
 import com.appblocker.data.ListEdit
 import com.appblocker.data.QuickSession
+import com.appblocker.data.ScheduleType
 import com.appblocker.data.SiteWord
 import com.appblocker.data.StrictEdits
 import com.appblocker.service.WebContentFilter
@@ -407,6 +408,33 @@ class StrictEditsTest {
             val box = text.substringAfter("value = query", "").substringBefore("modifier =")
             assertTrue("$screen has no search box to check", box.isNotEmpty())
             assertTrue("$screen locks its search box during Strict", "enabled = true" in box)
+        }
+    }
+
+    // ---- schedules ---------------------------------------------------------------------------------
+
+    /** Every kind but the Usage limit, which is outside Strict by the owner's choice (invariant 97). */
+    @Test fun anExistingScheduleHoldsDuringStrict() {
+        for (type in ScheduleType.entries) {
+            assertTrue("$type outside a session", StrictEdits.mayWeaken(type, strict = false))
+            assertEquals("$type in one", type == ScheduleType.USAGE_LIMIT, StrictEdits.mayWeaken(type, strict = true))
+        }
+    }
+
+    /**
+     * The rule is on the writes. Buttons only know what the screen last drew: a delete question that is
+     * already open went through in the middle of a session.
+     */
+    @Test fun everyScheduleWriteAsksStrictItself() {
+        val s = File("src/main/java/com/appblocker/ui/ScheduleViewModel.kt").readText()
+        fun body(name: String) = s.substringAfter("    fun $name(").substringBefore("\n    fun ").substringBefore("/**")
+        assertTrue("schedule.id == 0L || mayWeaken(schedule)" in body("save"))
+        assertTrue("enabled || mayWeaken(schedule)" in body("setEnabled"))
+        assertTrue("if (mayWeaken(schedule)) dao.delete(schedule)" in body("delete"))
+        assertEquals("a write that asks nobody", 3, Regex("dao\\.(upsert|delete)\\(schedule").findAll(s.replace("placeDao.", "")).count())
+        for (screen in listOf("BlockingSchedules", "ScheduleEditorScreen")) {
+            val ui = File("src/main/java/com/appblocker/ui/$screen.kt").readText()
+            assertTrue("$screen shows the same rule", "StrictEdits.mayWeaken(" in ui)
         }
     }
 }

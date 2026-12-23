@@ -80,6 +80,7 @@ import com.appblocker.data.ListEdit
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.StrictEdits
 import com.appblocker.service.AccessibilityUtil
+import com.appblocker.service.WebAddress
 import androidx.compose.ui.res.stringResource
 import com.appblocker.R
 
@@ -441,7 +442,7 @@ fun BlockEditorScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             IconButton(enabled = newWord.isNotBlank(), onClick = {
-                                val w = newWord.trim().lowercase()
+                                val w = WebAddress.entry(newWord)
                                 if (w.isNotEmpty() && w !in keywords) keywords.add(w)
                                 newWord = ""
                             }) { Icon(Icons.Filled.Add, contentDescription = "Add",

@@ -519,7 +519,7 @@ internal fun soleHost(candidates: List<String>): String? {
     // treating it as disagreement would throw away the reading we came for. The full text is
     // what's returned — WebContentFilter does its own host extraction and the caller's
     // `rememberedUrl` is compared as text.
-    val byHost = hostShaped.groupBy { it.substringAfter("://").substringBefore('/') }
+    val byHost = hostShaped.groupBy { WebAddress.withoutScheme(it).substringBefore('/') }
     return byHost.values.singleOrNull()?.first()
 }
 
@@ -533,7 +533,7 @@ internal fun soleHost(candidates: List<String>): String? {
 internal fun looksLikeHost(text: String): Boolean {
     val t = text.trim()
     if (t.isEmpty() || t.contains(' ')) return false // a search query, not an address
-    val host = t.substringAfter("://").substringBefore('/')
+    val host = WebAddress.withoutScheme(t).substringBefore('/')
     return host.contains('.') && !host.startsWith('.') && !host.endsWith('.')
 }
 

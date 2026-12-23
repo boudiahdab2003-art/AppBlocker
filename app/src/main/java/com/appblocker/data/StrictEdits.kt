@@ -1,5 +1,6 @@
 package com.appblocker.data
 
+import com.appblocker.service.WebAddress
 import com.appblocker.service.WebContentFilter
 
 /**
@@ -85,8 +86,9 @@ object StrictEdits {
      *  - *Complete* — if the site word does not sit whole-word inside [word], then [word] itself
      *    is an address the word blocks and the site word does not. Nothing safe is refused.
      *
-     * Normalisation is `trim().lowercase()` and nothing more, because that is exactly what
-     * `WebContentFilter.checkUrl` applies to each keyword. Deliberately no `normalizeArabic`:
+     * Normalisation is `WebAddress.entry` for his word and `trim().lowercase()` for the site word, and
+     * nothing more, because that is exactly what `WebContentFilter.checkUrl` applies to each. An entry
+     * pasted as `https://m.site.com/` blocks `site.com`. Deliberately no `normalizeArabic`:
      * `checkUrl` does not fold addresses either, so folding here would claim a coverage the
      * matcher would not honour. Whoever extends this: apply the same normalisation as the layer
      * being reasoned about, no more and no less.
@@ -95,7 +97,7 @@ object StrictEdits {
 
     /** As [coveredBy], but the whole entry — the covering word and the app it came from. */
     fun coveringSiteWord(word: String, siteWords: List<SiteWord>): SiteWord? {
-        val w = word.trim().lowercase()
+        val w = WebAddress.entry(word)
         if (w.isEmpty()) return null
         return siteWords.firstOrNull { site ->
             val s = site.word.trim().lowercase()
@@ -124,17 +126,12 @@ object StrictEdits {
     }
 
     /**
-     * The Quick Block selections that may actually be committed, given what is blocked/allowed
-     * right now. Tightening always goes through; during a session the weakening direction of
-     * whichever list is enforcing is put back:
-     *
-     *  - Blocklist mode — an app blocked right now stays blocked.
-     *  - Allowlist mode — an app not allowed right now stays not allowed.
-     *
-     * The other list isn't enforcing anything, so it is committed as staged. This exists because
-     * the editor's selection stops re-syncing once it has been edited, so an app auto-blocked by
-     * `NewAppWatcher` after the editor was opened reads to Save as "the user un-ticked this".
+     * Whether a schedule that already exists may be switched off, changed or deleted now. A Usage limit
+     * is outside Strict (invariant 97, his choice). Switching one on, or adding one, is never asked.
      */
+    fun mayWeaken(type: ScheduleType, strict: Boolean): Boolean =
+        !strict || type == ScheduleType.USAGE_LIMIT
+
     /**
      * How long the Strict session in [state] has left, 0 when there is none. Wraps
      * [SessionClock.remaining] with the null row so both view models ask the question the same
@@ -149,6 +146,14 @@ object StrictEdits {
         )
     }
 
+    /**
+     * The Quick Block selections that may actually be committed, given what is blocked/allowed
+     * right now. Tightening always goes through. During a session an app blocked right now stays
+     * blocked, whichever mode is on; the allowed list is outside Strict and is committed as staged.
+     * This exists because the editor's selection stops re-syncing once it has been edited, so an app
+     * auto-blocked by `NewAppWatcher` after the editor was opened reads to Save as "the user
+     * un-ticked this".
+     */
     fun allowedSelections(
         currentBlocked: Set<String>,
         currentAllowed: Set<String>,

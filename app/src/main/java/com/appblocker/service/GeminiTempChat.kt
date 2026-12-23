@@ -80,8 +80,7 @@ internal object GeminiTempChat {
 
     /** gemini.google.com, by host — the address the website's temporary chat lives on. */
     fun isGeminiHost(url: String?): Boolean {
-        val host = url?.lowercase()?.substringAfter("://")?.substringBefore('/')
-            ?.substringBefore('?') ?: return false
+        val host = WebAddress.hostIn(url ?: return false) ?: return false
         return host == "gemini.google.com" || host.endsWith(".gemini.google.com")
     }
 

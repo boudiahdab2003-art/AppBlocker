@@ -1,6 +1,7 @@
 package com.appblocker.data
 
 import android.content.Context
+import com.appblocker.service.WebAddress
 
 /**
  * **What the watcher actually saw, last time it looked at a browser.**
@@ -106,10 +107,15 @@ object WatcherDiagnostics {
      * The full URL is the most private thing the watcher ever touches — the path is what says
      * *which* page — and none of it is needed to answer "could the address bar be read, and what
      * site did it say". So the path, query and fragment are dropped before anything is written.
+     *
+     * The same bar holds what he is typing before it holds an address. Cut like an address, a
+     * search has nothing to cut and was kept whole, so it is recorded as [SEARCH]: that the bar
+     * could be read, not what it said. Null still means that it could not.
      */
     fun hostOf(url: String?): String? {
-        val t = url?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
-        return t.substringAfter("://").substringBefore('/').substringBefore('?')
-            .takeIf { it.isNotEmpty() }
+        val t = WebAddress.withoutScheme(url ?: return null).takeIf { it.isNotEmpty() } ?: return null
+        return WebAddress.hostIn(t) ?: SEARCH
     }
+
+    const val SEARCH = "a search, not an address"
 }

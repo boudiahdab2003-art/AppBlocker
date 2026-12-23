@@ -79,7 +79,9 @@ object ItemLocks {
     /**
      * The lock list after locking [key] for [durationMs] from now: a new lock, or the old one if
      * it already runs longer — **a lock can be lengthened, never shortened**. Ended locks are
-     * dropped on the way.
+     * dropped on the way, but only ended ones: a lock the clock can't read right now
+     * ([SessionClock.isOverAt]) stays, beside a new one on the same thing, and the readers below take
+     * the longer of the two.
      */
     internal fun withLock(
         locks: List<Lock>,
@@ -90,12 +92,25 @@ object ItemLocks {
         nowRt: Long,
         nowWall: Long,
     ): List<Lock> {
-        val live = locks.filter { remainingAt(it, bootNow, nowRt, nowWall) > 0L }
-        val existing = live.firstOrNull { it.kind == kind && it.key == key }
-        if (existing != null && remainingAt(existing, bootNow, nowRt, nowWall) >= durationMs) return live
+        val kept = locks.filterNot { l ->
+            SessionClock.isOverAt(
+                l.rtStart, l.rtEnd, l.wallStart, l.wallEnd, l.bootCount, bootNow, nowRt, nowWall,
+            )
+        }
+        fun left(l: Lock) = if (l.kind == kind && l.key == key) remainingAt(l, bootNow, nowRt, nowWall) else 0L
+        if (kept.any { left(it) >= durationMs }) return kept
         val fresh = Lock(kind, key, nowRt, nowRt + durationMs, nowWall, nowWall + durationMs, bootNow)
-        return live.filterNot { it.kind == kind && it.key == key } + fresh
+        return kept.filterNot { left(it) > 0L } + fresh
     }
+
+    /** What is left on each locked thing of [kind]; the longest, should it be locked twice. */
+    internal fun remainingIn(
+        locks: List<Lock>, kind: String, bootNow: Int, nowRt: Long, nowWall: Long,
+    ): Map<String, LockStatus> = locks.filter { it.kind == kind }
+        .map { it to remainingAt(it, bootNow, nowRt, nowWall) }
+        .filter { (_, left) -> left > 0L }
+        .sortedBy { (_, left) -> left } // the last of two with one key is the one that stays
+        .associate { (l, left) -> l.key to LockStatus(left, progressAt(l, bootNow, nowRt, nowWall)) }
 
     internal fun encode(locks: List<Lock>): String = locks.joinToString("\n") { l ->
         listOf(
@@ -190,26 +205,15 @@ object ItemLocks {
     }
 
     /** Every live lock of [kind], key to millis left. */
-    fun remaining(context: Context, kind: String): Map<String, Long> = runCatching {
-        val boot = DeviceBoot.count(context)
-        val rt = SystemClock.elapsedRealtime()
-        val wall = System.currentTimeMillis()
-        all(context).filter { it.kind == kind }
-            .associate { it.key to remainingAt(it, boot, rt, wall) }
-            .filterValues { it > 0L }
-    }.getOrDefault(emptyMap())
+    fun remaining(context: Context, kind: String): Map<String, Long> =
+        statuses(context, kind).mapValues { it.value.remainingMs }
 
     /** Every live lock of [kind], key to remaining millis + elapsed fraction (display-only). */
     fun statuses(context: Context, kind: String): Map<String, LockStatus> = runCatching {
-        val boot = DeviceBoot.count(context)
-        val rt = SystemClock.elapsedRealtime()
-        val wall = System.currentTimeMillis()
-        all(context).filter { it.kind == kind }
-            .mapNotNull { l ->
-                val rem = remainingAt(l, boot, rt, wall)
-                if (rem > 0L) l.key to LockStatus(rem, progressAt(l, boot, rt, wall)) else null
-            }
-            .toMap()
+        remainingIn(
+            all(context), kind,
+            DeviceBoot.count(context), SystemClock.elapsedRealtime(), System.currentTimeMillis(),
+        )
     }.getOrDefault(emptyMap())
 
     /** The keys of [kind] locked right now. */

@@ -2,6 +2,7 @@ package com.appblocker
 
 import com.appblocker.data.SessionClock
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -172,5 +173,34 @@ class SessionClockTest {
                 nowRt = 6_000, nowWall = 6_000,
             ),
         )
+    }
+
+    // ---- over for good, or only unreadable ------------------------------------------------------
+
+    private val day = 24 * 60 * 60_000L
+    private val began = 1_790_000_000_000L
+
+    /** A week that began in boot 7, asked about at [boot], [rt] and [wall]. */
+    private fun weekIsOver(boot: Int, rt: Long, wall: Long) =
+        SessionClock.isOverAt(1_000L, 1_000L + 7 * day, began, began + 7 * day, 7, boot, rt, wall)
+
+    /** Nothing left on such a clock, and still not over: its record has to be there when the time is. */
+    @Test fun aClockFromBeforeTheSessionDoesNotEndIt() {
+        val early = began - 300 * day
+        assertEquals(0L, SessionClock.remainingAt(1_000L, 1_000L + 7 * day, began, began + 7 * day, 7, 8, 50L, early))
+        assertFalse("restarted without the time", weekIsOver(8, 50L, early))
+        assertFalse("the clock is right again", weekIsOver(8, 60_000L, began + day))
+        assertTrue("and the week has passed", weekIsOver(8, 60_000L, began + 7 * day))
+    }
+
+    @Test fun withinOneBootTheDateSaysNothing() {
+        assertTrue("the week is up, whatever the date says", weekIsOver(7, 1_000L + 7 * day, began - 300 * day))
+        assertFalse("a day in, with the date moved on a year", weekIsOver(7, 1_000L + day, began + 365 * day))
+    }
+
+    /** A record from before the start was stored has no beginning to compare with; it ends as it always did. */
+    @Test fun aRecordWithoutAStartIsJudgedByItsEnd() {
+        assertTrue(SessionClock.isOverAt(0L, 0L, 0L, began, -1, 3, 0L, began + 1))
+        assertFalse(SessionClock.isOverAt(0L, 0L, 0L, began, -1, 3, 0L, began - 1))
     }
 }

@@ -3,6 +3,7 @@ package com.appblocker
 import com.appblocker.service.AdultHostList
 import com.appblocker.service.AdultSearchWords
 import com.appblocker.service.BrowserAddress
+import com.appblocker.service.WebAddress
 import com.appblocker.service.WebContentFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,8 +63,8 @@ class AdultHostListTest {
         for (a in listOf(
             "listed.de", "https://listed.de/x?y=1", "http://user@listed.de:8080/", "LISTED.de#top",
             " listed.de. ",
-        )) assertEquals(a, "listed.de", AdultHostList.hostIn(a))
-        for (a in listOf("two words.de", "escort", "", "https://")) assertNull(a, AdultHostList.hostIn(a))
+        )) assertEquals(a, "listed.de", WebAddress.hostIn(a))
+        for (a in listOf("two words.de", "escort", "", "https://")) assertNull(a, WebAddress.hostIn(a))
     }
 
     @Test fun `the shipped list is whole, sorted and big`() {

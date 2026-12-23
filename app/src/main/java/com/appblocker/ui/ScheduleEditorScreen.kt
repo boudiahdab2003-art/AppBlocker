@@ -101,6 +101,7 @@ import com.appblocker.R
 import com.appblocker.data.SavedPlace
 import com.appblocker.data.Schedule
 import com.appblocker.data.ScheduleType
+import com.appblocker.data.StrictEdits
 import com.appblocker.service.timeScheduleCanFire
 import com.appblocker.ui.theme.AppCard
 import com.appblocker.ui.theme.AppGradients
@@ -212,10 +213,10 @@ internal fun ScheduleEditorContent(
     // A NEW schedule can always be created (adding protection is allowed during Strict Mode);
     // an EXISTING one stays locked while Strict is active so it can't be weakened.
     // A Usage limit is outside Strict (invariant 97): editable and deletable mid-session.
-    val editable = existing == null || !strictActive || type == ScheduleType.USAGE_LIMIT
+    val mayWeaken = existing == null || StrictEdits.mayWeaken(type, strictActive)
+    val editable = mayWeaken
     // Turning an existing schedule ON strengthens blocking, which Strict permits.
-    val canChangeEnabled = existing == null || !strictActive || !enabled ||
-        type == ScheduleType.USAGE_LIMIT
+    val canChangeEnabled = mayWeaken || !enabled
     val saveEnabled = editable && selected.isNotEmpty() &&
         (type != ScheduleType.LOCATION || locCaptured) &&
         (type != ScheduleType.USAGE_LIMIT || limit >= 1) &&

@@ -2,6 +2,7 @@ package com.appblocker.data
 
 import com.appblocker.R
 import com.appblocker.service.AiStoryRequest
+import com.appblocker.service.WebAddress
 
 /**
  * "You are hunting right now, so every browser closes for an hour."
@@ -156,9 +157,7 @@ internal object DangerZone {
     fun siteFor(host: String?): String? {
         val h = host?.trim()?.lowercase()?.trim('.') ?: return null
         if ('.' !in h || h.any { it.isWhitespace() || it == '/' }) return null
-        // One website, however the two browsers happen to spell it.
-        var site = h
-        for (p in listOf("www.", "m.")) if (site.startsWith(p) && '.' in site.drop(p.length)) site = site.drop(p.length)
+        val site = WebAddress.bareSite(h) // one website, however the two browsers spell it
         return site.takeUnless { isSearchEngine(it) || AiStoryRequest.isAiSite(it) }
     }
 
