@@ -25,8 +25,8 @@ prompt — tap **Update now**.
   can't be ended early — not even by changing the device clock (anchored to the monotonic clock).
 - **Schedules** — block chosen apps by **time** window, **daily usage limit**, **launch count**,
   **Wi-Fi** network, or **location**.
-- **Website & keyword filtering** — block adult sites and your own keywords inside browsers; block
-  "unsupported" browsers that can't be filtered.
+- **Website & keyword filtering** — block adult sites and your own words and websites, in browsers and in
+  other apps; browsers that can't be filtered are blocked outright.
 - **Templates** — one tap to block a whole category.
 - **Insights** — daily/weekly screen-time and most-used apps (via UsageStats).
 - **Anti-bypass** — protect settings with a PIN, and enable Device Admin so the app resists uninstall.
@@ -44,10 +44,11 @@ All blocking rules, statistics, goals and coach data live **only on your device*
 analytics, no ads. Blocking and web-filter checks happen entirely on-device. The direct-download build
 can send reports about how the blocker is running **only if you say yes** when a new install asks
 (Profile ▸ Automatic reports); they never contain what you block, type or see. The
-**optional AI Coach** (enabled only if you paste your own free Gemini API key) sends aggregate usage
-statistics, your goals/profile facts and your chat messages to Google's Gemini API to generate tips
-and replies; remove the key to stop all AI traffic. The launch-time update check contacts GitHub with
-no personal data. Full details: **[Privacy Policy](https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy)**.
+**AI Coach** sends usage statistics with app names, your blocking setup, goals, moods, clean counter,
+profile facts and chat messages through a relay to Google's Gemini API when it is used, to write tips
+and replies, and the names of your installed apps once, to sort them into groups; never your blocked
+words, your journal or anything on your screen. The launch-time update check contacts GitHub with no
+personal data. Full details: **[Privacy Policy](https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy)**.
 
 ## Project layout
 ```

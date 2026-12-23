@@ -20,7 +20,7 @@
   which is always Western, and two systems on one screen reads as a bug.
 -->
 <resources>
-    <string name="accessibility_description">يستخدم AppBlocker هذا لمعرفة متى يُفتح تطبيق محظور، وللتحقق — في المتصفحات فقط — من عنوان الصفحة أو نص البحث الظاهر أمامك مقابل الكلمات والمواقع التي حظرتها، حتى يستطيع إيقافها. كل هذا الفحص يجري على هاتفك وحده؛ لا يُخزَّن ما يظهر على الشاشة ولا يُرسل إلى أي مكان. راجع سياسة الخصوصية داخل التطبيق لمعرفة ما يراه المدرّب الذكي الاختياري.</string>
+    <string name="accessibility_description">يستخدم AppBlocker هذا لمعرفة أي تطبيق مفتوح، وللتحقق من النص وعنوان الموقع الظاهرين على الشاشة مقابل ما حظرته، حتى يستطيع تغطيته. كل هذا الفحص يجري على هاتفك وحده؛ لا يُخزَّن النص الظاهر على شاشتك ولا يُرسل إلى أي مكان. وتوضّح سياسة الخصوصية داخل التطبيق ما يُخبَر به المدرّب الذكي.</string>
 
     <!-- ===================== اللغة ===================== -->
     <string name="language">اللغة</string>
@@ -571,7 +571,7 @@
     <string name="onboarding_name_title">بماذا نناديك؟</string>
     <string name="onboarding_name_label">اسمك</string>
     <string name="onboarding_name_placeholder">اختياري</string>
-    <string name="onboarding_name_body">الاسم الأول يكفي. يُستخدم فقط لتحيّتك في ملفك الشخصي ومع المدرّب الذكي — يبقى على هذا الهاتف، ويمكنك تغييره أو حذفه في أي وقت.</string>
+    <string name="onboarding_name_body">الاسم الأول يكفي. يُستخدم فقط لتحيّتك، في ملفك الشخصي ومن المدرّب الذكي. وهو محفوظ على هذا الهاتف، ويمكنك تغييره أو حذفه في أي وقت.</string>
     <string name="onboarding_coach_title">تعرّف على مدرّبك الذكي</string>
     <string name="onboarding_coach_body">ليس مجرد حاجب — بل مدرّب في جيبك يساعدك على استعادة وقتك.</string>
     <string name="onboarding_coach_numbers_title">يعرف أرقامك الحقيقية</string>
@@ -636,13 +636,13 @@
     <string name="disclosure_never">ما الذي لا يحدث أبدًا</string>
     <string name="disclosure_front_title">أي تطبيق في المقدمة</string>
     <string name="disclosure_front_body">حتى إذا فتحتَ شيئًا حظرته، تستطيع شاشة الحظر أن تغطّيه في اللحظة نفسها.</string>
-    <string name="disclosure_browser_title">في المتصفحات فقط — العنوان والنص الظاهر على الصفحة</string>
-    <string name="disclosure_browser_body">حتى يُلتقط الموقع المحظور أو الكلمة المحظورة داخل المتصفح أيضًا، لا في التطبيقات وحدها. أما خارج المتصفحات فلا ينظر AppBlocker إلا إلى أي تطبيق مفتوح.</string>
+    <string name="disclosure_browser_title">النص الظاهر على الشاشة، والعنوان في المتصفح</string>
+    <string name="disclosure_browser_body">حتى يمكن التقاط الكلمة المحظورة أو الموقع المحظور في التطبيقات الأخرى أيضًا، لا في المتصفح وحده.</string>
     <string name="disclosure_local_title">لا يغادر هاتفك أبدًا</string>
-    <string name="disclosure_local_body">كل فحص يجري على هذا الجهاز. لا يُخزَّن ما يظهر على الشاشة ولا يُرسل إلى أي مكان.</string>
+    <string name="disclosure_local_body">كل فحص يجري على هذا الجهاز. لا يُخزَّن النص الظاهر على شاشتك ولا يُرسل إلى أي مكان.</string>
     <string name="disclosure_noaccount_title">لا حساب</string>
     <string name="disclosure_coach_title">المدرّب الذكي لا يرى شاشتك أبدًا</string>
-    <string name="disclosure_coach_body">إن شغّلت المدرّب فهو يتلقّى أرقام وقت شاشتك وإعداداتك — لا الصفحات التي تزورها ولا النص الذي عليها.</string>
+    <string name="disclosure_coach_body">يعمل بنموذج Gemini من Google. ولكي يساعدك يُخبَر باسمك وبالتطبيقات التي على هاتفك وأيّها تستخدم وتحظر، وبوقت شاشتك وأهدافك وحالتك المسجّلة وعدّادك. ولا يُخبَر أبدًا بالصفحات التي تزورها ولا بالنص الذي عليها ولا بيومياتك.</string>
     <string name="disclosure_onlyblocking_title">يُستخدم للحظر فقط</string>
     <string name="disclosure_onlyblocking_body">لا إعلانات، ولا تحليلات، ولا تتبّع. وإيقاف الخدمة من إعدادات أندرويد يوقف كل ذلك فورًا.</string>
     <string name="disclosure_policy_link">اقرأ سياسة الخصوصية كاملة</string>
@@ -663,7 +663,7 @@
     <string name="restricted_body">فقط إذا كان المفتاح باهتًا فعلًا. أندرويد 13 وما بعده يمنعه للتطبيقات المثبتة من خارج متجر التطبيقات. لفتحه: الإعدادات ▸ التطبيقات ▸ AppBlocker، اضغط ⋮ في الأعلى، واختر “السماح بالإعدادات المقيدة”، ثم عُد.</string>
     <string name="restricted_android15">في أندرويد 15 قد لا تجد قائمة ⋮. إن لم تجدها، جرّب المفتاح مرة أخرى — فإن لم يكن باهتًا فهذا لا ينطبق عليك.</string>
 
-    <string name="disclosure_noaccount_body">لا يوجد تسجيل دخول في AppBlocker. لا أحد — بمن فيهم المطوّر — يستطيع رؤية ما على شاشتك ولا ما تحظره. ولا تُرسَل التقارير إلى المطوّر إلا إذا وافقت، ولا تتضمن أيًّا منهما أبدًا.</string>
+    <string name="disclosure_noaccount_body">لا يوجد تسجيل دخول في AppBlocker. لا أحد، بمن فيهم المطوّر، يستطيع رؤية ما على شاشتك. ولا تُرسَل التقارير إلى المطوّر إلا إذا وافقت، ولا تحمل أبدًا ما على شاشتك ولا الكلمات والمواقع والتطبيقات التي في قوائمك.</string>
     <string name="onboarding_stuck_accessibility">لا شيء معطّل — هذه الشاشة يسهل تفويتها. %1$s اضغط «حاول مجددًا» واتبع الصور أدناه؛ السطر الذي تبحث عنه اسمه AppBlocker.</string>
     <string name="onboarding_stuck_other">لا شيء معطّل — تلك القائمة يسهل تفويتها. اضغط «حاول مجددًا»، وابحث عن AppBlocker في القائمة، وشغّل مفتاحه.</string>
 
@@ -1113,7 +1113,7 @@
     <string name="account_coach_body">يستخدم اسمك الأول حين يخاطبك.</string>
     <string name="account_on_this_phone">على هذا الهاتف</string>
     <string name="account_no_account">لا حساب ولا تسجيل دخول</string>
-    <string name="account_no_account_body">لا يوجد في AppBlocker تسجيل دخول ولا حساب على الإنترنت. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده، وإلغاء تثبيت التطبيق يمحوها.</string>
+    <string name="account_no_account_body">لا يوجد في AppBlocker تسجيل دخول ولا حساب على الإنترنت. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده، وإلغاء تثبيت التطبيق يمحوها. ويُخبَر المدرّب الذكي ببعضها حين يساعدك.</string>
     <string name="account_run_setup">أعِد تشغيل الإعداد</string>
     <string name="account_run_setup_body">امشِ في خطوات الترحيب والأذونات مرة أخرى. أما قوائم حظرك وجداولك وكلماتك ورمزك فتبقى كما هي تمامًا.</string>
     <string name="account_clear_name">امسح اسمي</string>

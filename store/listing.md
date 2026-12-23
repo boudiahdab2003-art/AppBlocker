@@ -32,7 +32,7 @@ Every app blocker can block apps. AppBlocker is the only one with a personal AI 
 • Strict Mode: an unstoppable focus session that can't be ended early
 
 **🌐 WEB & CONTENT FILTER**
-• Block adult sites and your own keywords inside browsers
+• Block adult sites and your own words, in browsers and in other apps
 • Block in-app purchase screens
 • Pre-block apps you haven't even installed yet
 
@@ -47,7 +47,7 @@ Every app blocker can block apps. AppBlocker is the only one with a personal AI 
 • Mid-use enforcement: limits kick in even if you never leave the app
 
 **🛡️ PRIVACY FIRST**
-Everything stays on your phone: no accounts, no ads, no analytics, no tracking. The optional AI Coach uses your own free Google Gemini key, and you control everything it remembers. Full policy: https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy
+No accounts, no ads, no analytics, no tracking. What is on your screen is checked on your phone and never sent anywhere. The AI Coach runs on Google's Gemini and is told your screen time, your goals, the apps on your phone and which ones you block, never your blocked words, websites or journal, and you control everything it remembers. Full policy: https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy
 
 Built by someone fighting phone addiction — for everyone fighting it.
 

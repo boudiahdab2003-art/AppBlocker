@@ -34,21 +34,25 @@ itself. Blockers live in a grey zone: some are on Play, some get rejected.
 **Console question: "Which permissions does your app use, and why is each necessary?"**
 
 > AppBlocker uses `AccessibilityService` because it is the only API Android offers that
-> can tell an app which app is currently in the foreground, and read the address bar and
-> page text of a web browser, at the moment they change. Both are required for the app's
+> can tell an app which app is currently in the foreground, and read the text on screen
+> and a browser's address bar, at the moment they change. Both are required for the app's
 > core function and neither can be achieved another way:
 >
 > 1. **Foreground app detection.** To cover a blocked app with a blocking screen, the app
 >    must know the instant that app comes to the foreground. `UsageStatsManager` reports
 >    usage after the fact and at coarse granularity, which is too late to block anything.
 >    We use `TYPE_WINDOW_STATE_CHANGED` to react immediately.
-> 2. **In-browser site and keyword blocking.** To block a website or a search term the
->    user has chosen, the app reads the URL bar and visible page text inside web browser
->    apps only, and compares them against the user's own blocklist. Android provides no
->    other way for a third-party app to see what page a browser is displaying.
+> 2. **Site and keyword blocking.** To block a website or a word the user has chosen, the
+>    app reads a browser's URL bar and the visible text, in browsers and in other apps, and
+>    compares them against the user's own blocklist and the built-in adult filter. The user
+>    can limit the word check to browsers, or leave single apps out of it; the phone app,
+>    the home screen and Android's Settings are always left out. Android provides no other
+>    way for a third-party app to see what a screen is displaying.
 >
 > The service reads content only for these comparisons. Screen content is never stored,
-> never written to disk, never logged, and never transmitted. There is no server, no
+> never written to disk, never logged, and never transmitted. What is kept, on the device
+> only, is the name of a website (the last one checked, and those an adult word was found
+> on) and for a short while a hash of each blocked word that was caught. There is no
 > account and no analytics in the app. Nothing read from the screen leaves the device.
 
 **Console question: "Is the accessibility use disclosed to users?"**
@@ -71,14 +75,14 @@ from `ui/AccessibilityDisclosureScreen.kt` if it is ever edited:
 > screen. Here is exactly what that means, before you're asked to allow it.
 >
 > *What it reads:* Which app is in front — so the moment you open something you've
-> blocked, the block screen can cover it. In web browsers only, the address and the text
-> on the page — so a blocked site or a blocked word is caught in the browser too, not
-> just in apps. Outside browsers, AppBlocker only looks at which app is open.
+> blocked, the block screen can cover it. The text on the screen, and the address in a
+> browser — so a blocked word or website can be caught in other apps too, not only in a
+> browser.
 >
 > *What never happens:* It never leaves your phone — every check happens on this device,
-> screen content is never stored and never sent anywhere. There's no account and no
-> server. The AI Coach never sees your screen. It's only used for blocking — no ads, no
-> analytics, no tracking.
+> the text on your screen is never stored and never sent anywhere. There's no account. The
+> AI Coach never sees your screen. It's only used for blocking — no ads, no analytics, no
+> tracking.
 
 **Also needed:** the app must declare `isAccessibilityTool="true"` in
 `res/xml/accessibility_service_config.xml` **only if** it genuinely serves users with
@@ -90,18 +94,20 @@ the account in trouble.
 
 ## 2. Data Safety form
 
-Play's questionnaire about what the app collects and shares. For this app the answers
-are unusually clean, and that is worth stating precisely.
+Play's questionnaire about what the app collects and shares. Checked against the code on
+23 Dec 2026: **the AI Coach is on from the start in both builds** (it runs through our relay,
+no key needed), so the answer to the first question is Yes, not No.
 
 | Question | Answer | Why |
 | --- | --- | --- |
-| Does your app collect or share any of the required user data types? | **No** | Nothing is transmitted off the device by the app's core features. |
-| Is all user data encrypted in transit? | N/A — no data is transmitted | Except the optional AI Coach, below. |
-| Do you provide a way for users to request data deletion? | **Yes** | Uninstalling removes everything; there is no server-side copy. Stated in the privacy policy. |
+| Does your app collect or share any of the required user data types? | **Yes** | Only because of the AI Coach, below. The blocking itself transmits nothing. |
+| Is all user data encrypted in transit? | **Yes** | The relay and Gemini are both reached over HTTPS. |
+| Do you provide a way for users to request data deletion? | **Yes** | Uninstalling removes everything on the phone, and "Forget everything" erases the coach's memory. The relay stores nothing. Stated in the privacy policy. |
 | Location | Not collected | Location schedules are **excluded from the Play build** (`Dist.LOCATION_SCHEDULES = false`) and location is never transmitted in any build. |
-| Personal info (name) | Not collected | The optional display name is stored on-device only and never leaves the phone. |
+| Personal info (name) | **Collected, optional** | The display name, if one was given, is sent with the coach's requests so it can greet the user. |
 | App activity / screen content | Not collected | Read transiently for blocking comparisons, never stored or sent. |
-| Financial info, health, contacts, messages, photos, files, calendar | Not collected | The app does not access them. |
+| Financial info, contacts, messages, photos, files, calendar | Not collected | The app does not access them. |
+| Health | **Decide before submitting** | The coach is told the mood check-ins with their notes and the recovery counter. Read Play's definition of health data against that. |
 | Crash logs / diagnostics | **See note** | The in-app "Report a problem" sends a report only when the user writes one and presses Send. |
 
 **Two things to declare honestly rather than round down to "nothing":**
@@ -113,15 +119,16 @@ are unusually clean, and that is worth stating precisely.
    Declare as: *Diagnostics — collected, not shared, optional, user-initiated.*
    **Decide before submitting** whether the Play build ships with reporting enabled at
    all; it is off unless `REPORT_URL` is set at build time.
-2. **The AI Coach.** Off until the user pastes their own Google Gemini API key. When on,
-   it sends screen-time totals, app names with usage minutes, the user's blocking setup,
-   goals, remembered personal facts and chat messages to Google's Gemini API. It never
-   receives screen content, browsing pages, the PIN or location. Declare as: *App
-   activity and user-generated content — collected and shared with a third party
-   (Google), optional, off by default.*
-   **Decide before submitting** whether the Play build includes the coach; if it does,
-   this section of the form must be filled in and the listing should say the feature is
-   optional and needs the user's own key.
+2. **The AI Coach.** On from the start, with no switch: it is used when the Insights or
+   Blocking tab opens and when the user writes to it. It sends the user's name, screen-time
+   totals, app names with usage minutes, the blocking setup, goals, mood check-ins, the
+   clean counter, remembered personal facts and chat messages through our relay to Google's
+   Gemini API, and once the names of all installed apps, to sort them into groups. It never receives screen content, browsing pages, the blocked words, the
+   journal, the PIN or location. Declare as: *App activity (installed apps included), personal info and
+   user-generated content — collected, processed by a service provider (Google).*
+   **Decide before submitting** whether the Play build includes the coach, and whether it
+   should ask first: a feature that sends this much is easier to defend when the user has
+   said yes to it.
 
 ---
 

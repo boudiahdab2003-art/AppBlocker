@@ -197,13 +197,61 @@ class ShownTruthTest {
         assertFalse("Nothing on this page is sent anywhere" in page)
         assertFalse("sites and apps are never sent" in page)
         assertTrue("never the words, websites or apps on your lists" in page)
-        assertTrue("The AI Coach is told which apps you use and block" in page)
+        assertTrue("The AI Coach is told which apps are on this phone" in page)
+        assertFalse("adult words leave a site's name behind too", "never a history" in page)
 
         val coach = source("data/AiCoach.kt")
         assertTrue("the coach is told apps by name", "rules.take(8).joinToString { it.appLabel }" in coach)
         val words = Regex("""blockedKeywordDao\(\)""").findAll(coach).toList()
         assertTrue(words.isNotEmpty())
         for (w in words) assertTrue("only how many", coach.startsWith(".getAll().first().size", w.range.last + 1))
+    }
+
+    /**
+     * **Everything that can leave the phone, and the pages that say so.** The first-start page said the
+     * coach gets "your screen-time numbers and your settings", the account page "on this phone only", and
+     * no text said that the names of all his apps go out once to be sorted. A new way out fails here
+     * first: write it into the policy and the two languages, then add it to the list.
+     */
+    @Test
+    fun `every way out of the phone is told`() {
+        val connects = tree().filter { "openConnection(" in it.readText() }.map { it.name }.toSet()
+        assertEquals("one of these talks to GitHub, one to the relay, one carries reports",
+            setOf("Updater.kt", "AiCoach.kt", "BugReportSender.kt"), connects)
+        val askers = tree().filter { "callGemini(" in it.readText() }.map { it.name }.toSet()
+        assertEquals(setOf("AiCoach.kt", "AiSuggestions.kt", "AiCategorizer.kt"), askers)
+
+        val policy = listOf(File("../docs/privacy-policy.md"), File("docs/privacy-policy.md")).first { it.isFile }.readText()
+        assertTrue("the app sorter", "once for each app on your phone, by name" in policy)
+        for (told in listOf("your **name**", "**goals**", "**mood check-ins**", "**counter**", "**blocking setup**", "**chat messages**")) {
+            assertTrue(told, told in policy)
+        }
+        val en = EnglishStrings.read(EnglishStrings.resourceFile("values")).first
+        val ar = EnglishStrings.read(EnglishStrings.resourceFile("values-ar")).first
+        for (told in listOf("name", "apps on your phone", "block", "screen time", "goals", "moods", "counter")) {
+            assertTrue(told, told in en.getValue("disclosure_coach_body"))
+        }
+        for (told in listOf("باسمك", "التطبيقات التي على هاتفك", "وتحظر", "وقت شاشتك", "أهدافك", "حالتك", "عدّادك")) {
+            assertTrue(told, told in ar.getValue("disclosure_coach_body"))
+        }
+        assertTrue("AI Coach is told" in en.getValue("account_no_account_body"))
+        assertTrue("المدرّب" in ar.getValue("account_no_account_body"))
+        assertFalse("the coach is told the name", "stays on this phone" in en.getValue("onboarding_name_body"))
+    }
+
+    /** Words are looked for in every app from the start, and three texts said "in browsers only". */
+    @Test
+    fun `the first page says that text is read outside browsers`() {
+        assertTrue("from the start", "getBoolean(KEY_KEYWORDS_EVERYWHERE, true)" in source("data/SettingsStore.kt"))
+        val policy = listOf(File("../docs/privacy-policy.md"), File("docs/privacy-policy.md")).first { it.isFile }.readText()
+        assertTrue("in browsers **and in other apps**" in policy)
+        for ((dir, only) in listOf("values" to listOf("browsers only", "only looks at which app"), "values-ar" to listOf("المتصفحات فقط", "خارج المتصفحات"))) {
+            val strings = EnglishStrings.read(EnglishStrings.resourceFile(dir)).first
+            for (key in listOf("accessibility_description", "disclosure_browser_title", "disclosure_browser_body")) {
+                for (o in only) assertFalse("$dir/$key", o in strings.getValue(key))
+            }
+        }
+        assertTrue("in other apps too" in EnglishStrings.read(EnglishStrings.resourceFile("values")).first.getValue("disclosure_browser_body"))
     }
 
     /** Things the help page said that stopped being so. */

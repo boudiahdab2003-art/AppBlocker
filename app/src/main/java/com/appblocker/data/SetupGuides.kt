@@ -73,8 +73,8 @@ object SetupGuides {
                 R.drawable.setup_stock_a11y_allow,
                 Ring(0.000f, 0.122f, 1.000f, 0.367f),
                 "Android asks whether to allow full control. Tap “Allow”. That is what lets " +
-                    "AppBlocker see which app is open, so it can block it. Nothing is recorded " +
-                    "or sent anywhere.",
+                    "AppBlocker see which app is open, so it can block it. Nothing on your screen " +
+                    "is recorded or sent anywhere.",
             ),
         ),
     )
@@ -124,8 +124,8 @@ object SetupGuides {
                 R.drawable.setup_samsung_a11y_allow,
                 Ring(0.716f, 0.278f, 0.892f, 0.778f),
                 "Android asks whether to allow full control. Tap “Allow”. That is what " +
-                    "lets AppBlocker see which app is open, so it can block it. Nothing is " +
-                    "recorded or sent anywhere.",
+                    "lets AppBlocker see which app is open, so it can block it. Nothing on " +
+                    "your screen is recorded or sent anywhere.",
             ),
         ),
     )

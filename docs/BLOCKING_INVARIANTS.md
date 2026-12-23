@@ -4137,6 +4137,13 @@ the ones that hold a rule are invariants 138-145, the rest are in the three "Bug
   sentences did not. "What the blocker sees" said his apps are never sent anywhere, and the coach is told their
   names. A report carries nothing from his lists; the coach hears app names, and only a count of the words.
   **Before writing "never", ask both senders:** `BugReportSender` and `AiCoach`.
+- **Asked of every privacy text, that rule found six more.** The first-start page said text is read "in web
+  browsers only" (words are looked for in every app, from the first start), that nobody can see what he
+  blocks, and that the coach gets "your screen-time numbers and your settings"; the account and name pages said
+  "on this phone only". And no text at all said that **`AiCategorizer` sends the name of every installed app**
+  to Gemini, once each, to sort them. Both languages, the policy, the readme and the Play drafts say it now.
+  The behaviour is unchanged. `ShownTruthTest.every way out of the phone is told` holds the list of files that
+  may open a connection or ask Gemini: a new one fails there until the texts name it.
 - **Clean:** the manifest and its receivers, the two string tables (same names, placeholders and plural
   forms), the migrations, the updater, `report-worker`, the pack and list files, the block-screen themes.
 - **Corrected in this file:** "`NetworkFilterScreen` recomputes its DNS state on every recomposition" (below)

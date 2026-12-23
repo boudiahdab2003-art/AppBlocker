@@ -17,7 +17,7 @@
 -->
 <resources>
     <string name="app_name">AppBlocker</string>
-    <string name="accessibility_description">AppBlocker uses this to detect when a blocked app opens, and to check the web address or search text on screen against your blocked sites/keywords, so it can stop them. All screen checking happens on your device; screen content is never stored or sent anywhere. See the privacy policy in the app\'s README for details on the optional AI Coach.</string>
+    <string name="accessibility_description">AppBlocker uses this to see which app is open, and to check the text and the web address on screen against what you blocked, so it can cover it. All of this checking happens on your device; the text on your screen is never stored or sent anywhere. The privacy policy in the app says what the AI Coach is told.</string>
 
     <!-- ===================== Language picker ===================== -->
     <string name="language">Language</string>
@@ -503,7 +503,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_name_title">What should we call you?</string>
     <string name="onboarding_name_label">Your name</string>
     <string name="onboarding_name_placeholder">Optional</string>
-    <string name="onboarding_name_body">A first name is plenty. It\'s only used to greet you on your profile and in the AI Coach — it stays on this phone, and you can change or remove it any time.</string>
+    <string name="onboarding_name_body">A first name is plenty. It\'s only used to greet you, on your profile and by the AI Coach. It is kept on this phone, and you can change or remove it any time.</string>
     <string name="onboarding_coach_title">Meet your AI Coach</string>
     <string name="onboarding_coach_body">Not just a blocker — a coach in your pocket that helps you win back your time.</string>
     <string name="onboarding_coach_numbers_title">Knows your real numbers</string>
@@ -564,13 +564,13 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="disclosure_never">What never happens</string>
     <string name="disclosure_front_title">Which app is in front</string>
     <string name="disclosure_front_body">So the moment you open something you\'ve blocked, the block screen can cover it.</string>
-    <string name="disclosure_browser_title">In web browsers only — the address and the text on the page</string>
-    <string name="disclosure_browser_body">So a blocked site or a blocked word is caught in the browser too, not just in apps. Outside browsers, AppBlocker only looks at which app is open.</string>
+    <string name="disclosure_browser_title">The text on the screen, and the address in a browser</string>
+    <string name="disclosure_browser_body">So a blocked word or website can be caught in other apps too, not only in a browser.</string>
     <string name="disclosure_local_title">It never leaves your phone</string>
-    <string name="disclosure_local_body">Every check happens on this device. Screen content is never stored and never sent anywhere.</string>
+    <string name="disclosure_local_body">Every check happens on this device. The text on your screen is never stored and never sent anywhere.</string>
     <string name="disclosure_noaccount_title">There\'s no account</string>
     <string name="disclosure_coach_title">The AI Coach never sees your screen</string>
-    <string name="disclosure_coach_body">If you switch the coach on, it receives your screen-time numbers and your settings — never the pages you visit or the text on them.</string>
+    <string name="disclosure_coach_body">It runs on Google\'s Gemini. To help you, it is told your name, the apps on your phone and which ones you use and block, your screen time, goals, moods and counter. Never the pages you visit or the text on them, and never your journal.</string>
     <string name="disclosure_onlyblocking_title">It\'s only used for blocking</string>
     <string name="disclosure_onlyblocking_body">No ads, no analytics, no tracking. Turning the service off in Android\'s settings stops all of it immediately.</string>
     <string name="disclosure_policy_link">Read the full privacy policy</string>
@@ -590,7 +590,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="restricted_body">Only if the switch is actually greyed out. Android 13 and newer block it for apps installed outside an app store. To unlock it: Settings ▸ Apps ▸ AppBlocker, tap ⋮ in the top corner, choose “Allow restricted settings”, then come back.</string>
     <string name="restricted_android15">On Android 15 that ⋮ menu may be gone. If you can\'t find it, try the switch again — if it isn\'t greyed out, none of this applies to you.</string>
 
-    <string name="disclosure_noaccount_body">AppBlocker has no sign-in. Nobody — including the developer — can see what\'s on your screen or what you block. Reports to the developer are sent only if you say yes, and never include either.</string>
+    <string name="disclosure_noaccount_body">AppBlocker has no sign-in. Nobody, the developer included, can see what\'s on your screen. Reports to the developer are sent only if you say yes, and never carry your screen or the words, websites and apps on your lists.</string>
     <string name="onboarding_stuck_accessibility">Nothing is broken — this screen is easy to miss. %1$s Tap “Try again” and follow the pictures below; the row you are looking for is called AppBlocker.</string>
     <string name="onboarding_stuck_other">Nothing is broken — that list is easy to miss. Tap “Try again”, find AppBlocker in the list, and turn its switch on.</string>
 
@@ -1030,7 +1030,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="account_coach_body">It uses your first name when it talks to you.</string>
     <string name="account_on_this_phone">On this phone</string>
     <string name="account_no_account">No account, no sign-in</string>
-    <string name="account_no_account_body">AppBlocker has no login and no online account. Your name, your blocks and your statistics are stored on this phone only, and uninstalling the app removes them.</string>
+    <string name="account_no_account_body">AppBlocker has no login and no online account. Your name, your blocks and your statistics are stored on this phone only, and uninstalling the app removes them. The AI Coach is told some of them when it helps you.</string>
     <string name="account_run_setup">Run setup again</string>
     <string name="account_run_setup_body">Walk through the welcome and permission steps once more. Your blocks, schedules, words and PIN are left exactly as they are.</string>
     <string name="account_clear_name">Clear my name</string>
