@@ -2205,7 +2205,7 @@ number.
     (b) Battery ▸ Current mode is a popup in `com.miui.securitycenter` whose Ultra row
     (`android:id/title` "Ultra battery saver") switches Ultra on with no confirm: a visible row →
     HOME + cover + safety net, 60 ms debounce. No switch, not Quick-Block gated
-    (`UltraSaverTest.itIsBlockedAlwaysAndTheTileStaysOut`). ⚠️ Automatic low-battery hibernation
+    (`UltraSaverTest.itIsBlockedAlwaysAndOnlyWhenSeen`). ⚠️ Automatic low-battery hibernation
     cannot be stopped or survived; the Private DNS filter (a phone setting) is what filters then.
     ⚠️ **1.187 correction:** 1.186's tile-list rewrite did NOT work on his phone (the tile put back
     stayed): from Android 12 apps cannot read hidden settings like `sysui_qs_tiles`. The tile was
