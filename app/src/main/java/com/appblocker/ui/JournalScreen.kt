@@ -355,7 +355,7 @@ private fun TodayCard(today: Int, entry: JournalEntry?, onClick: () -> Unit) {
                     modifier = Modifier.size(16.dp),
                 )
                 Text(
-                    stringResource(R.string.journal_today, dayTitle(today)),
+                    stringResource(R.string.journal_today, dayTitle(today, rememberTextLocale())),
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
                 )
@@ -405,7 +405,8 @@ private fun TodayCard(today: Int, entry: JournalEntry?, onClick: () -> Unit) {
 private fun EntryRow(entry: JournalEntry, wasReset: Boolean, onClick: () -> Unit) {
     val status = appStatusColors()
     val largeFont = LocalDensity.current.fontScale >= 1.35f
-    val (dayNum, monthShort) = remember(entry.day) { calendarParts(entry.day) }
+    val locale = rememberTextLocale()
+    val (dayNum, monthShort) = remember(entry.day, locale) { calendarParts(entry.day, locale) }
 
     val tileBg = if (wasReset) status.warmContainer else MaterialTheme.colorScheme.primaryContainer
     val tileBorder = if (wasReset) status.warmBorder else MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
@@ -935,18 +936,18 @@ internal fun dayLabel(day: Int): String {
     return when (day) {
         today -> stringResource(R.string.day_today)
         prevDayStamp(today) -> stringResource(R.string.day_yesterday)
-        else -> dayTitle(day)
+        else -> dayTitle(day, rememberTextLocale())
     }
 }
 
 /** The written-out date. The year appears only when it isn't this one. */
-internal fun dayTitle(day: Int): String {
+internal fun dayTitle(day: Int, locale: Locale): String {
     val pattern = if (day / 1000 == todayStamp() / 1000) "EEEE, d MMMM" else "EEEE, d MMMM yyyy"
-    return SimpleDateFormat(pattern, Locale.getDefault()).format(Date(dayStartMillis(day)))
+    return SimpleDateFormat(pattern, locale).format(Date(dayStartMillis(day)))
 }
 
 /** Day-of-month ("17") and locale-native short month ("Dec" / "ديسمبر") for a calendar date tile. */
-internal fun calendarParts(day: Int, locale: Locale = Locale.getDefault()): Pair<String, String> {
+internal fun calendarParts(day: Int, locale: Locale): Pair<String, String> {
     val cal = Calendar.getInstance().apply { timeInMillis = dayStartMillis(day) }
     val num = cal.get(Calendar.DAY_OF_MONTH).toString()
     val month = cal.getDisplayName(Calendar.MONTH, Calendar.SHORT, locale).orEmpty()

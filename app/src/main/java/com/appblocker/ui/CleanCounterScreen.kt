@@ -85,6 +85,7 @@ import com.appblocker.ui.theme.pageWidth
 import com.appblocker.ui.theme.softGlow
 import kotlinx.coroutines.delay
 import java.util.Calendar
+import java.util.Locale
 import java.util.TimeZone
 
 /** Rendering-test handles. The hero and the reset control are the two things that must be
@@ -400,17 +401,17 @@ private fun CounterHero(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ClockPill(
-                    value = "%02d".format(e.hours),
+                    value = "%02d".format(Locale.ROOT, e.hours),
                     label = pluralStringResource(R.plurals.counter_unit_hours, e.hours.toInt()),
                     modifier = Modifier.weight(1f),
                 )
                 ClockPill(
-                    value = "%02d".format(e.minutes),
+                    value = "%02d".format(Locale.ROOT, e.minutes),
                     label = pluralStringResource(R.plurals.counter_unit_minutes, e.minutes.toInt()),
                     modifier = Modifier.weight(1f),
                 )
                 ClockPill(
-                    value = "%02d".format(e.seconds),
+                    value = "%02d".format(Locale.ROOT, e.seconds),
                     label = pluralStringResource(R.plurals.counter_unit_seconds, e.seconds.toInt()),
                     liveDotAlpha = pulseAlpha,
                     modifier = Modifier.weight(1f),

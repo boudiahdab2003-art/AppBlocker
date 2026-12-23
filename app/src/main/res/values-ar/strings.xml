@@ -17,7 +17,8 @@
      what keeps them attached to the right value when the sentence order changes.
 
   Numbers stay Western (1, 2, 3) rather than ٠١٢٣: the counter draws its big figures from Kotlin,
-  which is always Western, and two systems on one screen reads as a bug.
+  which is always Western, and two systems on one screen reads as a bug. So a number goes in as
+  %1$s, never %1$d, which Android writes as ٥ (LocaleSafetyTest).
 -->
 <resources>
     <string name="text_language">ar</string>
@@ -135,11 +136,11 @@
     <string name="coach_off_confirm">إيقاف</string>
     <string name="coach_on_title">أتشغّل المدرّب؟</string>
     <string name="coach_on_confirm">تشغيل</string>
-    <string name="coach_thinking_seconds">يفكّر… %1$d ث</string>
+    <string name="coach_thinking_seconds">يفكّر… %1$s ث</string>
     <string name="coach_recovery_shared">ما يراه المدرّب: أيام التعافي وأطول سلسلة وتواريخ الانتكاس. لا يرى يومياتك أبدًا.</string>
     <string name="coach_action_lock">🔒 قفل %1$s %2$s</string>
     <string name="coach_action_tonight">🌙 قفل %1$s حتى %2$s</string>
-    <string name="coach_action_limit">⏱ %1$s %2$d د/يوم</string>
+    <string name="coach_action_limit">⏱ %1$s %2$s د/يوم</string>
     <string name="coach_action_strict">🛡 الوضع الصارم %1$s</string>
     <string name="coach_action_done">✅ %1$s</string>
     <string name="block_talk_to_coach">تحدّث مع المدرّب</string>
@@ -156,9 +157,9 @@
     <string name="suggest_reason_night">%1$s اليوم، والوقت متأخر</string>
     <string name="suggest_btn_hour">🔒 ساعة</string>
     <string name="suggest_btn_tonight">🌙 حتى %1$s</string>
-    <string name="suggest_btn_limit">⏱ %1$d د/يوم</string>
+    <string name="suggest_btn_limit">⏱ %1$s د/يوم</string>
     <string name="suggest_done_locked">✅ حتى %1$s</string>
-    <string name="suggest_done_limit">✅ %1$d د/يوم</string>
+    <string name="suggest_done_limit">✅ %1$s د/يوم</string>
     <string name="suggest_done_limit_now">✅ انتهى لليوم</string>
     <string name="suggest_limit_schedule_name">حد يومي · %1$s</string>
     <!-- Invariants 121-122 -->
@@ -188,17 +189,17 @@
         <item quantity="zero">لا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>
         <item quantity="two">تطبيقان</item>
-        <item quantity="few">%1$d تطبيقات</item>
-        <item quantity="many">%1$d تطبيقًا</item>
-        <item quantity="other">%1$d تطبيق</item>
+        <item quantity="few">%1$s تطبيقات</item>
+        <item quantity="many">%1$s تطبيقًا</item>
+        <item quantity="other">%1$s تطبيق</item>
     </plurals>
     <plurals name="hero_words">
         <item quantity="zero">لا كلمات</item>
         <item quantity="one">كلمة واحدة</item>
         <item quantity="two">كلمتان</item>
-        <item quantity="few">%1$d كلمات</item>
-        <item quantity="many">%1$d كلمة</item>
-        <item quantity="other">%1$d كلمة</item>
+        <item quantity="few">%1$s كلمات</item>
+        <item quantity="many">%1$s كلمة</item>
+        <item quantity="other">%1$s كلمة</item>
     </plurals>
     <string name="hero_adult">فلتر +18</string>
     <string name="hero_strict_title">الوضع الصارم حتى %1$s</string>
@@ -225,9 +226,9 @@
         <item quantity="zero">لا يُحظر الآن أي تطبيق من قائمته</item>
         <item quantity="one">تطبيق واحد في قائمته غير محظور الآن</item>
         <item quantity="two">تطبيقان في قائمته غير محظورين الآن</item>
-        <item quantity="few">%1$d تطبيقات في قائمته غير محظورة الآن</item>
-        <item quantity="many">%1$d تطبيقًا في قائمته غير محظور الآن</item>
-        <item quantity="other">%1$d تطبيق في قائمته غير محظور الآن</item>
+        <item quantity="few">%1$s تطبيقات في قائمته غير محظورة الآن</item>
+        <item quantity="many">%1$s تطبيقًا في قائمته غير محظور الآن</item>
+        <item quantity="other">%1$s تطبيق في قائمته غير محظور الآن</item>
     </plurals>
     <string name="suggest_reason_resume">قائمته غير مطبّقة الآن</string>
     <string name="suggest_btn_resume">▶️ أعِد تشغيله</string>
@@ -259,7 +260,7 @@
     <string name="block_discover_message">موجز الأخبار محظور. أما بحث Google وGemini فيعملان كالمعتاد.</string>
     <string name="recents_shield_label">أخفاه AppBlocker</string>
     <string name="block_lowbattery_title">اشحن هاتفك</string>
-    <string name="block_lowbattery_message">بطاريتك عند %1$d%%. تحت 5%%، تعمل المكالمات والرسائل فقط حتى توصل الشاحن. عند 1%% سيُوقف هاتفك AppBlocker.</string>
+    <string name="block_lowbattery_message">بطاريتك عند %1$s%%. تحت 5%%، تعمل المكالمات والرسائل فقط حتى توصل الشاحن. عند 1%% سيُوقف هاتفك AppBlocker.</string>
     <string name="block_ultra_saver_title">موفّر البطارية الفائق محظور</string>
     <string name="block_ultra_saver_message">موفّر البطارية الفائق يوقف AppBlocker، لذلك يبقى مغلقًا.</string>
     <string name="block_tile_edit_title">تعديل لوحة التحكم مقفل</string>
@@ -796,9 +797,9 @@
         <item quantity="zero">لا جداول</item>
         <item quantity="one">جدول واحد</item>
         <item quantity="two">جدولان</item>
-        <item quantity="few">%1$d جداول</item>
-        <item quantity="many">%1$d جدولًا</item>
-        <item quantity="other">%1$d جدول</item>
+        <item quantity="few">%1$s جداول</item>
+        <item quantity="many">%1$s جدولًا</item>
+        <item quantity="other">%1$s جدول</item>
     </plurals>
 
     <!-- ===================== تبويب الحظر ===================== -->
@@ -1246,12 +1247,12 @@
         <item quantity="many">مرة</item>
         <item quantity="other">مرة</item>
     </plurals>
-    <string name="sched_preset_min">%1$d د</string>
+    <string name="sched_preset_min">%1$s د</string>
     <string name="sched_preset_hour">ساعة واحدة</string>
-    <string name="sched_preset_hours">%1$d س</string>
-    <string name="sched_limit_per_day_min">%1$d د / يوم</string>
-    <string name="sched_limit_per_day_h">%1$d س / يوم</string>
-    <string name="sched_limit_per_day_hm">%1$d س %2$d د / يوم</string>
+    <string name="sched_preset_hours">%1$s س</string>
+    <string name="sched_limit_per_day_min">%1$s د / يوم</string>
+    <string name="sched_limit_per_day_h">%1$s س / يوم</string>
+    <string name="sched_limit_per_day_hm">%1$s س %2$s د / يوم</string>
     <string name="sched_wifi_named">Wi-Fi: %1$s</string>
     <string name="sched_radius">النطاق</string>
     <string name="sched_saved_places">الأماكن المحفوظة</string>
@@ -1275,28 +1276,28 @@
         <item quantity="zero">بلا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>
         <item quantity="two">تطبيقان</item>
-        <item quantity="few">%1$d تطبيقات</item>
-        <item quantity="many">%1$d تطبيقًا</item>
-        <item quantity="other">%1$d تطبيق</item>
+        <item quantity="few">%1$s تطبيقات</item>
+        <item quantity="many">%1$s تطبيقًا</item>
+        <item quantity="other">%1$s تطبيق</item>
     </plurals>
     <plurals name="sched_days_count">
         <item quantity="zero">بلا أيام</item>
         <item quantity="one">يوم واحد</item>
         <item quantity="two">يومان</item>
-        <item quantity="few">%1$d أيام</item>
-        <item quantity="many">%1$d يومًا</item>
-        <item quantity="other">%1$d يوم</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
     </plurals>
     <plurals name="sched_opens_per_day">
         <item quantity="zero">0 مرات / يوم</item>
         <item quantity="one">مرة واحدة / يوم</item>
         <item quantity="two">مرتان / يوم</item>
-        <item quantity="few">%1$d مرات / يوم</item>
-        <item quantity="many">%1$d مرة / يوم</item>
-        <item quantity="other">%1$d مرة / يوم</item>
+        <item quantity="few">%1$s مرات / يوم</item>
+        <item quantity="many">%1$s مرة / يوم</item>
+        <item quantity="other">%1$s مرة / يوم</item>
     </plurals>
-    <string name="sched_meters">%1$d م</string>
-    <string name="sched_within_meters">ضمن %1$d م</string>
+    <string name="sched_meters">%1$s م</string>
+    <string name="sched_within_meters">ضمن %1$s م</string>
 
     <!-- ===================== محرّر الحظر السريع ===================== -->
     <string name="editor_save">حفظ</string>
@@ -1394,8 +1395,8 @@
     <string name="repair_what_title">ما الذي حدث</string>
     <string name="repair_what_body_1">أوقف هاتفك الحاظر، وهناك أكثر من سبب يفعل ذلك: تفريغ الذاكرة في الخلفية، أو اللحظة التي تلي تحديث AppBlocker نفسه، أو — على شياومي — التنقل بين المساحات. أيُّها السبب على هاتفك ليس أمرًا ينبغي للتطبيق أن يخمّنه، لذا صار الآن يقيس كل توقف ويسجل شكله. هكذا يُحَل هذا الأمر بدل أن يُشرَح.</string>
     <string name="repair_record_title">ما سجّله هذا الهاتف</string>
-    <string name="repair_record_count">عدد المرات التي توقف فيها الحجب على هذا الهاتف: %1$d</string>
-    <string name="repair_record_last">آخر مرة استمرت نحو %1$d من الدقائق قبل أن يعود.</string>
+    <string name="repair_record_count">عدد المرات التي توقف فيها الحجب على هذا الهاتف: %1$s</string>
+    <string name="repair_record_last">آخر مرة استمرت نحو %1$s من الدقائق قبل أن يعود.</string>
     <string name="repair_record_first">هذه أول مرة يقيسها التطبيق. من الآن فصاعدًا يسجل كم دام كل توقف، وكم مضى منه قبل أن تُخبَر به.</string>
     <string name="repair_held_title">ما ظل يعمل</string>
     <string name="repair_held_body">مرشِّح العائلة يقع تحت التطبيق، في نظام DNS الخاص بهاتفك، لذلك ظل يرفض المواقع السيئة طوال فترة التوقف هذه. ما توقف هو حجب التطبيقات والجداول وساعة الخطر — لا كل شيء.</string>
@@ -1486,17 +1487,17 @@
         <item quantity="zero">لا عناصر مُقفلة</item>
         <item quantity="one">عنصر واحد مُقفل</item>
         <item quantity="two">عنصران مُقفلان</item>
-        <item quantity="few">%1$d عناصر مُقفلة</item>
-        <item quantity="many">%1$d عنصرًا مُقفلًا</item>
-        <item quantity="other">%1$d عنصر مُقفل</item>
+        <item quantity="few">%1$s عناصر مُقفلة</item>
+        <item quantity="many">%1$s عنصرًا مُقفلًا</item>
+        <item quantity="other">%1$s عنصر مُقفل</item>
     </plurals>
     <string name="locks_hero_none">لا توجد عناصر مُقفلة بعد</string>
     <string name="locks_hero_none_sub">اقفل أي تطبيق أو كلمة محظورة لعدة أيام</string>
     <string name="locks_hero_foot">تبقى العناصر المُقفلة محظورة حتى لو أوقفت الحظر السريع مؤقتًا. وكل شيء آخر يبقى حرًا.</string>
-    <string name="locks_left_days">متبقٍ %1$d ي</string>
-    <string name="locks_left_hours">متبقٍ %1$d س</string>
-    <string name="locks_left_minutes">متبقٍ %1$d د</string>
-    <string name="locks_day_short">%1$d ي</string>
+    <string name="locks_left_days">متبقٍ %1$s ي</string>
+    <string name="locks_left_hours">متبقٍ %1$s س</string>
+    <string name="locks_left_minutes">متبقٍ %1$s د</string>
+    <string name="locks_day_short">%1$s ي</string>
     <string name="locks_kind_app">تطبيق محظور</string>
     <string name="locks_kind_word">كلمة أو موقع محظور</string>
 
@@ -1508,32 +1509,32 @@
         <item quantity="zero">لا تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
         <item quantity="one">تطبيق واحد: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
         <item quantity="two">تطبيقان: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
-        <item quantity="few">%1$d تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
-        <item quantity="many">%1$d تطبيقًا: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
-        <item quantity="other">%1$d تطبيق: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="few">%1$s تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="many">%1$s تطبيقًا: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
+        <item quantity="other">%1$s تطبيق: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
     </plurals>
     <plurals name="panic_done">
         <item quantity="zero">تم. لا تطبيقات مُقفلة.</item>
         <item quantity="one">تم. تطبيق واحد مُقفل حتى %2$s.</item>
         <item quantity="two">تم. تطبيقان مُقفلان حتى %2$s.</item>
-        <item quantity="few">تم. %1$d تطبيقات مُقفلة حتى %2$s.</item>
-        <item quantity="many">تم. %1$d تطبيقًا مُقفلًا حتى %2$s.</item>
-        <item quantity="other">تم. %1$d تطبيق مُقفل حتى %2$s.</item>
+        <item quantity="few">تم. %1$s تطبيقات مُقفلة حتى %2$s.</item>
+        <item quantity="many">تم. %1$s تطبيقًا مُقفلًا حتى %2$s.</item>
+        <item quantity="other">تم. %1$s تطبيق مُقفل حتى %2$s.</item>
     </plurals>
     <string name="panic_nothing">لا يوجد ما يُقفل: لا وسائل تواصل ولا يوتيوب على هذا الهاتف.</string>
     <string name="panic_failed">تعذّر حفظ القفل. المس مرة أخرى.</string>
     <!-- Time check-ins (invariant 134) -->
     <string name="nudge_kicker">تذكير بالوقت</string>
-    <string name="nudge_title_app">%1$d دقيقة على %2$s</string>
-    <string name="nudge_title_social">%1$d دقيقة على مواقع التواصل</string>
+    <string name="nudge_title_app">%1$s دقيقة على %2$s</string>
+    <string name="nudge_title_social">%1$s دقيقة على مواقع التواصل</string>
     <string name="nudge_sub_1">هل ما زال يستحق؟</string>
     <string name="nudge_sub_2">هل هذا ما تريد فعله الآن؟</string>
     <string name="nudge_sub_3">استراحة قصيرة قد تكون مفيدة.</string>
     <string name="nudge_card_title">تذكير بالوقت</string>
-    <string name="nudge_card_on">بعد %1$d دقيقة متواصلة على مواقع التواصل أو يوتيوب، تظهر بطاقة صغيرة في الأعلى، ثم كل ١٠ دقائق. لا تمنعك أبدًا.</string>
+    <string name="nudge_card_on">بعد %1$s دقيقة متواصلة على مواقع التواصل أو يوتيوب، تظهر بطاقة صغيرة في الأعلى، ثم كل ١٠ دقائق. لا تمنعك أبدًا.</string>
     <string name="nudge_card_off">متوقف. شغّله لتصلك بطاقة تذكير صغيرة عندما تطيل البقاء على مواقع التواصل.</string>
     <string name="nudge_card_after">ذكّرني بعد</string>
-    <string name="nudge_minutes_chip">%1$d د</string>
+    <string name="nudge_minutes_chip">%1$s د</string>
     <string name="nudge_card_preview">ما ستراه</string>
     <string name="nudge_card_footer">واتساب وتطبيقات المراسلة الأخرى لا تُحسب أبدًا. استراحة دقيقتين تبدأ العدّ من جديد.</string>
 </resources>

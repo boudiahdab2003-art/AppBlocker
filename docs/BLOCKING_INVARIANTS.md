@@ -3018,6 +3018,15 @@ number.
       (`AiCoach.clockRule`).
     - `PhoneClockTest` fails on a time written in any other file, on a time picker of the wrong kind, and on a
       time typed into a sentence, in both languages. `PhoneClockDeviceTest` turns the real switch.
+    - **One kind of digits on a page, 1, 2, 3, and dates in the page's language.** `%d` in a text and
+      `"%d".format(…)` write ٥ in Arabic while Kotlin's `toString()` writes 5, and both stood on one page. So a
+      number goes into a text as `%s`, `Locale.ROOT` formats it, and a date takes `PhoneClock.textLocale`.
+      `LocaleSafetyTest` fails on the rest. An older note left the on-screen clocks in the phone's digits;
+      this replaces it.
+    - ⚠️ **Compose turns a page round for Arabic, but not what a `Canvas` draws and not a finger's x.** The
+      hours and days under the bars on Insights turned, the bars did not, so almost every bar stood over
+      another one's label. A swiped schedule went against the finger. No test knew; it was seen on the drawn
+      page. `RightToLeftTest` (androidTest), and `CodeShapeTest` wants `LocalLayoutDirection` where an x is read.
 
 148. **The coach has a switch, and `AiCoach.post` is the one gate behind it.** Profile ▸ Protection, per Android
     space (`SettingsStore.coachOn`). Off, nothing goes to Google: every request passes `post`, which asks before
@@ -3026,6 +3035,10 @@ number.
     - **No answer yet means "as the set-up was".** An app that is already set up keeps its coach; a new one sends
       nothing until its page in the set-up is answered. Before this, a first start sent the names of all
       installed apps to be sorted before a single page had explained anything.
+    - **A page of the set-up takes no taps for its first half second** (`rested` in `OnboardingScreen`). The next
+      button is where the last one was, so the second tap of a double tap skipped the name and answered this
+      question unread. The first fix guarded the page that was leaving, which is not the one that gets the tap:
+      `CoachSwitchTest.aDoubleTapInTheSetUpGoesOnePageOn` taps the place, as a finger does.
     - **Outside Strict Mode, both ways:** no block hangs on the coach. The categories it gave stay, new apps are
       sorted by the phone alone.
     - Its button on the block screen goes `INVISIBLE`, never `GONE`: with its room gone, "Got it" moves down

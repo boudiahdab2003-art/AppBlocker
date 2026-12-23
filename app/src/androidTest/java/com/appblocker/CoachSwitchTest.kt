@@ -10,12 +10,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -35,7 +38,10 @@ import com.appblocker.ui.GoalsCard
 import com.appblocker.ui.ONBOARDING_NAME_CONTINUE_TAG
 import com.appblocker.ui.ONBOARDING_PRIMARY_CTA_TAG
 import com.appblocker.ui.OnboardingScreen
+import com.appblocker.ui.ProfileScreen
 import com.appblocker.ui.theme.AppBlockerTheme
+import com.appblocker.ui.theme.LocalThemeController
+import com.appblocker.ui.theme.ThemeController
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -136,6 +142,27 @@ class CoachSwitchTest {
         assertTrue(CoachProfile.all(ctx).isEmpty())
     }
 
+    /** The way he goes: Profile, the row, the box ticked, Switch off. Opening the page asks Google nothing. */
+    @Test
+    fun switchedOffInProfileWithTheBoxTickedItIsAllGone() {
+        SettingsStore.setCoachOn(ctx, true)
+        coach.edit().clear().commit()
+        AiCoach.saveChat(ctx, listOf(ChatMsg("user", "hello")))
+        AiCoach.recordUrge(ctx, 1L)
+        compose.setContent {
+            CompositionLocalProvider(LocalThemeController provides ThemeController("dark") {}) {
+                AppBlockerTheme(darkTheme = true) { ProfileScreen() }
+            }
+        }
+        compose.onNodeWithText(ctx.getString(R.string.account_coach)).performScrollTo().performClick()
+        compose.onNodeWithText(ctx.getString(R.string.coach_off_forget)).performScrollTo().performClick()
+        compose.onNodeWithText(ctx.getString(R.string.coach_off_confirm)).performClick()
+        compose.waitForIdle()
+        assertFalse(AiCoach.allowed(ctx))
+        assertEquals(emptyMap<String, Any?>(), coach.all)
+        compose.onNodeWithText(ctx.getString(R.string.coach_switch_off)).assertIsDisplayed()
+    }
+
     /** The app signs its own lines while there is no coach to sign them. */
     @Test
     fun theQuotesAreNotSignedByACoachWhoIsOff() {
@@ -171,6 +198,26 @@ class CoachSwitchTest {
         assertTrue(settings.contains("coach_on"))
         assertFalse(AiCoach.allowed(ctx))
         compose.onNodeWithText(ctx.getString(R.string.onboarding_coach_without)).assertDoesNotExist()
+    }
+
+    /** The next button is where the last one was, so a quick second tap answered the coach's question unread. */
+    @Test
+    fun aDoubleTapInTheSetUpGoesOnePageOn() {
+        write("coach_on" to null, "setup_seen" to false)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { AppBlockerTheme(darkTheme = true) { OnboardingScreen(onDone = {}) } }
+        fun frames(n: Int) { repeat(n) { compose.mainClock.advanceTimeByFrame() }; compose.waitForIdle() }
+        fun tapTwice(tag: String, framesBetween: Int) {
+            val place = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+            repeat(2) { compose.onRoot().performTouchInput { click(place) }; frames(framesBetween) }
+            frames(60)
+        }
+        frames(60)
+        tapTwice(ONBOARDING_PRIMARY_CTA_TAG, framesBetween = 3)
+        compose.onNodeWithTag(ONBOARDING_NAME_CONTINUE_TAG).assertIsDisplayed()
+        tapTwice(ONBOARDING_NAME_CONTINUE_TAG, framesBetween = 15)
+        compose.onNodeWithText(ctx.getString(R.string.onboarding_coach_without)).assertIsDisplayed()
+        assertFalse(settings.contains("coach_on"))
     }
 
     /** Off: deleting is offered and not ticked. On: what Google is told, and nothing to delete. */

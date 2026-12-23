@@ -55,18 +55,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -163,8 +167,8 @@ fun OnboardingScreen(
             }
 
             val stepContent: @Composable (Int) -> Unit = { currentStep ->
-                // Counted from the page the button is on, not from [step]: a page still fading out takes
-                // taps, and a double tap on Continue went two pages on, past the coach's question.
+                // Counted from the page the button is on, not from [step]: a page still fading out can be
+                // pressed too.
                 val next = { step = currentStep + 1 }
                 when {
                     currentStep == welcomeStep -> WelcomeStep(onNext = next)
@@ -193,16 +197,45 @@ fun OnboardingScreen(
                 }
             }
 
-            if (animate) {
-                AnimatedContent(
-                    targetState = step,
-                    transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(140)) },
-                    label = "onboardingStep",
-                ) { target -> stepContent(target) }
-            } else {
-                stepContent(step)
+            Box(Modifier.fillMaxSize().then(if (rested(step)) Modifier else Modifier.withoutTaps())) {
+                if (animate) {
+                    AnimatedContent(
+                        targetState = step,
+                        transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(140)) },
+                        label = "onboardingStep",
+                    ) { target -> stepContent(target) }
+                } else {
+                    stepContent(step)
+                }
             }
         }
+    }
+}
+
+/** Longer than the gap in a double tap, shorter than anybody needs to read a page. */
+private const val PAGE_REST_MS = 500L
+
+/**
+ * False while the page of [step] has only just come up. The next button is where the last one was, so the
+ * second tap of a quick double tap pressed it: that skipped the name, and answered the question about the
+ * coach unread (invariant 148).
+ */
+@Composable
+private fun rested(step: Int): Boolean {
+    var rested by remember(step) { mutableStateOf(false) }
+    LaunchedEffect(step) {
+        // Counted in frames and not as an animation: those can be switched off on the phone.
+        val start = withFrameMillis { it }
+        while (withFrameMillis { it } - start < PAGE_REST_MS) Unit
+        rested = true
+    }
+    return rested
+}
+
+/** Swallows every touch before what is inside sees it. A screen reader's press is none, and still works. */
+private fun Modifier.withoutTaps(): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
 }
 

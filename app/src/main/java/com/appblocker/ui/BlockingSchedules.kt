@@ -49,10 +49,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.appblocker.R
 import com.appblocker.data.PhoneClock
@@ -161,6 +163,9 @@ internal fun ScheduleCard(
     val slide = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val clock = rememberPhoneClock()
+    // `offset` counts from where the line starts, a finger from the left. In Arabic those are opposite
+    // ways, and the card went against the finger.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Box(Modifier.fillMaxWidth()) {
         // The backdrop the swipe reveals. Sized to the card rather than given a height of its
@@ -194,7 +199,7 @@ internal fun ScheduleCard(
                 .background(MaterialTheme.colorScheme.surface)
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), shape)
                 .clickable(onClick = onClick)
-                .pointerInput(canDelete) {
+                .pointerInput(canDelete, rtl) {
                     if (!canDelete) return@pointerInput
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -214,11 +219,12 @@ internal fun ScheduleCard(
                         onHorizontalDrag = { change, delta ->
                             change.consume()
                             scope.launch {
-                                // Left only, and never past the card's own width. Swiping right
-                                // does nothing: there is nothing on that side to reveal, and a
-                                // card that slides off its own list looks like a bug.
+                                // Left only (right in Arabic), and never past the card's own
+                                // width. The other way does nothing: there is nothing on that side
+                                // to reveal, and a card that slides off its own list looks like a bug.
                                 slide.snapTo(
-                                    (slide.value + delta).coerceIn(-size.width.toFloat(), 0f),
+                                    (slide.value + if (rtl) -delta else delta)
+                                        .coerceIn(-size.width.toFloat(), 0f),
                                 )
                             }
                         },

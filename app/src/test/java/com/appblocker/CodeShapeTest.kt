@@ -2658,6 +2658,23 @@ class CodeShapeTest {
     }
 
     /**
+     * **Invariant 147: a finger's sideways place is read together with the writing direction.** Compose turns
+     * a page round for Arabic, but not a finger's x and not what a Canvas draws. Both readers there were got
+     * it wrong: the bars on Insights and the swipe on a schedule (`RightToLeftTest`).
+     */
+    @Test
+    fun `a finger's x is not read without the writing direction`() {
+        val sideways = Regex("""detectHorizontalDragGestures|detectDragGestures|\.draggable\(|\bposition\.x\b""")
+        val readers = sourceTree().filter { sideways.containsMatchIn(code(it.readText())) }
+        assertTrue("this check no longer finds the two files it is about", readers.size >= 2)
+        assertEquals(
+            "reads a finger's x and never asks for LocalLayoutDirection",
+            emptyList<String>(),
+            readers.filterNot { "LocalLayoutDirection.current" in it.readText() }.map { it.name },
+        )
+    }
+
+    /**
      * **The Schedules tile scrolls to "New schedule".** It scrolls by list position, and the number
      * was left at 4 when "I'm struggling" went in above it (v1.204), so for two releases the tile
      * scrolled to the tiles themselves. Counted here instead of remembered.

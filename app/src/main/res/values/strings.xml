@@ -117,11 +117,11 @@
     <string name="coach_off_confirm">Switch off</string>
     <string name="coach_on_title">Switch the coach on?</string>
     <string name="coach_on_confirm">Switch on</string>
-    <string name="coach_thinking_seconds">Thinking… %1$d s</string>
+    <string name="coach_thinking_seconds">Thinking… %1$s s</string>
     <string name="coach_recovery_shared">Shared with the coach: your days clean, best streak and relapse dates. Never your journal.</string>
     <string name="coach_action_lock">🔒 Lock %1$s %2$s</string>
     <string name="coach_action_tonight">🌙 Lock %1$s till %2$s</string>
-    <string name="coach_action_limit">⏱ %1$s %2$d min/day</string>
+    <string name="coach_action_limit">⏱ %1$s %2$s min/day</string>
     <string name="coach_action_strict">🛡 Strict %1$s</string>
     <string name="coach_action_done">✅ %1$s</string>
     <string name="block_talk_to_coach">Talk to coach</string>
@@ -138,9 +138,9 @@
     <string name="suggest_reason_night">%1$s today, and it is late</string>
     <string name="suggest_btn_hour">🔒 1 h</string>
     <string name="suggest_btn_tonight">🌙 Till %1$s</string>
-    <string name="suggest_btn_limit">⏱ %1$d min/day</string>
+    <string name="suggest_btn_limit">⏱ %1$s min/day</string>
     <string name="suggest_done_locked">✅ Till %1$s</string>
-    <string name="suggest_done_limit">✅ %1$d min/day</string>
+    <string name="suggest_done_limit">✅ %1$s min/day</string>
     <string name="suggest_done_limit_now">✅ Done for today</string>
     <string name="suggest_limit_schedule_name">Daily limit · %1$s</string>
     <!-- Invariants 121-122: Insights "Your day in words" and Profile "Grouped and short". -->
@@ -167,12 +167,12 @@
     <string name="hero_protected_title">You\'re protected</string>
     <string name="hero_qb_on">Quick Block is on</string>
     <plurals name="hero_apps">
-        <item quantity="one">%1$d app</item>
-        <item quantity="other">%1$d apps</item>
+        <item quantity="one">%1$s app</item>
+        <item quantity="other">%1$s apps</item>
     </plurals>
     <plurals name="hero_words">
-        <item quantity="one">%1$d word</item>
-        <item quantity="other">%1$d words</item>
+        <item quantity="one">%1$s word</item>
+        <item quantity="other">%1$s words</item>
     </plurals>
     <string name="hero_adult">18+ filter</string>
     <string name="hero_strict_title">Strict until %1$s</string>
@@ -196,8 +196,8 @@
     <!-- Invariant 117: what the suggestions card offers when no app is left to suggest. -->
     <string name="suggest_resume_title">Quick Block is paused</string>
     <plurals name="suggest_reason_resume_apps">
-        <item quantity="one">%1$d app on its list is not blocked right now</item>
-        <item quantity="other">%1$d apps on its list are not blocked right now</item>
+        <item quantity="one">%1$s app on its list is not blocked right now</item>
+        <item quantity="other">%1$s apps on its list are not blocked right now</item>
     </plurals>
     <string name="suggest_reason_resume">Its list is not being enforced right now</string>
     <string name="suggest_btn_resume">▶️ Turn it back on</string>
@@ -229,7 +229,7 @@
     <string name="block_discover_message">The news feed is blocked. Google search and Gemini still work.</string>
     <string name="recents_shield_label">Hidden by AppBlocker</string>
     <string name="block_lowbattery_title">Charge your phone</string>
-    <string name="block_lowbattery_message">Your battery is at %1$d%%. Below 5%%, only calls and messages open until you plug in the charger. At 1%% your phone would switch AppBlocker off.</string>
+    <string name="block_lowbattery_message">Your battery is at %1$s%%. Below 5%%, only calls and messages open until you plug in the charger. At 1%% your phone would switch AppBlocker off.</string>
     <string name="block_ultra_saver_title">Ultra battery saver blocked</string>
     <string name="block_ultra_saver_message">Ultra battery saver shuts AppBlocker down, so it stays off. Normal Battery saver still works.</string>
     <string name="block_tile_edit_title">Control panel editing locked</string>
@@ -721,8 +721,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="strict_guard_uninstall">App can\'t be uninstalled</string>
     <string name="strict_relapse_card_title">I relapsed · +1 day</string>
     <plurals name="strict_schedules">
-        <item quantity="one">%1$d schedule</item>
-        <item quantity="other">%1$d schedules</item>
+        <item quantity="one">%1$s schedule</item>
+        <item quantity="other">%1$s schedules</item>
     </plurals>
 
     <!-- ===================== The Blocking tab ===================== -->
@@ -1152,12 +1152,12 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item quantity="one">open</item>
         <item quantity="other">opens</item>
     </plurals>
-    <string name="sched_preset_min">%1$d min</string>
+    <string name="sched_preset_min">%1$s min</string>
     <string name="sched_preset_hour">1 hour</string>
-    <string name="sched_preset_hours">%1$d hours</string>
-    <string name="sched_limit_per_day_min">%1$d min / day</string>
-    <string name="sched_limit_per_day_h">%1$dh / day</string>
-    <string name="sched_limit_per_day_hm">%1$dh %2$dm / day</string>
+    <string name="sched_preset_hours">%1$s hours</string>
+    <string name="sched_limit_per_day_min">%1$s min / day</string>
+    <string name="sched_limit_per_day_h">%1$sh / day</string>
+    <string name="sched_limit_per_day_hm">%1$sh %2$sm / day</string>
     <string name="sched_wifi_named">Wi-Fi: %1$s</string>
     <string name="sched_radius">Radius</string>
     <string name="sched_saved_places">Saved places</string>
@@ -1178,19 +1178,19 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_increase">Increase %1$s</string>
     <string name="common_ok">OK</string>
     <plurals name="sched_apps_count">
-        <item quantity="one">%1$d app</item>
-        <item quantity="other">%1$d apps</item>
+        <item quantity="one">%1$s app</item>
+        <item quantity="other">%1$s apps</item>
     </plurals>
     <plurals name="sched_days_count">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
     </plurals>
     <plurals name="sched_opens_per_day">
-        <item quantity="one">%1$d open / day</item>
-        <item quantity="other">%1$d opens / day</item>
+        <item quantity="one">%1$s open / day</item>
+        <item quantity="other">%1$s opens / day</item>
     </plurals>
-    <string name="sched_meters">%1$d m</string>
-    <string name="sched_within_meters">Within %1$d m</string>
+    <string name="sched_meters">%1$s m</string>
+    <string name="sched_within_meters">Within %1$s m</string>
 
     <!-- ===================== Quick Block editor ===================== -->
     <string name="editor_save">Save</string>
@@ -1288,8 +1288,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="repair_what_title">What happened</string>
     <string name="repair_what_body_1">Your phone stopped the blocker, and more than one thing does that: clearing memory in the background, the moment right after AppBlocker updates itself, or — on Xiaomi — switching between spaces. Which one it is on your phone is not something the app should be guessing at, so it now times every single stoppage and records the shape of it. That is how this gets fixed rather than explained.</string>
     <string name="repair_record_title">What this phone has recorded</string>
-    <string name="repair_record_count">Times blocking has stopped on this phone: %1$d</string>
-    <string name="repair_record_last">The last one lasted about %1$d minutes before it was back.</string>
+    <string name="repair_record_count">Times blocking has stopped on this phone: %1$s</string>
+    <string name="repair_record_last">The last one lasted about %1$s minutes before it was back.</string>
     <string name="repair_record_first">This is the first one the app has timed. From now on it records how long each stoppage lasts, and how much of that goes by before you are told.</string>
     <string name="repair_held_title">What kept working</string>
     <string name="repair_held_body">The family filter sits underneath the app, in your phone\'s own DNS, so it carried on refusing bad sites for the whole time this was down. What stopped was app blocking, schedules and the danger hour — not everything.</string>
@@ -1369,16 +1369,16 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item quantity="other">Lock for %1$s days</item>
     </plurals>
     <plurals name="locks_hero_count">
-        <item quantity="one">%1$d item locked</item>
-        <item quantity="other">%1$d items locked</item>
+        <item quantity="one">%1$s item locked</item>
+        <item quantity="other">%1$s items locked</item>
     </plurals>
     <string name="locks_hero_none">No items locked yet</string>
     <string name="locks_hero_none_sub">Lock any blocked app or word for days</string>
     <string name="locks_hero_foot">Locked items stay blocked even if Quick Block is paused. Everything else stays free.</string>
-    <string name="locks_left_days">%1$dd left</string>
-    <string name="locks_left_hours">%1$dh left</string>
-    <string name="locks_left_minutes">%1$dm left</string>
-    <string name="locks_day_short">%1$dd</string>
+    <string name="locks_left_days">%1$sd left</string>
+    <string name="locks_left_hours">%1$sh left</string>
+    <string name="locks_left_minutes">%1$sm left</string>
+    <string name="locks_day_short">%1$sd</string>
     <string name="locks_kind_app">Blocked app</string>
     <string name="locks_kind_word">Blocked word or site</string>
 
@@ -1387,27 +1387,27 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="panic_body">One tap: social media (not WhatsApp) and YouTube are locked until %1$s. It can\'t be undone.</string>
     <string name="panic_active_title">Locked until %1$s</string>
     <plurals name="panic_active_body">
-        <item quantity="one">%1$d app: social media and YouTube. Tap again to add any new one.</item>
-        <item quantity="other">%1$d apps: social media and YouTube. Tap again to add any new one.</item>
+        <item quantity="one">%1$s app: social media and YouTube. Tap again to add any new one.</item>
+        <item quantity="other">%1$s apps: social media and YouTube. Tap again to add any new one.</item>
     </plurals>
     <plurals name="panic_done">
-        <item quantity="one">Done. %1$d app is locked until %2$s.</item>
-        <item quantity="other">Done. %1$d apps are locked until %2$s.</item>
+        <item quantity="one">Done. %1$s app is locked until %2$s.</item>
+        <item quantity="other">Done. %1$s apps are locked until %2$s.</item>
     </plurals>
     <string name="panic_nothing">There was nothing to lock: no social media apps or YouTube on this phone.</string>
     <string name="panic_failed">The lock couldn\'t be saved. Tap again.</string>
     <!-- Time check-ins (invariant 134): the card over a social app, and its settings card. -->
     <string name="nudge_kicker">Time check-in</string>
-    <string name="nudge_title_app">%1$d min on %2$s</string>
-    <string name="nudge_title_social">%1$d min on social media</string>
+    <string name="nudge_title_app">%1$s min on %2$s</string>
+    <string name="nudge_title_social">%1$s min on social media</string>
     <string name="nudge_sub_1">Still worth it?</string>
     <string name="nudge_sub_2">Is this still what you want to be doing?</string>
     <string name="nudge_sub_3">A short break could feel good.</string>
     <string name="nudge_card_title">Time check-ins</string>
-    <string name="nudge_card_on">After %1$d min of social media or YouTube in one go, a small card slides in at the top. Then again every 10 min. It never stops you.</string>
+    <string name="nudge_card_on">After %1$s min of social media or YouTube in one go, a small card slides in at the top. Then again every 10 min. It never stops you.</string>
     <string name="nudge_card_off">Off. Turn on for a small reminder when you\'ve been on social media for a while.</string>
     <string name="nudge_card_after">Remind me after</string>
-    <string name="nudge_minutes_chip">%1$d min</string>
+    <string name="nudge_minutes_chip">%1$s min</string>
     <string name="nudge_card_preview">What you\'ll see</string>
     <string name="nudge_card_footer">WhatsApp and your other messengers never count. A break of 2 min starts the count again.</string>
 </resources>

@@ -150,9 +150,9 @@ fun InsightsScreen(
                     1 -> {
                         val cap = chartCap(state.weekly)
                         BarChart(values = state.weekly, maxMinutes = cap,
-                            bottomLabels = (0..6).map { weekdayLabel(daysAgo = 6 - it, short = false) },
+                            bottomLabels = (0..6).map { weekdayLabel(daysAgo = 6 - it, short = false, clock.locale) },
                             yLabels = listOf("${cap / 60}h", "${cap / 120}h", "0s"),
-                            readoutLabel = { weekdayLabel(daysAgo = 6 - it, short = true) })
+                            readoutLabel = { weekdayLabel(daysAgo = 6 - it, short = true, clock.locale) })
                     }
                     else -> {
                         val cap = chartCap(state.monthly)
@@ -160,7 +160,7 @@ fun InsightsScreen(
                         BarChart(values = state.monthly, maxMinutes = cap,
                             bottomLabels = listOf("30d", "20d", "10d", "today"),
                             yLabels = listOf("${cap / 60}h", "${cap / 120}h", "0s"),
-                            readoutLabel = { dateLabel(n - 1 - it) })
+                            readoutLabel = { dateLabel(n - 1 - it, clock.locale) })
                     }
                 }
                 if (tab != 2 && state.categories.isNotEmpty()) {

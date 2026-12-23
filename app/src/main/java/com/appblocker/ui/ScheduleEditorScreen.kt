@@ -664,9 +664,9 @@ private fun TimeRuleCard(
     onDaysMask: (Int) -> Unit,
 ) {
     val largeFont = LocalDensity.current.fontScale >= 1.35f
-    val shortDays = remember { localeShortWeekdays() }
-    val narrowDays = remember { localeNarrowWeekdays() }
     val clock = rememberPhoneClock()
+    val shortDays = remember(clock.locale) { localeShortWeekdays(clock.locale) }
+    val narrowDays = remember(clock.locale) { localeNarrowWeekdays(clock.locale) }
 
     AppCard(elevation = 3.dp) {
         CardSectionTitle(stringResource(R.string.sched_hours_days))
@@ -988,8 +988,8 @@ private fun LocationRuleCard(
                 if (locCaptured) {
                     stringResource(
                         R.string.sched_captured,
-                        "%.4f".format(lat),
-                        "%.4f".format(lng),
+                        "%.4f".format(Locale.ROOT, lat),
+                        "%.4f".format(Locale.ROOT, lng),
                     )
                 } else {
                     stringResource(R.string.sched_no_location)
@@ -1203,7 +1203,7 @@ private fun MiniAppIcon(item: AppItem) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    item.label.take(1).uppercase(Locale.getDefault()),
+                    item.label.take(1).uppercase(),
                     style = MaterialTheme.typography.labelLarge,
                     color = onBrand,
                 )
@@ -1683,7 +1683,7 @@ private fun typeTitleRes(type: ScheduleType): Int = when (type) {
 }
 
 /** Seven localized short weekday labels starting at Sunday (matching `daysMask` bit0 = Sunday). */
-internal fun localeShortWeekdays(locale: Locale = Locale.getDefault()): List<String> {
+internal fun localeShortWeekdays(locale: Locale): List<String> {
     val cal = Calendar.getInstance(locale)
     return (Calendar.SUNDAY..Calendar.SATURDAY).map { dayOfWeek ->
         cal.set(Calendar.DAY_OF_WEEK, dayOfWeek)
@@ -1696,7 +1696,7 @@ internal fun localeShortWeekdays(locale: Locale = Locale.getDefault()): List<Str
  * Uses [Calendar.NARROW_STANDALONE] so languages like Arabic render seven distinct letters
  * (ح ن ث ر خ ج س) instead of seven identical leading letters from the short names.
  */
-internal fun localeNarrowWeekdays(locale: Locale = Locale.getDefault()): List<String> {
+internal fun localeNarrowWeekdays(locale: Locale): List<String> {
     val cal = Calendar.getInstance(locale)
     return (Calendar.SUNDAY..Calendar.SATURDAY).map { dayOfWeek ->
         cal.set(Calendar.DAY_OF_WEEK, dayOfWeek)

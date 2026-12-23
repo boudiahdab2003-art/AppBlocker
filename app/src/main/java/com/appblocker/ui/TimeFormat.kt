@@ -1,5 +1,7 @@
 package com.appblocker.ui
 
+import java.util.Locale
+
 /**
  * Durations and countdowns, and the days of a schedule. Stored values stay as minutes/millis — this is
  * display only. A time of day is [com.appblocker.data.PhoneClock]'s, because the phone decides that one.
@@ -52,10 +54,10 @@ internal fun fmtCountdown(ms: Long, padMinutes: Boolean = false): String {
     val d = total / 86_400
     val h = total / 3600; val m = (total % 3600) / 60; val s = total % 60
     return when {
-        d > 0 -> "%dd %dh".format(d, h % 24)
-        h > 0 -> "%d:%02d:%02d".format(h, m, s)
-        padMinutes -> "%02d:%02d".format(m, s)
-        else -> "%d:%02d".format(m, s)
+        d > 0 -> "%dd %dh".format(Locale.ROOT, d, h % 24)
+        h > 0 -> "%d:%02d:%02d".format(Locale.ROOT, h, m, s)
+        padMinutes -> "%02d:%02d".format(Locale.ROOT, m, s)
+        else -> "%d:%02d".format(Locale.ROOT, m, s)
     }
 }
 

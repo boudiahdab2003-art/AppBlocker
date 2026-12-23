@@ -9,7 +9,10 @@ enforcement). Owner is non-technical; explain things in plain language.
   they worked: SDK command-line tools from `dl.google.com`, `platforms;android-35`, `build-tools;34.0.0`,
   Gradle 8.9 from `services.gradle.org`, all in the scratch folder (never in the repo). If Maven Central
   answers 429, put its Google mirror first in an init script. The whole unit suite then takes seconds.
-  There is still no emulator there. When Google's Maven is blocked, compile-verify by pushing: the
+  There is still no emulator there, but **screens can be looked at**: in a scratch copy with Robolectric 4.14.1
+  (`isIncludeAndroidResources`, native graphics, `view.draw(Canvas(bitmap))`; `captureToImage` hangs) most rendering
+  tests run in seconds and any page can be saved as a picture, in Arabic too. That is how the Arabic
+  bugs of 1.213 were found, which no test knew of. Look at a new page before a release. When Google's Maven is blocked, compile-verify by pushing: the
   **"Build check"** GitHub Actions workflow runs the unit tests, builds the debug app and compiles the
   rendering tests on every push.
 - On the owner's PC local builds DO work: `JAVA_HOME=C:\Program Files\Android\Android Studio\jbr`

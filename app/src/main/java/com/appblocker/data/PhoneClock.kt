@@ -59,12 +59,12 @@ data class PhoneClock(
 
         /** Read fresh each time: the switch is in the phone's settings and can move while the app is open. */
         fun of(context: Context): PhoneClock {
-            val phone = AppLocale.phone(context)
-            return PhoneClock(
-                h24 = is24h(context, phone),
-                locale = textLocale(Words.of(context).get(R.string.text_language), phone.country),
-            )
+            return PhoneClock(h24 = is24h(context, AppLocale.phone(context)), locale = textLocale(context))
         }
+
+        /** What a date or a weekday without a time is written in: also the page's language, not the phone's. */
+        fun textLocale(context: Context): Locale =
+            textLocale(Words.of(context).get(R.string.text_language), AppLocale.phone(context).country)
 
         /**
          * The language the app's texts are in, so an English sentence never gets a German month or an Arabic

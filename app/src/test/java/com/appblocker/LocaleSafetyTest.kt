@@ -1,6 +1,8 @@
 package com.appblocker
 
 import com.appblocker.service.BugReportSender
+import com.appblocker.ui.fmtCountdown
+import java.io.File
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -11,12 +13,11 @@ import org.junit.Test
  * **Strings the app reads back must not change with the phone's language.**
  *
  * Arabic shipped in v1.141 and the owner has never switched to it, so nothing in this app has ever
- * run under a locale whose digits are not `0123456789`. Two kinds of string care about that and
- * they pull in opposite directions:
+ * run under a locale whose digits are not `0123456789`. Two kinds of string care about that:
  *
- *  - **For a person to read** — a clock on the block screen, a duration in the coach. A localised
- *    digit is the *right* answer there, and `ui/TimeFormat` and friends deliberately stay on the
- *    default locale.
+ *  - **For a person to read** — a countdown, a number in a sentence. Localised digits were held to be
+ *    right there, until a page was drawn in Arabic: ٥ stood beside 18:07, because every number that
+ *    comes out of Kotlin's `toString()` is Western whatever the phone. So all of them are (invariant 147).
  *  - **For the app to read back** — a dedupe key, a stored hash, anything parsed with `toInt()`.
  *    A localised digit there is a bug that only appears in one language.
  *
@@ -75,6 +76,37 @@ class LocaleSafetyTest {
         val (year, week) = label.split("-W").let { it[0].toInt() to it[1].toInt() }
         assertEquals(2026, year)
         assertEquals(36, week)
+    }
+
+    /** On an Arabic phone the Strict countdown read "٦h ١d", the counter "٠٠" and a lock "متبقٍ ٥ ي". */
+    @Test
+    fun `a page has one kind of digits`() {
+        Locale.setDefault(arabicDigits)
+        assertEquals("1d 6h", fmtCountdown(30 * 3_600_000L))
+        assertEquals("1:05:09", fmtCountdown(3_909_000L))
+        assertEquals("04:12", fmtCountdown(252_000L, padMinutes = true))
+        assertEquals("4:12", fmtCountdown(252_000L))
+        for (table in listOf("values", "values-ar")) {
+            val (texts, plurals) = EnglishStrings.read(EnglishStrings.resourceFile(table))
+            val all = texts + plurals.flatMap { (k, forms) -> forms.map { "$k[${it.key}]" to it.value } }
+            // %d is written in the digits of the sentence's language, %s as Kotlin writes it.
+            val localised = Regex("""%(\d+\$)?[\d.,]*[df]""")
+            assertEquals("$table: pass numbers as %s", emptyMap<String, String>(), all.filterValues { localised.containsMatchIn(it) })
+        }
+    }
+
+    /** The call that caused all of these: without a language of its own, a format takes the phone's. */
+    @Test
+    fun `nothing is formatted in whatever language the phone is in`() {
+        val shapes = Regex("""%[\d.,]*[df][^"\n]*"\s*\.format\((?!(java\.util\.)?Locale\.)|String\.format\((?!(java\.util\.)?Locale\.)|Locale\.getDefault\(\)""")
+        val root = listOf(File("src/main/java/com/appblocker"), File("app/src/main/java/com/appblocker")).first { it.isDirectory }
+        val offenders = root.walkTopDown().filter { it.extension == "kt" }.flatMap { f ->
+            f.readText().replace(Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL), "").lines()
+                .filter { shapes.containsMatchIn(it) }.map { "${f.name}: ${it.trim()}" }
+        }.toList()
+        // The one place whose job is to know the phone's own language.
+        val asked = "AppLocale.kt: return Resources.getSystem().configuration.locales[0] ?: Locale.getDefault()"
+        assertEquals("Locale.ROOT for a number, PhoneClock.textLocale for a date", listOf(asked), offenders)
     }
 
     /**

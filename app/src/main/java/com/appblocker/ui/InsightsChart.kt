@@ -1,5 +1,6 @@
 package com.appblocker.ui
 
+import android.text.format.DateFormat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -38,7 +39,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.appblocker.data.PhoneClock
 import com.appblocker.ui.theme.AppGradients
@@ -51,6 +55,8 @@ import kotlin.math.ceil
  * Insights' chart furniture: the Day/Week/Trend tab strip, the bar chart every tab draws, and
  * the axis-label helpers. Split out of InsightsScreen.kt, which had grown past 1200 lines.
  */
+
+internal const val INSIGHTS_BARS_TAG = "insights-bars"
 
 @Composable
 internal fun SegmentedTabs(selected: Int, onSelect: (Int) -> Unit) {
@@ -112,14 +118,15 @@ internal fun BarChart(
     }
     Row(Modifier.fillMaxWidth()) {
         val n = values.size
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         Canvas(
-            Modifier.weight(1f).height(180.dp)
-                .pointerInput(values) {
-                    detectTapGestures { o -> selected = (o.x / (size.width / n)).toInt().coerceIn(0, n - 1) }
+            Modifier.weight(1f).height(180.dp).testTag(INSIGHTS_BARS_TAG)
+                .pointerInput(values, rtl) {
+                    detectTapGestures { o -> selected = barAt(o.x, size.width, n, rtl) }
                 }
-                .pointerInput(values) {
+                .pointerInput(values, rtl) {
                     detectHorizontalDragGestures { change, _ ->
-                        selected = (change.position.x / (size.width / n)).toInt().coerceIn(0, n - 1)
+                        selected = barAt(change.position.x, size.width, n, rtl)
                     }
                 },
         ) {
@@ -134,7 +141,7 @@ internal fun BarChart(
             val barW = slot * 0.5f
             val radius = CornerRadius(barW / 2, barW / 2)
             values.forEachIndexed { i, v ->
-                val x = i * slot + (slot - barW) / 2
+                val x = barPlace(i, n, rtl) * slot + (slot - barW) / 2
                 // faint full-height track behind each bar for a polished look
                 drawRoundRect(trackColor, Offset(x, 0f), Size(barW, h), radius)
                 val frac = (v.toFloat() / maxMinutes).coerceIn(0f, 1f)
@@ -165,17 +172,28 @@ internal fun BarChart(
 }
 
 
+/**
+ * Bar [i]'s place out of [n], counted from the left, and also which bar has place [i]. In Arabic time runs
+ * from right to left. The labels under the bars turn round by themselves; a Canvas does not, and every hour
+ * and day stood under another one's bar (invariant 147).
+ */
+internal fun barPlace(i: Int, n: Int, rtl: Boolean): Int = if (rtl) n - 1 - i else i
+
+/** The bar under a finger [x] pixels from the left of a chart [width] wide. */
+internal fun barAt(x: Float, width: Int, n: Int, rtl: Boolean): Int =
+    barPlace((x * n / width).toInt().coerceIn(0, n - 1), n, rtl)
+
 internal fun chartCap(values: IntArray): Int {
     val maxV = (values.maxOrNull() ?: 0).coerceAtLeast(60)
     return (ceil(maxV / 60.0) * 60).toInt()
 }
 
-/** A date [daysAgo] days before today as "MMM d", e.g. "Jun 5". */
+/** The date [daysAgo] days before today: "Jun 5", or "5 Jun" where people write it that way round. */
 
 
-internal fun dateLabel(daysAgo: Int): String {
+internal fun dateLabel(daysAgo: Int, locale: Locale): String {
     val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysAgo) }
-    return SimpleDateFormat("MMM d", Locale.getDefault()).format(cal.time)
+    return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, PhoneClock.DATE), locale).format(cal.time)
 }
 
 /** The hour from [hour] to the next, e.g. "7 PM – 8 PM" or "19:00 – 20:00". */
@@ -186,11 +204,11 @@ internal fun hourSpan(clock: PhoneClock, hour: Int): String =
  *  for the readout; [short]=false gives the one-letter axis label. */
 
 
-internal fun weekdayLabel(daysAgo: Int, short: Boolean): String {
+internal fun weekdayLabel(daysAgo: Int, short: Boolean, locale: Locale): String {
     if (daysAgo == 0 && short) return "Today"
     val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysAgo) }
     val pattern = if (short) "EEE" else "EEEEE"
-    return SimpleDateFormat(pattern, Locale.getDefault()).format(cal.time)
+    return SimpleDateFormat(pattern, locale).format(cal.time)
 }
 
 

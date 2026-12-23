@@ -442,7 +442,7 @@ internal fun SummaryStats(state: InsightsState) {
                 fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         }
         SummaryRow(stringResource(R.string.insights_busiest_day)) {
-            Text(weekdayLabel(daysAgo = 6 - busiestIdx, short = true),
+            Text(weekdayLabel(daysAgo = 6 - busiestIdx, short = true, rememberTextLocale()),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         }

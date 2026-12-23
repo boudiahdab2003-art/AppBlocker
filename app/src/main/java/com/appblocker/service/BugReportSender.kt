@@ -1013,8 +1013,8 @@ object BugReportSender {
      * he did, or for a phone whose system language already uses those digits.
      *
      * The lesson was written down during that release — `%d` rendering ٠١٢٣ — and never grepped
-     * for. `Locale.ROOT` is the whole fix; the user-facing clocks in `ui/` are deliberately left
-     * on the default, because there a localised digit is the correct answer.
+     * for. `Locale.ROOT` is the whole fix. The clocks in `ui/` were left on the default then, as if a
+     * localised digit were right there; they stood beside Western ones, so since invariant 147 they are not.
      */
     internal fun weekLabel(year: Int, week: Int): String =
         String.format(java.util.Locale.ROOT, "%d-W%02d", year, week)

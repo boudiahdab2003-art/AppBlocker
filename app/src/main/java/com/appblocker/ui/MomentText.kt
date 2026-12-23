@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.appblocker.data.PhoneClock
 import com.appblocker.data.SmartSuggestions
 import java.util.Calendar
+import java.util.Locale
 
 /** How the phone writes times, asked again whenever the app comes back to the front. */
 @Composable
@@ -14,6 +15,13 @@ internal fun rememberPhoneClock(): PhoneClock {
     val context = LocalContext.current
     val tick = resumeTick()
     return remember(context, tick) { PhoneClock.of(context) }
+}
+
+/** The language a date on this page is written in. */
+@Composable
+internal fun rememberTextLocale(): Locale {
+    val context = LocalContext.current
+    return remember(context) { PhoneClock.textLocale(context) }
 }
 
 /**

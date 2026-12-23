@@ -1434,7 +1434,7 @@ object AiCoach {
 
     private fun onOff(b: Boolean) = if (b) "on" else "off"
     private fun avg(v: List<Int>) = if (v.isEmpty()) 0 else v.average().roundToInt()
-    private fun hm(m: Int) = "%d:%02d".format(m / 60, m % 60)
+    private fun hm(m: Int) = "%d:%02d".format(Locale.ROOT, m / 60, m % 60)
     private fun fmt(minutes: Int): String =
         if (minutes >= 60) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
 }

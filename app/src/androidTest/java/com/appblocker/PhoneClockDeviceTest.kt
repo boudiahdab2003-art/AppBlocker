@@ -2,6 +2,7 @@ package com.appblocker
 
 import android.app.LocaleManager
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
 import android.text.format.DateFormat
@@ -9,6 +10,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.appblocker.data.AppLocale
 import com.appblocker.data.PhoneClock
+import com.appblocker.ui.dateLabel
+import com.appblocker.ui.dayTitle
+import com.appblocker.ui.localeNarrowWeekdays
+import com.appblocker.ui.weekdayLabel
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -81,6 +86,38 @@ class PhoneClockDeviceTest {
                 assertFalse("$region: $text", text.any { it in '٠'..'٩' })
             }
         }
+    }
+
+    /** The same for a number inside a sentence, which Android writes in the sentence's own digits if it is let. */
+    @Test
+    fun aNumberInAnArabicSentenceKeepsThemToo() {
+        for (tag in listOf("ar", "ar-EG")) {
+            val arabic = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
+            val res = context.createConfigurationContext(arabic).resources
+            assertEquals(tag, "متبقٍ 5 ي", res.getString(R.string.locks_left_days, 5))
+            assertEquals(tag, "12 تطبيقًا", res.getQuantityString(R.plurals.sched_apps_count, 12, 12))
+        }
+    }
+
+    /** The dates that come without a time: the journal, the days under the chart, the days of a schedule. */
+    @Test
+    fun aDateAloneIsInThePagesLanguage() {
+        for ((language, day, order) in listOf(
+            Triple("en", "Thursday", listOf("10", "April", "2025")),
+            Triple("ar", "الخميس", listOf("10", "2025")),
+        )) for (region in listOf("US", "DE", "EG")) {
+            val locale = PhoneClock.textLocale(language, region)
+            val title = dayTitle(2025_100, locale)
+            assertTrue(title, title.startsWith(day))
+            assertEquals(title, order, order.filter { it in title })
+            for (ago in 0..6) {
+                assertEquals("one letter fits under a bar", 1, weekdayLabel(ago, short = false, locale).length)
+                assertFalse(dateLabel(ago, locale), dateLabel(ago, locale).any { it in '٠'..'٩' })
+            }
+            assertEquals(7, localeNarrowWeekdays(locale).count { it.length == 1 })
+        }
+        assertTrue(Regex("[A-Z][a-z]{2} \\d+").matches(dateLabel(0, PhoneClock.textLocale("en", "US"))))
+        assertTrue(Regex("\\d+ [A-Z][a-z]{2,3}").matches(dateLabel(0, PhoneClock.textLocale("en", "DE"))))
     }
 
     /** The day, and the time in the phone's form, for every region an English app can be read in. */

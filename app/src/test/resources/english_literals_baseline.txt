@@ -107,7 +107,6 @@ InsightsCards.kt|Your use is fairly even across the week.
 InsightsChart.kt|Day
 InsightsChart.kt|EEE
 InsightsChart.kt|EEEEE
-InsightsChart.kt|MMM d
 InsightsChart.kt|Today
 InsightsChart.kt|Trend
 InsightsChart.kt|Week
