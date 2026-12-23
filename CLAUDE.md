@@ -5,9 +5,12 @@ enforcement). Owner is non-technical; explain things in plain language.
 
 ## Workflow (established)
 
-- **No local builds** in cloud sessions (Google Maven is blocked). Compile-verify by
-  pushing: the **"Build check"** GitHub Actions workflow runs the unit tests and
-  `assembleGithubDebug` on every push.
+- **Local builds in cloud sessions depend on the environment's network.** On 23 Dec 2026 it was open and
+  they worked: SDK command-line tools from `dl.google.com`, `platforms;android-35`, `build-tools;34.0.0`,
+  Gradle 8.9 from `services.gradle.org`, all in the scratch folder (never in the repo). If Maven Central
+  answers 429, put its Google mirror first in an init script. The whole unit suite then takes seconds.
+  There is still no emulator there. When Google's Maven is blocked, compile-verify by pushing: the
+  **"Build check"** GitHub Actions workflow runs the unit tests and `assembleGithubDebug` on every push.
 - On the owner's PC local builds DO work: `JAVA_HOME=C:\Program Files\Android\Android Studio\jbr`
   with the bundled Gradle (`_tools\gradle\gradle-8.9\bin\gradle.bat -p . :app:assembleGithubDebug
   :app:testGithubDebugUnitTest`) — there is no gradle wrapper, and the `github`/`play` flavors
@@ -29,8 +32,9 @@ enforcement). Owner is non-technical; explain things in plain language.
   holding every block plus a journal with no copy anywhere else.
 - **Profile ▸ Recovery** is the one part of the app that is about the owner rather than his phone:
   a clean counter (`data/CleanStreak.kt`, prefs) and a per-day journal (`journal_entries`, Room).
-  Two rules live on it. **Nothing in it ever leaves the phone** — not the coach, not a bug report,
-  not the profile report — and **the day of a reset must not read as a scoreboard**
+  Two rules live on it. **The journal never leaves the phone** — not to the coach, not in a bug report,
+  not in the profile report. The coach alone is told the count (days clean, longest run, relapse times),
+  by his own pick (invariant 114). And **the day of a reset must not read as a scoreboard**
   (`CleanCounterTest.theDayOfAResetDoesNotShowTheRecord` pins that). Neither is locked by Strict
   Mode: an honest record is not a weakening.
 - **Releases are cloud-published**: merge to `master`, then trigger the
@@ -126,8 +130,9 @@ hand; `screen-off`, `elsewhere` and `not-running` (off across a restart) are not
 gaps): `recents` = `N seen N hid N odd` — Recents visits recognised on HyperOS, visits in which a card's
 picture was covered, visits in which a blocked app's name had no card shape around it (that picture
 showed). **`none yet` after days of use means the marker (`com.miui.home:id/clearAnimView`) is wrong on his
-phone** and the Recents cover has never run; `odd` above zero means `RecentsScreen.cardFor` does not fit his
-launcher. Ask whether Xiaomi's **Blur app previews** is on (Settings ▸ Home screen ▸ Arrange items in Recents)
+phone** and the Recents cover has never run; `odd` that keeps growing on 1.212+ means `RecentsScreen` does
+not fit his launcher, and `recentsShape` beside it says how (older totals include cards cut off by the edge of
+the screen, covered since). Ask whether Xiaomi's **Blur app previews** is on (Settings ▸ Home screen ▸ Arrange items in Recents)
 before reading much into either — it is the primary fix, ours is the backstop. `unlockCovers` counts blocks
 the look right after an unlock put back (a blocked app still open when the screen went off). The gap after a
 **return from Second Space** is Android binding the watcher late; no field closes it, don't promise one.
@@ -265,7 +270,7 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   **And "weakening" means what actually gets weaker.** A blocked word whose site is already blocked
   by its app (`SOCIAL_DOMAINS`) can be removed mid-session, because nothing it blocked stops being
   blocked — `StrictEdits.coveredBy`, invariant 19. That exception is only trustworthy because the
-  Strict rules now live on the **writes** (`WebFilterViewModel.setKeywords`,
+  Strict rules now live on the **writes** (`WebFilterViewModel.editKeywords`, `ScheduleViewModel`,
   `AppListViewModel.commitQuickBlock`) rather than on the buttons: the editors stage their lists,
   so a disabled bin never saw a Save that deleted a word added elsewhere. Put a new rule where the
   data changes, not where the user taps.

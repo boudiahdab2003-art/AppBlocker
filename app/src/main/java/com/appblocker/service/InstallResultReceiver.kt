@@ -106,8 +106,8 @@ class InstallResultReceiver : BroadcastReceiver() {
         private const val EXTRA_CONFIRM = "confirm_intent"
         private const val CHANNEL_ID = "app_updates"
 
-        // 1001..1003 belong to ProtectionNotifier.
-        /** Its own number: it shared one with "AppBlocker was off for…", so either removed the other. */
+        /** Its own number (1001..1005 and 1007 are `ProtectionNotifier`'s): it shared one with
+         *  "AppBlocker was off for…", so either removed the other. */
         private const val NOTIF_ID = 1006
 
         /**

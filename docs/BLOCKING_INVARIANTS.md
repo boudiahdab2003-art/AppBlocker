@@ -243,7 +243,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     opened-and-edited read as a deletion; `AppListViewModel.commitQuickBlock` diffs the staged
     selection against live rules, so an app blocked by `NewAppWatcher` after the editor opened read
     as an un-tick — and **an upsert that clears `isBlocked` removes protection exactly as
-    effectively as a delete**. Both guards now live in the writers (`setKeywords`,
+    effectively as a delete**. Both guards now live in the writers (`editKeywords`,
     `commitQuickBlock`), which read the Strict row fresh and refuse the weakening direction
     whatever set they are handed. That is what makes a *conditional* exception trustworthy at all:
     a guard a caller can bypass cannot express "except when".
@@ -2099,7 +2099,7 @@ Break one of these and blocking misbehaves. They are not all enforced by tests.
     flexible." `data/ItemLocks.kt` holds one lock per blocked app (package) or blocked word, with a
     `SessionClock` deadline (the same clock rules as Strict, and the same known post-restart gap).
     Three rules, each where the data changes: **the writes keep a locked item** —
-    `WebFilterViewModel.setKeywords` and `AppListViewModel.commitQuickBlock` run `ItemLocks.keepLocked`
+    `WebFilterViewModel.editKeywords` and `AppListViewModel.commitQuickBlock` run `ItemLocks.keepLocked`
     after the Strict rule, Strict or not; **a locked app blocks whatever Quick Block is doing** —
     `decideBlock` checks `itemLocked` after the essentials and the lockout, before Allowlist and
     `quickEnforcing` (a lock a pause could lift is a pause with extra steps); **a lock lengthens,
@@ -2655,7 +2655,11 @@ number.
     - **Fails open, and measured:** `SilenceLog.RECENTS_SEEN` / `RECENTS_HID` / `RECENTS_ODD`, report `recents`
       ("12 seen 5 hid 0 odd"), and a row on "What the blocker sees". `none yet` after days of use on his phone
       means the marker is wrong and nothing has ever run; `odd` means a blocked name was found with no card
-      shape around it and that picture showed. **Not covered by design:** the animation into Recents, before
+      shape around it and that picture showed. ⚠️ **His phone reported 26 odd in 177 visits** (Dec 2026). The
+      likely cause, reasoned and not measured: a card half off the screen is reported cut to its visible part,
+      too short for a card, and was left showing. Since 1.212 a cut card counts and is covered
+      (`isCutCard`/`cutCardFor`). The totals never reset, so read what `odd` **grows** by, and
+      `recentsShape`: the boxes of the last odd one in percent of the screen, no name and no app. **Not covered by design:** the animation into Recents, before
       its tree can be read. The OS blur covers that.
     `RecentsScreenTest` (13), `RecentsTaintTest` (9); `SilenceLogTest` 9 → 13 counters.
 
@@ -2904,9 +2908,87 @@ number.
       `service/AiStoryRequest.kt` (pure; English, German, Arabic) matches a flavour word near a kind word on one line,
       in the AI apps and on their websites only, through `WebContentFilter.checkAiChat`. Follows the adult pack's
       switch. A hit is an ordinary word hit: cover, 6 h lock, a danger strike.
-    - ⚠️ **`recordSiteEvidence` skips the AI sites.** Two browsers catching a word on claude.ai would otherwise have
+    - ⚠️ **An AI site is never learned** (`DangerZone.siteFor`, invariant 142). Two browsers catching a word on claude.ai would otherwise have
       learned it as an adult site and blocked it for good. He needs Claude: a full ban was built and undone the same day.
     `AiStoryRequestTest`, `WordSkipTest`.
+
+138. **The mid-use check is armed through one door, and a booked look is only ever brought forward.** 23 Dec
+    2026, bug hunt. A declined cover books a look for the moment its grace ends (`bookGraceRecheck`). Five
+    places removed `recheckRunnable` and posted their own 30-second tick, the most common one a few lines
+    after that booking was made, while `graceRecheckAt` went on saying a look was booked, so nothing booked
+    another. A blocked app whose screen stood still sat uncovered for up to 30 seconds after a Home that did
+    not land. `armRecheck` / `cancelRecheck` are the only two that touch the runnable now, and
+    `CoverGate.nextLookMs` (pure) decides: the booked look outranks the tick, holds for an app with no rule
+    of its own, and is due now when overdue. `CoverGateTest`, `CodeShapeTest`.
+
+139. **A one-tap shortcut can only add to a schedule.** Same hunt. A template's Apply and the coach's daily
+    limit looked a schedule up by **name** and wrote their own over whatever they found: a schedule he had
+    widened went back to the template's hours, also during Strict, and a limit lost every app added to it
+    since, or was raised. `data/ScheduleShortcuts.kt` decides both now: during Strict a schedule that is
+    on is never rewritten (the template goes in beside it), a limit keeps its apps and is only lowered, and a
+    schedule of another kind that shares the name is not theirs. `ScheduleShortcutsTest`.
+
+140. **An editor saves its change, not its list.** Same hunt. Quick Block's Save handed over the whole
+    staged selection, and the difference to the live list was read as his wish. Everything the editor had
+    never shown was "un-ticked": an app `NewAppWatcher` blocked meanwhile, and every app the list had not
+    finished loading. `ListEdit(from, to)` is what he saw and what he left; `on(current)` applies only that.
+    Both writers take one (`commitQuickBlock`, `editKeywords`), and their Strict and lock rules run after it.
+    The shape to grep for: a staged copy written back whole. `StrictEditsTest`.
+
+141. **Nothing reads or covers a call.** Same hunt. The word check read the phone app like any other, so a
+    blocked word in a contact's name or the call log locked calling, emergency calls included, for six
+    hours. `findEssentialPackages` holds every call surface (`LowBatteryLock.CALL_SURFACES`, the default
+    dialer, whatever answers `ACTION_DIAL`), and `shouldScanPkg` answers no to all of them.
+    ⚠️ The SMS app is still read: messages are content. He was told; it can go on "Skip these apps".
+    `LowBatteryLockTest`.
+
+142. **What the phone learns for good comes only from the address the hit was found at.** Same hunt. Two
+    browsers and a site is blocked for good (his idea), but the evidence was written against the last site
+    *read*: a word typed in a new tab counted against the page he had left, and a search counted against the
+    search engine. The match was `contains` on the whole address, so a learned `x.com` was also netflix.com.
+    `DangerZone.siteFor` says which hosts may be remembered at all (never a search engine, an AI assistant or
+    typed text), a hit from the 24-hour wide list teaches nothing (`Hit.wide`), an address naming two sites
+    teaches nothing (`WebAddress.onlyHostIn`), and a learned site matches as a whole name. Entries that break
+    these rules, from older versions too, are neither enforced nor shown. `DangerZoneTest`, `CodeShapeTest`.
+
+143. **A web address is taken apart in one place: `service/WebAddress.kt`.** Same hunt.
+    - *His own entries.* The box says "add a word **or site**", and the easy way to add a site is to paste its
+      address. Measured: `https://www.site.com/`, `https://site.com`, `www.site.com` and `site.com/` all
+      matched nothing, because a browser shows `site.com`. `WebAddress.entry` cuts an address down to what
+      every spelling shares and leaves a word or a phrase alone. Asked by both matchers and by
+      `StrictEdits.coveringSiteWord`, so an entry saved before works too, and by both boxes, so the list
+      shows what is blocked.
+    - *An address inside an address.* Seven places cut the host out with `substringAfter("://")`, which finds
+      the first `://` **anywhere**: `listed.com/?from=https://google.com` was read as google.com. A scheme
+      stands at the front (`withoutScheme`); `hostIn` is the site he is on, `hostsIn` also what the address
+      carries (an archived copy, a proxy). ⚠️ Look a site up in all of them, learn from none: `onlyHostIn`.
+    - *Translated pages.* `www-some--site-com.translate.goog` is `www.some-site.com`; Google offers that link
+      under every foreign result, and no list knew the name. Reasoned from how those hosts are
+      spelled, not measured on his phone.
+    - "What the blocker sees" recorded what was typed into the bar word for word; now only that it was a search.
+    `WebAddressTest` fails when another file cuts at `://` itself.
+
+144. **"Not known yet" is not "off", and "can't tell" is not "over".** Same hunt; invariants 4 and 11, found
+    in three more places.
+    - *The screens started from "no Strict session".* `FocusViewModel` gave 0 until the database answered, and
+      every switch Strict locks goes by it. It starts from `StrictSnapshot`, as the watcher does.
+    - *An impossible clock erased what it could not judge.* After a restart only the wall clock is left, and
+      one standing before the session began reads 0, on purpose: it must not **revive** an old session. But the
+      Strict row and every lock were also **deleted** on that 0, so an empty battery, or a date set back by
+      hand, ended a week or a 30-day lock for good. `SessionClock.isOverAt` is the question to ask before
+      forgetting one. ⚠️ This is not the forward jump (see "Post-reboot the wall clock is the only
+      information there is"); that one still stands.
+    - *Schedules had their Strict rule on the buttons only.* An open delete question went through. The rule is
+      `StrictEdits.mayWeaken`, asked by all three writes in `ScheduleViewModel` and shown by both screens.
+    `NotKnownYetTest`, `SessionClockTest`, `ItemLocksTest`, `StrictEditsTest`.
+
+145. **What a screen says is held to what the code does.** Same hunt. Texts had stayed behind when rules changed:
+    the counter page promised that the coach is never told the count (it is, by his choice, invariant 114), a
+    covered word "locks for half an hour" (six hours since 111), Instructions described the after-update
+    pause (gone since 92), Insights counted social media as neutral because it compared labels that had been
+    renamed. So the waits, the counted things (`data/BlockedThing.kt`), the usage buckets
+    (`AppCategory.bucket`) and the end times (`ui/MomentText.kt`) each have one source, and `ShownTruthTest`,
+    `BlockedThingTest` and `GuardWaitsTest` compare the words with it, in both languages.
 
 ## Device quirks these invariants exist for
 
@@ -4014,8 +4096,41 @@ saved app list (v1.205, `AppListSnapshot`).
 - **Open, needs one look on his phone — see "Not yet swept":** a blocked YouTube in a floating
   (picture-in-picture) window.
 
+### Swept (23 Dec 2026) — the whole app, asked for by name
+
+His words: *"i want you to check the whole app code and check if something can be better or if it has bugs"*.
+Every file of `service/`, `data/` and `ui/`, the manifest, both string tables, the build and publish
+scripts, the report relay, and the 300 newest reports. No crash among those reports. About fifty findings;
+the ones that hold a rule are invariants 138-145, the rest are in the three "Bug hunt" commits of that day.
+
+- **What paid off: asking of every write "whose copy is this, and how old is it?"** Four of the worst
+  (139, 140, the schedule writes and the ended-session clear, `FocusDao.clearEnded`) were a value read
+  earlier and written back over something newer.
+- **And: following one real entry all the way through.** The pasted address (143) had been reachable since
+  the first version. Every test typed `reddit`, the way a programmer would, and passed.
+- **Each fix was proved by putting its bug back** and watching the named test fail: 59 in all.
+- **Clean:** the manifest and its receivers, the two string tables (same names, placeholders and plural
+  forms), the migrations, the updater, `report-worker`, the pack and list files, the block-screen themes.
+- **Corrected in this file:** "`NetworkFilterScreen` recomputes its DNS state on every recomposition" (below)
+  was true and did not help: coming back from Settings does not recompose a screen whose inputs did not
+  change, so the page went on saying the filter was off. It re-reads every two seconds while it is open.
+- **Judged and left:** a locked schedule's category boxes look tappable and do nothing; the text of a
+  half-written report is lost when the phone is turned; "less than last week" compares a week that is not
+  over with a full one; the Timer ends on an impossible clock (it is hours long and ends by itself). Unused
+  code, seen and not touched: `TimerPomoRow` and its pills in `QuickBlockCard.kt`, `HeroStat` and
+  `StatusPill` in `ProfileScreen.kt`.
+- **The `play` flavour is built by nobody**: the Build check compiles `github` alone, so a break there would
+  wait until the day it is needed. Compiled and tested by hand on this day, all 1,585 tests green.
+- **Asked, not decided:** the "Porn sites blocking" switch goes off in two taps outside Strict, while the
+  smaller word pack behind "adult filter" needs the paragraph and seven days (invariant 111). Since
+  invariant 136 the first one carries about 140,000 sites. His call.
+
 ### Not yet swept
 
+- **Three things from 23 Dec 2026 that only his phone can answer:** whether cards cut off in Recents are the
+  whole of `odd` (read `recentsShape` and what `odd` grows by), whether a translated page shows its
+  `translate.goog` address in the bar, and which site the main space learned in September (Profile ▸ "What the
+  blocker sees" names it; an entry that breaks invariant 142 is gone after the update).
 - **A blocked app playing in a floating window (picture-in-picture).** Found 15 Dec 2026 by reasoning,
   **not measured.** An app cover leaves by HOME (`CoverGate.Exit.HOME`), and HOME is the signal that hands
   a playing video to a floating window — the Shorts cover's own bug (30 Aug 2026), fixed for Shorts by
@@ -4157,7 +4272,7 @@ saved app list (v1.205, `AppListSnapshot`).
 - ~~Every `remember` that survives backgrounding.~~ **Swept 15 Sep 2026 — clean.** The one
   `remember` of phone state outside a resume key is Profile's device-admin badge, which a
   `LaunchedEffect(resumeTick)` re-reads. `NetworkFilterScreen` recomputes its DNS state on every
-  recomposition on purpose, and its off-request phase is computed from the clock rather than left to
+  recomposition on purpose (⚠️ not enough on its own, see 23 Dec 2026), and its off-request phase is computed from the clock rather than left to
   the ticker, so a ticker that stopped in the background cannot leave a lapsed request looking open.
 
 ### Swallowed errors now leave the device (v1.103)

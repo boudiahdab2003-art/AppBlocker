@@ -13,6 +13,26 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.212", "Dec 23, 2026", "The whole app checked, about 40 things fixed", listOf(
+        "**You asked for a check of the whole app, so every part of it was read.** Nothing was crashing. Most of what was wrong were quiet gaps you could not have noticed. The ones that matter most come first.",
+        "**Websites you added as a full address are really blocked now.** Pasting \"https://www.example.com/\" blocked nothing, because a browser shows \"example.com\" and the two were compared letter for letter. Every way of writing it works now, and websites you added earlier start working by themselves.",
+        "**A blocked website is recognised through Google Translate and web archives too.** The app only looked at the outer address.",
+        "**Strict Mode and your locks survive a restart with a wrong clock.** If the phone started without the right time, for example after the battery ran empty, both were deleted for good. Now they are kept and go on as soon as the clock is right.",
+        "**One tap can't weaken a schedule in Strict Mode any more.** Applying a template could shrink your schedule of the same name back to the template's hours and apps. Now the template is added beside it. A suggested daily limit could drop apps you had added or raise a lower limit. Now it only makes things stricter.",
+        "**Saving in Quick Block can't unblock an app by accident.** It wrote back the whole list it had open, so an app that was blocked in the meantime could be lost. Now only what you changed is saved.",
+        "**A blocked app can't stay open for half a minute after Got it.** When the phone didn't really leave the app, it could sit there uncovered for up to 30 seconds. The app now looks again within seconds.",
+        "**Recents: a card cut off by the edge of the screen is covered too.** Its picture used to stay visible.",
+        "**Phone calls are left alone.** A blocked word in a contact's name or your call list could lock the phone app for six hours, emergency calls included. Text messages are still checked.",
+        "**The app can't learn the wrong website any more.** When blocked words turn up on a website in two browsers, it blocks that website for good, which was your idea. But it could pick the wrong one, even a search engine. If it had learned a search engine, that is undone with this update. Profile ▸ What the blocker sees lists the websites it has learned.",
+        "**You can search for an app to block during Strict Mode.** The search box was locked, although adding is always allowed.",
+        "**\"I'm struggling\" says what is really locked.** It said everything was locked as soon as one app was.",
+        "**Insights counts social media and video as distracting.** They counted as neutral, and your productive time always showed 0%. It also shows real names now instead of internal ones like \"strict_guard\".",
+        "**Texts that were no longer true are corrected.** The counter page said the coach is never told your count. It is, because you chose that in November; your journal still never leaves the phone. A covered word said \"half an hour\" where the app really locks for six hours. And when Strict Mode still runs for more than a day, the Blocking tab shows the date it ends, not just the time.",
+        "**\"What the blocker sees\" no longer keeps what you type into a search.** It only notes that it was a search.",
+        "**The coach:** clearing the chat also stops an answer that was still on its way, it no longer brings up the same block twice, and Talk to coach on a Shorts block stays open.",
+        "**Warnings:** an update notice and a warning no longer replace each other, and a clock that was set back can't silence the alert that blocking is off.",
+        "**In Arabic,** the block screen, the waiting times and the Quick Settings tile no longer mix in English words.",
+    )),
     VersionLog("1.211", "Dec 23, 2026", "Claude is checked for blocked words", listOf(
         "**Claude is now checked for blocked words, as you asked,** in normal and incognito chats alike. It was the only AI app left out. Claude itself is not blocked and keeps working for everything else.",
         "**Asking for a sexual story is now caught too,** in English, German and Arabic, in Claude and every other AI app on the list, and on their websites. Until now only the explicit words were known, not the request.",
