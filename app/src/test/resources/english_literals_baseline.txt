@@ -39,15 +39,6 @@ BlockThemePickerScreen.kt|You have power over your mind — not outside events.
 BlockThemePickerScreen.kt|pieces. The preview is the real block screen, not a picture of one.
 BlockThemePickerScreen.kt|— Marcus Aurelius
 BlockThemePickerScreen.kt|🔒 Strict Mode is on — the block screen is locked until it ends.
-BlockedWordRow.kt|${covering.appLabel} is blocked, so its website is too
-BlockedWordRow.kt|Remove
-BlockedWordRow.kt|The website stays blocked. You've blocked $appLabel, and blocking an app
-BlockedWordRow.kt|What you lose: the word stops being blocked inside other apps, so a chat or
-BlockedWordRow.kt|You can add it back any time, Strict Mode or not.
-BlockedWordRow.kt|an article that only mentions it won't be covered any more. And in your
-BlockedWordRow.kt|blocks its website too — that's why Strict Mode can let this one go.
-BlockedWordRow.kt|browser the site gets covered without locking the browser for half an
-BlockedWordRow.kt|hour afterwards.
 BlockingSchedules.kt|${s.packages.size} app${if (s.packages.size == 1)
 BlockingSchedules.kt|Any Wi-Fi
 BlockingSchedules.kt|Cancel
@@ -103,7 +94,6 @@ InsightsCards.kt|$pct % of awake time
 InsightsCards.kt|${InsightsViewModel.fmt(state.hourly[peakIdx])} of screen time
 InsightsCards.kt|${detail.attemptsToday}× today · ${detail.attemptsTotal}× total
 InsightsCards.kt|${if (up)
-InsightsCards.kt|Games
 InsightsCards.kt|Grant access
 InsightsCards.kt|Heavy
 InsightsCards.kt|Insights needs Usage Access to show your screen time and most-used apps.
@@ -111,12 +101,9 @@ InsightsCards.kt|Light
 InsightsCards.kt|Moderate
 InsightsCards.kt|Opened while blocked
 InsightsCards.kt|Opens today
-InsightsCards.kt|Productive
 InsightsCards.kt|Screen time today
-InsightsCards.kt|Social
 InsightsCards.kt|Turn on Usage Access
 InsightsCards.kt|Very heavy
-InsightsCards.kt|Video
 InsightsCards.kt|Weekday average
 InsightsCards.kt|Weekend average
 InsightsCards.kt|You use your phone more on weekdays.
@@ -136,7 +123,6 @@ InsightsScreen.kt|${state.totalOpens} app opens today · tap an app for details
 InsightsScreen.kt|· ${state.attemptsAllTotal}× all time
 InsightsViewModel.kt|${a.today}× today · ${a.total}× total
 InsightsViewModel.kt|1 open
-InsightsViewModel.kt|Websites
 JournalScreen.kt|EEEE, d MMMM
 JournalScreen.kt|EEEE, d MMMM yyyy
 KeywordsScreen.kt|Add

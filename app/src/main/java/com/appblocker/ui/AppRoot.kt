@@ -75,7 +75,9 @@ private sealed interface Overlay {
     data object Permissions : Overlay
     data object Onboarding : Overlay
     data object Account : Overlay
-    data object CoachChat : Overlay
+    /** [from] is the block screen's request, null when he opened the coach himself. It lives here and
+     *  not beside the overlay, so that closing the page by any way closes the request with it. */
+    data class CoachChat(val from: CoachOpen? = null) : Overlay
     data object Changelog : Overlay
     data object Instructions : Overlay
     data object Diagnostics : Overlay
@@ -100,6 +102,9 @@ fun AppRoot(
     /** "Talk to coach" on the block screen (invariant 114): opens the coach with what had just
      *  been blocked. A new [CoachOpen.nonce] per tap, so a second block opens it again. */
     openCoachRequest: CoachOpen? = null,
+    /** One of the three above has been opened, so its caller can forget it. A request that stayed up
+     *  opened its page for the first tap only — and again by itself after every PIN entry. */
+    onRequestTaken: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var overlay by remember { mutableStateOf<Overlay?>(null) }
@@ -128,21 +133,17 @@ fun AppRoot(
     // Tapping the "protection turned off" notification (cold start or, since MainActivity is
     // singleTask, a fresh onNewIntent while already running) routes straight here.
     LaunchedEffect(openPermissionsOnStart) {
-        if (openPermissionsOnStart) overlay = Overlay.Permissions
+        if (openPermissionsOnStart) { overlay = Overlay.Permissions; onRequestTaken() }
     }
 
     // …and the "blocking has stopped" alert routes to the screen that can actually end it.
     LaunchedEffect(openRepairOnStart) {
-        if (openRepairOnStart) overlay = Overlay.Repair
+        if (openRepairOnStart) { overlay = Overlay.Repair; onRequestTaken() }
     }
 
     // …and "Talk to coach" on a block screen opens the coach, with what was just blocked.
-    var coachOpen by remember { mutableStateOf<CoachOpen?>(null) }
     LaunchedEffect(openCoachRequest?.nonce) {
-        openCoachRequest?.let {
-            coachOpen = it
-            overlay = Overlay.CoachChat
-        }
+        openCoachRequest?.let { overlay = Overlay.CoachChat(it); onRequestTaken() }
     }
 
     // Check whether the accessibility service got silently turned off on EVERY app open/resume,
@@ -170,6 +171,8 @@ fun AppRoot(
                 fadeIn() togetherWith (slideOutVertically { it } + fadeOut())
             }
         },
+        // A second block while the coach is open is a new question on the same page, not a new page.
+        contentKey = { if (it is Overlay.CoachChat) Overlay.CoachChat::class else it },
         label = "overlay",
     ) { o ->
         when (o) {
@@ -213,8 +216,8 @@ fun AppRoot(
                 )
             is Overlay.CoachChat ->
                 CoachChatScreen(
-                    onBack = { overlay = null; coachOpen = null },
-                    openedFrom = coachOpen,
+                    onBack = { overlay = null },
+                    openedFrom = o.from,
                 )
             // Wrapped in EnglishOnly: these six are the long-form reading material the owner
             // chose to leave in English, and English text inside a right-to-left layout puts its
@@ -266,7 +269,7 @@ fun AppRoot(
                 onEditSchedule = { overlay = Overlay.EditSchedule(it) },
                 onOpenPermissions = { overlay = Overlay.Permissions },
                 onOpenAccount = { overlay = Overlay.Account },
-                onOpenCoach = { overlay = Overlay.CoachChat },
+                onOpenCoach = { overlay = Overlay.CoachChat() },
                 onOpenChangelog = { overlay = Overlay.Changelog },
                 onOpenInstructions = { overlay = Overlay.Instructions },
                 onOpenDiagnostics = { overlay = Overlay.Diagnostics },

@@ -41,6 +41,7 @@ import com.appblocker.R
 import com.appblocker.data.CoachActions
 import com.appblocker.data.QuickActions
 import com.appblocker.data.SmartSuggestions
+import com.appblocker.data.StrictSessions
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.AppShapes
 import com.appblocker.ui.theme.softGlow
@@ -133,9 +134,12 @@ internal fun StatusHero(
         // Strict would silently never start (the suggestions card learnt this on 26 Nov).
         heroScope.launch {
             QuickActions.strict(context.applicationContext, minutes)
+            // Read back, not worked out: "add an hour" on a running session ends an hour after that
+            // session would have, and this used to name an hour from now.
+            val endsAt = System.currentTimeMillis() + StrictSessions.remainingMs(context.applicationContext)
             Toast.makeText(
                 context,
-                context.getString(R.string.hero_strict_started, clockAt(System.currentTimeMillis() + minutes * 60_000L)),
+                context.getString(R.string.hero_strict_started, soonText(context, endsAt)),
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -155,7 +159,7 @@ internal fun StatusHero(
         HeroState.Setup -> stringResource(R.string.hero_setup_title)
         is HeroState.Protected -> stringResource(R.string.hero_protected_title)
         is HeroState.Paused -> stringResource(R.string.suggest_resume_title)
-        is HeroState.Strict -> stringResource(R.string.hero_strict_title, clockAt(System.currentTimeMillis() + state.remainingMs))
+        is HeroState.Strict -> stringResource(R.string.hero_strict_title, soonText(context, System.currentTimeMillis() + state.remainingMs))
         is HeroState.Session -> "${state.label} ${fmtCountdown(state.remainingMs)}"
     }
     val body = when (state) {
@@ -284,9 +288,4 @@ private fun HeroLink(text: String, onClick: () -> Unit) {
         color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.End,
     )
-}
-
-private fun clockAt(at: Long): String {
-    val cal = Calendar.getInstance().apply { timeInMillis = at }
-    return "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
 }

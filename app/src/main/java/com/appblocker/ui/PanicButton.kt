@@ -40,10 +40,11 @@ import androidx.compose.ui.unit.dp
 import com.appblocker.R
 import com.appblocker.data.PanicLock
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
+
+private val NOTHING = PanicLock.Now(0, 0L)
 
 /**
  * **The one-tap "I'm struggling" lock** (invariant 132, [PanicLock]).
@@ -61,15 +62,18 @@ internal fun PanicButton() {
     var locked by remember { mutableIntStateOf(0) }
     var leftMs by remember { mutableLongStateOf(0L) }
     var busy by remember { mutableStateOf(false) }
-    LaunchedEffect(tick) {
-        val (n, ms) = withContext(Dispatchers.IO) { runCatching { PanicLock.lockedNow(context) }.getOrDefault(0 to 0L) }
-        locked = n
-        leftMs = ms
+    LaunchedEffect(tick, leftMs > 0L) {
+        while (true) {
+            val now = withContext(Dispatchers.IO) { runCatching { PanicLock.lockedNow(context) }.getOrDefault(NOTHING) }
+            locked = now.locked
+            leftMs = now.leftMs
+            if (leftMs <= 0L) break
+            // Once more when it ends, or the card would go on saying "locked" on an open page.
+            delay(leftMs + 1_000)
+        }
     }
     val active = locked > 0 && leftMs > 0L
-    val until = remember(leftMs) {
-        DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(System.currentTimeMillis() + leftMs))
-    }
+    val until = remember(leftMs) { soonText(context, System.currentTimeMillis() + leftMs) }
     val nothingText = stringResource(R.string.panic_nothing)
     val failedText = stringResource(R.string.panic_failed)
 
@@ -83,19 +87,18 @@ internal fun PanicButton() {
                 busy = true
                 scope.launch {
                     val r = withContext(Dispatchers.IO) { runCatching { PanicLock.engage(context) }.getOrNull() }
-                    val (n, ms) = withContext(Dispatchers.IO) {
-                        runCatching { PanicLock.lockedNow(context) }.getOrDefault(0 to 0L)
+                    val now = withContext(Dispatchers.IO) {
+                        runCatching { PanicLock.lockedNow(context) }.getOrDefault(NOTHING)
                     }
-                    locked = n
-                    leftMs = ms
+                    locked = now.locked
+                    leftMs = now.leftMs
                     busy = false
                     val msg = when {
                         r == null || !r.stored -> failedText
                         r.count == 0 -> nothingText
                         else -> context.resources.getQuantityString(
                             R.plurals.panic_done, r.count, r.count,
-                            DateFormat.getTimeInstance(DateFormat.SHORT)
-                                .format(Date(System.currentTimeMillis() + r.durationMs)),
+                            soonText(context, System.currentTimeMillis() + r.durationMs),
                         )
                     }
                     Toast.makeText(context, msg, Toast.LENGTH_LONG).show()

@@ -70,7 +70,7 @@ fun BlockedWordRow(
             }
             if (covering != null) {
                 Text(
-                    "${covering.appLabel} is blocked, so its website is too",
+                    stringResource(R.string.word_covered_note, covering.appLabel),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -81,7 +81,7 @@ fun BlockedWordRow(
             onClick = { if (needsExplaining) confirming = true else onRemove() },
         ) {
             Icon(
-                Icons.Filled.Delete, contentDescription = "Remove",
+                Icons.Filled.Delete, contentDescription = stringResource(R.string.word_remove),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -120,20 +120,16 @@ private fun RemoveCoveredWordDialog(
                 Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
             ) {
                 Text(
-                    "The website stays blocked. You've blocked $appLabel, and blocking an app " +
-                        "blocks its website too — that's why Strict Mode can let this one go.",
+                    stringResource(R.string.word_covered_stays, appLabel),
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    "What you lose: the word stops being blocked inside other apps, so a chat or " +
-                        "an article that only mentions it won't be covered any more. And in your " +
-                        "browser the site gets covered without locking the browser for half an " +
-                        "hour afterwards.",
+                    stringResource(R.string.word_covered_cost, stringResource(R.string.wait_lockout)),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(top = 12.dp),
                 )
                 Text(
-                    "You can add it back any time, Strict Mode or not.",
+                    stringResource(R.string.word_covered_back),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(top = 12.dp),
                 )

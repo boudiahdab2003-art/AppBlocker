@@ -461,7 +461,7 @@ object HealthFacts {
         if (!r.serviceEnabled || r.sinceLastEventMs < 0L) return null
         val used = r.usedMinutes ?: return null
         if (r.sinceLastEventMs < QUIET_MIN_MS) return null
-        val quiet = agoText(r.sinceLastEventMs)
+        val quiet = minutesText(r.sinceLastEventMs)
         // ⚠️ Behind another space, the quiet is Android unbinding this copy on purpose (invariant 79)
         // — and on 22 Oct 2026 it was read as fourteen hours of failure, red cross and all.
         if (r.awayDuringQuiet) {
@@ -683,7 +683,8 @@ object HealthFacts {
         if (r.togglePermitted == null || r.enableAttempts <= 0) return null
         val detail = buildString {
             append("When the Accessibility switch is found off, AppBlocker switches it back on, ")
-            append("silently — unless you switched it off in the 15 minutes after the 2-hour wait. ")
+            append("silently — unless you switched it off in the ${OffSwitchGuard.WINDOW_LABEL} after the ")
+            append("${OffSwitchGuard.DELAY_LABEL} wait. ")
             append("The blocker was back within two minutes ${r.enableHelped} time(s).")
             if (r.enableNoRebind > 0) {
                 append(" ${r.enableNoRebind} time(s) it switched it on and the blocker did not come back.")

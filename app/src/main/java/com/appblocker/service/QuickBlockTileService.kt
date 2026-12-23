@@ -9,6 +9,7 @@ import com.appblocker.MainActivity
 import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.DeviceBoot
 import com.appblocker.data.OutageLog
+import com.appblocker.data.QuickSession
 import com.appblocker.data.SessionClock
 import com.appblocker.data.SettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,8 @@ class QuickBlockTileService : TileService() {
         val strict: Boolean,
         val configured: Boolean,
         val paused: Boolean,
+        /** A Timer or Pomodoro is running, which decides by itself whether Quick Block enforces. */
+        val session: Boolean,
     )
 
     override fun onStartListening() {
@@ -54,6 +57,9 @@ class QuickBlockTileService : TileService() {
             when {
                 s.strict -> {} // locked on — can't pause while Strict Mode is running
                 !s.configured -> { openApp(); return@launch } // nothing to block yet: open the app
+                // The app does not offer pausing during a session either. A tap here changed nothing
+                // until the session ended, and then left Quick Block off without a word.
+                s.session && !s.paused -> { openApp(); return@launch }
                 else -> SettingsStore.setQuickBlockPaused(applicationContext, !s.paused)
             }
             render(readState())
@@ -81,7 +87,8 @@ class QuickBlockTileService : TileService() {
             db.appRuleDao().getAll().first().any { it.isBlocked } ||
                 db.blockedKeywordDao().getAll().first().isNotEmpty()
         }
-        return State(active = strict || (configured && !paused), strict, configured, paused)
+        val session = QuickSession.state(applicationContext)
+        return State(active(strict, configured, session, paused), strict, configured, paused, session.active)
     }
 
     private val words get() = Words.of(this)
@@ -97,8 +104,9 @@ class QuickBlockTileService : TileService() {
             tile.subtitle = when {
                 s.strict -> w.get(R.string.tile_strict)
                 !s.configured -> w.get(R.string.tile_setup)
+                s.session -> w.get(R.string.tile_session)
                 s.paused -> w.get(R.string.tile_paused)
-                else -> "On"
+                else -> w.get(R.string.tile_on)
             }
         }
         tile.updateTile()
@@ -123,5 +131,15 @@ class QuickBlockTileService : TileService() {
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
+    }
+
+    companion object {
+        /** Whether the tile lights up. The watcher's own rule, not a second version of it: a running
+         *  Timer blocks whatever the pause says, and the tile used to call that "Paused". */
+        internal fun active(
+            strict: Boolean, configured: Boolean, session: QuickSession.State, paused: Boolean,
+        ): Boolean = strict || configured && QuickSession.enforcing(
+            strictRemainingMs = 0L, updatePaused = false, session = session, quickBlockPaused = paused,
+        )
     }
 }

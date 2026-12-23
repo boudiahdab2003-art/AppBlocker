@@ -59,6 +59,10 @@ object ProtectionNotifier {
     private const val NOTIF_ID_WAS_OFF = 1004
     private const val NOTIF_ID_KEEPALIVE = 1005
 
+    /** Not [NOTIF_ID]: that one is taken down as soon as protection is seen to be fine, which is
+     *  exactly when somebody tries the test button. 1006 is `InstallResultReceiver`'s. */
+    private const val NOTIF_ID_TEST = 1007
+
     /** How long before the keep-alive warning floats again while a switch is still off. His pick on
      *  10 Nov 2026: "stays + floats every hour". Not the stalled alert's five minutes: blocking IS
      *  running while this is up, and the cost is a risk, not a loss. */
@@ -71,6 +75,10 @@ object ProtectionNotifier {
 
     // Once shown, don't nag again until this much time has passed while still disabled.
     private val MIN_RENOTIFY_MS = TimeUnit.HOURS.toMillis(4)
+
+    /** On the wall clock, because it has to survive a restart. A [last] in the future is a clock that
+     *  was set back, not a recent alert: taken as one, it kept this silent until the clock caught up. */
+    internal fun recentlyNotified(last: Long, now: Long): Boolean = now - last in 0 until MIN_RENOTIFY_MS
 
     /**
      * When the standing "blocking has stopped" alert last *floated*, monotonically.
@@ -148,7 +156,7 @@ object ProtectionNotifier {
         val now = System.currentTimeMillis()
         if (!force) {
             val last = SettingsStore.protectionLastNotifiedAt(context)
-            if (now - last < MIN_RENOTIFY_MS) return
+            if (recentlyNotified(last, now)) return
         }
 
         val notification = build(
@@ -339,7 +347,7 @@ object ProtectionNotifier {
         val now = System.currentTimeMillis()
         if (!force) {
             val last = SettingsStore.protectionLastNotifiedAt(context)
-            if (now - last < MIN_RENOTIFY_MS) return
+            if (recentlyNotified(last, now)) return
         }
 
         val notification = build(
@@ -371,11 +379,11 @@ object ProtectionNotifier {
             statusTag = w.get(R.string.notif_status_all_set),
             accentColor = COLOR_INFO,
             action = w.get(R.string.notif_test_action),
-            requestCode = NOTIF_ID,
+            requestCode = NOTIF_ID_TEST,
             openPermissions = false,
             category = NotificationCompat.CATEGORY_STATUS,
         )
-        manager.notify(NOTIF_ID, notification)
+        manager.notify(NOTIF_ID_TEST, notification)
     }
 
     private fun build(

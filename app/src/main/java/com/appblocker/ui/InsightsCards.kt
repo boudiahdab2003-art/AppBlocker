@@ -63,6 +63,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.appblocker.data.UsageBucket
+import com.appblocker.data.bucket
 import com.appblocker.data.moodLabel
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.softGlow
@@ -244,19 +246,15 @@ internal fun PeakTimeCard(state: InsightsState) {
 }
 
 /** Usage: today's screen time split into Productive / Distracting / Neutral, derived from the
- *  app categories (labels come from AppCategory.label). */
+ *  app categories ([bucket]). */
 
 
 @Composable
 internal fun UsageRollupCard(state: InsightsState) {
-    var productive = 0; var distracting = 0; var neutral = 0
-    state.categories.forEach { c ->
-        when (c.label) {
-            "Productive" -> productive += c.minutes
-            "Social", "Video", "Games" -> distracting += c.minutes
-            else -> neutral += c.minutes
-        }
-    }
+    val minutes = state.categories.groupBy { it.category.bucket }.mapValues { (_, c) -> c.sumOf { it.minutes } }
+    val productive = minutes[UsageBucket.PRODUCTIVE] ?: 0
+    val distracting = minutes[UsageBucket.DISTRACTING] ?: 0
+    val neutral = minutes[UsageBucket.NEUTRAL] ?: 0
     val total = productive + distracting + neutral
     if (total <= 0) return
     fun pct(m: Int) = (m * 100f / total).roundToInt()

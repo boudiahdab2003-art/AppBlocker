@@ -368,11 +368,11 @@ fun preventUninstallGate(ctx: Context) = GateCopy(
     blurb = ctx.getString(R.string.gate_uninstall_blurb),
     detail = ctx.getString(
         R.string.gate_uninstall_detail,
-        com.appblocker.data.UninstallUnlock.DELAY_LABEL,
-        com.appblocker.data.UninstallUnlock.WINDOW_LABEL,
+        ctx.getString(R.string.wait_uninstall),
+        ctx.getString(R.string.wait_window),
     ),
     confirmLabel = ctx.getString(
-        R.string.gate_uninstall_confirm, com.appblocker.data.UninstallUnlock.DELAY_LABEL,
+        R.string.gate_uninstall_confirm, ctx.getString(R.string.wait_uninstall),
     ),
 )
 

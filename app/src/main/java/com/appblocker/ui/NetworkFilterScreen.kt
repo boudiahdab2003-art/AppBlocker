@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,10 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.appblocker.R
 import com.appblocker.data.FilterState
 import com.appblocker.data.NetworkFilter
@@ -45,6 +49,9 @@ import com.appblocker.ui.theme.AppCard
 import com.appblocker.ui.theme.Space
 import com.appblocker.ui.theme.appBackground
 import com.appblocker.ui.theme.pageWidth
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** Test tags for the rendering test. */
 const val NETDNS_STATUS_TAG = "netdns_status"
@@ -75,9 +82,21 @@ const val NETDNS_LIST_TAG = "netdns_list"
 fun NetworkFilterScreen(onBack: () -> Unit, stateOverride: FilterState? = null) {
     val context = LocalContext.current
     var copied by remember { mutableStateOf(false) }
-    // Recomputed on every recomposition on purpose: coming back from Settings recomposes, and a
-    // remembered reading is exactly how a screen ends up telling him it is off after he fixed it.
-    val state = stateOverride ?: NetworkFilter.read(context).state
+    // Looked at again and again while the page is in front. Coming back from Settings recomposes
+    // nothing, so one reading went on saying "off" after he had fixed it, and Android itself needs
+    // a few seconds to accept a new server, so one more reading on the way back is not enough.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var live by remember { mutableStateOf(stateOverride ?: NetworkFilter.read(context).state) }
+    LaunchedEffect(stateOverride) {
+        if (stateOverride != null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                live = withContext(Dispatchers.IO) { NetworkFilter.read(context).state }
+                delay(2_000)
+            }
+        }
+    }
+    val state = stateOverride ?: live
 
     Column(Modifier.fillMaxSize().background(appBackground()).safeDrawingPadding()) {
         EditorTopBar(title = stringResource(R.string.netdns_title), onBack = onBack)

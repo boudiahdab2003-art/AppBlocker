@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
+    /** Pages a tap from outside has asked for. Each is put down again as soon as it is open. */
     private var openPermissions by mutableStateOf(false)
     private var openRepair by mutableStateOf(false)
 
@@ -68,9 +69,8 @@ class MainActivity : ComponentActivity() {
         ProtectionScheduler.ensureScheduled(applicationContext)
         UpdatePause.checkVersionChange(applicationContext)
         requestNotificationPermissionIfNeeded()
-        openPermissions = intent.getBooleanExtra(EXTRA_OPEN_PERMISSIONS, false)
-        openRepair = intent.getBooleanExtra(EXTRA_OPEN_REPAIR, false)
         if (savedInstanceState == null) {
+            openAskedPage(intent)
             openFixSwitch(intent)
             openCoach = coachRequest(intent)
         }
@@ -101,6 +101,11 @@ class MainActivity : ComponentActivity() {
                             openPermissionsOnStart = openPermissions,
                             openRepairOnStart = openRepair,
                             openCoachRequest = openCoach,
+                            onRequestTaken = {
+                                openPermissions = false
+                                openRepair = false
+                                openCoach = null
+                            },
                         )
                     }
                 }
@@ -222,10 +227,18 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_OPEN_PERMISSIONS, false)) openPermissions = true
-        if (intent.getBooleanExtra(EXTRA_OPEN_REPAIR, false)) openRepair = true
+        openAskedPage(intent)
         openFixSwitch(intent)
         coachRequest(intent)?.let { openCoach = it }
+    }
+
+    /** The permissions or the repair page, once per tap: the extra comes off the intent as it is
+     *  read, so a rotation does not open it again. */
+    private fun openAskedPage(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_OPEN_PERMISSIONS, false)) openPermissions = true
+        if (intent.getBooleanExtra(EXTRA_OPEN_REPAIR, false)) openRepair = true
+        intent.removeExtra(EXTRA_OPEN_PERMISSIONS)
+        intent.removeExtra(EXTRA_OPEN_REPAIR)
     }
 
     /**

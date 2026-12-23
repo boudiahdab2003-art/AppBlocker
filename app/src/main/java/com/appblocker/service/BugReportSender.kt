@@ -905,7 +905,7 @@ object BugReportSender {
 
     private suspend fun buildWeekly(context: Context) {
         runCatching {
-            val week = currentWeek()
+            val week = weekOf(System.currentTimeMillis())
             val last = SettingsStore.lastWeeklyReport(context)
             if (last == week) return
             // First run on an install writes the marker without filing: there is no week to
@@ -985,14 +985,15 @@ object BugReportSender {
         )
     }.getOrDefault(emptyMap())
 
-    /** `2026-W35`. ISO week, so a summary's name sorts and compares as plain text. */
-    private fun currentWeek(): String {
-        val c = java.util.Calendar.getInstance()
+    /** `2026-W35`. ISO week, so a summary's name sorts and compares as plain text. **The week's own
+     *  year, not the day's**: 1 January 2027 is still in week 53 of 2026, and calling that
+     *  `2027-W53` filed the same week a second time. */
+    internal fun weekOf(at: Long): String {
+        val c = java.util.GregorianCalendar()
         c.firstDayOfWeek = java.util.Calendar.MONDAY
         c.minimalDaysInFirstWeek = 4
-        val week = c.get(java.util.Calendar.WEEK_OF_YEAR)
-        val year = c.get(java.util.Calendar.YEAR)
-        return weekLabel(year, week)
+        c.timeInMillis = at
+        return weekLabel(c.weekYear, c.get(java.util.Calendar.WEEK_OF_YEAR))
     }
 
     /**

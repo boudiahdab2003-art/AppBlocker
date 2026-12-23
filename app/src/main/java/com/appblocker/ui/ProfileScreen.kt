@@ -123,16 +123,16 @@ import kotlinx.coroutines.delay
 /**
  * The wording of the gate in front of turning the off-switch guard off.
  *
- * A function rather than a constant only because the copy names the guard's own delays, which are
- * read off [OffSwitchGuard]. Confirming it starts the wait; it does not lower the guard.
+ * A function rather than a constant only because the copy names the guard's own waits, in the app's
+ * language. Confirming it starts the wait; it does not lower the guard.
  */
 private fun guardOffGate(ctx: Context) = GateCopy(
     title = ctx.getString(R.string.gate_guard_title),
     blurb = ctx.getString(R.string.gate_guard_blurb),
     detail = ctx.getString(
-        R.string.gate_guard_detail, OffSwitchGuard.DELAY_LABEL, OffSwitchGuard.WINDOW_LABEL,
+        R.string.gate_guard_detail, ctx.getString(R.string.wait_guard), ctx.getString(R.string.wait_window),
     ),
-    confirmLabel = ctx.getString(R.string.gate_guard_confirm, OffSwitchGuard.DELAY_LABEL),
+    confirmLabel = ctx.getString(R.string.gate_guard_confirm, ctx.getString(R.string.wait_guard)),
 )
 
 /**
@@ -433,7 +433,7 @@ fun ProfileScreen(
                         stringResource(
                             R.string.profile_uninstall_open, fmtCountdown(uninstallUntilExpiry),
                         )
-                    else -> stringResource(R.string.profile_uninstall_on, UninstallUnlock.DELAY_LABEL)
+                    else -> stringResource(R.string.profile_uninstall_on, stringResource(R.string.wait_uninstall))
                 },
                 badge = adminOn,
                 // Strict refuses the weakening taps only; switching protection ON stays one tap.
@@ -505,7 +505,7 @@ fun ProfileScreen(
                     guardPhase == OffSwitchGuard.Phase.OPEN ->
                         stringResource(R.string.profile_guard_open, fmtCountdown(guardUntilExpiry))
                     else ->
-                        stringResource(R.string.profile_guard_on, OffSwitchGuard.DELAY_LABEL)
+                        stringResource(R.string.profile_guard_on, stringResource(R.string.wait_guard))
                 },
                 badge = guardOn,
                 // Strict refuses the two weakening taps and nothing else — arming the guard stays

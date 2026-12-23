@@ -33,6 +33,23 @@ enum class AppCategory(val label: String, val color: Long, val weight: Int) {
     OTHER("Other", 0xFF94A3B8, 20),
 }
 
+/** What a minute counts as on Insights' "Usage" card. */
+enum class UsageBucket { PRODUCTIVE, DISTRACTING, NEUTRAL }
+
+/**
+ * Every category named, so that a new or renamed one will not compile until it is placed. The card
+ * used to compare the categories' names, and when those changed ("Social" became "Social media")
+ * everything but games was quietly counted as neutral.
+ */
+val AppCategory.bucket: UsageBucket
+    get() = when (this) {
+        AppCategory.PRODUCTIVITY, AppCategory.EDUCATION, AppCategory.HEALTH_FITNESS -> UsageBucket.PRODUCTIVE
+        AppCategory.SOCIAL, AppCategory.ENTERTAINMENT, AppCategory.GAMES -> UsageBucket.DISTRACTING
+        AppCategory.NEWS_BOOKS, AppCategory.SHOPPING_FOOD, AppCategory.CREATIVITY,
+        AppCategory.TRAVEL, AppCategory.UTILITIES, AppCategory.OTHER,
+        -> UsageBucket.NEUTRAL
+    }
+
 object AppCategories {
 
     /** Category by package from the baked map only (Insights/UsageTracker path). */

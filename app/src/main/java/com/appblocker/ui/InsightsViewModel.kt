@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.appblocker.R
 import com.appblocker.data.AiCoach
 import com.appblocker.data.AppCategories
 import com.appblocker.data.Goal
@@ -15,14 +14,15 @@ import com.appblocker.data.GoalProgress
 import com.appblocker.data.Goals
 import com.appblocker.data.AppCategory
 import com.appblocker.data.AttemptCounter
+import com.appblocker.data.BlockedThing
 import com.appblocker.data.InstalledApp
 import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.LaunchCounter
-import com.appblocker.service.GeminiTempChat
 import com.appblocker.data.MoodStore
 import com.appblocker.data.NotificationCounter
 import com.appblocker.data.StatsStore
 import com.appblocker.data.UnlockCounter
+import com.appblocker.data.Words
 import com.appblocker.service.UsageTracker
 import java.util.Calendar
 import kotlin.math.roundToInt
@@ -61,7 +61,10 @@ data class AppDetail(
 )
 
 /** A colored slice of the category-breakdown bar. */
-data class CatSlice(val label: String, val color: Color, val minutes: Int)
+data class CatSlice(val category: AppCategory, val minutes: Int) {
+    val label: String get() = category.label
+    val color: Color get() = Color(category.color)
+}
 
 /** The AI Coach panel's state. */
 sealed interface CoachState {
@@ -165,7 +168,9 @@ class InsightsViewModel(app: Application) : AndroidViewModel(app) {
         val ctx = getApplication<Application>()
         // The coach is served by the VM proxy, so it's always available to try. If nothing is
         // reachable, the fetch below simply yields Unavailable.
-        _coach.value = CoachState.Loading
+        // Tips already on the page stay there while the same ones are looked up again: the page is
+        // refreshed every time he comes back to it.
+        if (force || _coach.value !is CoachState.Tips) _coach.value = CoachState.Loading
         // The usage summary is built inside AiCoach (shared with the chat) from day-cached data.
         val summary = withContext(Dispatchers.IO) { AiCoach.usageSummary(ctx) }
         val tips = AiCoach.dailyTips(ctx, summary, force)
@@ -185,11 +190,9 @@ class InsightsViewModel(app: Application) : AndroidViewModel(app) {
         val maxAttempts = attemptRows.maxOfOrNull { it.total } ?: 0
         val attempts = attemptRows.map { a ->
             val frac = if (maxAttempts > 0) a.total.toFloat() / maxAttempts else null
-            if (a.key == "web") {
-                StatRow("Websites", null, "${a.today}× today · ${a.total}× total", fraction = frac)
-            } else if (a.key == GeminiTempChat.KEY) {
-                // A synthetic key, like "web": there is no package to take a label from.
-                StatRow(ctx.getString(R.string.insights_gemini_temp), null, "${a.today}× today · ${a.total}× total",
+            val thing = BlockedThing.of(a.key)
+            if (thing != null) {
+                StatRow(Words.of(ctx).get(thing.nameRes), null, "${a.today}× today · ${a.total}× total",
                     fraction = frac)
             } else {
                 StatRow(label(installed, a.key), icon(installed, a.key),
@@ -217,7 +220,7 @@ class InsightsViewModel(app: Application) : AndroidViewModel(app) {
         // group in case a legacy and a new name land on the same category.
         val categories = UsageTracker.categoryMinutesToday(ctx)
             .entries.groupBy { AppCategories.parse(it.key) }
-            .map { (cat, slices) -> CatSlice(cat.label, Color(cat.color), slices.sumOf { it.value }) }
+            .map { (cat, slices) -> CatSlice(cat, slices.sumOf { it.value }) }
         // 30-day history powers the Trend tab, week-vs-week and weekday/weekend patterns.
         val monthly = UsageTracker.dailyMinutes(ctx, 30)
         val weekly = monthly.copyOfRange(23, 30) // last 7 days

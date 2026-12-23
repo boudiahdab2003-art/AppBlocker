@@ -1001,14 +1001,7 @@ object AiCoach {
             val attempts = AttemptCounter.summary(ctx).filter { it.today > 0 }
             appendLine("Blocked-app open attempts today: ${attempts.sumOf { it.today }}" +
                 if (attempts.isEmpty()) "" else " (" + attempts.take(4).joinToString {
-                    val name = when (it.key) {
-                        "web" -> "websites"; "shorts" -> "YouTube Shorts"
-                        "gemini-temp" -> "Gemini temporary chat"
-                        "discover" -> "Google news feed"
-                        "ultra-saver" -> "Ultra battery saver"
-                        "strict_guard" -> "settings during Strict"
-                        else -> label(it.key)
-                    }
+                    val name = BlockedThing.of(it.key)?.english ?: label(it.key)
                     "$name ${it.today}x"
                 } + ")")
             appendLine("Estimated minutes reclaimed today (3 min per blocked open): " +

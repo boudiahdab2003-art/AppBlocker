@@ -77,8 +77,10 @@ fun InsightsScreen(
     // The fold (invariant 121): closed by default, remembered across tab switches and rotation.
     var moreDetails by rememberSaveable { mutableStateOf(false) }
 
-    // Rebuild the stats every time the tab is opened, so they're always current.
-    LaunchedEffect(Unit) { vm.refresh() }
+    // Rebuild the stats every time the tab is opened, and every time he comes back to it from another
+    // app: the page stayed on the numbers from before, with "today" still being yesterday next morning.
+    val tick = resumeTick()
+    LaunchedEffect(tick) { if (tick > 0) vm.refresh() }
 
     LazyColumn(Modifier.fillMaxHeight().pageWidth().padding(horizontal = 20.dp)) {
         item {

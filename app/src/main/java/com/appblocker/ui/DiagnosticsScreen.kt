@@ -251,8 +251,11 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
             item {
                 Text(
-                    "Nothing on this page is sent anywhere. Only the website name of the last " +
-                        "page is kept — never the full address, and never a history.",
+                    "Your blocked words, sites and apps are never sent anywhere. Automatic reports " +
+                        "carry counts and facts about this phone, like its brand, its browsers and " +
+                        "whether blocking is running; Profile has the switch for them. Only the " +
+                        "website name of the last page is kept — never the full address, and " +
+                        "never a history.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = Space.sm),
@@ -351,7 +354,7 @@ private fun readSnapshot(context: Context): Snapshot {
         add(
             if (wideLeft > 0L) {
                 Fact(
-                    "Wider word list is on — ${(wideLeft + 59_999L) / 3_600_000L}h left",
+                    "Wider word list is on — ${HealthFacts.minutesText(wideLeft)} left",
                     "Five different adult words came up, so the wider list keeps running for a " +
                         "day. Browsers are NOT shut for that day — only the first hour does " +
                         "that. This is the list still watching once they are back.",
@@ -684,8 +687,8 @@ private fun readSnapshot(context: Context): Snapshot {
         add(
             if (updatePaused) Fact(
                 "Blocking is paused after the update",
-                "Nothing is blocked until you tap Reactivate on the Blocking tab. This is the " +
-                    "most common reason blocking seems to have stopped.",
+                "Nothing is blocked until you tap Reactivate on the Blocking tab. Updates no " +
+                    "longer pause blocking, so this is a fault: please send a report.",
                 good = false,
             ) else Fact("Not paused for an update", "Blocking is not being held off.", good = true),
         )

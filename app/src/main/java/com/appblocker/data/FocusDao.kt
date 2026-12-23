@@ -58,6 +58,26 @@ interface FocusDao {
     )
     suspend fun extend(delta: Long): Int
 
+    /**
+     * Empties the row of the session that ended at exactly these two deadlines, and no other.
+     *
+     * The two places that tidy up after a session (the Strict screen's ticker and the watcher's
+     * `focusClearRunnable`) used to write an empty row over whatever was there. A session he started
+     * in the moment after the old one ran out was wiped by the tidying of the old one: Strict looked
+     * started and was not. The condition is inside the statement for the reason [extend]'s are.
+     */
+    @Query(
+        """
+        UPDATE focus_state
+           SET endTimeMillis = 0, realtimeEndMillis = 0, startTimeMillis = 0, realtimeStartMillis = 0,
+               bootCount = -1, appVersionCode = -1
+         WHERE id = 0
+           AND endTimeMillis = :wallEnd
+           AND realtimeEndMillis = :realtimeEnd
+        """
+    )
+    suspend fun clearEnded(wallEnd: Long, realtimeEnd: Long): Int
+
     // There is deliberately no query here that can move a deadline EARLIER, or set one to an
     // absolute value. Strict Mode's whole promise is that a session cannot be cut short, and the
     // cheapest way to break that promise would be a general-purpose "update the deadline" method

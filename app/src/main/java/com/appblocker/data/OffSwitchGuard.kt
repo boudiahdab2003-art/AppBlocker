@@ -43,9 +43,9 @@ object OffSwitchGuard {
     const val UNLOCK_DELAY_MS = 48 * 60 * 60_000L
     const val UNLOCK_WINDOW_MS = 30 * 60_000L
 
-    /** Plain-language names for the two durations. The block screen, the Profile row and the gate
-     *  all read them from here rather than formatting the millis themselves, so the wording can't
-     *  drift apart — and "120 minutes" is not how anybody says two hours. */
+    /** Plain-language names for the two durations, for the pages that are English only (help, the
+     *  Diagnostics page, reports). Everything translated says `R.string.wait_guard` and
+     *  `R.string.wait_window`; `GuardWaitsTest` holds the two together and to the numbers. */
     const val DELAY_LABEL = "48 hours"
     const val WINDOW_LABEL = "30 minutes"
 

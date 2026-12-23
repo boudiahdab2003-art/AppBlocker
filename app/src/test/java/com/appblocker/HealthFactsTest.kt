@@ -908,6 +908,10 @@ class HealthFactsTest {
     fun `an unmeasurable duration says so instead of printing a negative`() {
         assertEquals("an unknown time", HealthFacts.minutesText(-1L))
         assertFalse(HealthFacts.agoText(-5L).contains("-"))
+        // "seen nothing for 4 h ago": an age where a length was meant.
+        val quiet = HealthFacts.verdicts(healthy.copy(sinceLastEventMs = 14_400_000L, usedMinutes = 90))
+        assertTrue(quiet.any { "seen nothing for 4 h," in it.title })
+        assertFalse(quiet.any { Regex("for \\S+( \\S+)? ago").containsMatchIn(it.title) })
     }
 
     // --- the structural privacy guarantee -----------------------------------------------------

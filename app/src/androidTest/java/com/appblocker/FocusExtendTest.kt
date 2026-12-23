@@ -157,6 +157,18 @@ class FocusExtendTest {
         assertEquals(3_600_000L + 1_500_000L, current().endTimeMillis)
     }
 
+    /** Tidying up after a session may only ever empty the row of that session. */
+    @Test
+    fun clearingAnEndedSessionLeavesANewOneAlone() = runBlocking {
+        dao.set(running(wallEnd = 9_000_000L, realtimeEnd = 9_000_000L))
+        assertEquals("the old session's deadlines", 0, dao.clearEnded(3_600_000L, 3_600_000L))
+        assertEquals("one of the two is not enough", 0, dao.clearEnded(9_000_000L, 3_600_000L))
+        assertEquals(9_000_000L, current().endTimeMillis)
+
+        assertEquals(1, dao.clearEnded(9_000_000L, 9_000_000L))
+        assertEquals(FocusState(id = 0), current())
+    }
+
     /** Reads the single row. Room exposes it as a Flow; the first emission is the settled state. */
     private suspend fun current(): FocusState = db.focusDao().get().first()!!
 }

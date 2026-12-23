@@ -35,6 +35,7 @@ object UninstallUnlock {
     /** After a two-day wait a short window is a trap; half an hour is enough to notice and act. */
     const val UNLOCK_WINDOW_MS = 30 * 60_000L
 
+    /** English only, as in [OffSwitchGuard]; translated screens say `R.string.wait_uninstall`. */
     const val DELAY_LABEL = "14 days"
     const val WINDOW_LABEL = "30 minutes"
 

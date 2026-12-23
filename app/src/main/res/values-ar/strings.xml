@@ -97,6 +97,10 @@
     <string name="block_wifi_named_message">هذا التطبيق محظور على «%1$s».</string>
     <string name="block_location_title">محظور في هذا المكان</string>
     <string name="block_location_message">هذا التطبيق محظور هنا بواسطة %1$s.</string>
+    <string name="block_schedule_named">جدولك «%1$s»</string>
+    <string name="block_schedule_unnamed">جدولك</string>
+    <string name="block_app_site_title">الموقع محظور</string>
+    <string name="block_app_site_message">هذا الموقع محظور لأن تطبيقه في قائمة الحظر لديك.</string>
 
     <string name="block_browser_title">متصفّح محظور</string>
     <string name="block_browser_message">لا يمكن فلترة هذا المتصفّح، لذلك يُحظر ما دام حظر الكلمات مُفعَّلًا.</string>
@@ -369,7 +373,7 @@
     <string name="counter_change_start_body">إن كان العدّ قد بدأ قبل أن تخبر التطبيق. هذا لا يسجّل شيئًا — إنما يصحّح التاريخ الذي يَعُدّ منه.</string>
     <string name="counter_relapse_title">حدث الأمر — ابدأ من جديد</string>
     <string name="counter_relapse_body">يسجّل اليوم ويبدأ العدّ من الصفر. يمكنك التراجع عن ذلك خلال %1$s بعدها.</string>
-    <string name="counter_privacy">هذا العدّاد، وكل ما تكتبه في اليوميات، محفوظ على هذا الهاتف وحده. لا يُرسل إلى أي مكان — لا في تقرير خلل، ولا إلى المدرّب الذكي.</string>
+    <string name="counter_privacy">يومياتك تبقى على هذا الهاتف ولا تُرسل إلى أي مكان. والعدّاد محفوظ هنا أيضًا، ولا يطّلع عليه إلا المدرّب الذكي (أيام التعافي وأطول سلسلة ومواعيد الانتكاس) ليستطيع مساعدتك. ولا يظهر أيٌّ منهما في تقرير خلل.</string>
     <string name="counter_confirm_title">هل نبدأ العدّ من جديد؟</string>
     <string name="counter_confirm_body_after_run">الـ%1$s التي قطعتها للتو حدثت فعلًا ولن تُمحى. هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
     <string name="counter_confirm_body">هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
@@ -380,6 +384,12 @@
     <string name="counter_pick_relapse">متى حدث؟</string>
     <string name="counter_pick_time">في أي وقت؟</string>
     <string name="undo_window">24 ساعة</string>
+    <!-- The waits (invariant 111), named once for every screen. -->
+    <string name="wait_guard">48 ساعة</string>
+    <string name="wait_uninstall">14 يومًا</string>
+    <string name="wait_adult">7 أيام</string>
+    <string name="wait_window">30 دقيقة</string>
+    <string name="wait_lockout">6 ساعات</string>
 
     <!-- ===================== اليوميات ===================== -->
     <string name="journal_title">اليوميات</string>
@@ -707,6 +717,8 @@
     <string name="tile_strict">صارم</string>
     <string name="tile_setup">إعداد</string>
     <string name="tile_paused">متوقّف</string>
+    <string name="tile_on">يعمل</string>
+    <string name="tile_session">جلسة تعمل</string>
 
     <!-- ===================== الوضع الصارم ===================== -->
     <string name="strict_title">الوضع الصارم</string>
@@ -1318,11 +1330,23 @@
     <string name="word_remove_title">أتزيل «%1$s»؟</string>
     <string name="word_remove">أزِل</string>
     <string name="word_keep">أبقِها</string>
+    <string name="word_covered_note">%1$s محظور، لذلك موقعه محظور أيضًا</string>
+    <string name="word_covered_stays">يبقى الموقع محظورًا. لقد حظرتَ %1$s، وحظر التطبيق يحظر موقعه أيضًا، لذلك يسمح الوضع الصارم بإزالة هذه الكلمة.</string>
+    <string name="word_covered_cost">ما تخسره: لن تُحظر الكلمة داخل التطبيقات الأخرى، فلن تُغطّى محادثة أو مقالة تذكرها فقط. وفي متصفحك يُغطّى الموقع دون قفل المتصفح %1$s بعدها.</string>
+    <string name="word_covered_back">يمكنك إضافتها من جديد في أي وقت، في الوضع الصارم أو خارجه.</string>
 
     <string name="editor_mode_title">نمط الحظر</string>
     <string name="editor_mode_body">اختر النمط الذي يناسبك أكثر.</string>
     <string name="editor_shorts">Shorts</string>
     <string name="insights_gemini_temp">الدردشة المؤقتة في Gemini</string>
+    <!-- What a block is counted under when it is not an app (BlockedThing). -->
+    <string name="insights_thing_web">مواقع الويب</string>
+    <string name="insights_thing_shorts">مقاطع YouTube Shorts</string>
+    <string name="insights_thing_discover">موجز أخبار Google</string>
+    <string name="insights_thing_ultra_saver">موفّر البطارية الفائق</string>
+    <string name="insights_thing_low_battery">التطبيقات والبطارية منخفضة</string>
+    <string name="insights_thing_settings">الإعدادات المحمية</string>
+    <string name="insights_thing_purchase">عمليات الشراء داخل التطبيقات</string>
     <string name="shorts_pip_title">أوقف ظهور الريل فوق شاشتك</string>
     <string name="shorts_pip_body">يمكن ليوتيوب مواصلة تشغيل الريل في نافذة صغيرة فوق كل شيء. ضغطة واحدة توقف ذلك نهائيًا.</string>
     <string name="shorts_pip_button">افتح الإعداد</string>

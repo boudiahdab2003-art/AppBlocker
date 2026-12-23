@@ -5,7 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.DeviceBoot
-import com.appblocker.data.FocusState
 import com.appblocker.data.SessionClock
 import com.appblocker.data.StrictSessions
 import kotlinx.coroutines.delay
@@ -49,7 +48,7 @@ class FocusViewModel(app: Application) : AndroidViewModel(app) {
                 if (remaining <= 0L && rowNotEmpty && !clearing) {
                     clearing = true
                     viewModelScope.launch {
-                        dao.set(FocusState(id = 0))
+                        dao.clearEnded(state.endTimeMillis, state.realtimeEndMillis)
                         clearing = false
                     }
                 }

@@ -334,8 +334,8 @@ class WebContentFilter internal constructor(
             val kw = k.trim().lowercase()
             if (kw.isNotEmpty() && containsWord(host, kw)) {
                 return Hit(
-                    "Website blocked",
-                    "This site is blocked because its app is on your blocked list.",
+                    words.get(R.string.block_app_site_title),
+                    words.get(R.string.block_app_site_message),
                     site = true,
                 )
             }

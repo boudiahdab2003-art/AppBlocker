@@ -42,7 +42,6 @@ import com.appblocker.data.BlockedKeyword
 import com.appblocker.data.BlockerDatabase
 import com.appblocker.data.DangerZone
 import com.appblocker.data.DeviceBoot
-import com.appblocker.data.FocusState
 import com.appblocker.data.GuardedDeadline
 import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.ItemLocks
@@ -275,8 +274,10 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val focusClearRunnable = Runnable {
         guarded(applicationContext, "focusClear") {
             if (strictRemaining() <= 0L && (focusWallEnd > 0L || focusRealtimeEnd > 0L)) {
+                val wallEnd = focusWallEnd
+                val realtimeEnd = focusRealtimeEnd
                 scope.launch {
-                    BlockerDatabase.get(applicationContext).focusDao().set(FocusState(id = 0))
+                    BlockerDatabase.get(applicationContext).focusDao().clearEnded(wallEnd, realtimeEnd)
                 }
             }
         }
@@ -2300,8 +2301,8 @@ class BlockerAccessibilityService : AccessibilityService() {
             message = when {
                 strict -> words.get(R.string.block_offswitch_strict_message)
                 uninstallScreen ->
-                    words.get(R.string.block_uninstall_message, UninstallUnlock.DELAY_LABEL)
-                else -> words.get(R.string.block_offswitch_message, OffSwitchGuard.DELAY_LABEL)
+                    words.get(R.string.block_uninstall_message, words.get(R.string.wait_uninstall))
+                else -> words.get(R.string.block_offswitch_message, words.get(R.string.wait_guard))
             },
             packageName = null,
             counterKey = "strict_guard",
@@ -2670,7 +2671,8 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     /** "your “Work” schedule", or just "your schedule" when it has no name. */
     private fun schedLabel(s: Schedule): String =
-        if (s.name.isBlank()) "your schedule" else "your “${s.name.trim()}” schedule"
+        if (s.name.isBlank()) words.get(R.string.block_schedule_unnamed)
+        else words.get(R.string.block_schedule_named, s.name.trim())
 
     /** Minutes-from-midnight → "9:00" / "17:30". */
     private fun hm(m: Int): String = "%d:%02d".format(m / 60, m % 60)
@@ -3143,14 +3145,16 @@ class BlockerAccessibilityService : AccessibilityService() {
         refreshCurrentLocation(lm)
         if (locationRequested) return
         locationRequested = true
+        // Each on its own: a phone without one of the two providers throws on the mention of it, and
+        // sharing one guard meant the other was then never asked for, for as long as this ran.
+        // Seed from both providers; considerLocation keeps the freshest.
+        runCatching { considerLocation(lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)) }
+        runCatching { considerLocation(lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)) }
+        // Keep a reference so onDestroy can unregister it (otherwise updates leak past the
+        // service's life — wasting battery and holding a location subscription).
+        val listener = LocationListener { considerLocation(it) }
+        locationListener = listener
         runCatching {
-            // Seed from both providers; considerLocation keeps the freshest.
-            considerLocation(lm.getLastKnownLocation(LocationManager.GPS_PROVIDER))
-            considerLocation(lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER))
-            // Keep a reference so onDestroy can unregister it (otherwise updates leak past the
-            // service's life — wasting battery and holding a location subscription).
-            val listener = LocationListener { considerLocation(it) }
-            locationListener = listener
             // NETWORK has no displacement filter on purpose. With one, a STATIONARY phone gets no
             // updates at all — the filter needs 25m of movement — so the fix only stayed current
             // thanks to refreshCurrentLocation, which is API 30+ only. Below that (minSdk is 24)
@@ -3159,10 +3163,10 @@ class BlockerAccessibilityService : AccessibilityService() {
             // fix into no blocking at all on older phones. Network fixes are cell/Wi-Fi derived,
             // so time-based updates here are cheap.
             lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 30_000L, 0f, listener)
-            // GPS keeps the filter: that radio is the expensive one, and NETWORK above already
-            // guarantees a heartbeat.
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 30_000L, 25f, listener)
         }
+        // GPS keeps the filter: that radio is the expensive one, and NETWORK above already
+        // guarantees a heartbeat.
+        runCatching { lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 30_000L, 25f, listener) }
     }
 
     /** Unregisters location updates (no enabled location schedules left / service stopping). */
@@ -4062,7 +4066,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         // For "Talk to coach" on this cover: what it blocked, as the coach may hear it.
         lastCoverWhy = why
         lastCoverLabel = label
-        val msg = message ?: label?.let { "$it is blocked" } ?: "This is blocked right now."
+        val msg = message ?: label?.let { words.get(R.string.block_app_message, it) }
+            ?: words.get(R.string.block_generic_message)
         // Instant overlay; fall back to the Activity only if the overlay can't be drawn.
         // Only app-rule blocks pass a package (see isAppBlock).
         // A cover raised by the booked re-check is the deaf spell actually being closed. Counted

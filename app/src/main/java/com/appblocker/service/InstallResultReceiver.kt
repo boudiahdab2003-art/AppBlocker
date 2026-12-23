@@ -107,7 +107,8 @@ class InstallResultReceiver : BroadcastReceiver() {
         private const val CHANNEL_ID = "app_updates"
 
         // 1001..1003 belong to ProtectionNotifier.
-        private const val NOTIF_ID = 1004
+        /** Its own number: it shared one with "AppBlocker was off for…", so either removed the other. */
+        private const val NOTIF_ID = 1006
 
         /**
          * "An update is downloaded and waiting for one tap." [confirm] is the screen that tap

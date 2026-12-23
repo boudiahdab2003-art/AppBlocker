@@ -82,12 +82,24 @@ object PanicLock {
         return Result(if (ok) targets.size else 0, ms, ok)
     }
 
-    /** The apps the tap would lock that are locked now, with the longest time left — for the button. */
-    fun lockedNow(context: Context): Pair<Int, Long> {
-        val left = ItemLocks.remaining(context, ItemLocks.Kind.APP)
-        val mine = installedTargets(context).orEmpty().mapNotNull { left[it] }
-        return mine.size to (mine.maxOrNull() ?: 0L)
+    /**
+     * What the button shows. [leftMs] is the time until the FIRST of them opens, and 0 unless every
+     * one is locked.
+     *
+     * It used to be the longest lock among them, with one enough: a single social app locked for a
+     * fortnight on the Locks page turned the whole button into "Locked until 14:35", at the very
+     * moment he comes to it, with everything else open.
+     */
+    data class Now(val locked: Int, val leftMs: Long)
+
+    internal fun now(targets: Set<String>, left: Map<String, Long>): Now {
+        val mine = targets.mapNotNull { left[it] }.filter { it > 0L }
+        return Now(mine.size, if (mine.isNotEmpty() && mine.size == targets.size) mine.min() else 0L)
     }
+
+    /** [now] on this phone. An app list that could not be read shows the button, never the "locked". */
+    fun lockedNow(context: Context): Now =
+        now(installedTargets(context).orEmpty(), ItemLocks.remaining(context, ItemLocks.Kind.APP))
 
     /** Installed, launchable apps the tap locks. No icons, no labels: one package query and a
      *  launch check for the few that match. **Null when Android's answer could not be read** — an

@@ -77,6 +77,11 @@
     <string name="block_wifi_named_message">This app is blocked on “%1$s”.</string>
     <string name="block_location_title">Blocked at this location</string>
     <string name="block_location_message">This app is blocked here by %1$s.</string>
+    <!-- How a schedule is called inside the sentences above. -->
+    <string name="block_schedule_named">your “%1$s” schedule</string>
+    <string name="block_schedule_unnamed">your schedule</string>
+    <string name="block_app_site_title">Website blocked</string>
+    <string name="block_app_site_message">This site is blocked because its app is on your blocked list.</string>
 
     <string name="block_browser_title">Browser blocked</string>
     <string name="block_browser_message">This browser can\'t be filtered, so it\'s blocked while word blocking is on.</string>
@@ -308,7 +313,7 @@
     <string name="counter_change_start_body">If the count started before you told the app. This records nothing — it just corrects the date it is counting from.</string>
     <string name="counter_relapse_title">It happened — start again</string>
     <string name="counter_relapse_body">Records today and starts the count from zero. You can take this back for %1$s afterwards.</string>
-    <string name="counter_privacy">This count, and everything you write in the journal, is stored on this phone only. It is never sent anywhere — not in a bug report, and not to the AI Coach.</string>
+    <string name="counter_privacy">Your journal stays on this phone and is never sent anywhere. The count is kept here too. Only the AI Coach is told it (days clean, your longest run and when you relapsed), so it can help. Neither is ever in a bug report.</string>
     <string name="counter_confirm_title">Start the count again?</string>
     <string name="counter_confirm_body_after_run">The %1$s you have just done still happened. This records today and starts the clock from now.</string>
     <string name="counter_confirm_body">This records today and starts the clock from now.</string>
@@ -319,6 +324,12 @@
     <string name="counter_pick_relapse">When did it happen?</string>
     <string name="counter_pick_time">What time?</string>
     <string name="undo_window">24 hours</string>
+    <!-- The waits (invariant 111), named once for every screen. GuardWaitsTest checks each against its number. -->
+    <string name="wait_guard">48 hours</string>
+    <string name="wait_uninstall">14 days</string>
+    <string name="wait_adult">7 days</string>
+    <string name="wait_window">30 minutes</string>
+    <string name="wait_lockout">6 hours</string>
 
     <!-- ===================== The journal ===================== -->
     <string name="journal_title">Journal</string>
@@ -633,6 +644,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="tile_strict">Strict</string>
     <string name="tile_setup">Set up</string>
     <string name="tile_paused">Paused</string>
+    <string name="tile_on">On</string>
+    <string name="tile_session">Session running</string>
 
     <!-- ===================== Strict Mode ===================== -->
     <string name="strict_title">Strict Mode</string>
@@ -1210,11 +1223,23 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="word_remove_title">Remove “%1$s”?</string>
     <string name="word_remove">Remove</string>
     <string name="word_keep">Keep it</string>
+    <string name="word_covered_note">%1$s is blocked, so its website is too</string>
+    <string name="word_covered_stays">The website stays blocked. You\'ve blocked %1$s, and blocking an app blocks its website too, so Strict Mode can let this word go.</string>
+    <string name="word_covered_cost">What you lose: the word stops being blocked inside other apps, so a chat or an article that only mentions it won\'t be covered any more. And in your browser the site is covered without locking the browser for %1$s afterwards.</string>
+    <string name="word_covered_back">You can add it back any time, Strict Mode or not.</string>
 
     <string name="editor_mode_title">Blocking mode</string>
     <string name="editor_mode_body">Choose the variant that works best for you.</string>
     <string name="editor_shorts">Shorts</string>
     <string name="insights_gemini_temp">Gemini temporary chat</string>
+    <!-- What a block is counted under when it is not an app (BlockedThing). -->
+    <string name="insights_thing_web">Websites</string>
+    <string name="insights_thing_shorts">YouTube Shorts</string>
+    <string name="insights_thing_discover">Google news feed</string>
+    <string name="insights_thing_ultra_saver">Ultra battery saver</string>
+    <string name="insights_thing_low_battery">Apps while the battery was low</string>
+    <string name="insights_thing_settings">Protected settings</string>
+    <string name="insights_thing_purchase">In-app purchases</string>
     <string name="shorts_pip_title">Stop a Short floating over your screen</string>
     <string name="shorts_pip_body">YouTube can keep a Short playing in a small window on top of everything else. One tap turns that off for good.</string>
     <string name="shorts_pip_button">Open the setting</string>
