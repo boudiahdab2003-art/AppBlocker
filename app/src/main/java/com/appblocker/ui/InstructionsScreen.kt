@@ -371,8 +371,10 @@ private val TOPICS = listOf(
                 "\"Skip these apps\", except browsers, social media, dating and AI apps.",
             "Adult filter" to
                 "A built-in adult site list plus a word pack (English + Arabic) that works " +
-                "everywhere, on by default. Turning the pack off means typing out a paragraph " +
-                "and then waiting seven days, and it is impossible during Strict Mode.",
+                "everywhere, on by default. Turning either one off means typing out a paragraph " +
+                "and then waiting seven days, and it is impossible during Strict Mode. The sites " +
+                "are \"Porn sites blocking\" in the Quick Block editor, the words \"Adult content " +
+                "pack\" under Blocked words.",
             "The danger hour" to
                 "Three different adult words within half an hour close every browser for an " +
                 "hour. Nothing else on the phone is touched.",

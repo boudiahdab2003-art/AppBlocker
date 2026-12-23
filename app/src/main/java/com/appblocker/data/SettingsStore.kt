@@ -17,6 +17,7 @@ object SettingsStore {
     fun blockAdult(context: Context): Boolean =
         prefs(context).getBoolean(KEY_BLOCK_ADULT, true)
 
+    /** On from anywhere; off only through [AdultOff.set], which holds the paragraph and the wait. */
     fun setBlockAdult(context: Context, value: Boolean) =
         prefs(context).edit().putBoolean(KEY_BLOCK_ADULT, value).apply()
 
@@ -399,7 +400,7 @@ object SettingsStore {
     const val KEY_ADULT_WORDS_PACK = "adult_words_pack"
 
     /** The built-in pack of pornographic words (English + Arabic), blocked like the user's own
-     *  words. On by default; turning it off is Strict-locked like other protective toggles. */
+     *  words. On by default; switched off only through [AdultOff.set]. */
     fun adultWordsPack(context: Context): Boolean =
         prefs(context).getBoolean(KEY_ADULT_WORDS_PACK, true)
 
@@ -435,30 +436,28 @@ object SettingsStore {
     fun setTemplateWordsPurged(context: Context) =
         prefs(context).edit().putBoolean("template_words_purged", true).apply()
 
-    private const val KEY_ADULT_OFF_REQUEST = "adult_pack_off_request"
-
     /**
-     * The pending "turn the adult pack off" request, or null when there is none.
+     * The pending "turn this adult switch off" request, or null when there is none. See [AdultOff],
+     * which holds the wait and is the only thing that acts on it.
      *
-     * Anchored via [GuardedDeadline] rather than the bare epoch-millis this used to be. The 24-hour
-     * cooling-off is the app's most deliberately hardened protection — the changelog promises "the
-     * pack keeps protecting you for another 24 hours" — and comparing a stored timestamp against
-     * `System.currentTimeMillis()` meant winding the clock forward a day skipped it entirely. The
+     * Anchored via [GuardedDeadline] rather than the bare epoch-millis this used to be. The cooling-off
+     * is the app's most deliberately hardened protection, and comparing a stored timestamp against
+     * `System.currentTimeMillis()` meant winding the clock forward skipped it entirely. The
      * keyword lockout had the identical hole; that is why the anchoring is now one shared type.
      */
-    internal fun adultPackOffRequest(context: Context): GuardedDeadline? =
-        prefs(context).getString(KEY_ADULT_OFF_REQUEST, null)
+    internal fun adultOffRequest(context: Context, which: AdultOff.Switch): GuardedDeadline? =
+        prefs(context).getString(which.requestKey, null)
             ?.let { GuardedDeadline.decode(it)?.second }
 
     /** Records a request starting now, lasting [delayMs] before the switch works. */
-    internal fun setAdultPackOffRequest(context: Context, delayMs: Long, bootCount: Int) =
+    internal fun setAdultOffRequest(context: Context, which: AdultOff.Switch, delayMs: Long, bootCount: Int) =
         prefs(context).edit().putString(
-            KEY_ADULT_OFF_REQUEST,
+            which.requestKey,
             GuardedDeadline.starting(delayMs, bootCount).encode(ADULT_OFF_KEY),
         ).apply()
 
-    internal fun clearAdultPackOffRequest(context: Context) =
-        prefs(context).edit().remove(KEY_ADULT_OFF_REQUEST)
+    internal fun clearAdultOffRequest(context: Context, which: AdultOff.Switch) =
+        prefs(context).edit().remove(which.requestKey)
             .remove("adult_pack_off_requested_at") // retire the old wall-clock-only key
             .apply()
 

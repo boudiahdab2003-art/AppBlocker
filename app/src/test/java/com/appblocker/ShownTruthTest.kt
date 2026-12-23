@@ -181,6 +181,9 @@ class ShownTruthTest {
         assertTrue(en, "journal stays on this phone" in en)
         val ar = EnglishStrings.read(EnglishStrings.resourceFile("values-ar")).first.getValue("counter_privacy")
         assertTrue(ar, "المدرّب الذكي" in ar && "إلا" in ar)
+        // The sentence is on the page on the day of a reset too, when the record must not be (CleanCounterTest).
+        assertFalse(en, "longest" in en || "record" in en)
+        assertFalse(ar, "أطول" in ar)
         val help = ui("InstructionsScreen.kt")
         assertFalse("told nothing about" in help)
         assertTrue("never your journal" in help)
@@ -190,7 +193,8 @@ class ShownTruthTest {
     @Test
     fun `the help page describes this version`() {
         val help = ui("InstructionsScreen.kt")
-        for (old in listOf("blocking pauses until you reactivate", "never back into the blocked app", "Goals live at the top", "turns it on automatically")) {
+        for (old in listOf("blocking pauses until you reactivate", "never back into the blocked app", "Goals live at the top", "turns it on automatically",
+            "Turning the pack off means")) {
             assertFalse(old, old in help)
         }
     }

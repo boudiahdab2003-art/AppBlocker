@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.GetApp
-import androidx.compose.material.icons.filled.NoAdultContent
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SubdirectoryArrowRight
@@ -75,8 +74,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.appblocker.data.AdultOff
 import com.appblocker.data.ItemLocks
 import com.appblocker.data.ListEdit
+import com.appblocker.data.OffSwitchGuard
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.StrictEdits
 import com.appblocker.service.AccessibilityUtil
@@ -148,11 +149,20 @@ fun BlockEditorScreen(
     var expandedCats by rememberSaveable { mutableStateOf(listOf<String>()) }
     var preBlockOpen by rememberSaveable { mutableStateOf(false) }
     var adult by remember { mutableStateOf(SettingsStore.blockAdult(context)) }
+    // The paragraph and the seven days in front of switching that one off (invariant 146). Not staged: a typed
+    // paragraph counts from the moment it is typed, whether or not the rest of the page is saved.
+    val sitesOff = rememberAdultSwitch(AdultOff.Switch.SITES)
     var addNew by remember { mutableStateOf(SettingsStore.addNewApps(context)) }
     var purchases by remember { mutableStateOf(SettingsStore.blockPurchases(context)) }
     var ytShorts by remember { mutableStateOf(SettingsStore.blockYoutubeShorts(context)) }
 
     val ed = !strictActive // false locks "weakening" edits during Strict Mode
+    // Switched off here, but not saved before the half hour was over or Strict Mode began: Save would refuse
+    // it now, so the switch goes back to showing what is stored.
+    LaunchedEffect(sitesOff.phase, strictActive) {
+        val mayGoOff = !strictActive && sitesOff.phase == OffSwitchGuard.Phase.OPEN
+        if (!mayGoOff && SettingsStore.blockAdult(context)) adult = true
+    }
     // Locked on their own on the Locks screen (invariant 95). The writes keep them regardless; this
     // is so the rows say so instead of seeming to untick and coming back.
     val lockedApps = remember { ItemLocks.locked(context, ItemLocks.Kind.APP) }
@@ -177,7 +187,7 @@ fun BlockEditorScreen(
         )
         SettingsStore.setQuickBlockAllowlist(context, allowlist)
         webVm.editKeywords(ListEdit(shownKeywords, keywords.toSet()))
-        SettingsStore.setBlockAdult(context, adult)
+        AdultOff.set(context, AdultOff.Switch.SITES, adult, strict = strictActive)
         SettingsStore.setAddNewApps(context, addNew)
         SettingsStore.setBlockPurchases(context, purchases)
         SettingsStore.setBlockYoutubeShorts(context, ytShorts)
@@ -192,6 +202,7 @@ fun BlockEditorScreen(
         if (on) selected.add(pkg) else selected.remove(pkg)
     }
 
+    Box(Modifier.fillMaxSize()) {
     AnimatedContent(targetState = page, label = "editorPage") { p ->
         when (p) {
             EditorPage.SUMMARY -> Scaffold(
@@ -275,11 +286,15 @@ fun BlockEditorScreen(
                         // the app checkboxes below, and by both toggles in KeywordsScreen.
                         // Once switched on, `!value` is false and the row locks itself for the rest
                         // of the session — which is the point.
-                        ToggleRow(
-                            Icons.Filled.NoAdultContent,
-                            stringResource(R.string.editor_porn_title),
-                            stringResource(R.string.editor_porn_desc),
-                            adult, ed || !adult) { adult = it }
+                        AdultSwitchRow(
+                            state = sitesOff,
+                            title = stringResource(R.string.editor_porn_title),
+                            desc = stringResource(R.string.editor_porn_desc),
+                            on = adult,
+                            strictActive = strictActive,
+                            waiting = R.string.editor_porn_waiting,
+                            unlocked = R.string.editor_porn_unlocked,
+                        ) { adult = it }
                         // "Add newly installed apps" is a Blocklist concept — in Allowlist mode a new
                         // app is already blocked (it isn't allowed), so the toggle is hidden.
                         if (!allowlist) {
@@ -469,6 +484,8 @@ fun BlockEditorScreen(
                 onContinue = { picked -> allowlist = picked; page = EditorPage.SUMMARY },
             )
         }
+    }
+    AdultOffGate(sitesOff, detail = R.string.gate_sites_detail)
     }
 }
 

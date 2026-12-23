@@ -924,7 +924,9 @@ data class BugReport(
             // the real one. A small integer, and the same one for every user of that space.
             "space",
             "blocksToday",
+            // The two adult switches, on or off: the words, and the site list (invariant 146).
             "adultPack",
+            "adultList",
             "scanEverywhere",
             // How many apps he left out of "every app" (invariant 87). A count, never which ones:
             // the list names apps he uses, and the number alone says whether word scanning is

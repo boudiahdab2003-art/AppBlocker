@@ -313,7 +313,7 @@
     <string name="counter_change_start_body">If the count started before you told the app. This records nothing — it just corrects the date it is counting from.</string>
     <string name="counter_relapse_title">It happened — start again</string>
     <string name="counter_relapse_body">Records today and starts the count from zero. You can take this back for %1$s afterwards.</string>
-    <string name="counter_privacy">Your journal stays on this phone and is never sent anywhere. The count is kept here too. Only the AI Coach is told it (days clean, your longest run and when you relapsed), so it can help. Neither is ever in a bug report.</string>
+    <string name="counter_privacy">Your journal stays on this phone and is never sent anywhere. The counter is kept here too. Only the AI Coach is told its numbers and dates, so it can help. Neither is ever in a bug report.</string>
     <string name="counter_confirm_title">Start the count again?</string>
     <string name="counter_confirm_body_after_run">The %1$s you have just done still happened. This records today and starts the clock from now.</string>
     <string name="counter_confirm_body">This records today and starts the clock from now.</string>
@@ -1064,6 +1064,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="gate_adult_title">Turn off adult protection</string>
     <string name="gate_adult_blurb">This lowers your guard. Type the paragraph below — you can\'t paste it — before the clock runs out.</string>
     <string name="gate_adult_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the pack stays on for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
+    <string name="gate_sites_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, adult sites stay blocked for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
     <string name="gate_adult_confirm">Start the %1$s wait</string>
 
     <string name="expand">Expand</string>
@@ -1167,6 +1168,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="editor_extra_options">Extra options</string>
     <string name="editor_porn_title">Porn sites blocking</string>
     <string name="editor_porn_desc">Detects and blocks adult sites in your browsers.</string>
+    <string name="editor_porn_waiting">Turn-off requested. Adult sites stay blocked for another %1$s.</string>
+    <string name="editor_porn_unlocked">You can turn this off now: tap the switch, then Save. This unlock expires in %1$s.</string>
     <string name="editor_newapps_title">Add newly installed apps</string>
     <string name="editor_newapps_desc">Newly installed apps are automatically blocked. A short built-in list of safe tools, like translators and calculators, is left alone.</string>
     <string name="editor_purchases_title">In-app purchases blocking</string>

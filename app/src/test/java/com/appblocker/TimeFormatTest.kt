@@ -104,6 +104,10 @@ class TimeFormatTest {
     @Test fun coarseWaitsReadAsHoursAndMinutes() {
         assertEquals("35m", fmtHoursMinutes(mins(35)))
         assertEquals("23h 40m", fmtHoursMinutes(hours(23) + mins(40)))
+        // The week in front of an adult switch: in days, like every other countdown in the app.
+        assertEquals("1d 0h", fmtHoursMinutes(hours(24)))
+        assertEquals("6d 23h", fmtHoursMinutes(hours(7 * 24) - mins(1)))
+        assertEquals("7d 0h", fmtHoursMinutes(hours(7 * 24)))
     }
 
     /** Rounded up so a wait with seconds left never reads as over. */

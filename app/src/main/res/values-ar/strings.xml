@@ -373,7 +373,7 @@
     <string name="counter_change_start_body">إن كان العدّ قد بدأ قبل أن تخبر التطبيق. هذا لا يسجّل شيئًا — إنما يصحّح التاريخ الذي يَعُدّ منه.</string>
     <string name="counter_relapse_title">حدث الأمر — ابدأ من جديد</string>
     <string name="counter_relapse_body">يسجّل اليوم ويبدأ العدّ من الصفر. يمكنك التراجع عن ذلك خلال %1$s بعدها.</string>
-    <string name="counter_privacy">يومياتك تبقى على هذا الهاتف ولا تُرسل إلى أي مكان. والعدّاد محفوظ هنا أيضًا، ولا يطّلع عليه إلا المدرّب الذكي (أيام التعافي وأطول سلسلة ومواعيد الانتكاس) ليستطيع مساعدتك. ولا يظهر أيٌّ منهما في تقرير خلل.</string>
+    <string name="counter_privacy">يومياتك تبقى على هذا الهاتف ولا تُرسل إلى أي مكان. والعدّاد محفوظ هنا أيضًا، ولا يطّلع على أرقامه وتواريخه إلا المدرّب الذكي ليستطيع مساعدتك. ولا يظهر أيٌّ منهما في تقرير خلل.</string>
     <string name="counter_confirm_title">هل نبدأ العدّ من جديد؟</string>
     <string name="counter_confirm_body_after_run">الـ%1$s التي قطعتها للتو حدثت فعلًا ولن تُمحى. هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
     <string name="counter_confirm_body">هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
@@ -1147,6 +1147,7 @@
     <string name="gate_adult_title">إيقاف حماية البالغين</string>
     <string name="gate_adult_blurb">هذا يخفض حارسك. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
     <string name="gate_adult_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى الحزمة مُفعَّلة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
+    <string name="gate_sites_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى مواقع البالغين محظورة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
     <string name="gate_adult_confirm">ابدأ انتظار %1$s</string>
 
     <string name="expand">توسيع</string>
@@ -1274,6 +1275,8 @@
     <string name="editor_extra_options">خيارات إضافية</string>
     <string name="editor_porn_title">حظر المواقع الإباحية</string>
     <string name="editor_porn_desc">يكتشف مواقع البالغين في متصفحاتك ويحظرها.</string>
+    <string name="editor_porn_waiting">طُلب الإيقاف. وتبقى مواقع البالغين محظورة %1$s أخرى.</string>
+    <string name="editor_porn_unlocked">تستطيع إيقاف هذا الآن: اضغط المفتاح ثم «حفظ». ينتهي هذا الفتح خلال %1$s.</string>
     <string name="editor_newapps_title">أضِف التطبيقات المثبَّتة حديثًا</string>
     <string name="editor_newapps_desc">تُحظر التطبيقات المثبّتة حديثًا تلقائيًا. وتُستثنى قائمة قصيرة مدمجة من الأدوات الآمنة، كالمترجمات والآلات الحاسبة.</string>
     <string name="editor_purchases_title">حظر عمليات الشراء داخل التطبيقات</string>

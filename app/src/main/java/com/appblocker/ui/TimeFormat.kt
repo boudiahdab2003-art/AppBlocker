@@ -71,8 +71,15 @@ internal fun fmtCountdown(ms: Long, padMinutes: Boolean = false): String {
     }
 }
 
-/** A coarse countdown for long waits: "23h 40m" / "35m", rounded up so it never reads 0m. */
+/**
+ * A coarse countdown for long waits: "6d 23h" from a day up like [fmtCountdown], "23h 40m", "35m". Rounded up
+ * so it never reads 0m. A wait of a week used to read "167h 59m".
+ */
 internal fun fmtHoursMinutes(ms: Long): String {
     val m = (ms.coerceAtLeast(0L) + 59_999) / 60_000
-    return if (m >= 60) "${m / 60}h ${m % 60}m" else "${m}m"
+    return when {
+        m >= 24 * 60 -> "${m / (24 * 60)}d ${m / 60 % 24}h"
+        m >= 60 -> "${m / 60}h ${m % 60}m"
+        else -> "${m}m"
+    }
 }

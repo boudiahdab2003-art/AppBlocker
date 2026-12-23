@@ -368,7 +368,10 @@ object BugReportSender {
             val n = ServiceHealth.unbindCount(ctx)
             if (n == 0) "never" else "$n"
         }
+        // Two switches: the words, and the site list with its 140,000 names. Until 1.212 a report only
+        // carried the first, so a space with the sites switched off looked like one that had them on.
         field("adultPack") { SettingsStore.adultWordsPack(ctx).toString() }
+        field("adultList") { SettingsStore.blockAdult(ctx).toString() }
         field("scanEverywhere") { SettingsStore.keywordsEverywhere(ctx).toString() }
         // How many apps "every app" leaves out (invariant 87) - a count, never which ones.
         field("scanSkips") { SettingsStore.wordSkipApps(ctx).size.toString() }

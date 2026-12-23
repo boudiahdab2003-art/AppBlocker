@@ -2373,7 +2373,8 @@ number.
     keyboard has auto-capitals OFF so a lowercase word after "." survives) and "Very strong": off-switch
     guard 48 h, adult filter off 7 days, uninstall 14 days, keyword lockout 6 h, every window 30 min
     (the adult pack's was 24 h). Pinned by `GuardWaitsTest` + `TypedChallengeTest`. A request already
-    running keeps its stored deadline; only new requests get the new length.
+    running keeps its stored deadline; only new requests get the new length. "Adult filter" meant the
+    word pack alone until invariant 146 gave the site list the same seven days.
 
 112. **Instagram is blocked completely, with no switch.** 26 Nov 2026, "can we make something special
     for instagram" — Instagram is where his relapses start (16 Oct: "all of my relapses are from
@@ -2894,7 +2895,8 @@ number.
       address (a newspaper puts its headline there). Ordinary words ("escort", "puff") are marked `+` and need a
       place beside them, or to be the whole search. ⚠️ **Half-typed text is not a search**: the bar hands over
       every letter, and "escort" on the way to "escort vehicle" would lock the browser.
-    - Both follow the "adult sites" switch and its wait. `WebContentFilter.get` keeps a filter only when
+    - Both follow the "Porn sites blocking" switch. (This line used to add "and its wait", as the notes of
+      1.210 did. It had none until invariant 146.) `WebContentFilter.get` keeps a filter only when
       all six files loaded, and a site list that is cut short counts as a failed read, not as "not listed".
     - `AdultHostListTest` holds the everyday and help sites that must never be listed, the searches that must
       block, and the ones that must not.
@@ -2989,6 +2991,21 @@ number.
     renamed. So the waits, the counted things (`data/BlockedThing.kt`), the usage buckets
     (`AppCategory.bucket`) and the end times (`ui/MomentText.kt`) each have one source, and `ShownTruthTest`,
     `BlockedThingTest` and `GuardWaitsTest` compare the words with it, in both languages.
+
+146. **Both adult switches go off the same slow way, and only through `AdultOff.set`.** Same hunt. "Adult
+    content pack" (the words, Blocked words screen) had its paragraph and seven days since invariant 111.
+    "Porn sites blocking" (Quick Block editor ▸ Extra options) is the switch the 140,000 sites and the search
+    words of invariant 136 hang on, and it went off with one tap and Save, while the notes of 1.210 and this
+    file said it had the same wait. He had been told so, so it was repaired, not asked.
+    - **How it happened:** the wait was written inside `KeywordsScreen`. `data/AdultOff.kt` holds it now
+      (7 days, then 30 minutes, one request per switch) and `ui/AdultSwitch.kt` draws it for both screens. The
+      rule is checked again at the write, because the editor saves long after the tap.
+    - Nothing else may switch either one off: `GuardWaitsTest` reads the sources for it. On is always instant,
+      Strict refuses the off, and saving something else on the page leaves a running wait alone.
+    - Reports carry `adultList` next to `adultPack` from 1.212. Before that, a space with the site list off
+      looked like any other.
+    - ⚠️ **"It follows the same switch" is a claim about code.** Before writing that a new thing shares a wait,
+      open the switch and look.
 
 ## Device quirks these invariants exist for
 
@@ -4108,7 +4125,11 @@ the ones that hold a rule are invariants 138-145, the rest are in the three "Bug
   earlier and written back over something newer.
 - **And: following one real entry all the way through.** The pasted address (143) had been reachable since
   the first version. Every test typed `reddit`, the way a programmer would, and passed.
-- **Each fix was proved by putting its bug back** and watching the named test fail: 59 in all.
+- **Each fix was proved by putting its bug back** and watching the named test fail: 71 in all.
+- **The emulator tests caught one of this hunt's own mistakes.** The corrected privacy sentence on the counter
+  page named "your longest run", and that page may not mention the record on the day of a reset. The rule is
+  about every text on the page, not only the line that draws the record. `ShownTruthTest` now says it too, in
+  seconds instead of after ten minutes on an emulator.
 - **Clean:** the manifest and its receivers, the two string tables (same names, placeholders and plural
   forms), the migrations, the updater, `report-worker`, the pack and list files, the block-screen themes.
 - **Corrected in this file:** "`NetworkFilterScreen` recomputes its DNS state on every recomposition" (below)
@@ -4120,10 +4141,7 @@ the ones that hold a rule are invariants 138-145, the rest are in the three "Bug
   code, seen and not touched: `TimerPomoRow` and its pills in `QuickBlockCard.kt`, `HeroStat` and
   `StatusPill` in `ProfileScreen.kt`.
 - **The `play` flavour is built by nobody**: the Build check compiles `github` alone, so a break there would
-  wait until the day it is needed. Compiled and tested by hand on this day, all 1,585 tests green.
-- **Asked, not decided:** the "Porn sites blocking" switch goes off in two taps outside Strict, while the
-  smaller word pack behind "adult filter" needs the paragraph and seven days (invariant 111). Since
-  invariant 136 the first one carries about 140,000 sites. His call.
+  wait until the day it is needed. Compiled and tested by hand on this day, all 1,587 tests green.
 
 ### Not yet swept
 

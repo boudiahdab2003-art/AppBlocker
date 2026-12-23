@@ -1,8 +1,10 @@
 package com.appblocker
 
+import com.appblocker.data.AdultOff
 import com.appblocker.data.OffSwitchGuard
 import com.appblocker.data.UninstallUnlock
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -31,11 +33,53 @@ class GuardWaitsTest {
     }
 
     @Test
-    fun `the adult filter waits seven days, then works for only half an hour`() {
-        val text = source("ui/KeywordsScreen.kt").readText()
-        assertTrue("private const val OFF_DELAY_MS = 7 * 24 * 60 * 60_000L" in text)
+    fun `both adult switches wait seven days, then work for only half an hour`() {
+        assertEquals(7 * day, AdultOff.WAIT_MS)
         // It used to stay switchable for a whole further day once served.
-        assertTrue("private const val OFF_WINDOW_MS = 30 * 60_000L" in text)
+        assertEquals(30 * 60_000L, AdultOff.WINDOW_MS)
+        val store = source("data/AdultOff.kt").readText()
+        assertTrue("SettingsStore.setAdultOffRequest(context, which, WAIT_MS, DeviceBoot.count(context))" in store)
+        assertTrue("remaining(bootCount, extraMs = WINDOW_MS)" in store)
+        // A wait that was running when the app updated keeps running, so the old name of its record stays.
+        assertEquals("adult_pack_off_request", AdultOff.Switch.WORDS.requestKey)
+        assertEquals(2, AdultOff.Switch.entries.map { it.requestKey }.toSet().size)
+    }
+
+    /**
+     * **Invariant 146.** The word pack had its paragraph and its week; "Porn sites blocking", with 140,000
+     * sites behind it, went off in two taps, while the notes of 1.210 said it had the same long wait.
+     */
+    @Test
+    fun `neither adult switch goes off before its wait is over, or during Strict`() {
+        for (phase in OffSwitchGuard.Phase.entries) for (strict in listOf(false, true)) {
+            val case = "$phase, strict=$strict"
+            val open = phase == OffSwitchGuard.Phase.OPEN && !strict
+            assertEquals(case, !open, AdultOff.after(stored = true, wanted = false, phase = phase, strict = strict))
+            assertTrue(case, AdultOff.after(stored = false, wanted = true, phase = phase, strict = strict))
+            assertTrue(case, AdultOff.after(stored = true, wanted = true, phase = phase, strict = strict))
+            assertFalse(case, AdultOff.after(stored = false, wanted = false, phase = phase, strict = strict))
+        }
+        assertEquals("nobody asked", OffSwitchGuard.Phase.GUARDED, AdultOff.phase(null, bootCount = 1))
+    }
+
+    /** The rule was skipped because it sat in one screen. A third way to switch one off would skip it again. */
+    @Test
+    fun `there is one way to switch an adult filter off`() {
+        val write = Regex("""\b(setBlockAdult|setAdultWordsPack)\(([^)]*)\)""")
+        val all = source("MainActivity.kt").parentFile!!.walkTopDown().filter { it.extension == "kt" }.toList()
+        val elsewhere = all.filter { it.name != "AdultOff.kt" && it.name != "SettingsStore.kt" }
+            .filter { f -> write.findAll(f.readText()).any { !it.groupValues[2].trim().endsWith(", true") } }
+            .map { it.name }
+        assertEquals("go through AdultOff.set, which holds the paragraph and the wait", emptyList<String>(), elsewhere)
+        val keys = Regex("KEY_BLOCK_ADULT|\"block_adult\"|putBoolean\\([^,]*ADULT_WORDS_PACK")
+        assertEquals(listOf("SettingsStore.kt"), all.filter { keys.containsMatchIn(it.readText()) }.map { it.name })
+
+        for (screen in listOf("ui/KeywordsScreen.kt", "ui/BlockEditorScreen.kt")) {
+            val text = source(screen).readText()
+            for (part in listOf("AdultSwitchRow(", "AdultOffGate(", "strict = strictActive)")) assertTrue("$screen: $part", part in text)
+        }
+        val row = source("ui/AdultSwitch.kt").readText().substringAfter("internal fun AdultSwitchRow(")
+        assertTrue("a tap that is too early asks for the paragraph", "Phase.GUARDED -> state.ask()" in row)
     }
 
     /**
@@ -50,7 +94,7 @@ class GuardWaitsTest {
         val waits = mapOf(
             "wait_guard" to "${OffSwitchGuard.UNLOCK_DELAY_MS / hour} hours",
             "wait_uninstall" to "${UninstallUnlock.UNLOCK_DELAY_MS / day} days",
-            "wait_adult" to "7 days",
+            "wait_adult" to "${AdultOff.WAIT_MS / day} days",
             "wait_window" to "${OffSwitchGuard.UNLOCK_WINDOW_MS / 60_000L} minutes",
             "wait_lockout" to "6 hours",
         )
@@ -59,6 +103,7 @@ class GuardWaitsTest {
             assertTrue("$name in Arabic: ${ar[name]}", ar.getValue(name).startsWith(text.substringBefore(' ') + " "))
         }
         assertEquals(OffSwitchGuard.UNLOCK_WINDOW_MS, UninstallUnlock.UNLOCK_WINDOW_MS)
+        assertEquals(OffSwitchGuard.UNLOCK_WINDOW_MS, AdultOff.WINDOW_MS)
         // The constants stay for the pages that are English only, and may not drift from these.
         assertEquals(OffSwitchGuard.DELAY_LABEL, en["wait_guard"])
         assertEquals(OffSwitchGuard.WINDOW_LABEL, en["wait_window"])

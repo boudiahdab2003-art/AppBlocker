@@ -137,6 +137,9 @@ before reading much into either — it is the primary fix, ours is the backstop.
 the look right after an unlock put back (a blocked app still open when the screen went off). The gap after a
 **return from Second Space** is Android binding the watcher late; no field closes it, don't promise one.
 
+**`adultPack` and `adultList`** (the second from v1.212, invariant 146) are two switches, per space: the word
+pack, and the site list with its 140,000 names. `adultList false` means those sites are open in that space.
+
 **Then send him to Profile ▸ "What the blocker sees"** (`ui/DiagnosticsScreen.kt`). It is the first
 tool for any "it blocked X" / "it didn't block Y" report: it names this phone's brand, the uninstall
 screen, whether the keep-alive deep link resolves, which apps count as browsers, and — separately —
