@@ -304,14 +304,6 @@ class WebContentFilter internal constructor(
                 site = true,
             )
         }
-        // Claude's sites, the same way (invariant 137).
-        if (ClaudeBan.bannedSite(host) != null) {
-            return Hit(
-                words.get(R.string.block_claude_title),
-                words.get(R.string.block_claude_site_message),
-                site = true,
-            )
-        }
         for (k in userKeywords) {
             // '.' and '/' are word boundaries, so a bare "instagram" still matches inside
             // "instagram.com/reels" while "instagrammer" doesn't.

@@ -1,6 +1,5 @@
 package com.appblocker.data
 
-import com.appblocker.service.ClaudeBan
 import com.appblocker.service.GrokBan
 import com.appblocker.service.InstagramBan
 
@@ -31,14 +30,15 @@ object WordSkip {
      * Strict for every app, so this is a named exception rather than a hole in the Strict rule:
      * [allowed] still refuses additions mid-session.
      *
-     * **Claude was here too, from that day until 23 Dec 2026** (invariant 96, ended by 137): it is
-     * blocked outright now ([ClaudeBan]). No AI app belongs here.
+     * **Claude joined it the same day** (invariant 96), his ask: "make claude an exception for
+     * blocked words as its hard to program the app otherwise" — building this app means typing
+     * the very words it blocks into a chat about them.
      *
      * ⚠️ **The danger hour still reads them**, like everything else — that hour exists to read every
      * app, and he did not ask to change it. Browsers are never in here, and [skips] says no for a
      * browser anyway.
      */
-    val ALWAYS: Set<String> = setOf("com.spotify.music", "com.spotify.lite")
+    val ALWAYS: Set<String> = setOf("com.spotify.music", "com.spotify.lite", "com.anthropic.claude")
 
     /**
      * **Apps that are always read for words, whatever the list says** (invariant 129).
@@ -53,7 +53,9 @@ object WordSkip {
      * Instagram and Grok are covered by their bans ([neverSkipped]) — blocked outright, so the word
      * check is moot there, but the list still must not hold them.
      *
-     * **AI apps: none may be skipped.** Claude was the one exception until 23 Dec 2026 (invariant 137).
+     * **AI apps: only Claude may be skipped** — his words the same day, "The ai apps shouldnt be
+     * able to skip just claude because i use it for the app". Claude stays in [ALWAYS]; every other
+     * assistant is listed here.
      *
      * ⚠️ **YouTube and WhatsApp are NOT here** — he named both himself on 10 Oct (invariant 87), and
      * YouTube Shorts stay blocked by their own scan. Do not add them without his word.
@@ -86,13 +88,12 @@ object WordSkip {
         "com.okcupid.okcupid",
     )
 
-    /** The AI half of [NEVER]: companions and assistants. Claude included since invariant 137. */
+    /** The AI half of [NEVER]: companions and assistants. Claude is in [ALWAYS], never here. */
     val AI_APPS: Set<String> = setOf(
         // AI chat companions
         "ai.character.app", "com.Beauchamp.Messenger.external", "ai.replika.app",
-        // Every AI assistant (12 Dec 2026, his words: "The ai apps shouldnt be able to skip").
-        // Claude is banned outright as well; listed so it stays read if that ban is ever lifted.
-        "com.anthropic.claude",
+        // Every other AI assistant (12 Dec 2026, his words: "The ai apps shouldnt be able to skip
+        // just claude because i use it for the app"). Claude is in ALWAYS, the one exception.
         // Gemini's screens run inside the Google app (`GeminiTempChat.PACKAGES`), so skipping
         // the Google app would skip Gemini — and it is where Google searches happen too.
         "com.google.android.googlequicksearchbox",
@@ -116,16 +117,15 @@ object WordSkip {
         "im.vector.app",
     )
 
-    /** Never left out of the word check, by name: [NEVER], Instagram's apps, Grok's and Claude's. */
+    /** Never left out of the word check, by name: [NEVER], Instagram's apps and Grok's. */
     fun neverSkipped(pkg: String): Boolean =
-        pkg in NEVER || InstagramBan.isBannedApp(pkg) || GrokBan.isBannedApp(pkg) ||
-            ClaudeBan.isBannedApp(pkg)
+        pkg in NEVER || InstagramBan.isBannedApp(pkg) || GrokBan.isBannedApp(pkg)
 
     /**
      * Whether [pkg] must stay checked — not offered by the picker, and dropped from the list where
      * it is stored. [neverSkipped] by name, or any social-media app that is not a messenger, so a
-     * feed missing from [NEVER] is still caught by what the phone says it is. [ALWAYS]
-     * (Spotify) is his own named exception and answers no.
+     * feed missing from [NEVER] is still caught by what the phone says it is. [ALWAYS] (Spotify,
+     * Claude) is his own named exception and answers no.
      *
      * @param category what the app picker resolved it as, or null when it is not installed.
      */

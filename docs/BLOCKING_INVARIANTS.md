@@ -2897,16 +2897,6 @@ number.
     - Not covered: sites opened inside another app's own browser, where no address is read. The readable
       lists and the word pack still read the page there.
 
-137. **Claude is blocked completely on the phone, with no switch.** 23 Dec 2026, the owner's request to close
-    the gap. **Ends invariant 96** (and the Claude half of 94 and 129): Claude was the one AI app never read
-    for words. `service/ClaudeBan.kt` (pure), built like 128: every `com.anthropic.*` package, and `claude.ai`,
-    `claude.com`, `console.anthropic.com`. Asked FOURTH in `decideBlock`, right after Mi Browser, as `BlockWhy.CLAUDE`;
-    after Grok in `checkUrl`; in `recheckMatters`, the Recents candidates, `CoverCoach`, the suggestions
-    filter, `PanicLock` and the coach's filter and prompt. No setting. `WordSkip.ALWAYS` is Spotify alone.
-    - ⚠️ **Never put an AI app in `WordSkip.ALWAYS` again.** Building this app from the phone was the reason
-      for the exception; that work happens on his laptop, which this does not touch.
-    `ClaudeBanTest`.
-
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

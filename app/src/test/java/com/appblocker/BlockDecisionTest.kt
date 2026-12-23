@@ -461,7 +461,6 @@ class BlockDecisionTest {
             BlockWhy.WORD, BlockWhy.SITE, BlockWhy.ADULT, BlockWhy.SHORTS, BlockWhy.PURCHASE,
             BlockWhy.GEMINI_TEMP, BlockWhy.GEMINI_INSTRUCTIONS, BlockWhy.DISCOVER, BlockWhy.ULTRA_SAVER, BlockWhy.GUARD, BlockWhy.GUARD_SERVICE, BlockWhy.GUARD_UNINSTALL,
             BlockWhy.GUARD_ADMIN, BlockWhy.GUARD_APPINFO, BlockWhy.GUARD_LAUNCHER, BlockWhy.INSTAGRAM, BlockWhy.GROK,
-            BlockWhy.CLAUDE,
             BlockWhy.MI_BROWSER,
         )
         for (c in codes) {

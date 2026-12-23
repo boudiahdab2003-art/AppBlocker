@@ -223,10 +223,10 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
 - **Locks** (v1.179, invariant 95, `data/ItemLocks.kt`): one blocked app or word locked for N days,
   Strict for that item only — kept on every write, blocked through any Quick Block pause or Allowlist
   mode, lengthened never shortened. A new writer of blocked words/apps must run `ItemLocks.keepLocked`.
-- **Instagram, Grok, Claude and Mi Browser are blocked for good, no switch** (invariants 112, 128, 137, 131,
-  `service/InstagramBan.kt`, `service/GrokBan.kt`, `service/ClaudeBan.kt`, `service/MiBrowserBan.kt`): asked first in `decideBlock`
-  (Instagram, Grok and Claude in `checkUrl` too; Mi Browser is the app only). A new layer that lists or suggests
-  apps must leave all four out. The Grok tab inside the X app is X's screen and is not covered.
+- **Instagram, Grok and Mi Browser are blocked for good, no switch** (invariants 112, 128 and 131,
+  `service/InstagramBan.kt`, `service/GrokBan.kt`, `service/MiBrowserBan.kt`): asked first in `decideBlock`
+  (Instagram and Grok in `checkUrl` too; Mi Browser is the app only). A new layer that lists or suggests
+  apps must leave all three out. The Grok tab inside the X app is X's screen and is not covered.
 - **The big site list cannot be read, on purpose** (invariant 136, `service/AdultHostList.kt`,
   `tools/build_adult_hosts.py`): about 140,000 sex and prostitution sites as hashes, because this repo is
   public and he must never be handed the names. Add, check and remove through the script; never list names in a
@@ -240,8 +240,8 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   one go on the "I'm struggling" apps, an untouchable card slides in at the top, then every 10 min. Warns,
   never blocks, so it is outside Strict (like black & white). It must come down before every cover (it stacks above it).
 - **Where a relapse can start is never skippable** (invariant 129, `WordSkip.NEVER`/`mustBeChecked`):
-  social media, dating and AI apps are always read for words, whatever "Skip these apps" says, Claude
-  included since 23 Dec 2026 (invariant 137). His
+  social media, dating and AI apps are always read for words, whatever "Skip these apps" says — Claude is
+  the one AI app left out (`ALWAYS`), because he builds this app with it. His
   words on 12 Dec 2026: "how did you forget all of this". Any new "leave this app out" list must start from
   that rule, not from "every app except browsers". WhatsApp and YouTube stay skippable — his own picks.
 - **Unsupported browsers are always blocked, no switch** (invariant 130, 12 Dec 2026): the setting is
