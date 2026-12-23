@@ -16,12 +16,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -63,6 +65,9 @@ class RightToLeftTest {
             check(each)
         }
     }
+
+    /** Every window's texts and where they are. These tests run on a phone nobody watches, so a failure has to tell. */
+    private fun screen() = compose.onAllNodes(isRoot()).printToString(maxDepth = 20)
 
     private fun boxOf(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
 
@@ -125,7 +130,8 @@ class RightToLeftTest {
             val name = compose.onNodeWithText("Evening")
             fun place() = name.fetchSemanticsNode().positionInRoot.x
             val start = place()
-            val step = compose.onRoot().fetchSemanticsNode().size.width * 0.05f * if (way == LayoutDirection.Rtl) 1 else -1
+            val width = compose.onRoot().fetchSemanticsNode().size.width
+            val step = width * 0.05f * if (way == LayoutDirection.Rtl) 1 else -1
 
             name.performTouchInput { down(center); repeat(10) { moveBy(Offset(-step, 0f)) }; up() }
             compose.waitForIdle()
@@ -135,9 +141,20 @@ class RightToLeftTest {
             name.performTouchInput { down(center); repeat(10) { moveBy(Offset(step, 0f)) } }
             compose.waitForIdle()
             assertTrue("$way: the card went against the finger", (place() - start) * step > 0)
+            val pulled = place()
             name.performTouchInput { up() }
             compose.waitForIdle()
-            compose.onNodeWithText(asks).assertIsDisplayed()
+            val atOnce = screen()
+            try {
+                compose.onNodeWithText(asks).assertIsDisplayed()
+            } catch (e: AssertionError) {
+                Thread.sleep(1_000)
+                compose.waitForIdle()
+                throw AssertionError(
+                    "$way: let go at $pulled of $width, now at ${place()}, and no question to be seen." +
+                        "\n--- at once\n$atOnce\n--- a second later\n${screen()}", e,
+                )
+            }
             compose.onNodeWithText(ctx.getString(R.string.common_cancel)).performClick()
             compose.waitForIdle()
             assertEquals("$way: Cancel puts it back", start, place(), 1f)
