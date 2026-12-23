@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.213
+- Every time is shown the way your phone shows it, 12- or 24-hour, and dates are in the language of the app. The AI Coach has an off switch (Profile ▸ Protection): while it is off, nothing is sent to Google, and a new phone is asked before anything is sent at all. A website the app learned by mistake can be taken off at the bottom of Blocked words, with the typed paragraph and a seven-day wait. A schedule you swipe away stays under your finger, and in Arabic the bars on Insights stand over the right hours and days.
+
 ## v1.212
 - The whole app was checked and about 40 things are fixed. Websites you added as a full address are really blocked now, the switch for the adult website list has its typed paragraph and seven-day wait, and a restart with a wrong clock no longer deletes Strict Mode or your locks. During Strict Mode a template or a suggested limit can no longer loosen a schedule, phone calls are left alone, and the app can no longer learn the wrong website. Several texts that were no longer true are corrected.
 
