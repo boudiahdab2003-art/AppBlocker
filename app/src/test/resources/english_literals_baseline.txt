@@ -41,14 +41,9 @@ BlockThemePickerScreen.kt|— Marcus Aurelius
 BlockThemePickerScreen.kt|🔒 Strict Mode is on — the block screen is locked until it ends.
 BlockingSchedules.kt|${s.packages.size} app${if (s.packages.size == 1)
 BlockingSchedules.kt|Any Wi-Fi
-BlockingSchedules.kt|Cancel
-BlockingSchedules.kt|Delete
-BlockingSchedules.kt|Delete this schedule?
 BlockingSchedules.kt|Wi-Fi: ${s.wifiSsid}
 BlockingSchedules.kt|Within ${s.radiusMeters} m
-BlockingSchedules.kt|“${schedule.name}” — ${scheduleSummary(schedule)}. This can't be undone.
 BlockingScreen.kt|Time
-CleanCounterScreen.kt|EEEE, d MMMM yyyy 'at' h:mm a
 CleanCounterScreen.kt|UTC
 CoachChatScreen.kt|Brain: $it
 CoachChatScreen.kt|Last problem: ${error.name.lowercase().replace('_', ' ')}
@@ -109,12 +104,10 @@ InsightsCards.kt|Weekend average
 InsightsCards.kt|You use your phone more on weekdays.
 InsightsCards.kt|You use your phone more on weekends.
 InsightsCards.kt|Your use is fairly even across the week.
-InsightsChart.kt|AM
 InsightsChart.kt|Day
 InsightsChart.kt|EEE
 InsightsChart.kt|EEEEE
 InsightsChart.kt|MMM d
-InsightsChart.kt|PM
 InsightsChart.kt|Today
 InsightsChart.kt|Trend
 InsightsChart.kt|Week
@@ -184,13 +177,11 @@ Templates.kt|YouTube
 Templates.kt|Your best mornings start the night before.
 TimeFormat.kt|$h hr $m min
 TimeFormat.kt|%dd %dh
-TimeFormat.kt|AM
 TimeFormat.kt|Every day
 TimeFormat.kt|Fr
 TimeFormat.kt|Mo
 TimeFormat.kt|Mon–Fri
 TimeFormat.kt|No days
-TimeFormat.kt|PM
 TimeFormat.kt|Sa
 TimeFormat.kt|Su
 TimeFormat.kt|Th
@@ -200,7 +191,3 @@ UpdateViewModel.kt|Allow AppBlocker to install apps, then come back here.
 UpdateViewModel.kt|Allow \"install unknown apps\" for AppBlocker in Settings first.
 UpdateViewModel.kt|Couldn't reach the update server.
 UpdateViewModel.kt|Download failed — try again.
-WheelPicker.kt|Choose a duration.
-WheelPicker.kt|Ends ${endsAtText(minutes, baseMillis)}.
-WheelPicker.kt|M/d, h:mm a
-WheelPicker.kt|Save

@@ -10,8 +10,9 @@ import org.json.JSONObject
  * Gemini-powered app categorization, riding on the AI Coach's on-device key: the phone's own
  * app list (package + display name only) is sent to Gemini once, which files every app into one
  * of the [AppCategory] buckets. Answers are cached permanently per package, so the whole phone
- * costs ONE request, and only newly installed apps are ever asked about again. No key = silent
- * no-op (the baked map + system category still group things sensibly).
+ * costs ONE request, and only newly installed apps are ever asked about again. No key, or the coach
+ * switched off (invariant 148) = silent no-op: the baked map + system category still group things
+ * sensibly, and what was answered before keeps counting.
  */
 object AiCategorizer {
 
@@ -33,8 +34,8 @@ object AiCategorizer {
      */
     suspend fun categorizeAll(ctx: Context, apps: List<InstalledApp>): Map<String, AppCategory>? =
         withContext(Dispatchers.IO) {
-            // Runs through the server proxy (no on-device key needed); only bails when neither
-            // the proxy nor a personal key is available. callGemini prefers the proxy.
+            // Runs through the server proxy (no on-device key needed); only bails when the coach is
+            // off, or neither the proxy nor a personal key is available. callGemini prefers the proxy.
             if (!AiCoach.coachAvailable(ctx)) return@withContext null
             val key = AiCoach.apiKey(ctx)
             val prefs = p(ctx)

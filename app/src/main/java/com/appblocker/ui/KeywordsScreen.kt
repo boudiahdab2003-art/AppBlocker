@@ -96,6 +96,7 @@ fun KeywordsScreen(
     var adultPack by remember { mutableStateOf(SettingsStore.adultWordsPack(context)) }
     // The wait in front of switching the pack off, shared with the Quick Block editor (invariant 146).
     val packOff = rememberAdultSwitch(AdultOff.Switch.WORDS)
+    val learnedSites = rememberLearnedSites()
     val ed = !strictActive // words can always be added; removal is locked during Strict Mode
 
     Box(Modifier.fillMaxSize().background(com.appblocker.ui.theme.appBackground())) {
@@ -196,6 +197,10 @@ fun KeywordsScreen(
                         Spacer(Modifier.padding(top = 8.dp))
                         WordSkipRow(skippedNames, onClick = { showSkipPicker = true })
                     }
+                    if (learnedSites.isNotEmpty()) {
+                        Spacer(Modifier.padding(top = 20.dp))
+                        LearnedSiteList(learnedSites, strictActive)
+                    }
                     Spacer(Modifier.padding(top = 24.dp))
                 }
             }
@@ -215,5 +220,6 @@ fun KeywordsScreen(
         }
 
         AdultOffGate(packOff, detail = R.string.gate_adult_detail)
+        LearnedSiteGates(learnedSites)
     }
 }

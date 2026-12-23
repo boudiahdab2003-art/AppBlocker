@@ -85,6 +85,7 @@ object AiSuggestions {
             }.getOrDefault(""),
             profile = runCatching { CoachProfile.promptText(ctx) }.getOrDefault(""),
             setup = runCatching { AiCoach.setupSnapshot(ctx) }.getOrDefault(""),
+            h24 = PhoneClock.of(ctx).h24,
         )
         val body = JSONObject()
             .put("contents", JSONArray().put(JSONObject()
@@ -206,6 +207,7 @@ object AiSuggestions {
         profile: String,
         setup: String,
         moves: Moves = Moves(),
+        h24: Boolean = true,
     ): String = buildString {
         val clock = SimpleDateFormat("EEEE HH:mm", Locale.US).format(Date(now))
         appendLine("You choose 1 to 3 one-tap blocking suggestions for $name, shown as buttons at the top of AppBlocker. It is $clock now.")
@@ -213,6 +215,7 @@ object AiSuggestions {
         appendLine("A daily limit only makes sense for an app used at least $LIMIT_MIN_AVG minutes a day on average, and it must be well below that average; never suggest a limit for an app barely used.")
         appendLine("Browsers are often needed for study and work: suggest locking a browser only from $EVENING_HOUR:00 on, and use \"lock_until_morning\" only from $EVENING_HOUR:00 on — never a lock until morning in the middle of the day.")
         appendLine("Be creative and specific, not generic: vary the action AND the length between suggestions (never three \"lock for 1 hour\"), size each one to the data (a 3-hour binge deserves more than an hour; a nightly pattern deserves a lock until morning, started BEFORE the risky hour), and use Strict Mode when several apps are the problem at once. Every reason must cite something real from the data below — an app's minutes, its rise this week, how often they open it, or the time their relapses or urges happen. Never mention adult content or name any site. Encouraging tone, no shaming.")
+        appendLine(AiCoach.clockRule(h24))
         appendLine()
         // Offered only while it can do something: availableNow() drops it otherwise anyway.
         val resume = if (moves.quickPausedApps != null) " | {\"type\": \"resume_quick_block\"}" else ""

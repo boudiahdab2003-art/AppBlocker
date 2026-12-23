@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.QueryStats
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Visibility
@@ -78,6 +79,7 @@ import com.appblocker.Dist
 import com.appblocker.R
 import com.appblocker.data.DeviceVendor
 import com.appblocker.data.DisplayName
+import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.SetupGuides
 import com.appblocker.service.SetupStepsNotifier
@@ -132,6 +134,7 @@ fun OnboardingScreen(
     val doneStep = recommendedStep + 1
     val totalSteps = doneStep // steps shown in the progress header (Welcome excluded)
 
+    val context = LocalContext.current
     var step by rememberSaveable { mutableIntStateOf(0) }
     val animate = animationsEnabled()
 
@@ -160,19 +163,26 @@ fun OnboardingScreen(
             }
 
             val stepContent: @Composable (Int) -> Unit = { currentStep ->
+                // Counted from the page the button is on, not from [step]: a page still fading out takes
+                // taps, and a double tap on Continue went two pages on, past the coach's question.
+                val next = { step = currentStep + 1 }
                 when {
-                    currentStep == welcomeStep -> WelcomeStep(onNext = { step++ })
-                    currentStep == nameStep -> NameStep(onNext = { step++ })
-                    currentStep == coachStep -> CoachStep(onNext = { step++ })
+                    currentStep == welcomeStep -> WelcomeStep(onNext = next)
+                    currentStep == nameStep -> NameStep(onNext = next)
+                    currentStep == coachStep -> CoachStep(onAnswer = { on ->
+                        SettingsStore.setCoachOn(context, on)
+                        if (on) InstalledAppsRepository.coachAllowed(context)
+                        next()
+                    })
                     currentStep <= lastEssentialStep -> EssentialStep(
                         perm = essentials[currentStep - firstEssentialStep],
-                        onContinue = { step++ },
+                        onContinue = next,
                         onSkip = { step = doneStep },
                         onRequestDisclosure = onRequestDisclosure,
                     )
                     currentStep == recommendedStep -> RecommendedStep(
                         perms = recommended,
-                        onContinue = { step++ },
+                        onContinue = next,
                         onRequestDisclosure = onRequestDisclosure,
                     )
                     else -> DoneStep(
@@ -547,16 +557,26 @@ private fun NameStep(onNext: () -> Unit) {
     }
 }
 
-/** The app's signature feature, introduced right after Name before the permission steps. */
+/**
+ * The app's signature feature, introduced right after Name before the permission steps — and the question
+ * whether he wants it (invariant 148). What Google is told comes before what the coach can do, and nothing
+ * is sent until one of the two buttons is pressed.
+ */
 @Composable
-private fun CoachStep(onNext: () -> Unit) {
+private fun CoachStep(onAnswer: (Boolean) -> Unit) {
     StepScaffold(
         footer = {
             GradientButton(
-                text = stringResource(R.string.onboarding_continue),
-                onClick = onNext,
+                text = stringResource(R.string.onboarding_coach_with),
+                onClick = { onAnswer(true) },
                 modifier = Modifier.testTag(ONBOARDING_PRIMARY_CTA_TAG),
             )
+            TextButton(onClick = { onAnswer(false) }) {
+                Text(
+                    stringResource(R.string.onboarding_coach_without),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
     ) {
         HeroCrestCard(
@@ -565,6 +585,13 @@ private fun CoachStep(onNext: () -> Unit) {
             body = stringResource(R.string.onboarding_coach_body),
         )
         Spacer(Modifier.height(Space.lg))
+        CoachFeatureRow(
+            icon = Icons.Filled.PrivacyTip,
+            title = stringResource(R.string.onboarding_coach_told_title),
+            desc = stringResource(R.string.disclosure_coach_body),
+            useViolet = true,
+        )
+        Spacer(Modifier.height(Space.md))
         CoachFeatureRow(
             icon = Icons.Filled.QueryStats,
             title = stringResource(R.string.onboarding_coach_numbers_title),

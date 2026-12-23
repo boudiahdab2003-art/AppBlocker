@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
@@ -80,6 +81,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,6 +104,7 @@ import com.appblocker.data.BlockLayouts
 import com.appblocker.data.BlockThemes
 import com.appblocker.data.DeviceBoot
 import com.appblocker.data.DisplayName
+import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.OffSwitchGuard
 import com.appblocker.data.PinStore
 import com.appblocker.data.ReportConsent
@@ -224,6 +227,8 @@ fun ProfileScreen(
     var guardRequest by remember { mutableStateOf(SettingsStore.guardUnlockRequest(context)) }
     LaunchedEffect(resumeTick) { guardRequest = SettingsStore.guardUnlockRequest(context) }
     var autoUpdate by remember(resumeTick) { mutableStateOf(SettingsStore.autoUpdate(context)) }
+    val coachOn = coachOn()
+    var showCoachSwitch by rememberSaveable { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
     // `tick` only drives redraws of the countdown; the deadline itself is what decides.
     var guardTick by remember { mutableStateOf(0) }
@@ -392,6 +397,17 @@ fun ProfileScreen(
                     },
                 )
             }
+            // The other thing that leaves the phone, next to the reports (invariant 148). Never locked by
+            // Strict: with the coach off, everything that is blocked stays blocked.
+            Divider()
+            ProfileRow(
+                icon = Icons.Filled.AutoAwesome,
+                title = stringResource(R.string.account_coach),
+                subtitle = stringResource(if (coachOn) R.string.coach_switch_on else R.string.coach_switch_off),
+                badge = coachOn,
+                enabled = true,
+                onClick = { showCoachSwitch = true },
+            )
         }
         SettingCard {
             // The PIN is gone from Profile (invariant 123, his word "Remove the pin from profile
@@ -800,6 +816,20 @@ fun ProfileScreen(
     }
     }
 
+    if (showCoachSwitch) {
+        // The chat page's own state: it keeps the conversation in memory and would write it back.
+        val chat: CoachChatViewModel = viewModel()
+        CoachSwitchDialog(
+            on = coachOn,
+            onSwitch = { forget ->
+                SettingsStore.setCoachOn(context, !coachOn)
+                if (coachOn && forget) chat.forgetEverything()
+                if (!coachOn) InstalledAppsRepository.coachAllowed(context)
+                showCoachSwitch = false
+            },
+            onDismiss = { showCoachSwitch = false },
+        )
+    }
     if (showReport) {
         ReportProblemSheet(
             onDismiss = { showReport = false },

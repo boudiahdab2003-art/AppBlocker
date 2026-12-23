@@ -53,6 +53,7 @@ import com.appblocker.data.CoachActions
 import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.ItemLocks
 import com.appblocker.data.LaunchCounter
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.ScheduleType
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.SmartSuggestions
@@ -110,6 +111,8 @@ fun SuggestionsCard(
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Off (invariant 148), only the rules pick: nothing is asked, and nothing the coach picked before is shown.
+    val coachOn = coachOn()
     val apps by InstalledAppsRepository.apps.collectAsState()
     var rows by remember { mutableStateOf<List<SuggestRow>>(emptyList()) }
     // Until the first read is in, nothing is known.
@@ -117,7 +120,7 @@ fun SuggestionsCard(
     // What was tapped this visit, so the button says what it did instead of vanishing.
     val done = remember { mutableStateMapOf<String, String>() }
 
-    LaunchedEffect(resumeTick, apps.size, stateKey) {
+    LaunchedEffect(resumeTick, apps.size, stateKey, coachOn) {
         // Again every few minutes while the tab stays open: the night starts at 22:00 and today's
         // minutes keep growing, neither of which brings a resume. Only while the app is on screen —
         // a stopped activity keeps its composition, and this must not poll from behind.
@@ -127,14 +130,15 @@ fun SuggestionsCard(
                 val now = System.currentTimeMillis()
                 val cached = AiSuggestions.cached(context)
                 val fresh = cached != null && AiSuggestions.isFresh(cached.first, now)
-                val fromCoach = if (cached != null && fresh) coachRows(cached.second, cached.first, g) else emptyList()
+                val fromCoach =
+                    if (coachOn && cached != null && fresh) coachRows(cached.second, cached.first, g) else emptyList()
                 rows = fromCoach.ifEmpty { g.ownRows }
                 loaded = true
                 AiSuggestions.noteShown(context, summary(rows, g))
                 // Ask the coach when its answer is stale — not more than every half hour, so an
                 // offline evening does not mean a request every five minutes. With no app left it is
                 // still asked: it picks among the moves that need none (invariant 117).
-                if (!fresh && (g.candidates.isNotEmpty() || g.moves.offerable) &&
+                if (coachOn && !fresh && (g.candidates.isNotEmpty() || g.moves.offerable) &&
                     now - lastAiAttemptAt > AI_RETRY_MS
                 ) {
                     lastAiAttemptAt = now
@@ -202,13 +206,14 @@ fun SuggestionsCard(
     }
     when {
         // Never no section (invariant 117). The status card above already holds Strict and "Turn
-        // it back on"; when nothing else is worth a button, the coach is one tap away instead.
+        // it back on"; when nothing else is worth a button, the coach is one tap away instead, or the
+        // card says in words that there is nothing.
         visible.isEmpty() -> SuggestionShell(Modifier.fillMaxWidth()) {
             SuggestionRow(
-                icon = null, glyph = "💬",
-                title = stringResource(R.string.suggest_ask_coach_title),
-                reason = stringResource(R.string.suggest_ask_coach_body),
-                button = stringResource(R.string.block_talk_to_coach),
+                icon = null, glyph = if (coachOn) "💬" else "🌿",
+                title = stringResource(if (coachOn) R.string.suggest_ask_coach_title else R.string.suggest_none_title),
+                reason = stringResource(if (coachOn) R.string.suggest_ask_coach_body else R.string.suggest_none_body),
+                button = if (coachOn) stringResource(R.string.block_talk_to_coach) else null,
                 applied = false,
                 onTap = onOpenCoach,
             )
@@ -258,7 +263,8 @@ private fun SuggestionRow(
     glyph: String,
     title: String,
     reason: String,
-    button: String,
+    /** Null when there is nothing to tap. */
+    button: String?,
     applied: Boolean,
     onTap: () -> Unit,
 ) {
@@ -292,7 +298,7 @@ private fun SuggestionRow(
             }
         }
     }
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    if (button != null) Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Spacer(Modifier.weight(1f))
         Box(
             Modifier.clip(RoundedCornerShape(50))
@@ -328,7 +334,7 @@ private fun minutesText(m: Int): String = fmtHoursMinutes(m * 60_000L)
 
 private fun buttonFor(c: Context, a: CoachActions.Action): String = when (a.type) {
     CoachActions.Type.LOCK_APP -> c.getString(R.string.suggest_btn_lock, CoachActions.lengthLabel(a.minutes))
-    CoachActions.Type.LOCK_TONIGHT -> c.getString(R.string.suggest_btn_tonight, morningLabel())
+    CoachActions.Type.LOCK_TONIGHT -> c.getString(R.string.suggest_btn_tonight, PhoneClock.of(c).morning())
     CoachActions.Type.DAILY_LIMIT -> c.getString(R.string.suggest_btn_limit, a.minutes)
     CoachActions.Type.STRICT -> c.getString(R.string.suggest_btn_strict, CoachActions.lengthLabel(a.minutes))
     CoachActions.Type.RESUME_QUICK_BLOCK -> c.getString(R.string.suggest_btn_resume)
@@ -341,10 +347,10 @@ private fun glyphFor(t: CoachActions.Type): String = when (t) {
 
 private fun doneFor(c: Context, r: SuggestRow): String = when (r.action.type) {
     CoachActions.Type.RESUME_QUICK_BLOCK -> c.getString(R.string.suggest_done_resume)
-    CoachActions.Type.LOCK_TONIGHT -> c.getString(R.string.suggest_done_locked, morningLabel())
+    CoachActions.Type.LOCK_TONIGHT -> c.getString(R.string.suggest_done_locked, PhoneClock.of(c).morning())
     CoachActions.Type.LOCK_APP, CoachActions.Type.STRICT -> c.getString(
         R.string.suggest_done_locked,
-        clockLabel(System.currentTimeMillis() + r.action.minutes * 60_000L),
+        soonText(c, System.currentTimeMillis() + r.action.minutes * 60_000L),
     )
     // Already past the new limit today: it blocks from now until tomorrow, so say that.
     CoachActions.Type.DAILY_LIMIT -> if (r.minutesToday >= r.action.minutes) {
@@ -352,13 +358,6 @@ private fun doneFor(c: Context, r: SuggestRow): String = when (r.action.type) {
     } else {
         c.getString(R.string.suggest_done_limit, r.action.minutes)
     }
-}
-
-private fun morningLabel(): String = "%02d:00".format(SmartSuggestions.MORNING_HOUR)
-
-private fun clockLabel(at: Long): String {
-    val cal = Calendar.getInstance().apply { timeInMillis = at }
-    return "%02d:%02d".format(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
 }
 
 /**
@@ -565,7 +564,7 @@ private fun generalRow(
             ?.let { c.resources.getQuantityString(R.plurals.suggest_reason_resume_apps, it, it) }
             ?: c.getString(R.string.suggest_reason_resume)
         SmartSuggestions.Move.STRICT -> c.getString(
-            R.string.suggest_reason_strict, clockLabel(System.currentTimeMillis() + m.minutes * 60_000L),
+            R.string.suggest_reason_strict, soonText(c, System.currentTimeMillis() + m.minutes * 60_000L),
         )
         SmartSuggestions.Move.BROWSER_TONIGHT -> if (minutesToday > 0) {
             c.getString(R.string.suggest_reason_night, minutesText(minutesToday))

@@ -95,6 +95,7 @@ class BlockScreenMatrixTest {
         widthPx: Int,
         heightPx: Int,
         fontScale: Float? = null,
+        coach: Boolean = true,
     ): View {
         lateinit var root: View
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -106,6 +107,7 @@ class BlockScreenMatrixTest {
             BlockScreenRenderer.applyTheme(context, v)
             val arrangement = BlockArrangement.load(context)
             BlockScreenRenderer.applyArrangement(v, layout, arrangement)
+            BlockScreenRenderer.showCoach(v, coach)
             sizeTheQuoteAsTheCoverDoes(v, layout, arrangement)
             v.measure(
                 View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
@@ -248,6 +250,28 @@ class BlockScreenMatrixTest {
             if (coachBottom > root.height) {
                 missingWayOut += "$description: Talk to coach ends ${coachBottom - root.height}px below " +
                     "the bottom of a ${root.height}px screen"
+            }
+        }
+    }
+
+    /**
+     * With the coach switched off (invariant 148) its button is not there, and "Got it", then the only way
+     * out, stands exactly where it always stood instead of sliding down behind a bar with three buttons.
+     */
+    @Test
+    fun withoutTheCoachGotItStaysWhereItWas() {
+        for (layout in BlockLayouts.OPTIONS) {
+            for ((name, size) in screens) {
+                val with = render(layout, size.first, size.second)
+                val without = render(layout, size.first, size.second, coach = false)
+                val label = "${layout.id} on $name"
+                org.junit.Assert.assertNotEquals(label, View.VISIBLE, without.findViewById<View>(R.id.overlay_coach).visibility)
+                org.junit.Assert.assertEquals(label, View.VISIBLE, without.findViewById<View>(R.id.overlay_close).visibility)
+                org.junit.Assert.assertEquals(
+                    label,
+                    bottomWithin(with, with.findViewById(R.id.overlay_close)),
+                    bottomWithin(without, without.findViewById(R.id.overlay_close)),
+                )
             }
         }
     }

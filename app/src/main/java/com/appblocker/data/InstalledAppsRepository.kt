@@ -95,6 +95,10 @@ object InstalledAppsRepository {
         requestAiCategories(appContext)
     }
 
+    /** The coach was just allowed (on its set-up page or in Profile): asks it about the apps it could not
+     *  be asked about while it was off. */
+    fun coachAllowed(context: Context) = requestAiCategories(context.applicationContext)
+
     /** Recomputes the usage snapshot in the background (keeps the order current). */
     fun refreshUsage(context: Context) {
         val appContext = context.applicationContext

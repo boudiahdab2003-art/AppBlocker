@@ -384,10 +384,11 @@ viable path — not a consolation prize.
 ## Where we are right now (update as we go)
 
 - **⚠️ "Nothing is uploaded" is not true any more, wherever this plan says it (23 Dec 2026).** Since the
-  coach runs through our relay it works from the first start, with no key and no switch, and sends the
-  user's name, the names of the installed apps, usage, goals, moods and the counter to Google's Gemini.
-  `docs/privacy-policy.md` and `docs/PLAY_SUBMISSION.md` say so; answer 2.5 and 2.6 from those two. **To
-  decide before Play:** whether the coach is in that build at all, and whether it asks first.
+  coach runs through our relay it needs no key, and it sends the user's name, the names of the installed
+  apps, usage, goals, moods and the counter to Google's Gemini. `docs/privacy-policy.md` and
+  `docs/PLAY_SUBMISSION.md` say so; answer 2.5 and 2.6 from those two. **It asks first now (1.213):** the
+  set-up says what it is told, nothing is sent before the answer, and Profile switches it off again. **To
+  decide before Play:** whether the coach is in that build at all.
 - **Status:** Phase 1 has begun — the app is no longer one person's app.
 - **Phase 1.1 — de-personalise: DONE (v1.121).** `SettingsStore.userName` defaulted to
   the owner's own name, so a stranger installing the app was greeted by it on the

@@ -47,7 +47,8 @@ can send reports about how the blocker is running **only if you say yes** when a
 **AI Coach** sends usage statistics with app names, your blocking setup, goals, moods, clean counter,
 profile facts and chat messages through a relay to Google's Gemini API when it is used, to write tips
 and replies, and the names of your installed apps once, to sort them into groups; never your blocked
-words, your journal or anything on your screen. The launch-time update check contacts GitHub with no
+words, your journal or anything on your screen. The set-up asks before any of that is sent, and Profile
+switches the coach off again. The launch-time update check contacts GitHub with no
 personal data. Full details: **[Privacy Policy](https://boudiahdab2003-art.github.io/AppBlocker/privacy-policy)**.
 
 ## Project layout

@@ -46,6 +46,7 @@ import com.appblocker.data.GuardedDeadline
 import com.appblocker.data.InstalledAppsRepository
 import com.appblocker.data.ItemLocks
 import com.appblocker.data.LaunchCounter
+import com.appblocker.data.LearnedSites
 import com.appblocker.data.NewAppWatcher
 import com.appblocker.data.OffSwitchGuard
 import com.appblocker.data.UninstallUnlock
@@ -61,6 +62,7 @@ import com.appblocker.data.RecentsTaint
 import com.appblocker.data.Schedule
 import com.appblocker.data.ScheduleType
 import com.appblocker.data.OutageLog
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.ServiceHealth
 import com.appblocker.data.SessionClock
 import com.appblocker.data.RuleSnapshot
@@ -137,7 +139,8 @@ class BlockerAccessibilityService : AccessibilityService() {
     @Volatile private var dangerZone: GuardedDeadline? = null
     /** The 24-hour wider-list window. Outlives [dangerZone] by design. */
     @Volatile private var dangerWideList: GuardedDeadline? = null
-    /** Hosts this phone caught in two different browsers — see [DangerZone.learns]. */
+    /** Hosts this phone caught in two different browsers, as [LearnedSites] stored them: read here,
+     *  never written, and read again whenever the list changes. */
     @Volatile private var learnedDomains: Set<String> = emptySet()
     // Strict/Focus deadline anchored to the monotonic clock (clock-change-proof) with a
     // wall-clock fallback. See SessionClock.
@@ -1206,22 +1209,8 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun recordSiteEvidence(pkg: String, address: String?) {
         val h = DangerZone.siteFor(WebAddress.onlyHostIn(address ?: return)) ?: return
         if (pkg !in browserPackages) return
-        if (h in learnedDomains) return
-        synchronized(learnedLock) {
-            val evidence = SettingsStore.siteEvidence(applicationContext).toMutableMap()
-            val browsers = evidence[h].orEmpty() + pkg
-            if (DangerZone.learns(browsers)) {
-                learnedDomains = learnedDomains + h
-                SettingsStore.setLearnedDomains(applicationContext, learnedDomains)
-                evidence.remove(h) // graduated; the evidence has done its job
-            } else {
-                evidence[h] = browsers
-            }
-            SettingsStore.setSiteEvidence(applicationContext, evidence)
-        }
+        LearnedSites.caught(applicationContext, h, pkg)
     }
-
-    private val learnedLock = Any()
 
     /** One-shot: templates used to inject app-name words (e.g. "youtube", "twitter") into the
      *  blocked-words table, where innocent mentions tripped blocks everywhere. Templates no
@@ -1327,6 +1316,8 @@ class BlockerAccessibilityService : AccessibilityService() {
                     keywordsEverywhere = SettingsStore.keywordsEverywhere(this)
                 SettingsStore.KEY_WORD_SKIP_APPS ->
                     wordSkipApps = SettingsStore.wordSkipApps(this)
+                SettingsStore.KEY_LEARNED_DOMAINS ->
+                    learnedDomains = SettingsStore.learnedDomains(this)
                 SettingsStore.KEY_ADULT_WORDS_PACK ->
                     adultPackOn = SettingsStore.adultWordsPack(this)
                 SettingsStore.KEY_UPDATE_PAUSED ->
@@ -2669,7 +2660,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                     }
                 },
                 scheduleLabel = ::schedLabel,
-                hourMinuteLabel = ::hm,
+                hourMinuteLabel = { PhoneClock.of(this).ofMinute(it) },
                 words = words,
             )
         )
@@ -2679,9 +2670,6 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun schedLabel(s: Schedule): String =
         if (s.name.isBlank()) words.get(R.string.block_schedule_unnamed)
         else words.get(R.string.block_schedule_named, s.name.trim())
-
-    /** Minutes-from-midnight → "9:00" / "17:30". */
-    private fun hm(m: Int): String = "%d:%02d".format(m / 60, m % 60)
 
     /**
      * Re-detects the browser and launcher sets, treating an **empty** answer as a failure rather

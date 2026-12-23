@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.appblocker.data.AiCoach
 import com.appblocker.data.OutageLog
 import com.appblocker.data.ReportConsent
 import com.appblocker.data.Schedule
@@ -143,7 +144,10 @@ fun AppRoot(
 
     // …and "Talk to coach" on a block screen opens the coach, with what was just blocked.
     LaunchedEffect(openCoachRequest?.nonce) {
-        openCoachRequest?.let { overlay = Overlay.CoachChat(it); onRequestTaken() }
+        openCoachRequest?.let {
+            // A block screen that went up before the coach was switched off still had the button.
+            overlay = if (AiCoach.allowed(context)) Overlay.CoachChat(it) else overlay; onRequestTaken()
+        }
     }
 
     // Check whether the accessibility service got silently turned off on EVERY app open/resume,

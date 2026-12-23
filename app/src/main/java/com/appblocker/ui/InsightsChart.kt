@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.appblocker.data.PhoneClock
 import com.appblocker.ui.theme.AppGradients
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -177,14 +178,9 @@ internal fun dateLabel(daysAgo: Int): String {
     return SimpleDateFormat("MMM d", Locale.getDefault()).format(cal.time)
 }
 
-/** A 0–23 hour as a 12-hour clock label, e.g. 0 -> "12 AM", 19 -> "7 PM". */
-
-
-internal fun hourLabel(h: Int): String {
-    val period = if (h < 12) "AM" else "PM"
-    val h12 = if (h % 12 == 0) 12 else h % 12
-    return "$h12 $period"
-}
+/** The hour from [hour] to the next, e.g. "7 PM – 8 PM" or "19:00 – 20:00". */
+internal fun hourSpan(clock: PhoneClock, hour: Int): String =
+    "${clock.ofHour(hour)} – ${clock.ofHour((hour + 1) % 24)}"
 
 /** Weekday label for the day [daysAgo] days before today. [short]=true gives "Mon"/"Today"
  *  for the readout; [short]=false gives the one-letter axis label. */

@@ -70,6 +70,9 @@ enum class ChatMode {
 /** A reply the provider refused to give (its own safety filter), told apart from a broken one. */
 internal class CoachBlockedException(reason: String) : java.io.IOException("BLOCKED: $reason")
 
+/** The coach is switched off, so nothing was asked, or an answer that came after that was not used. */
+internal class CoachOffException : java.io.IOException("the coach is switched off")
+
 /**
  * Why the coach couldn't answer — the *category*, never the error itself.
  *
@@ -108,6 +111,9 @@ enum class CoachError {
 
     /** Google's own filter refused to answer this one (not a fault — a rephrase usually works). */
     BLOCKED,
+
+    /** He switched the coach off (invariant 148). His choice, so it is never recorded as a failure. */
+    OFF,
 
     /** Anything unrecognised. Present so a new failure mode is visibly *new* rather than silent. */
     UNKNOWN,
@@ -183,7 +189,7 @@ object AiCoach {
     private fun retryWorthwhile(t: Throwable?): Boolean =
         // SocketTimeoutException extends InterruptedIOException; null => true. A refusal would
         // only be refused again.
-        t !is java.io.InterruptedIOException && t !is CoachBlockedException
+        t !is java.io.InterruptedIOException && t !is CoachBlockedException && t !is CoachOffException
 
     /**
      * Sorts a failure into one of the [CoachError] categories.
@@ -199,6 +205,7 @@ object AiCoach {
         return when {
             // Types first: they are unambiguous, where a message is whatever the far end wrote.
             t is CoachBlockedException -> CoachError.BLOCKED
+            t is CoachOffException -> CoachError.OFF
             t is java.net.UnknownHostException -> CoachError.OFFLINE
             t is java.net.ConnectException -> CoachError.SERVER_DOWN
             t is java.io.InterruptedIOException -> CoachError.SERVER_DOWN // incl. socket timeouts
@@ -312,9 +319,17 @@ object AiCoach {
     // it just swaps our auth for Google's key server-side.
     private fun proxyOn() = BuildConfig.COACH_PROXY_URL.isNotBlank()
 
-    /** True when the coach can run at all: either the server proxy is configured, or the user
-     *  has entered their own Gemini key. */
-    fun coachAvailable(ctx: Context) = proxyOn() || apiKey(ctx).isNotBlank()
+    /**
+     * **Whether anything may be sent to Google** (invariant 148): not while the coach is switched off, and
+     * on a new install not before its page in the set-up is answered. [post] asks this before every
+     * request goes out and again when its answer is in; the callers ask it too, so that an off coach costs
+     * them no work.
+     */
+    fun allowed(ctx: Context): Boolean = SettingsStore.coachOn(ctx)
+
+    /** True when the coach can run at all: it is switched on, and either the server proxy is
+     *  configured or the user has entered their own Gemini key. */
+    fun coachAvailable(ctx: Context) = allowed(ctx) && (proxyOn() || apiKey(ctx).isNotBlank())
 
     private fun endpoint(model: String, viaProxy: Boolean): String {
         val base = if (viaProxy) BuildConfig.COACH_PROXY_URL.trimEnd('/')
@@ -337,7 +352,7 @@ object AiCoach {
         - Suggestions for you (top of the Blocking tab): one-tap buttons for the most-used apps — lock for 1 hour, lock until 06:00, or a daily limit.
         - Schedules (Blocking tab > New schedule): Time (a daily window on chosen weekdays, e.g. 22:00-07:00), Usage limit (N minutes a day, then blocked), Launch count (N opens a day), Wi-Fi, Location.
         - Locks (Blocking tab > Locks): lock one blocked app or website for 1 to 365 days; it cannot be removed before then, even outside Strict Mode.
-        - Blocked words (Blocking tab > Blocked words): block any word or site in browsers, or in every app; a built-in adult word pack is on by default, and switching it off takes a 7-day wait.
+        - Blocked words (Blocking tab > Blocked words): block any word or site in browsers, or in every app; a built-in adult word pack is on by default, and switching it off takes a 7-day wait. Websites the phone learned by itself are at the bottom of that screen; a wrong one comes off after the same wait.
         - Strict Mode (Strict tab): an unstoppable session for a chosen time — nothing can be unblocked until it ends. "I relapsed" on that screen adds 24 hours of Strict.
         - Danger zone (automatic): three different adult words within 30 minutes lock every browser for one hour.
         - Instagram is blocked completely and permanently (the app, Threads and the website) — the user's own choice; there is no switch, so never suggest anything about unblocking it.
@@ -351,6 +366,7 @@ object AiCoach {
         - Insights tab: screen time charts, the daily mood check-in, goals with streaks, and this AI Coach.
         - Always blocked, no switch: Gemini's temporary chat and instructions page, Google's Discover news feed, Ultra battery saver, and at 5% battery or less (unplugged) every app except calls and messages.
         - Every block screen has "Talk to coach", which opens this chat.
+        - "The AI Coach" (Profile): switches this coach off or on. Off, nothing more is sent to Google and the coach disappears from the app; every block stays as it is.
         - "What to tell my psychologist" (a button in this chat): a short note about the week for the user's therapy session, to copy or share.
     """.trimIndent()
 
@@ -493,6 +509,14 @@ object AiCoach {
 
     fun clearAdviceLog(ctx: Context) = p(ctx).edit().remove(KEY_ADVICE).apply()
 
+    /** Everything the coach keeps on this phone: the conversation, what it learned and advised, its tips
+     *  and picks, and when the urge button was pressed. His goals live elsewhere and are his, and a key
+     *  typed into an old version says nothing about him and can't be typed in again. */
+    fun forget(ctx: Context) {
+        val key = apiKey(ctx)
+        p(ctx).edit().clear().apply { if (key.isNotBlank()) putString("key", key) }.apply()
+    }
+
     /** Parsed tips cache entry: the day it was fetched, when, and the raw JSON array. */
     private data class TipsCache(val day: Int, val fetchedAt: Long, val json: String)
 
@@ -516,6 +540,7 @@ object AiCoach {
      */
     suspend fun dailyTips(ctx: Context, summary: String, force: Boolean = false): List<String>? =
         withContext(Dispatchers.IO) {
+            if (!allowed(ctx)) return@withContext null
             val prefs = p(ctx)
             val today = todayStamp()
             val cached = prefs.getString("tips", null)?.let { parseTipsCache(it) }
@@ -569,6 +594,7 @@ object AiCoach {
         blockedFrom: String? = null,
     ): CoachOutcome =
         withContext(Dispatchers.IO) {
+            if (!allowed(ctx)) return@withContext CoachOutcome.Failed(CoachError.OFF)
             val key = apiKey(ctx)
             if (key.isBlank() && !proxyOn()) {
                 return@withContext CoachOutcome.Failed(CoachError.NO_KEY)
@@ -595,6 +621,7 @@ object AiCoach {
                 appendLine("How to write: like a person talking, not like a form. Short natural paragraphs. Match the length to what was asked — a sentence or two for a small question, more when $who asks for a plan, a report or an explanation, and don't pad to fill space. Use a list ONLY when you are genuinely enumerating steps or options; never break an ordinary thought into bullets. **Bold** at most one thing that really matters (usually a number) — not by rule, and not in every reply. No headings unless the reply is long enough to genuinely need them. No other markdown (#, backticks, tables). At most 2 fitting emojis, often zero. Ask at most one question per reply. Vary how you open — never start consecutive replies the same way.")
                 appendLine("Your job: help the user understand their usage, agree on goals together, and track progress against those goals using the data below. Suggest specific app features with concrete settings when they would help.")
                 appendLine("Language: reply in the language the user writes in.")
+                appendLine(clockRule(PhoneClock.of(ctx).h24))
                 // ⚠️ His standing preference (memory: "Support, Not Metrics"): when he is low,
                 // numbers read as a judgement. The celebratory, number-first style above is for
                 // ordinary days only.
@@ -751,7 +778,7 @@ object AiCoach {
             // was the problem.
             val error =
                 if (lastFailure == null) CoachError.BAD_REPLY else classify(lastFailure)
-            recordError(ctx, error)
+            if (error != CoachError.OFF) recordError(ctx, error)
             CoachOutcome.Failed(error)
         }
 
@@ -1118,6 +1145,13 @@ object AiCoach {
         (0 until arr.length()).map { arr.getString(it) }.filter { it.isNotBlank() }
     }.getOrNull()?.takeIf { it.isNotEmpty() }
 
+    /** Everything the coach is given is on the 24-hour clock, and it wrote its times the same way whatever
+     *  the phone shows (invariant 147). */
+    internal fun clockRule(h24: Boolean): String =
+        "Times of day: write them the way this phone does, " +
+            (if (h24) "on the 24-hour clock (18:00)" else "on the 12-hour clock (6:00 PM)") +
+            ", however they are written in this message."
+
     private fun fetchTips(
         ctx: Context,
         key: String,
@@ -1130,6 +1164,7 @@ object AiCoach {
         val prompt = buildString {
             appendLine("You are $name's personal screen-time coach inside an app-blocker app. Based on their usage data, reply with ONLY a JSON array of 2 or 3 short tips (strings, max 120 characters each). Tone: celebratory and progress-first — if any number improved, a goal was hit, or a streak is alive, the FIRST tip must celebrate it with the real number. Each tip must be specific to THIS data and sound like a person who has actually looked at it — name the app, the hour or the number that prompted it. Never write a tip that would be true for any user; if a tip would still make sense with different numbers, it is too generic to send. Each tip is ONE plain sentence: no markdown, no ** marks, no headings. At most ONE emoji per tip, and only when it fits. Recommend the app's features BY NAME with concrete settings where they'd help, but never suggest something already set up. Use what you know about $name to make tips feel personal.")
             appendLine("The time right now is ${SimpleDateFormat("H:mm", Locale.US).format(Date())} — today's numbers are partial, the day is not over. Celebrate only FINISHED wins (yesterday's goal hit, a streak, a week-over-week drop); for today say \"on track\" at most, never \"goal hit\", and never praise a phone-free stretch that was just the night's sleep.")
+            appendLine(clockRule(PhoneClock.of(ctx).h24))
             appendLine()
             appendLine(FEATURE_CATALOG)
             appendLine()
@@ -1221,7 +1256,7 @@ object AiCoach {
         var last: Exception? = null
         for (model in order) {
             try {
-                val out = postWithThinking(key, body, model, viaProxy, chain.thinking)
+                val out = postWithThinking(ctx, key, body, model, viaProxy, chain.thinking)
                 val edit = prefs.edit().remove("model_bad_at_$model")
                 if (model != remembered) {
                     edit.putString(okKey, model).putLong(okAtKey, System.currentTimeMillis())
@@ -1300,7 +1335,7 @@ object AiCoach {
      *  the field (400 — an unknown level, or a model that doesn't take one), retries once without
      *  it, which leaves that model's own default thinking in place. */
     private fun postWithThinking(
-        key: String, body: JSONObject, model: String, viaProxy: Boolean, thinking: Thinking,
+        ctx: Context, key: String, body: JSONObject, model: String, viaProxy: Boolean, thinking: Thinking,
     ): String {
         val tuned = JSONObject(body.toString())
         val gen = tuned.optJSONObject("generationConfig")
@@ -1319,19 +1354,26 @@ object AiCoach {
         // timeout shorter than the answer would turn every good reply into a failure.
         val readMs = if (thinking == Thinking.HIGH) DEEP_READ_TIMEOUT_MS else READ_TIMEOUT_MS
         return try {
-            post(key, tuned.toString(), model, viaProxy, readMs)
+            post(ctx, key, tuned.toString(), model, viaProxy, readMs)
         } catch (e: Exception) {
             if ((e.message ?: "").contains("HTTP 400"))
-                post(key, body.toString(), model, viaProxy, readMs)
+                post(ctx, key, body.toString(), model, viaProxy, readMs)
             else throw e
         }
     }
 
-    /** POSTs [body] to one Gemini [model] and returns the text part (throws with the HTTP
-     *  code + error body in the message on failure, so callers can route fallbacks). */
+    /**
+     * POSTs [body] to one Gemini [model] and returns the text part (throws with the HTTP
+     * code + error body in the message on failure, so callers can route fallbacks).
+     *
+     * **The one place anything goes out to Google**, so this is where the coach's switch is asked, and
+     * again once the answer is in: a deep one takes up to a minute, and one that arrives after the coach
+     * was switched off must not change his goals or be shown.
+     */
     private fun post(
-        key: String, body: String, model: String, viaProxy: Boolean, readMs: Int,
+        ctx: Context, key: String, body: String, model: String, viaProxy: Boolean, readMs: Int,
     ): String {
+        if (!allowed(ctx)) throw CoachOffException()
         val conn = (URL(endpoint(model, viaProxy)).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             setRequestProperty("Content-Type", "application/json")
@@ -1350,6 +1392,7 @@ object AiCoach {
             throw java.io.IOException("HTTP $code: ${err.take(300)}")
         }
         val response = conn.inputStream.bufferedReader().use { it.readText() }
+        if (!allowed(ctx)) throw CoachOffException()
         return extractText(response)
     }
 

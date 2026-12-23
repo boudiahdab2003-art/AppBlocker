@@ -124,7 +124,7 @@ internal fun PanicButton() {
             )
             Text(
                 if (active) pluralStringResource(R.plurals.panic_active_body, locked, locked)
-                else stringResource(R.string.panic_body),
+                else stringResource(R.string.panic_body, rememberPhoneClock().morning()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.9f),
             )

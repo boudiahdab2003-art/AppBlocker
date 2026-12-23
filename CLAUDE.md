@@ -289,6 +289,15 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   `AppListViewModel.commitQuickBlock`) rather than on the buttons: the editors stage their lists,
   so a disabled bin never saw a Save that deleted a word added elsewhere. Put a new rule where the
   data changes, not where the user taps.
+- **The coach's switch** (v1.213, invariant 148, `SettingsStore.coachOn`, Profile ▸ Protection, per space): off,
+  nothing goes to Google. Outside Strict, because it unblocks nothing. A new install sends nothing until the set-up
+  has asked. Every request passes `AiCoach.post`; a screen that offers the coach asks `coachOn()` first. Reports
+  carry `coach` on/off.
+- **Learned websites** (invariant 149, `data/LearnedSites.kt`): a wrong one comes off at the bottom of Blocked words,
+  by the adult switches' paragraph and seven days (`AdultOff.Site`; the wait was Claude's pick, he was told), and is
+  not learned again. Reports carry only `learnedCount`, never a name.
+- **A time of day is written by `data/PhoneClock.kt` and nowhere else** (invariant 147): the phone's own 12/24-hour
+  setting, asked in the phone's language. Reports and the coach's data keep their fixed form.
 - **Dialog windows report zero insets while drawing edge-to-edge** on this device —
   never rely on inset modifiers inside a `Dialog`; capture
   `WindowInsets.safeDrawing` in the activity window's scope and pass it in

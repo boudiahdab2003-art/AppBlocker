@@ -497,6 +497,8 @@ object BugReportSender {
         field("localDate") {
             java.text.SimpleDateFormat("EEE yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
         }
+        // Whether the coach is switched on at all (invariant 148): off, the two below say nothing.
+        field("coach") { if (AiCoach.allowed(ctx)) "on" else "off" }
         // Only when the coach has actually failed — absent means it has never failed on this
         // install, which is different from "we didn't look".
         AiCoach.lastError(ctx)?.let { (error, _) -> field("coachError") { error.name } }

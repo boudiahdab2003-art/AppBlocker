@@ -381,8 +381,10 @@ private val TOPICS = listOf(
                 "hour. Nothing else on the phone is touched.",
             "Sites it learns" to
                 "A site where adult words came up in two different browsers is blocked from then " +
-                "on. Search engines and AI assistants are never learned. The list is on " +
-                "Profile ▸ What the blocker sees.",
+                "on. Search engines and AI assistants are never learned. The list is at the bottom " +
+                "of Blocked words. A wrong one comes off there: type out the paragraph, wait seven " +
+                "days, then tap the bin again within half an hour. Not during Strict Mode. Its " +
+                "pages are still read for blocked words, and it isn't learned a second time.",
             "Unsupported browsers" to
                 "Blocking a site needs the address bar, which AppBlocker can read in most " +
                 "browsers but can't promise in all of them. So a browser it can't read is " +
@@ -417,7 +419,8 @@ private val TOPICS = listOf(
                 "blocked word or an adult site was the reason, the browser itself is locked then.",
             "\"Talk to coach\"" to
                 "Closes the block screen and opens the AI Coach, which knows what had just been " +
-                "blocked: the app's name or the kind of thing, never the word or the address.",
+                "blocked: the app's name or the kind of thing, never the word or the address. " +
+                "The button is only there while the coach is switched on.",
         ),
     ),
     Topic(
@@ -495,6 +498,11 @@ private val TOPICS = listOf(
                 "of the box — nothing " +
                 "to set up. \"New tips\" fetches a fresh take; when you're offline the coach " +
                 "pauses and everything else in the app works normally.",
+            "Switching the coach off" to
+                "Profile ▸ Protection has a switch for it. Off, the coach sends nothing to Google and " +
+                "its tips, chat, suggestions and block screen button are gone. Everything you " +
+                "blocked stays blocked, so Strict Mode doesn't lock this switch. You can also have " +
+                "the chat, and everything the coach remembers about you, deleted.",
         ),
     ),
     Topic(

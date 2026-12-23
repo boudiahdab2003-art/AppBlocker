@@ -2,9 +2,12 @@ package com.appblocker
 
 import com.appblocker.data.AiCoach
 import com.appblocker.data.CoachError
+import com.appblocker.data.CoachOffException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * Which failure the coach reports.
@@ -62,6 +65,16 @@ class CoachErrorTest {
     fun `an unrecognised failure is visibly unrecognised, not silently something else`() {
         assertEquals(CoachError.UNKNOWN, AiCoach.classify(IllegalStateException("boom")))
         assertEquals(CoachError.UNKNOWN, AiCoach.classify(null))
+    }
+
+    /** Switched off is his own doing: no model is tried for it, and no report may call it a failure. */
+    @Test
+    fun `a coach that is switched off has not failed`() {
+        assertEquals(CoachError.OFF, AiCoach.classify(CoachOffException()))
+        assertFalse(AiCoach.tryNextModel(CoachOffException()))
+        val coach = File("src/main/java/com/appblocker/data/AiCoach.kt").readText()
+        assertTrue("if (error != CoachError.OFF) recordError(ctx, error)" in coach)
+        assertEquals("the only place that writes a failure down", 1, Regex("(?<!fun )recordError\\(ctx").findAll(coach).count())
     }
 
     // --- the privacy line, which is the same one BugReport draws ---

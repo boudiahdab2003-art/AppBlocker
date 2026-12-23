@@ -95,14 +95,15 @@ the account in trouble.
 ## 2. Data Safety form
 
 Play's questionnaire about what the app collects and shares. Checked against the code on
-23 Dec 2026: **the AI Coach is on from the start in both builds** (it runs through our relay,
-no key needed), so the answer to the first question is Yes, not No.
+23 Dec 2026: **the AI Coach is part of both builds** (it runs through our relay, no key needed).
+From 1.213 the set-up asks before it sends anything and Profile switches it off again, so all of it
+is optional, but the answer to the first question is still Yes, not No.
 
 | Question | Answer | Why |
 | --- | --- | --- |
 | Does your app collect or share any of the required user data types? | **Yes** | Only because of the AI Coach, below. The blocking itself transmits nothing. |
 | Is all user data encrypted in transit? | **Yes** | The relay and Gemini are both reached over HTTPS. |
-| Do you provide a way for users to request data deletion? | **Yes** | Uninstalling removes everything on the phone, and "Forget everything" erases the coach's memory. The relay stores nothing. Stated in the privacy policy. |
+| Do you provide a way for users to request data deletion? | **Yes** | Uninstalling removes everything on the phone, "Forget everything" erases the coach's memory, and switching the coach off offers to delete the chat too. The relay stores nothing. Stated in the privacy policy. |
 | Location | Not collected | Location schedules are **excluded from the Play build** (`Dist.LOCATION_SCHEDULES = false`) and location is never transmitted in any build. |
 | Personal info (name) | **Collected, optional** | The display name, if one was given, is sent with the coach's requests so it can greet the user. |
 | App activity / screen content | Not collected | Read transiently for blocking comparisons, never stored or sent. |
@@ -119,16 +120,15 @@ no key needed), so the answer to the first question is Yes, not No.
    Declare as: *Diagnostics — collected, not shared, optional, user-initiated.*
    **Decide before submitting** whether the Play build ships with reporting enabled at
    all; it is off unless `REPORT_URL` is set at build time.
-2. **The AI Coach.** On from the start, with no switch: it is used when the Insights or
-   Blocking tab opens and when the user writes to it. It sends the user's name, screen-time
+2. **The AI Coach.** Optional: the set-up says what it is told and asks, nothing is sent before
+   that answer, and Profile ▸ Protection switches it off or on at any time (from 1.213). While it
+   is on it is used when the Insights or Blocking tab opens and when the user writes to it. It sends the user's name, screen-time
    totals, app names with usage minutes, the blocking setup, goals, mood check-ins, the
    clean counter, remembered personal facts and chat messages through our relay to Google's
    Gemini API, and once the names of all installed apps, to sort them into groups. It never receives screen content, browsing pages, the blocked words, the
    journal, the PIN or location. Declare as: *App activity (installed apps included), personal info and
-   user-generated content — collected, processed by a service provider (Google).*
-   **Decide before submitting** whether the Play build includes the coach, and whether it
-   should ask first: a feature that sends this much is easier to defend when the user has
-   said yes to it.
+   user-generated content — collected, optional, processed by a service provider (Google).*
+   **Decide before submitting** whether the Play build includes the coach at all.
 
 ---
 

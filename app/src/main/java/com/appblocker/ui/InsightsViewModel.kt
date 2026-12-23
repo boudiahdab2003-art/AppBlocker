@@ -166,6 +166,12 @@ class InsightsViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun refreshCoach(force: Boolean) {
         val ctx = getApplication<Application>()
+        // Switched off (invariant 148): its card is not on the page and nothing is worked out for it.
+        // The tips go too, so that switching it back on does not start with old ones.
+        if (!AiCoach.allowed(ctx)) {
+            _coach.value = CoachState.Loading
+            return
+        }
         // The coach is served by the VM proxy, so it's always available to try. If nothing is
         // reachable, the fetch below simply yields Unavailable.
         // Tips already on the page stay there while the same ones are looked up again: the page is

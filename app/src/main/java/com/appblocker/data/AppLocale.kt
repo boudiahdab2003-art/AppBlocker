@@ -3,6 +3,7 @@ package com.appblocker.data
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
@@ -55,6 +56,20 @@ object AppLocale {
             return SYSTEM
         }
         return p(ctx).getString(KEY_TAG, SYSTEM) ?: SYSTEM
+    }
+
+    /**
+     * What the phone itself is set to, whatever was chosen for the app. From Android 13 the app's choice
+     * replaces the phone's everywhere in the process, so the phone's has to be asked for by name.
+     */
+    fun phone(ctx: Context): Locale {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val system = runCatching {
+                ctx.getSystemService(LocaleManager::class.java)?.systemLocales
+            }.getOrNull()
+            if (system != null && !system.isEmpty) return system[0]
+        }
+        return Resources.getSystem().configuration.locales[0] ?: Locale.getDefault()
     }
 
     /** Both copies, always. See the class note on why they must not drift. */

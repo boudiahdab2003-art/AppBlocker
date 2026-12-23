@@ -98,6 +98,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.R
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.SavedPlace
 import com.appblocker.data.Schedule
 import com.appblocker.data.ScheduleType
@@ -600,7 +601,7 @@ private fun buildSummaryChips(
     val chips = mutableListOf<String>()
     when (type) {
         ScheduleType.TIME -> {
-            chips += ltr(fmtClock12(start) + " – " + fmtClock12(end))
+            chips += rememberPhoneClock().window(start, end)
             chips += daysSummaryText(daysMask)
         }
         ScheduleType.USAGE_LIMIT -> {
@@ -665,6 +666,7 @@ private fun TimeRuleCard(
     val largeFont = LocalDensity.current.fontScale >= 1.35f
     val shortDays = remember { localeShortWeekdays() }
     val narrowDays = remember { localeNarrowWeekdays() }
+    val clock = rememberPhoneClock()
 
     AppCard(elevation = 3.dp) {
         CardSectionTitle(stringResource(R.string.sched_hours_days))
@@ -672,8 +674,8 @@ private fun TimeRuleCard(
 
         if (largeFont) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                TimeField(stringResource(R.string.sched_start), start, editable, Modifier.fillMaxWidth(), onStart)
-                TimeField(stringResource(R.string.sched_end), end, editable, Modifier.fillMaxWidth(), onEnd)
+                TimeField(stringResource(R.string.sched_start), start, clock, editable, Modifier.fillMaxWidth(), onStart)
+                TimeField(stringResource(R.string.sched_end), end, clock, editable, Modifier.fillMaxWidth(), onEnd)
             }
         } else {
             Row(
@@ -681,14 +683,14 @@ private fun TimeRuleCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
-                TimeField(stringResource(R.string.sched_start), start, editable, Modifier.weight(1f), onStart)
+                TimeField(stringResource(R.string.sched_start), start, clock, editable, Modifier.weight(1f), onStart)
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
-                TimeField(stringResource(R.string.sched_end), end, editable, Modifier.weight(1f), onEnd)
+                TimeField(stringResource(R.string.sched_end), end, clock, editable, Modifier.weight(1f), onEnd)
             }
         }
 
@@ -761,7 +763,7 @@ private fun TimeRuleCard(
                 body = if ((daysMask and MASK_EVERY_DAY) == 0) {
                     stringResource(R.string.sched_pick_a_day)
                 } else {
-                    stringResource(R.string.sched_same_time)
+                    stringResource(R.string.sched_same_time, clock.ofMinute(0), clock.ofMinute(LAST_MINUTE))
                 },
             )
         }
@@ -1238,6 +1240,7 @@ private fun CardSectionTitle(text: String) {
 private fun TimeField(
     label: String,
     minutes: Int,
+    clock: PhoneClock,
     enabled: Boolean,
     modifier: Modifier = Modifier,
     onPick: (Int) -> Unit,
@@ -1261,7 +1264,7 @@ private fun TimeField(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            ltr(fmtClock12(minutes)),
+            clock.ofMinute(minutes),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -1269,7 +1272,7 @@ private fun TimeField(
         )
     }
     if (show) {
-        val state = rememberTimePickerState(minutes / 60, minutes % 60, false)
+        val state = rememberTimePickerState(minutes / 60, minutes % 60, clock.h24)
         AlertDialog(
             onDismissRequest = { show = false },
             confirmButton = {
@@ -1660,8 +1663,8 @@ private fun PlaceChip(
 
 // ─────────────────────────────────────────────────────────────────────── Helpers
 
-/** Kept in one piece inside right-to-left text: "10:00 PM" was drawn as "PM 10:00" in Arabic. */
-private fun ltr(text: String): String = "\u2066" + text + "\u2069"
+/** The latest a schedule can end: 23:59. */
+private const val LAST_MINUTE = 24 * 60 - 1
 
 private fun defaultNameRes(type: ScheduleType): Int = when (type) {
     ScheduleType.TIME -> R.string.sched_default_time

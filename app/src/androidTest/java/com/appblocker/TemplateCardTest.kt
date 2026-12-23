@@ -20,6 +20,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.appblocker.data.PhoneClock
 import com.appblocker.ui.TEMPLATE_CARD_TAG
 import com.appblocker.ui.TemplateCard
 import com.appblocker.ui.appTemplates
@@ -49,6 +51,8 @@ class TemplateCardTest {
     @get:Rule
     val compose = createComposeRule()
 
+    private val clock = PhoneClock.of(InstrumentationRegistry.getInstrumentation().targetContext)
+
     /** The real width a card gets: full-bleed inside the tab's 20dp side padding on a 360dp phone. */
     private val cardWidth = 320.dp
 
@@ -77,7 +81,7 @@ class TemplateCardTest {
 
         appTemplates.forEach { t ->
             compose.onNodeWithText(t.title).performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText(t.scheduleLine).assertExists()
+            compose.onNodeWithText(t.scheduleLine(clock)).assertExists()
         }
     }
 
@@ -91,7 +95,7 @@ class TemplateCardTest {
 
         appTemplates.forEach { t ->
             compose.onNodeWithText(t.title).performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText(t.scheduleLine).assertExists()
+            compose.onNodeWithText(t.scheduleLine(clock)).assertExists()
         }
     }
 

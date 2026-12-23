@@ -13,7 +13,8 @@ data class Quote(val text: String, val author: String)
  *
  * Quality bar: real quotes carry verified attributions (a famous line whose true
  * source is unclear is signed "Unknown", never a borrowed famous name); the app's
- * own lines are signed "Your coach" and must earn their place — no poster clichés.
+ * own lines are signed "Your coach" (or AppBlocker, while the coach is switched off) and must earn
+ * their place — no poster clichés.
  */
 object Quotes {
 
@@ -35,7 +36,10 @@ object Quotes {
         val res = AppLocale.wrap(context).resources
         val texts = res.getStringArray(R.array.quote_texts)
         val authors = res.getStringArray(R.array.quote_authors)
-        return texts.zip(authors) { t, a -> Quote(t, a) }
+        // The coach signs nothing while it is switched off (invariant 148). These lines are the app's own.
+        val coach = res.getString(R.string.quote_by_coach)
+        val signs = if (AiCoach.allowed(context)) coach else res.getString(R.string.app_name)
+        return texts.zip(authors) { t, a -> Quote(t, if (a == coach) signs else a) }
     }
 
     /**

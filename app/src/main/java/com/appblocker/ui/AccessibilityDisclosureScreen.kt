@@ -138,12 +138,15 @@ fun AccessibilityDisclosureScreen(
                         title = stringResource(R.string.disclosure_noaccount_title),
                         subtitle = stringResource(R.string.disclosure_noaccount_body),
                     )
-                    RowLine()
-                    DisclosureRow(
-                        icon = Icons.Filled.Lock,
-                        title = stringResource(R.string.disclosure_coach_title),
-                        subtitle = stringResource(R.string.disclosure_coach_body),
-                    )
+                    // Switched off, the coach is told nothing, and there is nothing to explain.
+                    if (coachOn()) {
+                        RowLine()
+                        DisclosureRow(
+                            icon = Icons.Filled.Lock,
+                            title = stringResource(R.string.disclosure_coach_title),
+                            subtitle = stringResource(R.string.disclosure_coach_body),
+                        )
+                    }
                     RowLine()
                     DisclosureRow(
                         icon = Icons.Filled.Block,

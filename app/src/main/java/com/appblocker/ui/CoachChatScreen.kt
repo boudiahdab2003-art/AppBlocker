@@ -69,6 +69,7 @@ import com.appblocker.data.ChatMsg
 import com.appblocker.data.CoachActions
 import com.appblocker.data.CoachError
 import com.appblocker.data.Goal
+import com.appblocker.data.PhoneClock
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.softGlow
 import androidx.compose.ui.res.stringResource
@@ -274,8 +275,7 @@ private fun ProfileDialog(
                 failure?.let { (error, at) ->
                     Text(
                         "Last problem: ${error.name.lowercase().replace('_', ' ')} " +
-                            "(${java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.US)
-                                .format(java.util.Date(at))})",
+                            "(${rememberPhoneClock().withDay(at, PhoneClock.DATE)})",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -456,7 +456,7 @@ private fun actionLabel(a: CoachActions.Action): String {
         CoachActions.Type.LOCK_APP ->
             stringResource(R.string.coach_action_lock, app, CoachActions.lengthLabel(a.minutes))
         CoachActions.Type.LOCK_TONIGHT ->
-            stringResource(R.string.coach_action_tonight, app, "%02d:00".format(com.appblocker.data.SmartSuggestions.MORNING_HOUR))
+            stringResource(R.string.coach_action_tonight, app, rememberPhoneClock().morning())
         CoachActions.Type.DAILY_LIMIT ->
             stringResource(R.string.coach_action_limit, app, a.minutes)
         CoachActions.Type.STRICT ->

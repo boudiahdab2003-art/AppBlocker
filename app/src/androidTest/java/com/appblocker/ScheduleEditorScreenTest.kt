@@ -119,6 +119,27 @@ class ScheduleEditorScreenTest {
         compose.onAllNodesWithTag(SCHED_DAY_CHIP_TAG).assertCountEquals(7)
     }
 
+    /** Invariant 147. The dial as well: a phone that counts to 24 has no AM or PM to choose. */
+    @Test
+    fun timesAreShownAndPickedOnThePhonesClock24() = timesFollowThePhone("24", "09:00", "17:00")
+
+    @Test
+    fun timesAreShownAndPickedOnThePhonesClock12() = timesFollowThePhone("12", "9:00 AM", "5:00 PM")
+
+    private fun timesFollowThePhone(hours: String, start: String, end: String) = PhoneSettings.withHours(hours) {
+        showEditor(type = ScheduleType.TIME, existing = sampleTimeSchedule)
+
+        compose.onNodeWithText("$start – $end").assertExists()
+        compose.onNodeWithTag(SCHED_LIST_TAG).performScrollToNode(hasText(start))
+        compose.onNodeWithText(end).assertIsDisplayed()
+        compose.onNodeWithText(start).performClick()
+        compose.waitForIdle()
+        for (half in listOf("AM", "PM")) {
+            if (hours == "24") compose.onNodeWithText(half).assertDoesNotExist()
+            else compose.onNodeWithText(half).assertIsDisplayed()
+        }
+    }
+
     @Test
     fun usageLimitPresetsAndSteppersWorkAtLargeFont() {
         var saved: Schedule? = null

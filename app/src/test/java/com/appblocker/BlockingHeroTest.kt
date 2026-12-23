@@ -85,10 +85,10 @@ class BlockingHeroTest {
     }
 
     /** Seen on the emulator, 29 Nov: Strict started from the card, and the coach's "Strict 15 h" stayed
-     *  under it until the next five-minute look. */
+     *  under it until the next five-minute look. The coach's own switch (invariant 148) counts the same way. */
     @Test
     fun `the suggestions follow a tap on the status card at once`() {
-        assertTrue("LaunchedEffect(resumeTick, apps.size, stateKey)" in ui("SuggestionsCard.kt"))
+        assertTrue("LaunchedEffect(resumeTick, apps.size, stateKey, coachOn)" in ui("SuggestionsCard.kt"))
         assertTrue("stateKey = listOf(focusActive, settingsChanged)" in ui("BlockingScreen.kt"))
     }
 }

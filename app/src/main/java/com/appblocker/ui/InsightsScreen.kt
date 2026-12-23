@@ -71,7 +71,9 @@ fun InsightsScreen(
 ) {
     val state by vm.state.collectAsState()
     val coach by vm.coach.collectAsState()
+    val coachOn = coachOn()
     val context = LocalContext.current
+    val clock = rememberPhoneClock()
     var tab by rememberSaveable { mutableIntStateOf(0) } // 0 Day, 1 Week, 2 Trend
     var showMood by remember { mutableStateOf(false) }
     // The fold (invariant 121): closed by default, remembered across tab switches and rotation.
@@ -142,9 +144,9 @@ fun InsightsScreen(
             ) {
                 when (tab) {
                     0 -> BarChart(values = state.hourly, maxMinutes = 60,
-                        bottomLabels = listOf("12a", "6a", "12p", "6p", "11p"),
+                        bottomLabels = listOf(0, 6, 12, 18, 23).map { clock.onAxis(it) },
                         yLabels = listOf("1h", "30m", "0s"),
-                        readoutLabel = { hourLabel(it) })
+                        readoutLabel = { clock.ofHour(it) })
                     1 -> {
                         val cap = chartCap(state.weekly)
                         BarChart(values = state.weekly, maxMinutes = cap,
@@ -189,10 +191,12 @@ fun InsightsScreen(
         }
 
         // AI Coach: Gemini's daily read of the numbers above.
-        item {
-            CoachCard(coach, state.goals.map { it.goal.label() },
-                onNewTips = { vm.newTips() }, onChat = onOpenCoach)
-            Spacer(Modifier.padding(top = 24.dp))
+        if (coachOn) {
+            item {
+                CoachCard(coach, state.goals.map { it.goal.label() },
+                    onNewTips = { vm.newTips() }, onChat = onOpenCoach)
+                Spacer(Modifier.padding(top = 24.dp))
+            }
         }
 
         // Goals: measurable daily targets, tracked live with hit/miss history.
@@ -202,7 +206,7 @@ fun InsightsScreen(
                 onAddGoal = { vm.addGoal(it) },
                 onRemoveGoal = { vm.removeGoal(it) },
                 onEnforce = onNewGoalSchedule,
-                onOpenCoach = onOpenCoach,
+                onOpenCoach = onOpenCoach.takeIf { coachOn },
             )
             Spacer(Modifier.padding(top = 24.dp))
         }

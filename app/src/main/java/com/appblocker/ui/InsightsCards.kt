@@ -227,7 +227,7 @@ internal fun BalanceCard(tab: Int, state: InsightsState) {
     }
 }
 
-/** Peak time: the busiest hour of today, shown as a labelled range like "1 PM – 2 PM". */
+/** Peak time: the busiest hour of today, shown as a labelled range like "1 PM – 2 PM" or "13:00 – 14:00". */
 
 
 @Composable
@@ -235,7 +235,7 @@ internal fun PeakTimeCard(state: InsightsState) {
     val peakIdx = state.hourly.indices.maxByOrNull { state.hourly[it] } ?: return
     SectionCard(stringResource(R.string.insights_peak_time), icon = Icons.Filled.Schedule) {
         Spacer(Modifier.padding(top = 4.dp))
-        Text("${hourLabel(peakIdx)} – ${hourLabel((peakIdx + 1) % 24)}",
+        Text(hourSpan(rememberPhoneClock(), peakIdx),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Text("${InsightsViewModel.fmt(state.hourly[peakIdx])} of screen time",

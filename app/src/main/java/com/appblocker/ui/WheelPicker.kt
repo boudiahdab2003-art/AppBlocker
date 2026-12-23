@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -47,9 +48,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.window.DialogProperties
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.appblocker.R
 import kotlin.math.abs
 
 /**
@@ -200,6 +200,7 @@ fun DurationPickerDialog(
     // inset is unmeasurable. So: read the raw values as an upper bound where they DO
     // exist, but FLOOR the bottom clearance at a fixed 40dp that no OEM can zero out.
     val view = LocalView.current
+    val context = LocalContext.current
     val density = LocalDensity.current
     val (topPad, bottomPad) = remember(view) {
         val bars = ViewCompat.getRootWindowInsets(view)
@@ -220,7 +221,7 @@ fun DurationPickerDialog(
                 // extra comfort above the gesture area. (Scaffold never insets bottomBar.)
                 bottomBar = {
                     GradientButton(
-                        text = "Save",
+                        text = stringResource(R.string.common_save),
                         enabled = minutes > 0,
                         onClick = { onSave(minutes); onDismiss() },
                         modifier = Modifier
@@ -235,8 +236,8 @@ fun DurationPickerDialog(
                     DurationWheel(initialMinutes) { minutes = it }
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        if (minutes <= 0) "Choose a duration."
-                        else "Ends ${endsAtText(minutes, baseMillis)}.",
+                        if (minutes <= 0) stringResource(R.string.wheel_choose)
+                        else stringResource(R.string.wheel_ends, momentText(context, baseMillis + minutes * 60_000L)),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth(),
@@ -246,9 +247,4 @@ fun DurationPickerDialog(
             }
         }
     }
-}
-
-private fun endsAtText(minutes: Int, baseMillis: Long): String {
-    val end = Date(baseMillis + minutes * 60_000L)
-    return SimpleDateFormat("M/d, h:mm a", Locale.getDefault()).format(end)
 }

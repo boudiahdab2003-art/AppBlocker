@@ -21,6 +21,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import com.appblocker.R
+import com.appblocker.data.AiCoach
 import com.appblocker.data.AppIcons
 import com.appblocker.data.AttemptCounter
 import com.appblocker.data.Reclaimed
@@ -245,6 +246,7 @@ internal class BlockOverlay(private val context: Context) {
             styledThemeId = theme.id
             styledArrangement = arrangement
         }
+        BlockScreenRenderer.showCoach(v, AiCoach.allowed(context))
         // Every lookup below is null-safe: a layout that leaves the number or the quote out is a
         // valid choice (see BlockLayouts), not a broken layout.
         v.findViewById<TextView>(R.id.overlay_title)?.text = title

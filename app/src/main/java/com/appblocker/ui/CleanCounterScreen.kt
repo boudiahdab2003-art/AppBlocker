@@ -71,6 +71,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.appblocker.R
 import com.appblocker.data.CleanStreak
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.Words
 import com.appblocker.data.dayStampOf
 import com.appblocker.data.todayStamp
@@ -83,10 +84,7 @@ import com.appblocker.ui.theme.appStatusColors
 import com.appblocker.ui.theme.pageWidth
 import com.appblocker.ui.theme.softGlow
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import java.util.TimeZone
 
 /** Rendering-test handles. The hero and the reset control are the two things that must be
@@ -426,7 +424,7 @@ private fun CounterHero(
 
             // Always show when the run started (including Day 0 so back-dated resets can be verified).
             Text(
-                stringResource(R.string.counter_since, fullMoment(startedAt)),
+                stringResource(R.string.counter_since, fullMoment(rememberPhoneClock(), startedAt)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.92f),
             )
@@ -728,7 +726,7 @@ private fun PrivacyNote() {
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            stringResource(R.string.counter_privacy),
+            stringResource(if (coachOn()) R.string.counter_privacy else R.string.counter_privacy_alone),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -974,7 +972,7 @@ private fun MomentPicker(
     } else {
         val start = Calendar.getInstance().apply { timeInMillis = initial }
         val state = rememberTimePickerState(
-            start.get(Calendar.HOUR_OF_DAY), start.get(Calendar.MINUTE), false,
+            start.get(Calendar.HOUR_OF_DAY), start.get(Calendar.MINUTE), rememberPhoneClock().h24,
         )
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -1038,9 +1036,8 @@ internal fun combine(utcDateMillis: Long, hour: Int, minute: Int): Long {
 /** The day-stamp of a date the Material picker returned. */
 internal fun utcDateToDayStamp(utcDateMillis: Long): Int = dayStampOf(combine(utcDateMillis, 12, 0))
 
-/** "Friday, 8 August 2026 at 9:14 PM" — the full, unambiguous version, used once per screen. */
-private fun fullMoment(millis: Long): String =
-    SimpleDateFormat("EEEE, d MMMM yyyy 'at' h:mm a", Locale.getDefault()).format(Date(millis))
+/** "Saturday, August 8, 2026 at 9:14 PM" — the full, unambiguous version, used once per screen. */
+private fun fullMoment(clock: PhoneClock, millis: Long): String = clock.withDay(millis, PhoneClock.FULL_DATE)
 
 /** A duration as a sentence would say it: "12 days", "1 day", "9 hours". Never a bare number. */
 internal fun plainLength(ms: Long, words: Words): String {

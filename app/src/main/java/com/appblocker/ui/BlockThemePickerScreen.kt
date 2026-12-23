@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.appblocker.R
+import com.appblocker.data.AiCoach
 import com.appblocker.data.AppIcons
 import com.appblocker.data.BlockArrangement
 import com.appblocker.data.BlockLayouts
@@ -837,6 +838,7 @@ private fun BlockScreenPreview(
                         @Suppress("UNUSED_EXPRESSION") themeId
                         @Suppress("UNUSED_EXPRESSION") arrangement
                         BlockScreenRenderer.applyTheme(context, v)
+                        BlockScreenRenderer.showCoach(v, AiCoach.allowed(context))
                         val a = BlockArrangement.load(context)
                         BlockScreenRenderer.applyArrangement(v, BlockLayouts.byId(layoutId), a)
                         v.findViewById<TextView>(R.id.overlay_title)?.text = "Blocked"

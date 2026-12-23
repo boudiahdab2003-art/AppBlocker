@@ -20,6 +20,7 @@
   which is always Western, and two systems on one screen reads as a bug.
 -->
 <resources>
+    <string name="text_language">ar</string>
     <string name="accessibility_description">يستخدم AppBlocker هذا لمعرفة أي تطبيق مفتوح، وللتحقق من النص وعنوان الموقع الظاهرين على الشاشة مقابل ما حظرته، حتى يستطيع تغطيته. كل هذا الفحص يجري على هاتفك وحده؛ لا يُخزَّن النص الظاهر على شاشتك ولا يُرسل إلى أي مكان. وتوضّح سياسة الخصوصية داخل التطبيق ما يُخبَر به المدرّب الذكي.</string>
 
     <!-- ===================== اللغة ===================== -->
@@ -124,6 +125,16 @@
     <string name="coach_blocked_instead">ماذا أفعل بدلًا من ذلك الآن؟</string>
     <string name="coach_error_blocked">رفض فلتر الأمان من Google الرد على هذه الرسالة. جرّب صياغتها بطريقة أخرى، وإن كانت عن رغبة قوية فاضغط 🆘 للمساعدة الآن.</string>
     <string name="coach_retry">أعد المحاولة</string>
+    <!-- Invariant 148: the coach's switch, on Profile and on its page in the set-up. -->
+    <string name="coach_error_off">المدرّب متوقف. يمكنك تشغيله من جديد في الملف الشخصي.</string>
+    <string name="coach_switch_on">مُفعَّل. نصائح ومحادثة واقتراحات يجيب عنها Gemini من Google.</string>
+    <string name="coach_switch_off">متوقف. لا يُرسل المدرّب أي شيء إلى Google.</string>
+    <string name="coach_off_title">أتوقف المدرّب؟</string>
+    <string name="coach_off_body">لن يُرسل بعد الآن أي شيء إلى Google. تختفي نصائحه ومحادثته واقتراحاته، ويختفي زرّه من شاشة الحظر أيضًا. وتُصنَّف التطبيقات الجديدة من دونه. كل ما حظرته يبقى محظورًا، ويمكنك تشغيل المدرّب من جديد في أي وقت.</string>
+    <string name="coach_off_forget">احذف أيضًا المحادثة وكل ما يتذكّره عني</string>
+    <string name="coach_off_confirm">إيقاف</string>
+    <string name="coach_on_title">أتشغّل المدرّب؟</string>
+    <string name="coach_on_confirm">تشغيل</string>
     <string name="coach_thinking_seconds">يفكّر… %1$d ث</string>
     <string name="coach_recovery_shared">ما يراه المدرّب: أيام التعافي وأطول سلسلة وتواريخ الانتكاس. لا يرى يومياتك أبدًا.</string>
     <string name="coach_action_lock">🔒 قفل %1$s %2$s</string>
@@ -206,6 +217,8 @@
     <string name="tile_schedules">جداول مفعّلة</string>
     <string name="suggest_ask_coach_title">تريد فكرة لهذه اللحظة؟</string>
     <string name="suggest_ask_coach_body">يستطيع مدرّبك النظر في أسبوعك واقتراح واحدة.</string>
+    <string name="suggest_none_title">لا شيء نقترحه الآن</string>
+    <string name="suggest_none_body">حين يبدأ تطبيق بالاستيلاء على يومك، يظهر هنا حلّ بضغطة واحدة.</string>
     <!-- Invariant 117 -->
     <string name="suggest_resume_title">الحظر السريع متوقّف مؤقتًا</string>
     <plurals name="suggest_reason_resume_apps">
@@ -374,6 +387,7 @@
     <string name="counter_relapse_title">حدث الأمر — ابدأ من جديد</string>
     <string name="counter_relapse_body">يسجّل اليوم ويبدأ العدّ من الصفر. يمكنك التراجع عن ذلك خلال %1$s بعدها.</string>
     <string name="counter_privacy">يومياتك تبقى على هذا الهاتف ولا تُرسل إلى أي مكان. والعدّاد محفوظ هنا أيضًا، ولا يطّلع على أرقامه وتواريخه إلا المدرّب الذكي ليستطيع مساعدتك. ولا يظهر أيٌّ منهما في تقرير خلل.</string>
+    <string name="counter_privacy_alone">يومياتك وعدّادك يبقيان على هذا الهاتف ولا يُرسَلان إلى أي مكان، ولا حتى في تقرير خلل.</string>
     <string name="counter_confirm_title">هل نبدأ العدّ من جديد؟</string>
     <string name="counter_confirm_body_after_run">الـ%1$s التي قطعتها للتو حدثت فعلًا ولن تُمحى. هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
     <string name="counter_confirm_body">هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
@@ -574,13 +588,16 @@
     <string name="onboarding_name_body">الاسم الأول يكفي. يُستخدم فقط لتحيّتك، في ملفك الشخصي ومن المدرّب الذكي. وهو محفوظ على هذا الهاتف، ويمكنك تغييره أو حذفه في أي وقت.</string>
     <string name="onboarding_coach_title">تعرّف على مدرّبك الذكي</string>
     <string name="onboarding_coach_body">ليس مجرد حاجب — بل مدرّب في جيبك يساعدك على استعادة وقتك.</string>
+    <string name="onboarding_coach_told_title">ما الذي يُخبَر به</string>
     <string name="onboarding_coach_numbers_title">يعرف أرقامك الحقيقية</string>
     <string name="onboarding_coach_numbers_body">يتحدث عن وقت شاشتك وعاداتك أنت، لا نصائح عامة.</string>
     <string name="onboarding_coach_knows_title">يتعرّف عليك</string>
     <string name="onboarding_coach_knows_body">يتذكّر لماذا تحظر وما الذي يغريك. اسأله ما شئت في المحادثة.</string>
     <string name="onboarding_coach_goals_title">يضع الأهداف معك</string>
     <string name="onboarding_coach_goals_body">تتفقان على أهداف، وتتابعها مباشرة، وتصلك نصائح جديدة خلال اليوم.</string>
-    <string name="onboarding_coach_footer">مجاني، ويعمل فور تشغيله — تجده في الإحصاءات ▸ المدرّب الذكي.</string>
+    <string name="onboarding_coach_footer">مجاني، ويعمل فور تشغيله — تجده في الإحصاءات ▸ المدرّب الذكي. ويمكنك إيقافه أو تشغيله في أي وقت من الملف الشخصي.</string>
+    <string name="onboarding_coach_with">المتابعة مع المدرّب</string>
+    <string name="onboarding_coach_without">المتابعة من دونه</string>
     <string name="onboarding_try_again">حاول مجددًا</string>
     <string name="onboarding_turn_on_blocking">شغّل الحظر</string>
     <string name="onboarding_open_settings">افتح الإعدادات</string>
@@ -734,6 +751,8 @@
     <string name="strict_nothing_to_lock">أضِف ما تريد حظره أولًا — أعِدّ الحظر السريع أو جدولًا.</string>
     <string name="strict_activate">فعّل القفل</string>
     <string name="strict_set_timer">اضبط المؤقّت</string>
+    <string name="wheel_choose">اختر مدة.</string>
+    <string name="wheel_ends">ينتهي %1$s.</string>
     <string name="strict_start_lock">ابدأ القفل</string>
     <string name="strict_confirm_title">هل نبدأ الوضع الصارم؟</string>
     <string name="strict_confirm_body">ستُقفل قوائم حظرك لمدة %1$s — حتى %2$s. تستطيع إضافة وقت أثناء عمله، لكن لا تستطيع تقصيره أبدًا.</string>
@@ -930,6 +949,7 @@
     <string name="goals_subtitle">أهداف يومية يتابعها التطبيق نيابةً عنك</string>
     <string name="goals_new">هدف جديد</string>
     <string name="goals_empty">لا أهداف بعد. ضع هدفًا هنا، أو اتفق على واحد مع مدرّبك — وسيتابعه التطبيق مقابل استخدامك الحقيقي كل يوم.</string>
+    <string name="goals_empty_alone">لا أهداف بعد. ضع هدفًا هنا وسيتابعه التطبيق مقابل استخدامك الحقيقي كل يوم.</string>
     <string name="goals_set_one">ضع هدفًا</string>
     <string name="goals_ask_coach">اسأل المدرّب</string>
     <string name="goals_remove_title">أتزيل الهدف؟</string>
@@ -1024,6 +1044,8 @@
         <item>ليس الليلة. هذه هي الخطة كلها.</item>
         <item>وضعتَ هذا الحظر في يوم صافٍ. ثق باليوم الصافي.</item>
     </string-array>
+    <!-- Signs the app's own lines below, word for word. While the coach is off the app signs them (Quotes). -->
+    <string name="quote_by_coach">مدرّبك</string>
     <string-array name="quote_authors">
         <item>ماركوس أوريليوس</item>
         <item>إبكتيتوس</item>
@@ -1114,6 +1136,7 @@
     <string name="account_on_this_phone">على هذا الهاتف</string>
     <string name="account_no_account">لا حساب ولا تسجيل دخول</string>
     <string name="account_no_account_body">لا يوجد في AppBlocker تسجيل دخول ولا حساب على الإنترنت. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده، وإلغاء تثبيت التطبيق يمحوها. ويُخبَر المدرّب الذكي ببعضها حين يساعدك.</string>
+    <string name="account_no_account_body_alone">لا يوجد في AppBlocker تسجيل دخول ولا حساب على الإنترنت. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده، وإلغاء تثبيت التطبيق يمحوها.</string>
     <string name="account_run_setup">أعِد تشغيل الإعداد</string>
     <string name="account_run_setup_body">امشِ في خطوات الترحيب والأذونات مرة أخرى. أما قوائم حظرك وجداولك وكلماتك ورمزك فتبقى كما هي تمامًا.</string>
     <string name="account_clear_name">امسح اسمي</string>
@@ -1143,12 +1166,19 @@
     <string name="words_skip_desc">لا يُبحث عن الكلمات المحظورة في التطبيقات التي تختارها، وهذا يوفّر البطارية. المتصفحات تُفحص دائمًا، ومقاطع YouTube Shorts تبقى محظورة، وفي ساعة الخطر يُفحص كل تطبيق من جديد.</string>
     <string name="words_skip_always_row">مستثنى دائمًا، كما اخترت. لا يُفحص إلا في ساعة الخطر.</string>
     <string name="words_skip_strict">الوضع الصارم مفعّل: يمكنك إزالة تطبيقات من هذه القائمة، لكن لا يمكنك إضافتها.</string>
-    <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram وChatGPT وGemini) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة.</string>
+    <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram وChatGPT وClaude وGemini) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة.</string>
     <string name="gate_adult_title">إيقاف حماية البالغين</string>
     <string name="gate_adult_blurb">هذا يخفض حارسك. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
     <string name="gate_adult_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى الحزمة مُفعَّلة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
     <string name="gate_sites_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى مواقع البالغين محظورة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
     <string name="gate_adult_confirm">ابدأ انتظار %1$s</string>
+    <string name="learned_title">مواقع تعلّمها هاتفك</string>
+    <string name="learned_desc">محظورة لأن كلمات إباحية ظهرت فيها في متصفحين مختلفين. إن كان أحدها خطأً فأزِله بسلّة المهملات. ويستمر البحث عن الكلمات المحظورة في صفحاته.</string>
+    <string name="learned_waiting">طُلبت الإزالة. ويبقى الموقع محظورًا %1$s أخرى.</string>
+    <string name="learned_unlocked">تستطيع إزالته الآن: اضغط سلّة المهملات. ينتهي هذا الفتح خلال %1$s.</string>
+    <string name="learned_remove">إزالة %1$s</string>
+    <string name="gate_site_title">إزالة هذا الموقع</string>
+    <string name="gate_site_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، يبقى الموقع محظورًا %1$s أخرى؛ وبعدها فقط تستطيع إزالته، ولمدة %2$s فقط.</string>
 
     <string name="expand">توسيع</string>
     <string name="collapse">طيّ</string>
@@ -1165,12 +1195,14 @@
     <string name="sched_enforcing">يعمل. يحظر كلما انطبقت القاعدة أدناه.</string>
     <string name="sched_kept">محفوظ في قائمتك، لكنه لا يحظر شيئًا.</string>
     <string name="sched_delete">حذف</string>
+    <string name="sched_delete_title">أتحذف هذا الجدول؟</string>
+    <string name="sched_delete_body">«%1$s» — %2$s. لا يمكن التراجع عن هذا.</string>
     <string name="sched_create">أنشئ الجدول</string>
     <string name="sched_name">الاسم</string>
     <string name="sched_start">البداية</string>
     <string name="sched_days">الأيام</string>
     <string name="sched_pick_a_day">اختر يومًا واحدًا على الأقل — وإلا فلن يعمل هذا الجدول أبدًا.</string>
-    <string name="sched_same_time">البداية والنهاية متطابقتان، فلن يعمل هذا أبدًا. لليوم كامل استخدم 00:00 إلى 23:59.</string>
+    <string name="sched_same_time">البداية والنهاية متطابقتان، فلن يعمل هذا أبدًا. لليوم كامل استخدم %1$s إلى %2$s.</string>
     <string name="sched_daily_limit">الحدّ اليومي</string>
     <string name="sched_open_limit">احظر بعد كم فتحة في اليوم</string>
     <string name="sched_any_wifi">أي شبكة Wi-Fi</string>
@@ -1470,7 +1502,7 @@
 
     <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
     <string name="panic_title">أنا أعاني. اقفل كل شيء الآن</string>
-    <string name="panic_body">لمسة واحدة: تُقفل وسائل التواصل (ما عدا واتساب) ويوتيوب حتى الساعة 6:00. لا يمكن التراجع عنها.</string>
+    <string name="panic_body">لمسة واحدة: تُقفل وسائل التواصل (ما عدا واتساب) ويوتيوب حتى الساعة %1$s. لا يمكن التراجع عنها.</string>
     <string name="panic_active_title">مُقفل حتى %1$s</string>
     <plurals name="panic_active_body">
         <item quantity="zero">لا تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>

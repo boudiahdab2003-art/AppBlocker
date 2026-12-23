@@ -145,12 +145,14 @@ fun AccountScreen(
                         title = stringResource(R.string.account_profile_page),
                         subtitle = stringResource(R.string.account_profile_page_body),
                     )
-                    RowDivider()
-                    InfoRow(
-                        icon = Icons.Filled.AutoAwesome,
-                        title = stringResource(R.string.account_coach),
-                        subtitle = stringResource(R.string.account_coach_body),
-                    )
+                    if (coachOn()) {
+                        RowDivider()
+                        InfoRow(
+                            icon = Icons.Filled.AutoAwesome,
+                            title = stringResource(R.string.account_coach),
+                            subtitle = stringResource(R.string.account_coach_body),
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))
@@ -159,7 +161,10 @@ fun AccountScreen(
                     InfoRow(
                         icon = Icons.Filled.PhoneAndroid,
                         title = stringResource(R.string.account_no_account),
-                        subtitle = stringResource(R.string.account_no_account_body),
+                        subtitle = stringResource(
+                            if (coachOn()) R.string.account_no_account_body
+                            else R.string.account_no_account_body_alone,
+                        ),
                     )
                     RowDivider()
                     InfoRow(

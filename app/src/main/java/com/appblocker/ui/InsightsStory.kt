@@ -62,6 +62,7 @@ internal const val SAME_WEEK_MIN = 30
 
 @Composable
 internal fun StoryHero(tab: Int, state: InsightsState) {
+    val clock = rememberPhoneClock()
     val kicker = stringResource(
         when (tab) {
             0 -> R.string.insights_kicker_today
@@ -89,7 +90,7 @@ internal fun StoryHero(tab: Int, state: InsightsState) {
                 }
                 val peak = state.hourly.indices.maxByOrNull { state.hourly[it] }
                 if (peak != null && state.hourly[peak] > 0) {
-                    add(stringResource(R.string.insights_busiest_hour, "${hourLabel(peak)} – ${hourLabel((peak + 1) % 24)}"))
+                    add(stringResource(R.string.insights_busiest_hour, hourSpan(clock, peak)))
                 }
             }
             1 -> if (state.lastWeekMin > 0) {

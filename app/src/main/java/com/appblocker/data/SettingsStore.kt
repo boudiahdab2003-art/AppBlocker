@@ -351,13 +351,36 @@ object SettingsStore {
     fun setupSeen(context: Context): Boolean =
         prefs(context).getBoolean("setup_seen", false)
 
-    fun setSetupSeen(context: Context) =
-        prefs(context).edit().putBoolean("setup_seen", true).apply()
+    fun setSetupSeen(context: Context) = markSetup(context, true)
 
     /** Re-arm the first-run wizard ("Run setup again" on the profile page). Touches nothing else —
      *  no blocks, schedules, words or PIN are involved in having seen a walkthrough. */
-    fun clearSetupSeen(context: Context) =
-        prefs(context).edit().putBoolean("setup_seen", false).apply()
+    fun clearSetupSeen(context: Context) = markSetup(context, false)
+
+    /** The coach's answer is written down as it stands, because until it is given it goes by this very
+     *  flag ([coachOn]): the end of the set-up must not switch on a coach nobody was asked about, and
+     *  going through it again must not switch off the one he has. */
+    private fun markSetup(context: Context, seen: Boolean) =
+        prefs(context).edit()
+            .putBoolean(KEY_COACH_ON, coachOn(context))
+            .putBoolean("setup_seen", seen)
+            .apply()
+
+    const val KEY_COACH_ON = "coach_on"
+
+    /**
+     * The AI Coach's switch (invariant 148): on Profile, and asked on the coach's own set-up page. Off,
+     * the app sends nothing at all to Google ([AiCoach.allowed] reads this before every request).
+     *
+     * **Without an answer it goes by whether the set-up is behind him.** Everyone who set the app up before
+     * the question existed had the coach, and keeps it. On a new install the names of all his apps used to
+     * go out while the first page was still on the screen; now nothing does until he has answered.
+     */
+    fun coachOn(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_COACH_ON, setupSeen(context))
+
+    fun setCoachOn(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean(KEY_COACH_ON, value).apply()
 
     const val KEY_QUICK_BLOCK_PAUSED = "quick_block_paused"
 
@@ -445,18 +468,18 @@ object SettingsStore {
      * `System.currentTimeMillis()` meant winding the clock forward skipped it entirely. The
      * keyword lockout had the identical hole; that is why the anchoring is now one shared type.
      */
-    internal fun adultOffRequest(context: Context, which: AdultOff.Switch): GuardedDeadline? =
+    internal fun adultOffRequest(context: Context, which: AdultOff.Target): GuardedDeadline? =
         prefs(context).getString(which.requestKey, null)
             ?.let { GuardedDeadline.decode(it)?.second }
 
     /** Records a request starting now, lasting [delayMs] before the switch works. */
-    internal fun setAdultOffRequest(context: Context, which: AdultOff.Switch, delayMs: Long, bootCount: Int) =
+    internal fun setAdultOffRequest(context: Context, which: AdultOff.Target, delayMs: Long, bootCount: Int) =
         prefs(context).edit().putString(
             which.requestKey,
             GuardedDeadline.starting(delayMs, bootCount).encode(ADULT_OFF_KEY),
         ).apply()
 
-    internal fun clearAdultOffRequest(context: Context, which: AdultOff.Switch) =
+    internal fun clearAdultOffRequest(context: Context, which: AdultOff.Target) =
         prefs(context).edit().remove(which.requestKey)
             .remove("adult_pack_off_requested_at") // retire the old wall-clock-only key
             .apply()
@@ -531,7 +554,8 @@ object SettingsStore {
         }.apply()
 
     private const val KEY_SITE_EVIDENCE = "danger_site_evidence"
-    private const val KEY_LEARNED_DOMAINS = "learned_domains"
+    const val KEY_LEARNED_DOMAINS = "learned_domains"
+    private const val KEY_FREED_SITES = "learned_sites_freed"
 
     /** host -> the browser packages an adult hit has landed on it in. Stored as
      *  `host|pkg,pkg`; a host that reaches [DangerZone.BROWSERS_TO_LEARN] browsers graduates to
@@ -563,8 +587,16 @@ object SettingsStore {
         prefs(context).getStringSet(KEY_LEARNED_DOMAINS, emptySet()).orEmpty()
             .mapNotNull { DangerZone.siteFor(it) }.toSet()
 
+    /** Written by [LearnedSites] and by nothing else (invariant 149). */
     internal fun setLearnedDomains(context: Context, value: Set<String>) =
         prefs(context).edit().putStringSet(KEY_LEARNED_DOMAINS, value.take(500).toSet()).apply()
+
+    /** Learned sites he took off again, which are not learned a second time. */
+    internal fun freedSites(context: Context): Set<String> =
+        prefs(context).getStringSet(KEY_FREED_SITES, emptySet()).orEmpty()
+
+    internal fun setFreedSites(context: Context, value: Set<String>) =
+        prefs(context).edit().putStringSet(KEY_FREED_SITES, value).apply()
 
     private const val KEY_BLOCKED_SNAPSHOT = "blocked_snapshot"
 

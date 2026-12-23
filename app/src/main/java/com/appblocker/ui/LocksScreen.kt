@@ -2,7 +2,6 @@ package com.appblocker.ui
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.text.format.DateUtils
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -73,6 +72,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.R
 import com.appblocker.data.ItemLocks
+import com.appblocker.data.PhoneClock
 import com.appblocker.ui.theme.AppCard
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.Radius
@@ -777,12 +777,6 @@ private fun remainingShort(remainingMs: Long): String {
     }
 }
 
-/** The moment a lock with [remainingMs] left ends, formatted in the phone's locale and 12h/24h setting. */
+/** The moment a lock with [remainingMs] left ends, as this phone writes it. */
 private fun untilText(context: Context, remainingMs: Long): String =
-    DateUtils.formatDateTime(
-        context,
-        System.currentTimeMillis() + remainingMs,
-        DateUtils.FORMAT_SHOW_DATE or
-            DateUtils.FORMAT_ABBREV_MONTH or
-            DateUtils.FORMAT_SHOW_TIME,
-    )
+    PhoneClock.of(context).withDay(System.currentTimeMillis() + remainingMs, PhoneClock.DATE)

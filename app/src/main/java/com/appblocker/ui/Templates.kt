@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.SportsEsports
 import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.SettingsStore
 import com.appblocker.data.TemplateOptionsStore
 
@@ -63,9 +64,9 @@ data class Template(
     /** True when this template creates a time-window app schedule. */
     val hasSchedule: Boolean get() = packages.isNotEmpty() && (startMinutes != endMinutes)
 
-    /** "Mon–Fri · 9:00 AM – 5:00 PM" / "Every day · 10:00 PM – 7:00 AM" / "" for adult-only. */
-    val timeLabel: String
-        get() = if (!hasSchedule) "" else "${daysText(daysMask)} · ${fmtWindow(startMinutes, endMinutes)}"
+    /** "Mon–Fri · 9:00 AM – 5:00 PM" / "Every day · 22:00 – 07:00" / "" for adult-only. */
+    fun timeLabel(clock: PhoneClock): String =
+        if (!hasSchedule) "" else "${daysText(daysMask)} · ${clock.window(startMinutes, endMinutes)}"
 
     /**
      * The same fact as [timeLabel] in the card's voice — "Mon–Fri, 9:00 AM – 5:00 PM".
@@ -74,9 +75,9 @@ data class Template(
      * by [templateSummary]'s prose; this one is a sentence a person reads at a glance. A template
      * with no window still says something rather than leaving a hole where the line should be.
      */
-    val scheduleLine: String
-        get() = if (hasSchedule) {
-            "${daysText(daysMask)}, ${fmtWindow(startMinutes, endMinutes)}"
+    fun scheduleLine(clock: PhoneClock): String =
+        if (hasSchedule) {
+            "${daysText(daysMask)}, ${clock.window(startMinutes, endMinutes)}"
         } else {
             "Every day, all day"
         }

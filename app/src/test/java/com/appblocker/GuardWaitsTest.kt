@@ -83,6 +83,26 @@ class GuardWaitsTest {
     }
 
     /**
+     * **Invariant 149.** A site the phone learned by itself is part of the same protection, so taking one off is
+     * the same paragraph and the same week. Each waits for its own.
+     */
+    @Test
+    fun `there is one way to take a learned site off`() {
+        val all = source("MainActivity.kt").parentFile!!.walkTopDown().filter { it.extension == "kt" }.toList()
+        fun using(pattern: String) = all.filter { Regex(pattern).containsMatchIn(it.readText()) }.map { it.name }
+        assertEquals(listOf("AdultOff.kt"), using("""LearnedSites\.takeOff\("""))
+        assertEquals(listOf("LearnedSites.kt"), using("""SettingsStore\.(setLearnedDomains|setFreedSites|setSiteEvidence)\("""))
+        assertEquals(listOf("SettingsStore.kt"), using("""putStringSet\(\s*KEY_(LEARNED_DOMAINS|FREED_SITES|SITE_EVIDENCE)"""))
+
+        val row = source("ui/LearnedSiteList.kt").readText()
+        for (part in listOf("Phase.GUARDED -> off.ask()", "on = false, strict = strictActive)", "enabled = works")) assertTrue(part, part in row)
+        assertTrue("LearnedSiteGates(learnedSites)" in source("ui/KeywordsScreen.kt").readText())
+
+        val keys = listOf("one.example", "two.example").map { AdultOff.Site(it).requestKey } + AdultOff.Switch.entries.map { it.requestKey }
+        assertEquals("the half hour of one opens nothing else", keys.size, keys.toSet().size)
+    }
+
+    /**
      * What the screens say about those waits. Each used to be an English constant beside its number,
      * so an Arabic sentence read "ينتظر 48 hours"; now they are strings, and the strings are held to
      * the numbers here instead.

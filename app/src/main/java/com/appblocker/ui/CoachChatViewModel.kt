@@ -257,6 +257,15 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
         _profile.value = emptyMap()
     }
 
+    /** The coach switched off with "also delete": the chat, everything it remembers, and the rest of what
+     *  it keeps on this phone. His goals are his own and stay. */
+    fun forgetEverything() {
+        clearChat()
+        clearProfile()
+        AiCoach.forget(getApplication())
+        _applied.value = emptySet()
+    }
+
     /**
      * One sentence per cause, written for a non-technical reader: what happened, and whether
      * it is his to fix. No codes, no "Gemini" — the point is that he can act on it or tell me
@@ -279,6 +288,7 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
             "The coach answered in a form the app couldn't read. Try asking again; " +
                 "if it keeps happening, send a report."
         CoachError.BLOCKED -> words.get(R.string.coach_error_blocked)
+        CoachError.OFF -> words.get(R.string.coach_error_off)
         CoachError.NO_KEY ->
             "The coach isn't set up in this build — there's no key for it to use."
         CoachError.UNKNOWN ->

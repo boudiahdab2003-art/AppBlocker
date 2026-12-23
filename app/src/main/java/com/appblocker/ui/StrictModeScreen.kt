@@ -1,7 +1,6 @@
 package com.appblocker.ui
 
 import android.content.Context
-import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -70,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.R
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.SettingsStore
 import com.appblocker.ui.theme.AppCard
 import com.appblocker.ui.theme.AppGradients
@@ -843,26 +843,12 @@ private fun humanDuration(minutes: Int): String {
     return parts.joinToString(" ")
 }
 
-/**
- * When a lock of [minutes] measured from [baseMillis] would end, formatted in the phone's own
- * locale and 12h/24h setting (no hardcoded English "at").
- */
+/** When a lock of [minutes] measured from [baseMillis] would end, as this phone writes it. */
 private fun endsAt(
     context: Context,
     minutes: Int,
     baseMillis: Long = System.currentTimeMillis(),
-): String {
-    val target = baseMillis + minutes * 60_000L
-    return DateUtils.formatDateTime(
-        context,
-        target,
-        DateUtils.FORMAT_SHOW_DATE or
-            DateUtils.FORMAT_ABBREV_MONTH or
-            DateUtils.FORMAT_SHOW_WEEKDAY or
-            DateUtils.FORMAT_ABBREV_WEEKDAY or
-            DateUtils.FORMAT_SHOW_TIME,
-    )
-}
+): String = PhoneClock.of(context).withDay(baseMillis + minutes * 60_000L, PhoneClock.WEEKDAY_AND_DATE)
 
 /** Localized one-line summary of what Strict Mode will lock. */
 @Composable

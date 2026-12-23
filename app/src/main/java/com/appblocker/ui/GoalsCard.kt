@@ -61,7 +61,8 @@ fun GoalsCard(
     onAddGoal: (Goal) -> Unit,
     onRemoveGoal: (Goal) -> Unit,
     onEnforce: () -> Unit,
-    onOpenCoach: () -> Unit,
+    /** Null while the coach is switched off: then the card says nothing about it. */
+    onOpenCoach: (() -> Unit)?,
 ) {
     var showAdd by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf<Goal?>(null) }
@@ -100,14 +101,16 @@ fun GoalsCard(
     ) {
         if (goals.isEmpty()) {
             Text(
-                stringResource(R.string.goals_empty),
+                stringResource(if (onOpenCoach != null) R.string.goals_empty else R.string.goals_empty_alone),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Row {
                 TextButton(onClick = { showAdd = true }) { Text(stringResource(R.string.goals_set_one)) }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onOpenCoach) { Text(stringResource(R.string.goals_ask_coach)) }
+                if (onOpenCoach != null) {
+                    TextButton(onClick = onOpenCoach) { Text(stringResource(R.string.goals_ask_coach)) }
+                }
             }
         } else {
             goals.forEachIndexed { i, gp ->

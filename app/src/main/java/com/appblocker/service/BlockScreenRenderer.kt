@@ -154,6 +154,17 @@ internal object BlockScreenRenderer {
         return t
     }
 
+    /**
+     * "Talk to coach", hidden while the coach is switched off (invariant 148). Asked for every cover rather
+     * than with the look above, which is painted again only when it changed.
+     *
+     * **Its room stays.** "Got it" is then the only way out, and without the button under it it would slide
+     * down to 28dp from the edge of the glass, half behind the bar of a phone with three buttons.
+     */
+    fun showCoach(v: View, on: Boolean) {
+        v.findViewById<View>(R.id.overlay_coach)?.visibility = if (on) View.VISIBLE else View.INVISIBLE
+    }
+
     private fun buildPrimaryButtonDrawable(
         t: BlockThemes.BlockTheme,
         isMonolith: Boolean,

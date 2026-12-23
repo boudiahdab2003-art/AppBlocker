@@ -13,8 +13,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.appblocker.MainActivity
 import com.appblocker.R
 import com.appblocker.data.OffNotice
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.SettingsStore
-import com.appblocker.data.StoppageHistory
 import com.appblocker.data.Words
 import java.util.concurrent.TimeUnit
 
@@ -186,7 +186,8 @@ object ProtectionNotifier {
             createChannel(context)
             val w = Words.of(context)
             val title = w.get(R.string.notif_was_off_title, OffNotice.length(lengthMs))
-            val text = w.get(R.string.notif_was_off_text, StoppageHistory.label(startedAt)) +
+            val since = PhoneClock.of(context).withDay(startedAt, PhoneClock.WEEKDAY_AND_DATE)
+            val text = w.get(R.string.notif_was_off_text, since) +
                 if (usedMin > 0) " " + w.get(R.string.notif_was_off_used, OffNotice.length(usedMin * 60_000L)) else ""
             val open = PendingIntent.getActivity(
                 context, NOTIF_ID_WAS_OFF,

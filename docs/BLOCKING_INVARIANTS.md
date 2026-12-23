@@ -2952,6 +2952,7 @@ number.
     typed text), a hit from the 24-hour wide list teaches nothing (`Hit.wide`), an address naming two sites
     teaches nothing (`WebAddress.onlyHostIn`), and a learned site matches as a whole name. Entries that break
     these rules, from older versions too, are neither enforced nor shown. `DangerZoneTest`, `CodeShapeTest`.
+    What takes a wrong one off again is invariant 149.
 
 143. **A web address is taken apart in one place: `service/WebAddress.kt`.** Same hunt.
     - *His own entries.* The box says "add a word **or site**", and the easy way to add a site is to paste its
@@ -3006,6 +3007,44 @@ number.
       looked like any other.
     - ⚠️ **"It follows the same switch" is a claim about code.** Before writing that a new thing shares a wait,
       open the switch and look.
+
+147. **A time of day is written the way the phone writes it, in one place: `data/PhoneClock.kt`.** 23 Dec 2026,
+    "add all three improvements" (147-149 are the three). Three screens asked for the phone's 24-hour switch,
+    the rest said 6:00 PM or 18:00 for everyone, and two sentences had a time typed into them.
+    - The switch is read fresh each time, **in the phone's own language and not the app's**: until somebody
+      touches it, Android answers by language, and English chosen for the app on a German phone said 6:00 PM.
+    - Times in schedules are minutes since midnight and are written in UTC. A real day has a night without 02:30.
+    - Reports, logs and the coach's data keep one fixed form. The coach is told which kind to answer in
+      (`AiCoach.clockRule`).
+    - `PhoneClockTest` fails on a time written in any other file, on a time picker of the wrong kind, and on a
+      time typed into a sentence, in both languages. `PhoneClockDeviceTest` turns the real switch.
+
+148. **The coach has a switch, and `AiCoach.post` is the one gate behind it.** Profile ▸ Protection, per Android
+    space (`SettingsStore.coachOn`). Off, nothing goes to Google: every request passes `post`, which asks before
+    it connects and again before it uses the answer. The four callers ask too, so nothing waits for a reply
+    that cannot come. `CoachOffTest`, `CoachSwitchTest` (androidTest).
+    - **No answer yet means "as the set-up was".** An app that is already set up keeps its coach; a new one sends
+      nothing until its page in the set-up is answered. Before this, a first start sent the names of all
+      installed apps to be sorted before a single page had explained anything.
+    - **Outside Strict Mode, both ways:** no block hangs on the coach. The categories it gave stay, new apps are
+      sorted by the phone alone.
+    - Its button on the block screen goes `INVISIBLE`, never `GONE`: with its room gone, "Got it" moves down
+      onto the phone's own buttons (`BlockScreenMatrixTest.withoutTheCoachGotItStaysWhereItWas`).
+    - Deleting the chat and what it remembers is offered and never ticked. An old personal key is left alone.
+    - Reports carry `coach` on/off. A screen that names the coach asks `coachOn()`; the privacy texts have a
+      second wording for a phone without one.
+
+149. **A site the phone learned comes off by the adult switches' own road.** There was no way: a wrong one
+    waited for an update. Now it is at the bottom of Blocked words: the bin, the paragraph, seven days, the bin
+    again within half an hour, never during Strict (`AdultOff.Site`, `ui/LearnedSiteList.kt`). The wait was my
+    pick, the same as the switches of 146, and he was told so.
+    - **Each site waits for itself.** One served wait may not open the rest of the list.
+    - **It is not learned again** (`SettingsStore.freedSites`), nor any part of it. Its pages are still read for
+      words, so without this it would have been back the same day.
+    - **One writer: `data/LearnedSites.kt`.** The watcher used to add to its own copy, read at connect, and store
+      that: the shape of 139. It only reads now, and follows `KEY_LEARNED_DOMAINS`.
+    - The list is folded. Nobody should meet the names of adult sites on the way to adding a word.
+    - `LearnedSitesTest`, `GuardWaitsTest`, `LearnedSiteListTest` (androidTest).
 
 ## Device quirks these invariants exist for
 

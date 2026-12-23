@@ -17,7 +17,7 @@ Everything AppBlocker needs to work is stored **only on your phone**:
 
 AppBlocker has **no accounts, no sign-up, no sign-in, no analytics, no ads, and no tracking**. There is no user account of any kind. Two things can leave your phone:
 
-- what the **AI Coach** is told when it is used. Our relay server passes it on to Google and stores nothing. See [The AI Coach](#the-ai-coach) below.
+- what the **AI Coach** is told, while it is switched on. Our relay server passes it on to Google and stores nothing. See [The AI Coach](#the-ai-coach) below.
 - in the direct-download build, **short reports** about how the blocker is running, **only if you say yes**. See [Reports to the developer](#reports-to-the-developer-direct-download-build-only) below.
 
 Uninstalling the app permanently deletes all of this data from your phone. Reports you agreed to send are kept on the developer's private issue tracker; to have them removed, write to the address at the end of this policy.
@@ -52,7 +52,9 @@ Before AppBlocker ever sends you to Android's Accessibility settings, it shows a
 
 ## The AI Coach
 
-The AI Coach only sends anything when it is used — when you open the Insights tab, where its tips are, the Blocking tab, where it picks your suggestions (at most every couple of hours), or write to it — and once for each app on your phone, by name, so the app can be sorted into a group such as social media or games. Requests go through the developer's relay server, which adds the Gemini key and passes them to Google; the relay stores nothing. When the coach is used:
+**The coach is your choice.** When you set the app up, it tells you what the coach is told and asks whether you want it; nothing is sent to Google before you answer. You can switch it off or on at any time under Profile ▸ Protection. While it is off, the app sends nothing to Google: no tips, no chat, no suggestions, and no app names to be sorted. When you switch it off, you can have the chat and everything the coach remembers about you deleted from the phone at the same time.
+
+While it is on, the AI Coach only sends anything when it is used — when you open the Insights tab, where its tips are, the Blocking tab, where it picks your suggestions (at most every couple of hours), or write to it — and once for each app on your phone, by name, so the app can be sorted into a group such as social media or games. Requests go through the developer's relay server, which adds the Gemini key and passes them to Google; the relay stores nothing. When the coach is used:
 
 - The app sends **aggregate statistics** (screen-time totals, app names with usage minutes, blocked-attempt and unlock counts), your **blocking setup** (which protections are on, some of the apps on your list, and your schedules with their names and Wi-Fi networks; of your blocked words only how many there are), your **name** if you gave one, your **goals**, your **mood check-ins** with the notes you added, the **personal facts you've shared with the coach**, your **counter** (days clean, longest streak, relapse dates and times, and when you pressed "I have an urge"), and your **chat messages** to Google's Gemini API to generate tips and replies. Your journal is never sent.
 - When you open the coach from a block screen, it is told what was blocked only as an app's name or a plain category ("a website") — never a blocked word or a web address.

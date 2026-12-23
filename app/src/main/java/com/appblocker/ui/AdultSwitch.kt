@@ -33,13 +33,14 @@ import com.appblocker.data.SettingsStore
 import kotlinx.coroutines.delay
 
 /**
- * One adult switch as its screen shows it: the wait it is serving, and the paragraph in front of it.
+ * One adult switch, or one learned site, as its screen shows it: the wait it is serving, and the paragraph in
+ * front of it.
  *
  * Shared by the Blocked words screen and the Quick Block editor. The wait used to be written inside the first
  * of them, which is how the second came to have none (invariant 146).
  */
 @Stable
-internal class AdultSwitchState(private val context: Context, private val which: AdultOff.Switch) {
+internal class AdultSwitchState(private val context: Context, private val which: AdultOff.Target) {
 
     private val boot = DeviceBoot.count(context)
 
@@ -90,9 +91,9 @@ internal class AdultSwitchState(private val context: Context, private val which:
 }
 
 @Composable
-internal fun rememberAdultSwitch(which: AdultOff.Switch): AdultSwitchState {
+internal fun rememberAdultSwitch(which: AdultOff.Target): AdultSwitchState {
     val context = LocalContext.current
-    val state = remember { AdultSwitchState(context.applicationContext, which) }
+    val state = remember(which) { AdultSwitchState(context.applicationContext, which) }
     LaunchedEffect(state.request) {
         while (state.request != null) {
             state.lookAgain()
@@ -135,6 +136,12 @@ internal fun AdultSwitchRow(
             }
         },
     )
+    PendingOff(state, waiting, unlocked)
+}
+
+/** While a turn-off is pending: how long until it works, or how long it still does, and the way to drop it. */
+@Composable
+internal fun PendingOff(state: AdultSwitchState, @StringRes waiting: Int, @StringRes unlocked: Int) {
     val phase = state.phase
     if (phase == OffSwitchGuard.Phase.GUARDED) return
     Row(
@@ -161,13 +168,17 @@ internal fun AdultSwitchRow(
  * the field. [FrictionGate]'s own note says what happens when it is given less than the window.
  */
 @Composable
-internal fun AdultOffGate(state: AdultSwitchState, @StringRes detail: Int) {
+internal fun AdultOffGate(
+    state: AdultSwitchState,
+    @StringRes detail: Int,
+    @StringRes title: Int = R.string.gate_adult_title,
+) {
     if (!state.typing) return
     val wait = stringResource(R.string.wait_adult)
     // Takes the taps that miss the gate's own controls. They used to reach the screen underneath.
     Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
         FrictionGate(
-            title = stringResource(R.string.gate_adult_title),
+            title = stringResource(title),
             blurb = stringResource(R.string.gate_adult_blurb),
             detail = stringResource(detail, wait, stringResource(R.string.wait_window)),
             confirmLabel = stringResource(R.string.gate_adult_confirm, wait),

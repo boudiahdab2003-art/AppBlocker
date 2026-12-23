@@ -17,6 +17,8 @@
 -->
 <resources>
     <string name="app_name">AppBlocker</string>
+    <!-- The code of the language this file is in. Dates and AM/PM are written in it (PhoneClock). -->
+    <string name="text_language">en</string>
     <string name="accessibility_description">AppBlocker uses this to see which app is open, and to check the text and the web address on screen against what you blocked, so it can cover it. All of this checking happens on your device; the text on your screen is never stored or sent anywhere. The privacy policy in the app says what the AI Coach is told.</string>
 
     <!-- ===================== Language picker ===================== -->
@@ -105,6 +107,16 @@
     <string name="coach_blocked_instead">What can I do instead right now?</string>
     <string name="coach_error_blocked">Google\'s safety filter wouldn\'t answer that one. Try saying it another way, and if it\'s about an urge, tap 🆘 for help right now.</string>
     <string name="coach_retry">Try again</string>
+    <!-- Invariant 148: the coach's switch, on Profile and on its page in the set-up. -->
+    <string name="coach_error_off">The coach is switched off. You can switch it back on in Profile.</string>
+    <string name="coach_switch_on">On. Tips, chat and suggestions, answered by Google\'s Gemini.</string>
+    <string name="coach_switch_off">Off. The coach sends nothing to Google.</string>
+    <string name="coach_off_title">Switch the coach off?</string>
+    <string name="coach_off_body">It sends nothing more to Google. Its tips, its chat and its suggestions go, and so does its button on the block screen. New apps are sorted without it. Everything you blocked stays blocked, and you can switch the coach back on any time.</string>
+    <string name="coach_off_forget">Also delete the chat and everything it remembers about me</string>
+    <string name="coach_off_confirm">Switch off</string>
+    <string name="coach_on_title">Switch the coach on?</string>
+    <string name="coach_on_confirm">Switch on</string>
     <string name="coach_thinking_seconds">Thinking… %1$d s</string>
     <string name="coach_recovery_shared">Shared with the coach: your days clean, best streak and relapse dates. Never your journal.</string>
     <string name="coach_action_lock">🔒 Lock %1$s %2$s</string>
@@ -179,6 +191,8 @@
     <string name="tile_schedules">Schedules on</string>
     <string name="suggest_ask_coach_title">Want an idea for right now?</string>
     <string name="suggest_ask_coach_body">Your coach can look at your week and suggest one.</string>
+    <string name="suggest_none_title">Nothing to suggest right now</string>
+    <string name="suggest_none_body">When an app starts to take over your day, a one-tap fix shows up here.</string>
     <!-- Invariant 117: what the suggestions card offers when no app is left to suggest. -->
     <string name="suggest_resume_title">Quick Block is paused</string>
     <plurals name="suggest_reason_resume_apps">
@@ -314,6 +328,7 @@
     <string name="counter_relapse_title">It happened — start again</string>
     <string name="counter_relapse_body">Records today and starts the count from zero. You can take this back for %1$s afterwards.</string>
     <string name="counter_privacy">Your journal stays on this phone and is never sent anywhere. The counter is kept here too. Only the AI Coach is told its numbers and dates, so it can help. Neither is ever in a bug report.</string>
+    <string name="counter_privacy_alone">Your journal and your counter stay on this phone and are never sent anywhere, not even in a bug report.</string>
     <string name="counter_confirm_title">Start the count again?</string>
     <string name="counter_confirm_body_after_run">The %1$s you have just done still happened. This records today and starts the clock from now.</string>
     <string name="counter_confirm_body">This records today and starts the clock from now.</string>
@@ -506,13 +521,16 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_name_body">A first name is plenty. It\'s only used to greet you, on your profile and by the AI Coach. It is kept on this phone, and you can change or remove it any time.</string>
     <string name="onboarding_coach_title">Meet your AI Coach</string>
     <string name="onboarding_coach_body">Not just a blocker — a coach in your pocket that helps you win back your time.</string>
+    <string name="onboarding_coach_told_title">What it is told</string>
     <string name="onboarding_coach_numbers_title">Knows your real numbers</string>
     <string name="onboarding_coach_numbers_body">Talks about your actual screen time and habits, never generic advice.</string>
     <string name="onboarding_coach_knows_title">Gets to know you</string>
     <string name="onboarding_coach_knows_body">Remembers why you\'re blocking and what tempts you. Ask it anything in chat.</string>
     <string name="onboarding_coach_goals_title">Sets goals with you</string>
     <string name="onboarding_coach_goals_body">Agree on targets together, track them live, and get fresh tips through the day.</string>
-    <string name="onboarding_coach_footer">Free, and works right out of the box — find it in Insights ▸ AI Coach.</string>
+    <string name="onboarding_coach_footer">Free, and works right out of the box — find it in Insights ▸ AI Coach. You can switch it off or on any time in Profile.</string>
+    <string name="onboarding_coach_with">Continue with the coach</string>
+    <string name="onboarding_coach_without">Continue without it</string>
     <string name="onboarding_try_again">Try again</string>
     <string name="onboarding_turn_on_blocking">Turn on blocking</string>
     <string name="onboarding_open_settings">Open Settings</string>
@@ -661,6 +679,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="strict_nothing_to_lock">Add something to block first — set up Quick Block or a schedule.</string>
     <string name="strict_activate">Activate lock</string>
     <string name="strict_set_timer">Set the timer</string>
+    <string name="wheel_choose">Choose a duration.</string>
+    <string name="wheel_ends">Ends %1$s.</string>
     <string name="strict_start_lock">Start lock</string>
     <string name="strict_confirm_title">Start Strict Mode?</string>
     <string name="strict_confirm_body">Your blocks will be locked for %1$s — until %2$s. You can add more time while it runs, but never cut it short.</string>
@@ -845,6 +865,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="goals_subtitle">Daily targets the app tracks for you</string>
     <string name="goals_new">New goal</string>
     <string name="goals_empty">No goals yet. Set one here, or agree on one with your coach — the app will track it against your real usage every day.</string>
+    <string name="goals_empty_alone">No goals yet. Set one here, and the app will track it against your real usage every day.</string>
     <string name="goals_set_one">Set a goal</string>
     <string name="goals_ask_coach">Ask the coach</string>
     <string name="goals_remove_title">Remove goal?</string>
@@ -941,6 +962,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item>Not tonight. That is the whole plan.</item>
         <item>You set this block on a clear day. Trust the clear day.</item>
     </string-array>
+    <!-- Signs the app's own lines below, word for word. While the coach is off the app signs them (Quotes). -->
+    <string name="quote_by_coach">Your coach</string>
     <string-array name="quote_authors">
         <item>Marcus Aurelius</item>
         <item>Epictetus</item>
@@ -1031,6 +1054,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="account_on_this_phone">On this phone</string>
     <string name="account_no_account">No account, no sign-in</string>
     <string name="account_no_account_body">AppBlocker has no login and no online account. Your name, your blocks and your statistics are stored on this phone only, and uninstalling the app removes them. The AI Coach is told some of them when it helps you.</string>
+    <string name="account_no_account_body_alone">AppBlocker has no login and no online account. Your name, your blocks and your statistics are stored on this phone only, and uninstalling the app removes them.</string>
     <string name="account_run_setup">Run setup again</string>
     <string name="account_run_setup_body">Walk through the welcome and permission steps once more. Your blocks, schedules, words and PIN are left exactly as they are.</string>
     <string name="account_clear_name">Clear my name</string>
@@ -1066,6 +1090,13 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="gate_adult_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the pack stays on for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
     <string name="gate_sites_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, adult sites stay blocked for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
     <string name="gate_adult_confirm">Start the %1$s wait</string>
+    <string name="learned_title">Sites your phone learned</string>
+    <string name="learned_desc">Blocked because adult words came up there in two different browsers. The bin takes a wrong one off. Blocked words are still looked for on its pages.</string>
+    <string name="learned_waiting">Removal requested. The site stays blocked for another %1$s.</string>
+    <string name="learned_unlocked">You can remove it now: tap the bin. This unlock expires in %1$s.</string>
+    <string name="learned_remove">Remove %1$s</string>
+    <string name="gate_site_title">Remove this site</string>
+    <string name="gate_site_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the site stays blocked for another %1$s; only after that can you remove it, and only for %2$s.</string>
 
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>
@@ -1082,12 +1113,14 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_enforcing">It\'s on. It blocks whenever the rule below applies.</string>
     <string name="sched_kept">It\'s kept in your list, but it isn\'t blocking anything.</string>
     <string name="sched_delete">Delete</string>
+    <string name="sched_delete_title">Delete this schedule?</string>
+    <string name="sched_delete_body">“%1$s” — %2$s. This can\'t be undone.</string>
     <string name="sched_create">Create schedule</string>
     <string name="sched_name">Name</string>
     <string name="sched_start">Start</string>
     <string name="sched_days">Days</string>
     <string name="sched_pick_a_day">Pick at least one day — otherwise this schedule would never run.</string>
-    <string name="sched_same_time">Start and end are the same, so this would never run. For a whole day, use 00:00 to 23:59.</string>
+    <string name="sched_same_time">Start and end are the same, so this would never run. For a whole day, use %1$s to %2$s.</string>
     <string name="sched_daily_limit">Daily limit</string>
     <string name="sched_open_limit">Block after how many opens / day</string>
     <string name="sched_any_wifi">Any Wi-Fi network</string>
@@ -1351,7 +1384,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
 
     <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
     <string name="panic_title">I\'m struggling. Lock it all now</string>
-    <string name="panic_body">One tap: social media (not WhatsApp) and YouTube are locked until 6:00. It can\'t be undone.</string>
+    <string name="panic_body">One tap: social media (not WhatsApp) and YouTube are locked until %1$s. It can\'t be undone.</string>
     <string name="panic_active_title">Locked until %1$s</string>
     <plurals name="panic_active_body">
         <item quantity="one">%1$d app: social media and YouTube. Tap again to add any new one.</item>

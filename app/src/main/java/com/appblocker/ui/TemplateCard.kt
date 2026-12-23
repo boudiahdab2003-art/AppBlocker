@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.Schedule
 import com.appblocker.data.TemplateStore
 import com.appblocker.ui.theme.AppGradients
@@ -148,7 +149,7 @@ internal fun TemplateCard(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                t.scheduleLine,
+                t.scheduleLine(rememberPhoneClock()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -219,7 +220,8 @@ internal fun templateSummary(t: Template, context: Context): String {
     val parts = mutableListOf<String>()
     val appCount = TemplateStore.packagesFor(context, t.id)?.size ?: t.packages.size
     if (appCount > 0) {
-        parts += "$appCount apps" + if (t.timeLabel.isNotEmpty()) " (${t.timeLabel})" else ""
+        val hours = t.timeLabel(PhoneClock.of(context))
+        parts += "$appCount apps" + if (hours.isNotEmpty()) " ($hours)" else ""
     }
     val summary = if (parts.isEmpty()) "" else "This will block " + parts.joinToString(", ") + "."
     val opts = t.effectiveOptions(context)

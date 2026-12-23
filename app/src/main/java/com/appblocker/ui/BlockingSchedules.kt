@@ -49,10 +49,13 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.appblocker.R
+import com.appblocker.data.PhoneClock
 import com.appblocker.data.Schedule
 import com.appblocker.data.ScheduleType
 import com.appblocker.data.StrictEdits
@@ -157,6 +160,7 @@ internal fun ScheduleCard(
     val shape = RoundedCornerShape(20.dp)
     val slide = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val clock = rememberPhoneClock()
 
     Box(Modifier.fillMaxWidth()) {
         // The backdrop the swipe reveals. Sized to the card rather than given a height of its
@@ -176,7 +180,7 @@ internal fun ScheduleCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Delete", style = MaterialTheme.typography.labelLarge,
+                    stringResource(R.string.common_delete), style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
@@ -251,7 +255,7 @@ internal fun ScheduleCard(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
-                val (headline, detail) = scheduleDetail(schedule)
+                val (headline, detail) = scheduleDetail(schedule, clock)
                 Column(Modifier.weight(1f)) {
                     Text(
                         schedule.name, style = MaterialTheme.typography.titleMedium,
@@ -286,11 +290,11 @@ internal fun ScheduleCard(
                 confirmDelete = false
                 scope.launch { slide.animateTo(0f, tween(160)) }
             },
-            title = { Text("Delete this schedule?") },
-            text = { Text("“${schedule.name}” — ${scheduleSummary(schedule)}. This can't be undone.") },
+            title = { Text(stringResource(R.string.sched_delete_title)) },
+            text = { Text(stringResource(R.string.sched_delete_body, schedule.name, scheduleSummary(schedule, clock))) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -299,7 +303,7 @@ internal fun ScheduleCard(
                     // Put the card back. Without this it would sit swiped-open with no way to
                     // close it — the cancel would have looked like it did nothing.
                     scope.launch { slide.animateTo(0f, tween(160)) }
-                }) { Text("Cancel") }
+                }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -321,11 +325,11 @@ private fun scheduleIcon(type: ScheduleType): ImageVector = when (type) {
  * important half — the time window, the limit, the place — gets a line of its own and stays
  * readable at any font size.
  */
-private fun scheduleDetail(s: Schedule): Pair<String, String> {
+private fun scheduleDetail(s: Schedule, clock: PhoneClock): Pair<String, String> {
     val apps = "${s.packages.size} app${if (s.packages.size == 1) "" else "s"}"
     return when (s.type) {
         ScheduleType.TIME ->
-            fmtWindow(s.startMinutes, s.endMinutes) to "${daysText(s.daysMask)} · $apps"
+            clock.window(s.startMinutes, s.endMinutes) to "${daysText(s.daysMask)} · $apps"
         ScheduleType.USAGE_LIMIT -> "${fmtDuration(s.limitMinutes)}/day" to apps
         ScheduleType.LAUNCH_COUNT -> "${s.limitCount} opens/day" to apps
         ScheduleType.WIFI ->
@@ -336,6 +340,6 @@ private fun scheduleDetail(s: Schedule): Pair<String, String> {
 
 /** The same facts on one line, for the delete confirmation — where it is a phrase inside a
  *  sentence rather than a layout. */
-private fun scheduleSummary(s: Schedule): String =
-    scheduleDetail(s).let { (headline, detail) -> "$headline · $detail" }
+private fun scheduleSummary(s: Schedule, clock: PhoneClock): String =
+    scheduleDetail(s, clock).let { (headline, detail) -> "$headline · $detail" }
 

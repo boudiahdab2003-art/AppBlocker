@@ -1,8 +1,20 @@
 package com.appblocker.ui
 
 import android.content.Context
-import android.text.format.DateUtils
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.appblocker.data.PhoneClock
+import com.appblocker.data.SmartSuggestions
 import java.util.Calendar
+
+/** How the phone writes times, asked again whenever the app comes back to the front. */
+@Composable
+internal fun rememberPhoneClock(): PhoneClock {
+    val context = LocalContext.current
+    val tick = resumeTick()
+    return remember(context, tick) { PhoneClock.of(context) }
+}
 
 /**
  * When something ends, as this phone writes it: the clock time alone if that is today, and with the
@@ -10,20 +22,20 @@ import java.util.Calendar
  * of the clock and wrong about the day.
  */
 internal fun momentText(context: Context, at: Long, now: Long = System.currentTimeMillis()): String =
-    DateUtils.formatDateTime(
-        context, at,
-        if (sameDay(at, now)) DateUtils.FORMAT_SHOW_TIME
-        else DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or
-            DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY,
-    )
+    PhoneClock.of(context).let {
+        if (sameDay(at, now)) it.ofMoment(at) else it.withDay(at, PhoneClock.WEEKDAY_AND_DATE)
+    }
 
 /**
  * The same for a moment that is always within a day of now: past midnight it needs no date, because
  * "until 6:00" said at eleven in the evening can only mean one six o'clock.
  */
 internal fun soonText(context: Context, at: Long, now: Long = System.currentTimeMillis()): String =
-    if (at - now in 0..DAY_MS) DateUtils.formatDateTime(context, at, DateUtils.FORMAT_SHOW_TIME)
+    if (at - now in 0..DAY_MS) PhoneClock.of(context).ofMoment(at)
     else momentText(context, at, now)
+
+/** When a lock "until morning" ends. */
+internal fun PhoneClock.morning(): String = ofMinute(SmartSuggestions.MORNING_HOUR * 60)
 
 internal fun sameDay(a: Long, b: Long): Boolean {
     val x = Calendar.getInstance().apply { timeInMillis = a }

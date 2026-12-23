@@ -110,6 +110,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     // snapshot that quietly refreshes underneath the reader is harder to report back from.
     var nonce by remember { mutableStateOf(0) }
     val snapshot = remember(nonce) { readSnapshot(context) }
+    val coachOn = coachOn()
 
     Column(Modifier.fillMaxSize().background(appBackground()).safeDrawingPadding()) {
         EditorTopBar(title = "What the blocker sees", onBack = onBack)
@@ -255,8 +256,13 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                         "browsers and whether blocking is running, " +
                         "never the words, websites or apps on your lists. " +
                         "Profile has the switch for them. " +
-                        "The AI Coach is told which apps are on this phone and which ones you use and " +
-                        "block, so it can help, but no words or websites. Of the pages you open only " +
+                        (if (coachOn) {
+                            "The AI Coach is told which apps are on this phone and which ones you use and " +
+                                "block, so it can help, but no words or websites. "
+                        } else {
+                            "The AI Coach is switched off and is told nothing. "
+                        }) +
+                        "Of the pages you open only " +
                         "website names are kept, here on the phone: the last one, and any an adult " +
                         "word was found on. Never the full address.",
                     style = MaterialTheme.typography.bodySmall,
@@ -382,7 +388,8 @@ private fun readSnapshot(context: Context): Snapshot {
                         "part that isn't an accident."
                 } else {
                     learned.sorted().joinToString(", ") + " — each was caught in two different " +
-                        "browsers. If one of these is wrong, tell me and it comes off."
+                        "browsers. If one of these is wrong, it comes off at the bottom of " +
+                        "Blocking ▸ Blocked words."
                 },
                 good = null,
             ),

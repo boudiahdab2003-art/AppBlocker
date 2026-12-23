@@ -13,6 +13,15 @@ data class VersionLog(
  * every version that ever reached the phone, what it added, and why it mattered.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.213", "Dec 23, 2026", "Times your phone's way, a switch for the coach, and a way out for a wrong website", listOf(
+        "**You asked for all three improvements. Here they are.**",
+        "**Every time is shown the way your phone shows it.** Some pages said \"6:00 PM\" and others \"18:00\", whatever your phone was set to. Schedules, templates, locks, suggestions, Insights, your counter and the notices all follow your phone's 24-hour setting now, and so does the clock you pick a time with. The coach is told to do the same.",
+        "**The coach has an off switch:** Profile ▸ Protection ▸ The AI Coach. While it is off, nothing is sent to Google. Its tips, its chat and its suggestions are gone, and so is Talk to coach on the block screen. New apps are sorted without it.",
+        "**Nothing changes unless you tap it.** The coach stays on for you, and everything you blocked stays blocked either way, which is why Strict Mode doesn't lock this switch. When you switch the coach off, you can also delete the chat and everything it remembers about you. Each space has its own switch.",
+        "**A website the app learned by mistake can come off.** If adult words turn up on a website in two browsers, the app blocks it for good, and until now a wrong one had to wait for an update. Now \"Sites your phone learned\" is at the bottom of Blocked words, if there are any.",
+        "**It is slow on purpose:** tap the bin, type the paragraph, wait seven days, then tap the bin again within half an hour. That is the same wait as for the adult filter, and it never works during Strict Mode. A website you took off is not learned again, but its pages are still checked for blocked words.",
+        "**On a new phone the set-up asks about the coach first.** It used to send the names of your apps to be sorted before the first page had explained anything. And a quick double tap there no longer skips a page.",
+    )),
     VersionLog("1.212", "Dec 23, 2026", "The whole app checked, about 40 things fixed", listOf(
         "**You asked for a check of the whole app, so every part of it was read.** Nothing was crashing. Most of what was wrong were quiet gaps you could not have noticed. The ones that matter most come first.",
         "**Websites you added as a full address are really blocked now.** Pasting \"https://www.example.com/\" blocked nothing, because a browser shows \"example.com\" and the two were compared letter for letter. Every way of writing it works now, and websites you added earlier start working by themselves. Opening one locks the browser for six hours, like any blocked word.",
