@@ -3027,6 +3027,11 @@ number.
       hours and days under the bars on Insights turned, the bars did not, so almost every bar stood over
       another one's label. A swiped schedule went against the finger. No test knew; it was seen on the drawn
       page. `RightToLeftTest` (androidTest), and `CodeShapeTest` wants `LocalLayoutDirection` where an x is read.
+    - ⚠️ **A finger is measured on something that stands still: `pointerInput` before `offset`.** The swipe on a
+      schedule was measured on the card, which moves with it. Compose passes on no event in which the finger's
+      place on the element is unchanged, so of whole-pixel steps every second one was lost: 540 px of finger
+      moved the card 303, short of the third that asks, and it slid back. `RightToLeftTest` found it on its first
+      run on a real Android. Here it had passed, on a screen 1078 px wide where the steps were 53.9. `CodeShapeTest`.
 
 148. **The coach has a switch, and `AiCoach.post` is the one gate behind it.** Profile ▸ Protection, per Android
     space (`SettingsStore.coachOn`). Off, nothing goes to Google: every request passes `post`, which asks before

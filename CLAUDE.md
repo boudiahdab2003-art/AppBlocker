@@ -12,7 +12,8 @@ enforcement). Owner is non-technical; explain things in plain language.
   There is still no emulator there, but **screens can be looked at**: in a scratch copy with Robolectric 4.14.1
   (`isIncludeAndroidResources`, native graphics, `view.draw(Canvas(bitmap))`; `captureToImage` hangs) most rendering
   tests run in seconds and any page can be saved as a picture, in Arabic too. That is how the Arabic
-  bugs of 1.213 were found, which no test knew of. Look at a new page before a release. When Google's Maven is blocked, compile-verify by pushing: the
+  bugs of 1.213 were found, which no test knew of. Look at a new page before a release. A pass in that copy is not a
+  pass on a phone: a swipe that worked there failed on the simulated phones, for a real reason (invariant 147). When Google's Maven is blocked, compile-verify by pushing: the
   **"Build check"** GitHub Actions workflow runs the unit tests, builds the debug app and compiles the
   rendering tests on every push.
 - On the owner's PC local builds DO work: `JAVA_HOME=C:\Program Files\Android\Android Studio\jbr`

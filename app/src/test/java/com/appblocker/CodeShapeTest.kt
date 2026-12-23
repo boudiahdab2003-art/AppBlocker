@@ -2675,6 +2675,27 @@ class CodeShapeTest {
     }
 
     /**
+     * **Invariant 147: a finger is measured on something that stands still.** On an element that moves with the
+     * finger, a step both of them made is no movement, and Compose passes no such event on. The card of a
+     * schedule lost every second step that way. In a chain of modifiers, what reads the finger comes first.
+     */
+    @Test
+    fun `a finger is not measured on what it moves`() {
+        val reads = Regex("""\.(pointerInput|draggable|anchoredDraggable|swipeable)\(""")
+        val moves = Regex("""\.(offset|absoluteOffset|graphicsLayer)\s*\{""")
+        var found = 0
+        val wrong = sourceTree().flatMap { file ->
+            val text = code(file.readText())
+            reads.findAll(text).filter {
+                found++
+                moves.containsMatchIn(text.substring(0, it.range.first).substringAfterLast("Modifier"))
+            }.map { file.name }
+        }
+        assertTrue("this check no longer finds anything that reads a finger", found >= 3)
+        assertEquals("moves first and reads the finger after it, in one chain", emptyList<String>(), wrong)
+    }
+
+    /**
      * **The Schedules tile scrolls to "New schedule".** It scrolls by list position, and the number
      * was left at 4 when "I'm struggling" went in above it (v1.204), so for two releases the tile
      * scrolled to the tiles themselves. Counted here instead of remembered.

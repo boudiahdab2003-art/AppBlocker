@@ -2,6 +2,7 @@ package com.appblocker
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.ViewConfiguration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,14 +17,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -38,6 +37,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 
 /**
  * What Compose does not turn round for Arabic by itself (invariant 147): a picture drawn on a Canvas, and the
@@ -65,9 +65,6 @@ class RightToLeftTest {
             check(each)
         }
     }
-
-    /** Every window's texts and where they are. These tests run on a phone nobody watches, so a failure has to tell. */
-    private fun screen() = compose.onAllNodes(isRoot()).printToString(maxDepth = 20)
 
     private fun boxOf(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
 
@@ -116,7 +113,12 @@ class RightToLeftTest {
         }
     }
 
-    /** Towards "Delete" the card goes along with the finger and asks. The other way it stays where it is. */
+    /**
+     * Towards "Delete" the card stays under the finger and asks. The other way it stays where it is.
+     *
+     * The steps are whole pixels on purpose. That is when a finger measured on the card itself, which moves with
+     * it, seemed to stand still at every second step, and the card fell behind.
+     */
     @Test
     fun aSwipedScheduleGoesWithTheFinger() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
@@ -124,40 +126,38 @@ class RightToLeftTest {
             id = 1L, name = "Evening", type = ScheduleType.TIME, startMinutes = 18 * 60, endMinutes = 23 * 60,
             daysMask = 0b1111111, packages = listOf("com.example.app"), enabled = true,
         )
-        show { ScheduleCard(schedule, strictActive = false, onToggle = {}, onClick = {}, onDelete = {}) }
+        var opened = 0
+        show { ScheduleCard(schedule, strictActive = false, onToggle = {}, onClick = { opened++ }, onDelete = {}) }
         val asks = ctx.getString(R.string.sched_delete_title)
         bothWays { way ->
+            opened = 0
             val name = compose.onNodeWithText("Evening")
             fun place() = name.fetchSemanticsNode().positionInRoot.x
             val start = place()
-            val width = compose.onRoot().fetchSemanticsNode().size.width
-            val step = width * 0.05f * if (way == LayoutDirection.Rtl) 1 else -1
+            val towards = if (way == LayoutDirection.Rtl) 1 else -1
+            val step = (compose.onRoot().fetchSemanticsNode().size.width * 0.05f).roundToInt() * towards
 
-            name.performTouchInput { down(center); repeat(10) { moveBy(Offset(-step, 0f)) }; up() }
+            name.performTouchInput { down(center); repeat(10) { moveBy(Offset(-step.toFloat(), 0f)) }; up() }
             compose.waitForIdle()
             assertEquals("$way: there is nothing on that side", start, place(), 1f)
             compose.onNodeWithText(asks).assertDoesNotExist()
 
-            name.performTouchInput { down(center); repeat(10) { moveBy(Offset(step, 0f)) } }
+            name.performTouchInput { down(center); repeat(10) { moveBy(Offset(step.toFloat(), 0f)) } }
             compose.waitForIdle()
-            assertTrue("$way: the card went against the finger", (place() - start) * step > 0)
-            val pulled = place()
+            // The first few pixels are how a phone tells a swipe from a tap. After those, every one counts.
+            val finger = 10 * step - ViewConfiguration.get(ctx).scaledTouchSlop * towards
+            assertEquals("$way: the card is under the finger", start + finger, place(), 1f)
             name.performTouchInput { up() }
             compose.waitForIdle()
-            val atOnce = screen()
-            try {
-                compose.onNodeWithText(asks).assertIsDisplayed()
-            } catch (e: AssertionError) {
-                Thread.sleep(1_000)
-                compose.waitForIdle()
-                throw AssertionError(
-                    "$way: let go at $pulled of $width, now at ${place()}, and no question to be seen." +
-                        "\n--- at once\n$atOnce\n--- a second later\n${screen()}", e,
-                )
-            }
+            compose.onNodeWithText(asks).assertIsDisplayed()
             compose.onNodeWithText(ctx.getString(R.string.common_cancel)).performClick()
             compose.waitForIdle()
             assertEquals("$way: Cancel puts it back", start, place(), 1f)
+
+            assertEquals("$way: a swipe is not a tap", 0, opened)
+            name.performClick()
+            compose.waitForIdle()
+            assertEquals("$way: a tap opens the schedule", 1, opened)
         }
     }
 }

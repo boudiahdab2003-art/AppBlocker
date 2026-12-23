@@ -193,12 +193,9 @@ internal fun ScheduleCard(
         }
         Row(
             Modifier.fillMaxWidth()
-                .offset { IntOffset(slide.value.roundToInt(), 0) }
-                .height(IntrinsicSize.Min)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), shape)
-                .clickable(onClick = onClick)
+                // Before `offset`, so the finger is measured on the row, which stays where it is. On the card
+                // itself, a step the card had just made too was no movement at all: Compose drops such an event,
+                // the card fell behind the finger, and a swipe that was long enough did nothing (invariant 147).
                 .pointerInput(canDelete, rtl) {
                     if (!canDelete) return@pointerInput
                     detectHorizontalDragGestures(
@@ -229,7 +226,13 @@ internal fun ScheduleCard(
                             }
                         },
                     )
-                },
+                }
+                .offset { IntOffset(slide.value.roundToInt(), 0) }
+                .height(IntrinsicSize.Min)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), shape)
+                .clickable(onClick = onClick),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Full-height accent rail. The switch already states on/off, but it is one small
