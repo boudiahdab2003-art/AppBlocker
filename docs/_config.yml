@@ -1,0 +1,12 @@
+# GitHub makes a website out of this folder: every .md file in it becomes a page that anyone can
+# open. Only the privacy policy is meant to be one, because the app and the store link to it.
+# Everything else in here is a working note.
+#
+# A page is published only if it is named under `include`, so a new note stays off the website
+# without anyone having to think of it.
+#
+# Keep the pattern at "*.md". A bare "*" also throws out the layout GitHub puts around the page.
+exclude:
+  - "*.md"
+include:
+  - privacy-policy.md

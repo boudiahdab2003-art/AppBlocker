@@ -66,6 +66,10 @@ enforcement). Owner is non-technical; explain things in plain language.
   entry. Write it for the *next* version — and if a release goes out mid-session, the entry you
   were editing is now history: start a new one rather than editing a shipped version's text.
 - Develop on the session branch, merge to `master` after the Build check is green.
+- **This repository is public, and `docs/` is also a website.** `docs/_config.yml` publishes the privacy policy
+  (the app and the store link to it) and nothing else; keep it that way. The files themselves can still be read in
+  the repository, so **write nothing personal about the owner** in notes, comments, tests, commits or release texts:
+  no dates or details from his life, no quotes, no full name. Say what the code must do and why.
 - **Direct `curl` to `api.github.com` does not work in cloud sessions** — the proxy returns a
   "GitHub access is not enabled" JSON body with HTTP 200-ish framing, which a shell watcher
   happily reads as "not finished yet" and waits forever. Use the GitHub MCP tools
