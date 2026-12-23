@@ -147,8 +147,8 @@ class CodeShapeTest {
     // ---- invariants 94 and 96 ----------------------------------------------------------------
 
     /**
-     * **Spotify and Claude must be left out before the loose browser test can claim them.** That
-     * test counts every app that opens an https link, and an app that opens its own (claude.ai) can
+     * **Spotify must be left out before the loose browser test can claim them.** That
+     * test counts every app that opens an https link, and an app that opens its own (Spotify) can
      * be in it; `shouldScanPkg` returned true for it before `WordSkip` was ever asked.
      */
     @Test

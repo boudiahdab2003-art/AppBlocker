@@ -16,9 +16,9 @@ import java.io.File
 class WordSkipTest {
 
     private val whatsapp = "com.whatsapp"
-    private val claude = "com.anthropic.claude"
+    private val signal = "org.thoughtcrime.securesms"
     private val chrome = "com.android.chrome"
-    private val list = setOf(whatsapp, claude)
+    private val list = setOf(whatsapp, signal)
 
     @Test
     fun `an app on the list is not read for words`() {
@@ -61,12 +61,12 @@ class WordSkipTest {
     @Test
     fun `during Strict an app can always be taken off the list`() {
         // Taking one off makes blocking stronger, and refusing that is never the safe direction.
-        assertEquals(setOf(claude), WordSkip.allowed(list, setOf(claude), strict = true))
+        assertEquals(setOf(signal), WordSkip.allowed(list, setOf(signal), strict = true))
     }
 
     @Test
     fun `during Strict a swap is only the removal half`() {
-        assertEquals(setOf(claude), WordSkip.allowed(list, setOf(claude, "com.google.android.youtube"), strict = true))
+        assertEquals(setOf(signal), WordSkip.allowed(list, setOf(signal, "com.google.android.youtube"), strict = true))
     }
 
     // ---- invariant 94: Spotify, always ------------------------------------------------------
@@ -97,18 +97,6 @@ class WordSkipTest {
         assertFalse(WordSkip.skips(spotify, emptySet(), isBrowser = true, dangerZoneOn = false))
         assertFalse(WordSkip.skips("com.instagram.android", emptySet(), isBrowser = false, dangerZoneOn = false))
         assertTrue(WordSkip.ALWAYS.none { it == chrome })
-    }
-
-    // ---- invariant 96: Claude, always -------------------------------------------------------
-
-    @Test
-    fun `Claude is never read for words, with no list at all`() {
-        assertTrue(WordSkip.skips(claude, emptySet(), isBrowser = false, dangerZoneOn = false))
-    }
-
-    @Test
-    fun `the danger hour still reads Claude`() {
-        assertFalse(WordSkip.skips(claude, emptySet(), isBrowser = false, dangerZoneOn = true))
     }
 
     // ---- invariant 129: where a relapse can start is always read --------------------------------
@@ -147,24 +135,22 @@ class WordSkipTest {
 
     @Test
     fun `what he chose himself stays his choice`() {
-        // WhatsApp and YouTube, his picks of 10 Oct (invariant 87); Spotify and Claude, always.
+        // WhatsApp and YouTube, his picks of 10 Oct (invariant 87); Spotify, always.
         assertFalse(WordSkip.mustBeChecked(whatsapp, AppCategory.SOCIAL))
         assertTrue(WordSkip.skips(whatsapp, setOf(whatsapp), isBrowser = false, dangerZoneOn = false))
         assertFalse(WordSkip.mustBeChecked("com.google.android.youtube", AppCategory.ENTERTAINMENT))
         assertTrue(WordSkip.skips("com.google.android.youtube", setOf("com.google.android.youtube"),
             isBrowser = false, dangerZoneOn = false))
         assertFalse(WordSkip.mustBeChecked(spotify, AppCategory.ENTERTAINMENT))
-        assertFalse(WordSkip.mustBeChecked(claude, AppCategory.PRODUCTIVITY))
         // An ordinary app is still offered.
         assertFalse(WordSkip.mustBeChecked("com.example.notes", AppCategory.PRODUCTIVITY))
     }
 
-    /** "The ai apps shouldnt be able to skip just claude because i use it for the app." */
+    /** Claude was the one exception until invariant 137. */
     @Test
-    fun `among the AI apps only Claude is left out`() {
-        assertTrue(WordSkip.skips(claude, emptySet(), isBrowser = false, dangerZoneOn = false))
-        assertFalse(WordSkip.neverSkipped(claude))
-        for (p in listOf("com.openai.chatgpt", "com.google.android.apps.bard", "com.google.android.googlequicksearchbox",
+    fun `no AI app is left out`() {
+        for (p in listOf("com.anthropic.claude", "com.openai.chatgpt", "com.google.android.apps.bard",
+            "com.google.android.googlequicksearchbox",
             "ai.perplexity.app.android", "com.deepseek.chat")) {
             assertFalse(p, WordSkip.skips(p, setOf(p), isBrowser = false, dangerZoneOn = false))
             assertTrue(p, WordSkip.mustBeChecked(p, AppCategory.PRODUCTIVITY))

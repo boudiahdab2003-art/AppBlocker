@@ -58,6 +58,7 @@ import com.appblocker.data.SettingsStore
 import com.appblocker.data.SmartSuggestions
 import com.appblocker.data.SmartSuggestions.Action
 import com.appblocker.data.StrictSessions
+import com.appblocker.service.ClaudeBan
 import com.appblocker.service.GrokBan
 import com.appblocker.service.MiBrowserBan
 import com.appblocker.service.InstagramBan
@@ -448,7 +449,7 @@ private suspend fun gather(context: Context): Gathered = runCatching {
     val usable = installed.filter { a ->
         val p = a.packageName
         p !in essential && p !in blocked && p !in locked && !InstagramBan.isBannedApp(p) &&
-            !GrokBan.isBannedApp(p) && !MiBrowserBan.isBannedApp(p) &&
+            !GrokBan.isBannedApp(p) && !ClaudeBan.isBannedApp(p) && !MiBrowserBan.isBannedApp(p) &&
             SmartSuggestions.distracting(p, a.category, p in browsers) &&
             (limits[p]?.let { (today[p] ?: 0) < it } ?: true)
     }

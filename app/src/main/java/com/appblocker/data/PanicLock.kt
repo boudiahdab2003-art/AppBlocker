@@ -3,6 +3,7 @@ package com.appblocker.data
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import com.appblocker.service.ClaudeBan
 import com.appblocker.service.GrokBan
 import com.appblocker.service.InstagramBan
 import com.appblocker.service.LowBatteryLock
@@ -30,7 +31,7 @@ import java.util.Calendar
  *   Discord), anything else the phone calls social media that is not a messenger, and YouTube and
  *   its alternative apps. **WhatsApp is spared by name**; so are the other messengers (texts, Signal,
  *   Messenger, Teams, Zoom), which are how people reach him, and the phone's essentials. Instagram,
- *   Grok and Mi Browser are left out because they are already blocked for good.
+ *   Grok, Claude and Mi Browser are left out because they are already blocked for good.
  *
  * Pure except [engage] and [lockedNow], so the choice of apps and the time are tested.
  */
@@ -52,7 +53,8 @@ object PanicLock {
     /** Whether [pkg], of [category] as the phone resolves it, is one the tap locks. */
     fun isTarget(pkg: String, category: AppCategory): Boolean {
         if (pkg in SPARED || pkg in WordSkip.MESSENGERS) return false
-        if (InstagramBan.isBannedApp(pkg) || GrokBan.isBannedApp(pkg) || MiBrowserBan.isBannedApp(pkg)) return false
+        if (InstagramBan.isBannedApp(pkg) || GrokBan.isBannedApp(pkg) ||
+            ClaudeBan.isBannedApp(pkg) || MiBrowserBan.isBannedApp(pkg)) return false
         if (pkg in WordSkip.ALWAYS || pkg in WordSkip.AI_APPS) return false // "nothing else"
         return pkg in YOUTUBE || pkg in WordSkip.SOCIAL_FEEDS || category == AppCategory.SOCIAL
     }

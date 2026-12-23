@@ -193,6 +193,9 @@
     <string name="block_grok_title">Grok is blocked</string>
     <string name="block_grok_message">Grok stays blocked on this phone, every day. You chose this, and there is no switch to undo it.</string>
     <string name="block_grok_site_message">Grok and its website are blocked on this phone, every day, in every browser.</string>
+    <string name="block_claude_title">Claude is blocked</string>
+    <string name="block_claude_message">Claude stays blocked on this phone, every day. You chose this, and there is no switch to undo it.</string>
+    <string name="block_claude_site_message">Claude and its website are blocked on this phone, every day, in every browser.</string>
     <string name="block_mibrowser_title">Mi Browser is blocked</string>
     <string name="block_mibrowser_message">Mi Browser stays blocked on this phone, every day. You chose this, and there is no switch to undo it. Your other browsers still work.</string>
     <string name="block_uninstall_title">Uninstalling is locked</string>
@@ -1047,7 +1050,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="words_skip_desc">Blocked words are not looked for in the apps you tick, which saves battery. Browsers are always checked, YouTube Shorts stay blocked, and during a danger hour every app is checked again.</string>
     <string name="words_skip_always_row">Always skipped, as you chose. Only a danger hour checks it.</string>
     <string name="words_skip_strict">Strict Mode is on: you can take apps off this list, but not add them.</string>
-    <string name="words_skip_never">Social media, dating and AI apps (Reddit, X, TikTok, Telegram, ChatGPT, Gemini and the like) are always checked and can\'t be skipped, so they are not on this list. Claude is the one AI app left out.</string>
+    <string name="words_skip_never">Social media, dating and AI apps (Reddit, X, TikTok, Telegram, ChatGPT, Gemini and the like) are always checked and can\'t be skipped, so they are not on this list.</string>
     <string name="gate_adult_title">Turn off adult protection</string>
     <string name="gate_adult_blurb">This lowers your guard. Type the paragraph below — you can\'t paste it — before the clock runs out.</string>
     <string name="gate_adult_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the pack stays on for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>

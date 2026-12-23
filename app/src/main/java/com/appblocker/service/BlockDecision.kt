@@ -36,6 +36,7 @@ internal object BlockWhy {
     const val DANGER = "danger"            // three different adult words in half an hour
     const val INSTAGRAM = "instagram"      // Instagram and its apps: always, no switch (invariant 112)
     const val GROK = "grok"                // Grok and xAI's apps: always, no switch (invariant 128)
+    const val CLAUDE = "claude"            // Claude and Anthropic's apps: always, no switch (invariant 137)
     const val MI_BROWSER = "mi-browser"    // Xiaomi's browser: always, no switch (invariant 131)
     // The family DNS filter was not running. Nothing raises it since 22 Oct 2026 (a VPN reads as
     // "off"); kept so the log lines already on the phone still decode.
@@ -44,7 +45,8 @@ internal object BlockWhy {
 
     val ALL = setOf(
         LOCKOUT, ALLOWLIST, STRICT, QUICK, LIMIT, SCHED_TIME, SCHED_USAGE, SCHED_LAUNCH,
-        SCHED_WIFI, SCHED_LOCATION, BROWSER, DANGER, INSTAGRAM, GROK, MI_BROWSER, NETDNS, UNKNOWN,
+        SCHED_WIFI, SCHED_LOCATION, BROWSER, DANGER, INSTAGRAM, GROK, CLAUDE, MI_BROWSER,
+        NETDNS, UNKNOWN,
     )
 
     // The layers that raise a cover without going through decideBlock — a page scan, the Shorts
@@ -184,6 +186,14 @@ internal fun decideBlock(i: BlockInputs): BlockReason? {
             i.words.get(R.string.block_mibrowser_title),
             i.words.get(R.string.block_mibrowser_message),
             why = BlockWhy.MI_BROWSER,
+        )
+    }
+    // Claude, the same way (invariant 137, 23 Dec 2026).
+    if (ClaudeBan.isBannedApp(i.pkg)) {
+        return BlockReason(
+            i.words.get(R.string.block_claude_title),
+            i.words.get(R.string.block_claude_message),
+            why = BlockWhy.CLAUDE,
         )
     }
 
