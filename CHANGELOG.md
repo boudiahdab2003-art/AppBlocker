@@ -3,6 +3,9 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.212
+- The whole app was checked and about 40 things are fixed. Websites you added as a full address are really blocked now, the switch for the adult website list has its typed paragraph and seven-day wait, and a restart with a wrong clock no longer deletes Strict Mode or your locks. During Strict Mode a template or a suggested limit can no longer loosen a schedule, phone calls are left alone, and the app can no longer learn the wrong website. Several texts that were no longer true are corrected.
+
 ## v1.211
 - Claude is now checked for blocked words, and requests for adult stories are caught in every AI app.
 
