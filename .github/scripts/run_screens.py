@@ -26,7 +26,7 @@ SAYS = {0: "ok", -1: "FAILED", -2: "FAILED", -3: "skipped", -4: "skipped"}
 def judge(lines, say=print):
     """What is wrong with a run, as a list; empty means passed. [lines] is what `am instrument -r` prints."""
     wrong, total, back, at_end, ok = [], None, 0, None, False
-    now, key, since = {}, None, time.time()
+    now, key, since, inside = {}, None, time.time(), None
     for line in lines:
         line = line.rstrip("\r\n")
         if line.startswith("INSTRUMENTATION_STATUS: "):
@@ -36,11 +36,11 @@ def judge(lines, say=print):
             code, key = int(line.split(": ")[1]), None
             if "numtests" in now:
                 total = int(now["numtests"])
+            test = f"{now.get('class', '?').split('.')[-1]}.{now.get('test', '?')}"
             if code == 1:
-                since = time.time()
+                since, inside = time.time(), test
             else:
-                test = f"{now.get('class', '?').split('.')[-1]}.{now.get('test', '?')}"
-                back += 1
+                back, inside = back + 1, None
                 say(f"{back:4} of {total}  {time.time() - since:5.1f} s  {SAYS.get(code, code)}  {test}")
                 if code not in (0, -3, -4):
                     wrong.append(f"{test}: {now.get('stack', 'no reason given').strip()}")
@@ -57,7 +57,7 @@ def judge(lines, say=print):
     elif back != total:
         wrong.append(f"Only {back} of {total} tests came back.")
     if at_end != -1:
-        wrong.append("The tests broke off before their end.")
+        wrong.append(f"The tests broke off in {inside}." if inside else "The tests broke off before their end.")
     elif not ok and not wrong:
         wrong.append("The runner did not call it OK.")
     return wrong

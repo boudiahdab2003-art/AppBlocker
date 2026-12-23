@@ -10,7 +10,8 @@ enforcement). Owner is non-technical; explain things in plain language.
   Gradle 8.9 from `services.gradle.org`, all in the scratch folder (never in the repo). If Maven Central
   answers 429, put its Google mirror first in an init script. The whole unit suite then takes seconds.
   There is still no emulator there. When Google's Maven is blocked, compile-verify by pushing: the
-  **"Build check"** GitHub Actions workflow runs the unit tests and `assembleGithubDebug` on every push.
+  **"Build check"** GitHub Actions workflow runs the unit tests, builds the debug app and compiles the
+  rendering tests on every push.
 - On the owner's PC local builds DO work: `JAVA_HOME=C:\Program Files\Android\Android Studio\jbr`
   with the bundled Gradle (`_tools\gradle\gradle-8.9\bin\gradle.bat -p . :app:assembleGithubDebug
   :app:testGithubDebugUnitTest`) — there is no gradle wrapper, and the `github`/`play` flavors
@@ -22,7 +23,8 @@ enforcement). Owner is non-technical; explain things in plain language.
   been pushed off the bottom. Those only appear once something has been *measured*.
   **Add one whenever a fix is a layout fix**; the five releases it took to make the typed
   gate usable are what this layer is for. In CI they run on `master`, on demand, and as
-  the gate in front of every release.
+  the gate in front of every release: split over four simulated phones, without Gradle
+  (`screens.yml`, `.github/scripts/run_screens.py`).
 - **Database migrations are tested now**, not reasoned about: `MigrationTest` (androidTest) takes a
   real v10 database with a blocked app and a blocked word in it up to v11 and validates the result
   against the exported schema. Room validates the **parsed** schema, not the SQL text — columns,
@@ -37,13 +39,23 @@ enforcement). Owner is non-technical; explain things in plain language.
   by his own pick (invariant 114). And **the day of a reset must not read as a scoreboard**
   (`CleanCounterTest.theDayOfAResetDoesNotShowTheRecord` pins that). Neither is locked by Strict
   Mode: an honest record is not a weakening.
-- **Releases are cloud-published**: merge to `master`, then trigger the
-  **"Publish release"** workflow (`publish.yml`) with a plain-language release note —
-  it now runs the rendering tests on an emulator FIRST and refuses to build if they fail
-  (~10 extra minutes per publish, deliberately) —
-  it bumps the version, builds the signed APK (key in repo secrets, fingerprint
-  verified), updates CHANGELOG.md, tags, and publishes the GitHub release the
-  in-app updater reads. **Only publish when the owner says "publish".**
+- **Releases are cloud-published**, in two steps since 23 Dec 2026, so that nothing slow is left for the
+  moment he asks (it was 11–17 minutes, on a commit that had already been tested):
+  1. **When the work is finished, before asking him:** start the **"Publish release"** workflow
+     (`publish.yml`) on the **session branch**. On any branch but `master` that is a *rehearsal*, about six
+     minutes: the rendering tests on four simulated phones, and beside them the unit tests and the signed APK
+     (key in repo secrets), which it keeps for 30 days. It cannot publish: tag, release and version bump are
+     locked to `master`. Every push to the branch is a new commit, so rehearse last.
+  2. **When he says "publish":** fast-forward `master` to that **same commit** (`git push origin
+     HEAD:master`; a merge commit is a new commit and goes through everything again) and start the same
+     workflow on `master` with a plain-language release note. It takes over what the rehearsal proved
+     (`.github/scripts/already_done.py`), checks the key's fingerprint and the version once more, updates
+     CHANGELOG.md, tags, and publishes the GitHub release the in-app updater reads: about a minute. If the
+     rehearsal is still running, let it finish first. There is no need to wait for master's own Build check.
+  Without a rehearsal the release does all of it itself, about six minutes. Either way nothing goes out unless
+  every phone and the unit tests passed on that exact commit. **Only publish when the owner says "publish".**
+  `test_release_gate.py` pins all this on every push (what counts as proof, the locks, the order of the
+  steps); change it on purpose, never to get green.
 - CHANGELOG.md entries are written by the publish workflow — don't hand-edit
   version sections. **`data/Changelog.kt` is different**: it is the in-app "What's new" list,
   hand-written, and `ChangelogTest` fails the publish if the version being released has no

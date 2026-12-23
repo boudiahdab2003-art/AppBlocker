@@ -135,13 +135,16 @@ def main(what, *rest):
     return find_app(repo, sha, me, *rest)
 
 
-if __name__ == "__main__":
-    asked = sys.argv[1]
+def answer(*asked):
     try:
-        done = main(*sys.argv[1:])
+        return main(*asked)
     except Exception as e:  # whatever it was: not a proof
         print(f"Could not find out ({type(e).__name__}: {e}).")
-        done = False
+        return False
+
+
+if __name__ == "__main__":
+    asked, done = sys.argv[1], answer(*sys.argv[1:])
     print(f"{asked}: " + ("already done, taking it over." if done else "not done yet, doing it now."))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:

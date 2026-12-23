@@ -4,12 +4,18 @@
 A release no longer tests the screens or builds the app again when this exact commit has already been through
 it. That is only as safe as three things, all checked here in a second: the answer to "has it?"
 (already_done.py), the judgement on a phone's tests (run_screens.py), and the wiring of the workflows.
+A release runs this too, on itself.
 """
+import contextlib
+import io
+import json
+import os
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import already_done  # noqa: E402
 from already_done import app, ours, screens  # noqa: E402
 from run_screens import judge, state  # noqa: E402
 
@@ -103,6 +109,8 @@ check("one threw", wrong(0, -1, 0, last="FAILURES!!!"), ["FontScaleTest.fits: ja
 check("one failed and the runner says OK all the same", wrong(0, -2, 0), ["FontScaleTest.fits: java.lang.AssertionError: 312 px wide"])
 check("an answer nobody knows", len(wrong(0, 7, 0)), 1)
 check("the phone died after two", wrong(0, 0, last=None, end=None), ["Only 2 of 3 tests came back.", "The tests broke off before their end."])
+dies = [line for part in (said(1, "a"), said(0, "a"), said(1, "b")) for line in part] + ["INSTRUMENTATION_RESULT: shortMsg=Process crashed.", "INSTRUMENTATION_CODE: 0"]
+check("the app crashed, and in which test", judge(dies, say=lambda _: None), ["INSTRUMENTATION_RESULT: shortMsg=Process crashed.", "Only 1 of 3 tests came back.", "The tests broke off in FontScaleTest.b."])
 check("the app crashed in the third", wrong(0, 0, last=None, end=0), ["Only 2 of 3 tests came back.", "The tests broke off before their end."])
 check("all came back, but it broke off", wrong(0, 0, 0, end=None), ["The tests broke off before their end."])
 check("all came back, but it never said OK", wrong(0, 0, 0, last="Time: 9.1"), ["The runner did not call it OK."])
@@ -133,6 +141,60 @@ check("a pull request tests a merge, not the commit", ours({**run, "event": "pul
 check("a copy of the project", ours({**run, "head_repository": {"full_name": "stranger/AppBlocker"}}, REPO, SHA, "8"), False)
 check("a deleted copy", ours({**run, "head_repository": None}, REPO, SHA, "8"), False)
 check("another workflow", ours({**run, "path": ".github/workflows/other.yml"}, REPO, SHA, "8"), False)
+
+
+# ---- the asking itself, with a pretend GitHub and a pretend clock -----------------------------------------
+class Clock:
+    now = 0
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+def asks(what, runs=(), jobs=(), files=(), reuse="wait", download=True):
+    """(the answer, seconds waited, what was downloaded). [jobs]: what each look at them shows, the last for good."""
+    looks, taken, already_done.time = list(jobs), [], Clock()
+
+    def gh(*args):
+        if args[0] == "run":
+            if not download:
+                raise RuntimeError("HTTP 502")
+            return taken.append(args[2:]) or ""
+        found = {"/jobs?": ("jobs", looks[0] if looks else []), "/artifacts?": ("artifacts", files), "/runs?": ("workflow_runs", runs)}
+        what, value = next(v for k, v in found.items() if k in args[1])
+        if value == "down":
+            raise RuntimeError("HTTP 502")
+        if what == "jobs" and len(looks) > 1:
+            looks.pop(0)
+        return json.dumps({what: value})
+
+    already_done.gh = gh
+    os.environ.update(GITHUB_REPOSITORY=REPO, GITHUB_SHA=SHA, GITHUB_RUN_ID="8", REUSE=reuse)
+    with contextlib.redirect_stdout(io.StringIO()):
+        return already_done.answer(*what), already_done.time.now, taken
+
+
+checking = {**run, "status": "in_progress", "conclusion": None, "html_url": "", "head_branch": "x"}
+rehearsing = {**checking, "path": ".github/workflows/publish.yml", "event": "workflow_dispatch"}
+PASSED, BUSY = [LOOK, *phones(ok, ok, ok)], [LOOK, job("rendering / phone 1 of 3", status="in_progress")]
+SCREENS, THE_APP = ("screens",), ("app", "v1.212")
+check("a finished result is taken over", asks(SCREENS, [checking], [PASSED], reuse="yes"), (True, 0, []))
+check("'no' means no, even then", asks(SCREENS, [checking], [PASSED], reuse="no"), (False, 0, []))
+check("nobody has tested this commit", asks(SCREENS), (False, 0, []))
+check("waits for the Build check, which passes", asks(SCREENS, [checking], [BUSY, BUSY, PASSED]), (True, 30, []))
+check("waits for the Build check, which fails", asks(SCREENS, [checking], [BUSY, [LOOK, *phones(ok, bad, ok)]]), (False, 15, []))
+check("does not wait when it was not told to", asks(SCREENS, [checking], [BUSY], reuse="yes"), (False, 0, []))
+check("never waits for another release or rehearsal", asks(SCREENS, [rehearsing], [BUSY]), (False, 0, []))
+check("does not wait forever", asks(SCREENS, [checking], [BUSY]), (False, already_done.WAIT_SECONDS + already_done.ASK_EVERY, []))
+check("GitHub does not answer", asks(SCREENS, "down"), (False, 0, []))
+check("GitHub stops answering while waiting", asks(SCREENS, [checking], [BUSY, "down"]), (False, 15, []))
+check("the app is fetched from the run that built it", asks(THE_APP, [rehearsing], [APP], kept), (True, 0, [("7", "--repo", REPO, "-n", "AppBlocker-v1.212")]))
+check("but only for this version", asks(("app", "v1.213"), [rehearsing], [APP], kept), (False, 0, []))
+check("the fetching fails", asks(THE_APP, [rehearsing], [APP], kept, download=False), (False, 0, []))
+check("GitHub does not answer about the app", asks(THE_APP, [rehearsing], ["down"], kept), (False, 0, []))
 
 
 # ---- the wiring ---------------------------------------------------------------------------------------------
@@ -178,6 +240,7 @@ WANTED = {
     "app": {
         "Check secrets are configured": None,
         "actions/checkout": None,
+        "Check the release gate": None,
         "Bump version": None,
         "Has a rehearsal already built it?": None,
         "actions/setup-java": OURSELVES,
@@ -198,6 +261,7 @@ WANTED = {
     },
 }
 check("the jobs of a release", list(release), ["rendering", *WANTED])
+check("only the job that publishes may write", re.findall(r"\w+: write", text("publish.yml")) == ["contents: write"] and "contents: write" in release["publish"], True)
 for name, wanted in WANTED.items():
     steps = steps_of(release[name])
     check(f"the steps of '{name}', in order, and what each depends on", [(n, condition(s)) for n, s in steps.items()], list(wanted.items()))

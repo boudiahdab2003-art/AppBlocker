@@ -4469,8 +4469,10 @@ is now a rendering layer in **`app/src/androidTest`**, run on a device:
   fear `BlockLayouts` already wrote down about the Focus layout, now checked instead of hoped.
 
 They run in CI on `master`, on demand, and — the part that matters — as a **gate in front of every
-release** (`publish.yml` will not build an APK until they pass). It costs ~10 minutes per publish.
-Given v1.104→v1.110 and v1.113→v1.117, that is cheap.
+release** (`publish.yml` publishes nothing until they pass). That cost ~10 minutes per publish, which was
+cheap given v1.104→v1.110 and v1.113→v1.117. Since 23 Dec 2026 the owner no longer waits for it: they run
+in a rehearsal before he says "publish", and the release takes that result over **for that exact commit
+only** (`already_done.py`; `test_release_gate.py` pins what counts as proof).
 
 **So: when a fix is a layout fix, add a case here.** The failure mode this file keeps recording is
 a lesson learnt and then relearnt; a test is the only form of a lesson that cannot be forgotten.

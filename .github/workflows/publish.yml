@@ -2,7 +2,12 @@
 # and publish a GitHub release the in-app updater picks up.
 #
 # Trigger it from the Actions tab ("Publish release" -> "Run workflow"), or ask
-# Claude to trigger it. Requires four repository secrets (Settings -> Secrets
+# Claude to trigger it. On master it releases. On any other branch it is a rehearsal:
+# everything happens for real, except that nothing is published. Rehearse the finished
+# commit on its branch, fast-forward master to that same commit, start this on master:
+# it takes over what the rehearsal proved, and the release takes about a minute.
+#
+# Requires four repository secrets (Settings -> Secrets
 # and variables -> Actions), taken from keystore.properties on the dev PC:
 #   KEYSTORE_BASE64   - the keystore file itself, base64-encoded
 #   KEYSTORE_PASSWORD - storePassword
@@ -18,8 +23,9 @@ on:
         required: false
         default: "Bug fixes and improvements."
 
+# Only the job that publishes may write (see there).
 permissions:
-  contents: write
+  contents: read
 
 # Per branch: releases (always master) still go one at a time, and a rehearsal never makes one wait.
 concurrency:
@@ -73,6 +79,9 @@ jobs:
           fi
 
       - uses: actions/checkout@v5
+
+      - name: Check the release gate
+        run: python3 .github/scripts/test_release_gate.py
 
       - name: Bump version
         id: bump
