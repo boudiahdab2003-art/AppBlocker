@@ -3086,7 +3086,7 @@ number.
       before adding one: a find shuts a browser or a chat for six hours.
     - **That took six old words out.** One is the trunk of a car in half the Levant, so a message about the shopping shut the
       chat. The others are "six", "was clad", bare rock and two surnames. Their explicit phrases stay in the pack. Alone they
-      count in a search (`+` in `adult_search_words.txt`) and in the armed hour, all but the rarer surname.
+      count as the whole search (`=` in `adult_search_words.txt`) and in the armed hour, all but the rarer surname.
     - **"!" in front of a line of the pack** means ordinary together although one of the words is listed: "Rainbow Six"
       and "six pack" in Arabic letters. Whole words, with a space between them or what an address has in its place. It is
       read only after a word was found, and the text around it still counts. For fixed names; a word with many ordinary

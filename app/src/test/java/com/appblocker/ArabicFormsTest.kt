@@ -102,7 +102,9 @@ class ArabicFormsTest {
         }
         for (typed in listOf("نيك", "نيك بنات", "افلام نيك", "عاريات")) assertNotNull(typed, search(typed))
         // Nick is a name, and these are other people's searches.
-        for (typed in listOf("افلام نيك نولتي", "نيك كيدج", "تمارين سيكس باك في البيت", "طبون سيارة المانيا")) {
+        for (typed in listOf(
+            "افلام نيك نولتي", "نيك كيدج", "تمارين سيكس باك في البيت", "طبون سيارة المانيا", "نيك كايف برلين", "بيانو شيميل المانيا",
+        )) {
             assertNull(typed, search(typed))
         }
     }

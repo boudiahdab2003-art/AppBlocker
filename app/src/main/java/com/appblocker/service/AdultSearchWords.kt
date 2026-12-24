@@ -12,7 +12,8 @@ package com.appblocker.service
  * Some are ordinary words even there ("escort" is also a car, "puff" is also pastry). Those are
  * marked `+` in `adult_search_words.txt` and count only when the search is that word and nothing
  * else, or also names a place or "near me" (`@` lines), and never beside a word that settles the
- * other meaning (`-` lines).
+ * other meaning (`-` lines). Where a place says nothing either, because the word is also a name, a number
+ * or a swear word, it is marked `=` and counts only as the whole search (invariant 152).
  *
  * ⚠️ **Half-typed text is not a search.** The address bar hands over every letter as it is typed, so
  * "escort" would fire on the way to "escort vehicle", and a hit locks the browser for hours. Text
@@ -24,8 +25,9 @@ internal class AdultSearchWords(lines: List<String>) {
     private val places = lines.filter { it.startsWith("@") }.map { fold(it.drop(1)) }
     private val otherMeanings = lines.filter { it.startsWith("-") }.map { fold(it.drop(1)) }
     private val needPlace = lines.filter { it.endsWith("+") }.map { fold(it.dropLast(1)) }
+    private val alone = lines.filter { it.endsWith("=") }.map { fold(it.dropLast(1)) }
     private val always = lines
-        .filterNot { it.startsWith("@") || it.startsWith("-") || it.endsWith("+") }
+        .filterNot { it.startsWith("@") || it.startsWith("-") || it.endsWith("+") || it.endsWith("=") }
         .map(::fold)
 
     /** The listed word [address] is a search for, or null. */
@@ -35,6 +37,7 @@ internal class AdultSearchWords(lines: List<String>) {
             val s = fold(submitted)
             return always.firstOrNull { has(s, it) }
                 ?: needPlace.firstOrNull { s == it || (has(s, it) && placed(s)) }
+                ?: alone.firstOrNull { s == it }
         }
         if (WebAddress.hostIn(address) != null) return null
         val typed = fold(address)

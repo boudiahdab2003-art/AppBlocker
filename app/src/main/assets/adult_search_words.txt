@@ -5,6 +5,7 @@
 #
 #   word      counts anywhere in the search
 #   word +    an ordinary word too: counts when it is the whole search, or beside a place
+#   word =    a name, a swear word or a word with another meaning: counts only when it is the whole search
 #   @place    what counts as a place
 #   -word     settles the other meaning: with it, a "+" word never counts
 #
@@ -180,39 +181,35 @@ strip club +
 tabledance +
 table dance +
 دعارة +
-# Arabic, 24 Dec 2026: swear words and names that are too common for a page. The whole search, or beside a place
-كس +
-زب +
-زبي +
-نيك +
-كسي +
-سيكس +
-طبون +
-شيميل +
-متعرية +
-متعريات +
-عارية +
-عاريات +
-نهود +
-طيز +
-بزاز +
-اباحي +
-اباحية +
-الاباحية +
-افلام نيك +
-مقاطع نيك +
-فيلم نيك +
-فلم نيك +
-صور نيك +
-فيديو نيك +
-نيك عربي +
+# Arabic, 24 Dec 2026: swear words, names and words with another meaning. Only as the whole search
+كس =
+زب =
+زبي =
+نيك =
+كسي =
+سيكس =
+طبون =
+شيميل =
+متعرية =
+متعريات =
+عارية =
+عاريات =
+نهود =
+طيز =
+بزاز =
+اباحي =
+اباحية =
+الاباحية =
+افلام نيك =
+مقاطع نيك =
+فيلم نيك =
+فلم نيك =
+صور نيك =
+فيديو نيك =
+نيك عربي =
 # The other meaning
 -ford
 -rs2000
--ماري
--سيارة
--السيارة
--سيارتي
 -pastry
 -blätterteig
 -rezept
