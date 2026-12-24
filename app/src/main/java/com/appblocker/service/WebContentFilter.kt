@@ -55,7 +55,7 @@ sealed interface BrowserAddress {
 class WebContentFilter internal constructor(
     private val adultDomains: List<String>,
     private val adultKeywords: List<String>,
-    private val packWords: List<String>,
+    packWords: List<String>,
     /** The wider net, matched ONLY while the danger zone is armed — see `danger_words.txt` for
      *  the curation rule, which is deliberately the opposite of the pack's. */
     private val dangerWords: List<String> = emptyList(),
@@ -79,6 +79,24 @@ class WebContentFilter internal constructor(
 ) {
     /** What has gone by in an AI chat lately. */
     private val told = SoftWords.Told()
+
+    private val pack = packWords.filterNot { it.startsWith("!") }
+
+    /** The pack's "!" lines: words that are ordinary together although one of them is listed (invariant 152). */
+    private val together = ordinaryTogether(packWords.filter { it.startsWith("!") })
+
+    /**
+     * The first word of the pack that stands in [seen], or null.
+     *
+     * Whole words only (a short entry like "anal" or Arabic "كس" must not fire inside "analysis" or
+     * "كسر"), against text [normalizeArabic] has been over, so spelling variants (alef forms, diacritics,
+     * tatweel) still match. The "!" lines come second: almost no text gets that far.
+     */
+    private fun packWordIn(seen: String): String? {
+        val found = pack.firstOrNull { containsWord(seen, it) } ?: return null
+        val rest = together?.replace(seen, "|") ?: return found
+        return pack.firstOrNull { containsWord(rest, it) }
+    }
 
     /** [site] = matched because the user blocked an app and this is that app's WEBSITE (not a
      *  typed word). Callers treat site hits more gently (cover the page, but don't lock the
@@ -151,6 +169,7 @@ class WebContentFilter internal constructor(
         if (address is BrowserAddress.Blank) return null
         if (text.isBlank()) return null
         val lower = text.lowercase()
+        val seen = normalizeArabic(lower)
 
         // User keywords match the URL when the caller could read one (so a page merely
         // MENTIONING "instagram" doesn't block — only being on instagram.com or searching
@@ -178,7 +197,7 @@ class WebContentFilter internal constructor(
                 // Whole-word like the pack below: a bare keyword ("instagram") must not fire on
                 // loose UI text that merely contains it ("instagrammer", icon labels).
                 val kw = WebAddress.entry(k)
-                if (kw.isNotEmpty() && containsWord(lower, kw)) {
+                if (kw.isNotEmpty() && containsWord(seen, normalizeArabic(kw))) {
                     return Hit(
                         words.get(R.string.block_word_title),
                         words.get(R.string.block_word_message, kw), kw,
@@ -191,20 +210,7 @@ class WebContentFilter internal constructor(
         // The word pack is the one adult layer that reads the **page**, and the only one built
         // for it: ~100%-porn vocabulary, curated against exactly this kind of over-block, matched
         // whole-word. An adult page that never names itself in its address is still caught here.
-        if (adultPack && packWords.isNotEmpty()) {
-            // Pack words match whole-word only (a short entry like "anal" or Arabic "كس" must
-            // not fire inside "analysis" or "كسر"), against Arabic-normalized text so spelling
-            // variants (alef forms, diacritics, tatweel) still match.
-            val norm = normalizeArabic(lower)
-            for (w in packWords) {
-                if (containsWord(norm, w)) {
-                    return Hit(
-                        words.get(R.string.block_adult_title),
-                        words.get(R.string.block_adult_word_message, w), w, adult = true,
-                    )
-                }
-            }
-        }
+        if (adultPack) packWordIn(seen)?.let { return packHit(it) }
         // A story told without one hard word: no single phrase of it counts, several different ones do (invariant 151).
         if (adultPack && softWords.isStory(text)) return storyHit()
         // No address could be read at all — the toolbar is hidden behind a fullscreen video, or
@@ -243,7 +249,7 @@ class WebContentFilter internal constructor(
             // The widening the zone needs is danger_words.txt, which is curated FOR page text and
             // matched whole-word. Reaching for a second list was reaching for the wrong tool.
             for (w in dangerWords) {
-                if (containsWord(lower, w)) return dangerHit(w)
+                if (containsWord(seen, w)) return dangerHit(w)
             }
         }
         return null
@@ -256,12 +262,7 @@ class WebContentFilter internal constructor(
      *  @param now a monotonic clock. A chat shows a few lines at a time, so what went by lately counts with it. */
     fun checkAiChat(text: String, adultPack: Boolean, now: Long): Hit? {
         if (!adultPack) return null
-        AiStoryRequest.find(text)?.let { found ->
-            return Hit(
-                words.get(R.string.block_adult_title),
-                words.get(R.string.block_adult_word_message, found), found, adult = true,
-            )
-        }
+        AiStoryRequest.find(text)?.let { return packHit(it) }
         if (softWords.isAskedFor(text)) return storyHit()
         // Somebody asking for help tells it with the same phrases, and must not be shut out for it. [check] still looks.
         if (softWords.isHelpTalk(text)) return null
@@ -269,6 +270,11 @@ class WebContentFilter internal constructor(
         told.forget()
         return storyHit()
     }
+
+    private fun packHit(word: String) = Hit(
+        words.get(R.string.block_adult_title),
+        words.get(R.string.block_adult_word_message, word), word, adult = true,
+    )
 
     /** Names nothing: not on the cover, and not on the locked screen that follows for hours. */
     private fun storyHit() = Hit(
@@ -346,11 +352,12 @@ class WebContentFilter internal constructor(
                 site = true,
             )
         }
+        val seen = normalizeArabic(host)
         for (k in userKeywords) {
             // '.' and '/' are word boundaries, so a bare "instagram" still matches inside
             // "instagram.com/reels" while "instagrammer" doesn't.
             val kw = WebAddress.entry(k)
-            if (kw.isNotEmpty() && containsWord(host, kw)) {
+            if (kw.isNotEmpty() && containsWord(seen, normalizeArabic(kw))) {
                 return Hit(
                         words.get(R.string.block_word_title),
                         words.get(R.string.block_word_message, kw), kw,
@@ -400,17 +407,7 @@ class WebContentFilter internal constructor(
         val sites = WebAddress.hostsIn(url)
         learnedDomains.firstOrNull { l -> sites.any { it == l || it.endsWith(".$l") } }
             ?.let { return learnedSiteHit(it) }
-        if (adultPack && packWords.isNotEmpty()) {
-            val norm = normalizeArabic(lower)
-            for (w in packWords) {
-                if (containsWord(norm, w)) {
-                    return Hit(
-                        words.get(R.string.block_adult_title),
-                        words.get(R.string.block_adult_word_message, w), w, adult = true,
-                    )
-                }
-            }
-        }
+        if (adultPack) packWordIn(normalizeArabic(lower))?.let { return packHit(it) }
         if (blockAdult) {
             for (d in adultDomains) {
                 if (lower.contains(d)) return adultSiteHit(d)
@@ -604,6 +601,16 @@ class WebContentFilter internal constructor(
                 i = text.indexOf(word, i + 1)
             }
             return false
+        }
+
+        /** The pack's "!" lines as one pattern: whole words, and between them a space or what an address
+         *  has in its place ("_", "-"). */
+        private fun ordinaryTogether(lines: List<String>): Regex? {
+            if (lines.isEmpty()) return null
+            val phrases = lines.joinToString("|") { line ->
+                line.drop(1).split(' ').joinToString("[^\\p{L}\\p{Nd}\\n]{1,3}") { Regex.escape(it) }
+            }
+            return Regex("(?<![\\p{L}\\p{Nd}])(?:$phrases)(?![\\p{L}\\p{Nd}])")
         }
 
         /** Folds common Arabic spelling variants so one stored form catches them all:

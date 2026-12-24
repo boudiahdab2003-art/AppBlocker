@@ -939,6 +939,9 @@ class WebContentFilterTest {
             "gallery", "album", "collection", "archive", "figure", "file", "files",
             "photo", "photos", "image", "images", "video", "videos", "camera", "search",
             "settings", "profile", "account", "message", "messages", "chat", "home",
+            // The same labels on an Arabic phone.
+            "معرض", "ألبوم", "ملف", "ملفات", "صورة", "صور", "فيديو", "كاميرا", "بحث", "إعدادات", "حساب",
+            "رسالة", "رسائل", "دردشة", "محادثة",
         )
         for (w in furniture) {
             assertFalse("too generic for a list that scans every app: $w", w in words)

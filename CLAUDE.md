@@ -262,6 +262,9 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   public and nobody is to be handed the names. Add, check and remove through the script; never list names in a
   file, a commit or a reply. German and other words that are news or insults on a page go in
   `adult_search_words.txt`, which reads searches only.
+- **Before an Arabic word goes into the word pack** (invariant 152): look up what else it means, in everyday speech too. The
+  forms with "and", "with" or "the" written onto them are entries of their own, never a rule in the code. A line with `!` in
+  front is a pair that is ordinary together. The browser extension reads the same file.
 - **"I'm struggling" — the one-tap lock** (invariant 132, `data/PanicLock.kt`, `ui/PanicButton.kt`): top of
   the Blocking tab; locks every social app except WhatsApp (and the other messengers), plus YouTube, until
   06:00 (≥ 3 h) through `ItemLocks`, so nothing lifts it early. No confirmation and no app-list load, by his

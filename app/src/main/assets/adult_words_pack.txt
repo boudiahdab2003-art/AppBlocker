@@ -34,6 +34,11 @@
 #     ("لحس كس", "مص زب", "gangbang porn", "big dick porn" …), and a typed search for them is
 #     still caught by adult_keywords.txt, which reads the address bar rather than the page.
 # The cuckold/BNWO family is untouched: it stays complete.
+#
+# "!" IN FRONT, 24 Dec 2026: words that are ordinary TOGETHER although one of them is listed ("Rainbow Six"
+# and "six pack" in Arabic letters). They are taken out of the text before the list reads it, whole words
+# only, and everything around them still counts. For a few fixed names: a word with many ordinary
+# meanings does not belong in the pack at all.
 # --- porn sites & brands ---
 pornhub
 xvideos
@@ -360,6 +365,17 @@ onahole
 # with their common glued forms too. Standalone terms make their phrases
 # redundant (سكس alone already catches "افلام سكس"), so phrases are only
 # listed when no word in them is blocked standalone.
+# "And", "with", "to", "on" and "this" are written onto the word as well (و, ب, ل, ع, ه), and until
+# 24 Dec 2026 those forms were missing. They are ENTRIES and not a rule in the code, because glued to a
+# listed word such a letter often makes an ordinary one: وسكس is Wessex, كسكسي is couscous, وينيك is
+# "where are you", بكسك is a punch, لكسي is Alexei. So never a whole row of forms at once, and none
+# with ك or ف in front. Each one here was looked up first in film subtitles (170 million words), the
+# Quran and six books of hadith, news, everyday Levantine speech and the encyclopedia.
+#
+# Out of the pack on the same day, because that search found their ordinary meaning on ordinary pages:
+# سيكس ("six"), كسي ("was clad", in hadith and about buildings), طبون (the trunk of a car), شيميل (the
+# surname Schimmel), متعرية (bare rock) and كساس (a surname). Their explicit phrases are below. The
+# first five still count alone in a SEARCH (adult_search_words.txt) and in the armed hour (danger_words.txt).
 
 # core porn terms + glued forms
 # NOTE: "بورنو" and the "اباحي/اباحية" family are omitted for the same reason as
@@ -369,9 +385,55 @@ onahole
 # what someone actually searching types.
 سكس
 السكس
-سيكس
 سكسي
 سكسية
+سكسيات
+بسكس
+لسكس
+للسكس
+والسكس
+بالسكس
+عالسكس
+هالسكس
+بهالسكس
+وسكسي
+وسكسية
+السكسي
+السكسية
+والسكسي
+والسكسية
+بالسكسية
+للسكسية
+# وسكس is Wessex, so "and" counts only behind a word that settles it
+نيك وسكس
+بنات وسكس
+صور وسكس
+افلام وسكس
+جنس وسكس
+حب وسكس
+شات وسكس
+مص وسكس
+رقص وسكس
+مساج وسكس
+# ordinary together
+!رينبو سكس
+!راينبو سكس
+!سكس باك
+!السكس باك
+!لسكس باك
+!للسكس باك
+!والسكس باك
+!بالسكس باك
+!سكس باكس
+!السكس باكس
+!هاوت سكس
+!سكس بيستولز
+!سكس بيستلز
+!سكس بستولز
+!سكس بستلس
+!سكس ماجيك
+!سنستر سكس
+!ميدل سكس
 
 # vulgar core + glued forms
 # Bare "نيك" is omitted: it is how Arabic spells the name Nick (Nik Walker, Nick Jonas), so it
@@ -383,7 +445,6 @@ onahole
 نياكة
 نيك كس
 كسها
-كسي
 كسك
 زب كبير
 زب اسود
@@ -391,8 +452,78 @@ onahole
 زبك
 زبه
 ازبار
-طبون
-شيميل
+والنيك
+بالنيك
+للنيك
+عالنيك
+هالنيك
+ونيكها
+بنيكها
+ينيكها
+بينيكها
+ناكها
+ونيكني
+ينيكني
+بينيكني
+تنيكني
+ناكني
+وتتناك
+بتتناك
+النياكة
+والنياكة
+للنياكة
+ونياكة
+بالنياكة
+وكسها
+وكسك
+وزبه
+بزبه
+وزبك
+بزبك
+والزب
+بالزب
+للزب
+عالزب
+هالزب
+وازبار
+وزب كبير
+وزب اسود
+ونيك كس
+# the title of a classical book
+!معرفة النيك
+# phrases of the words that are ordinary alone
+في كسي
+جوا كسي
+داخل كسي
+لحس كسي
+الحس كسي
+يلحس كسي
+نيك كسي
+كسي وطيزي
+كسي وبزازي
+كسي مولع
+كساس بنات
+لحس طبون
+نيك طبون
+الشيميل
+شيميلات
+الشيميلات
+افلام شيميل
+مقاطع شيميل
+مواقع شيميل
+بنات شيميل
+شيميل عربي
+شيميل مصري
+بنت متعرية
+بنات متعريات
+صور متعريات
+نيك بنات
+نيك نسوان
+نيك امهات
+نيك طيز
+نيك ومص
+نيك جماعي
+مص ونيك
 
 # phrases (no word in them is blocked standalone)
 قصص جنسية
@@ -413,6 +544,18 @@ onahole
 فيديو جنس
 صور عارية
 بنات عاريات
+وقصص جنسية
+وفيديوهات جنسية
+وافلام محارم
+وقصص محارم
+ومقاطع ساخنة
+وفيديوهات ساخنة
+وصور ساخنة
+ودردشة جنسية
+وشات جنسي
+وافلام جنس
+وفيديو جنس
+وبنات عاريات
 
 # extra coverage (redundant with standalone terms, kept on purpose)
 افلام سكس
@@ -438,7 +581,43 @@ onahole
 سكس ياباني
 سكس هندي
 شات سكس
+# the same with the other spelling, which is also "six" and does not count alone
+افلام سيكس
+فلم سيكس
+فيلم سيكس
+مقاطع سيكس
+مقطع سيكس
+صور سيكس
+قصص سيكس
+فيديو سيكس
+فيديوهات سيكس
+مواقع سيكس
+موقع سيكس
+بنات سيكس
+شات سيكس
+رقص سيكس
+سيكس عربي
+سيكس مصري
+سيكس خليجي
+سيكس سوري
+سيكس لبناني
+سيكس مغربي
+سيكس اجنبي
+سيكس مترجم
+سيكس محارم
+سيكس امهات
+سيكس حيوانات
+سيكس عنيف
+سيكس اغتصاب
+سيكس ياباني
+سيكس هندي
+سيكس بنات
+سيكس نار
+سيكس ساخن
+سيكس لايف
+سيكس مباشر
 نيك محارم
+ونيك محارم
 نيكني
 بورن هاب
 افلام اباحية
@@ -449,9 +628,11 @@ onahole
 مص القضيب
 لحس كس
 لحس الكس
+ومص زب
+ومص الزب
+ولحس كس
+ولحس الكس
 زوجة شرموطة
-كساس
-متعرية
 
 # arabic site names / arabized brands
 عرب نار
@@ -464,6 +645,8 @@ onahole
 دياثة
 تبادل زوجات
 تبادل الزوجات
+وتبادل زوجات
+وتبادل الزوجات
 مشاركة الزوجة
 مشاركة زوجتي
 

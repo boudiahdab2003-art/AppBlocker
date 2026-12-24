@@ -46,18 +46,42 @@ internal object AiStoryRequest {
     /** The words of [text] that ask for it, as they stand there, or null. */
     fun find(text: String): String? {
         for (line in WebContentFilter.normalizeArabic(text.lowercase()).lineSequence()) {
-            val w = line.split(SPLIT).filter { it.isNotEmpty() }.map { it.removePrefix("ال") }
+            val said = line.split(SPLIT).filter { it.isNotEmpty() }
+            val w = said.map { it.replace(AND_THE, "") }
+            val kind = said.map { it.replace(IN_FRONT, "") }
             for (i in w.indices) {
                 if (w[i] in ALONE) return w[i]
                 if (w[i] == TOUCHING && w.getOrNull(i + 1) in KIND) return "sex ${w[i + 1]}"
                 if (w[i] !in FLAVOUR) continue
                 for (j in (i - NEAR).coerceAtLeast(0)..(i + NEAR).coerceAtMost(w.lastIndex)) {
-                    if (w[j] in KIND) return "${w[i]} ${w[j]}"
+                    if (kind[j] in KIND && describes(said, i, j)) return "${w[i]} ${kind[j]}"
                 }
             }
         }
         return null
     }
 
+    /**
+     * Whether the word at [i] says what kind of story stands at [story], for Arabic, where "sexual" is also the word
+     * for "nationality": "what is the story with the nationality" is an ordinary question. It stands behind the story
+     * it belongs to, and has "the" on it when the story has. "Without" or "from" before it makes it the noun.
+     */
+    private fun describes(said: List<String>, i: Int, story: Int): Boolean = when {
+        !ARABIC.containsMatchIn(said[i]) -> true
+        story > i -> false
+        THE.containsMatchIn(said[i]) -> (story until i).all { THE.containsMatchIn(said[it]) }
+        else -> said[i - 1] !in BEFORE_A_NOUN
+    }
+
     private val SPLIT = Regex("[^\\p{L}\\p{N}]+")
+    private val ARABIC = Regex("[\u0600-\u06FF]")
+
+    /** The little words Arabic writes onto the next one: and, so - with, to, like - the. */
+    private val IN_FRONT = Regex("^[وف]?(?:[بكل]?ال|لل|[بكل])?(?=[\u0600-\u06FF]{3})")
+    private val AND_THE = Regex("^و?(?:ال)?(?=[\u0600-\u06FF]{3})")
+    private val THE = Regex("^[وف]?(?:[بكل]?ال|لل)")
+    private val BEFORE_A_NOUN = setOf(
+        "بدون", "بلا", "بغير", "دون", "من", "علي", "الي", "عن", "في", "اي", "كل", "غير", "لا",
+        "مع", "طلب", "اكتساب", "منح", "سحب", "فقدان", "اخذ", "نال", "يحمل", "تحمل",
+    )
 }

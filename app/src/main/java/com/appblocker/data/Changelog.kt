@@ -17,6 +17,13 @@ data class VersionLog(
  * `ChangelogTest` holds the length.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.216", "Dec 24, 2026", "Arabic words are read properly", listOf(
+        "**Arabic words are found when \"and\", \"with\" or \"the\" is written onto them,** on websites, in apps and in searches.",
+        "**More Arabic searches are blocked,** and the Danger zone reads Arabic properly.",
+        "**Asking an AI for an adult story \"without a filter\"** is caught as well.",
+        "**Fewer wrong blocks in Arabic:** the trunk of a car, a six pack, Rainbow Six and questions about a nationality stay open.",
+        "**Your own Arabic words** are found in every spelling.",
+    )),
     VersionLog("1.215", "Dec 24, 2026", "Adult stories are recognised better", listOf(
         "**Adult stories are caught without a single hard word,** on websites and in apps.",
         "**The same when an AI is asked for one,** or writes one. English, German and Arabic.",

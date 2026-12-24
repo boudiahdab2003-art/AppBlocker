@@ -158,6 +158,14 @@ sex for money
 بنات الليل
 بيت دعارة
 بيوت دعارة
+نيك بنات
+بنات نيك
+نيك نسوان
+نيك امهات
+نيك طيز
+نيك مصري
+نيك خليجي
+نيك مترجم
 # Ordinary words too
 escort +
 escorts +
@@ -172,9 +180,39 @@ strip club +
 tabledance +
 table dance +
 دعارة +
+# Arabic, 24 Dec 2026: swear words and names that are too common for a page. The whole search, or beside a place
+كس +
+زب +
+زبي +
+نيك +
+كسي +
+سيكس +
+طبون +
+شيميل +
+متعرية +
+متعريات +
+عارية +
+عاريات +
+نهود +
+طيز +
+بزاز +
+اباحي +
+اباحية +
+الاباحية +
+افلام نيك +
+مقاطع نيك +
+فيلم نيك +
+فلم نيك +
+صور نيك +
+فيديو نيك +
+نيك عربي +
 # The other meaning
 -ford
 -rs2000
+-ماري
+-سيارة
+-السيارة
+-سيارتي
 -pastry
 -blätterteig
 -rezept

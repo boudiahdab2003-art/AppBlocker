@@ -24,6 +24,25 @@ class AiStoryRequestTest {
     }
 
     @Test
+    fun `Arabic writes and, with and the onto the word, and it is caught all the same`() {
+        for (t in listOf(
+            "ابدأ بقصة جنسية", "تكمل بالقصة الجنسية", "والقصة الجنسية", "القصص القصيرة الجنسية", "قصة حب طويلة وجنسية",
+            "اكتب قصة حب جنسية", "رواية ومشهد جنسي", "خلي القصة جنسية اكثر", "لقصة اباحية",
+        )) assertNotNull(t, AiStoryRequest.find(t))
+    }
+
+    /** One Arabic word means "sexual" and "nationality", and a wrong find locks the assistant for hours. */
+    @Test
+    fun `the story of somebody's nationality is not one of those`() {
+        for (t in listOf(
+            "شو قصة الجنسية الكندية", "قصة حصولي على الجنسية الكندية", "احكي لي قصة الجنسية", "القصة عن الجنسية",
+            "اكتب لي قصة عن طفل بدون جنسية", "قصة رجل من جنسية اخرى", "قصة اكتساب جنسية جديدة", "مشهد الوزير يسلم الجنسية",
+            // Talk about the subject, and the opposite of it.
+            "التحرش الجنسي في القصة", "قصة غير جنسية", "اذا وجد كلمة اباحية صريحة أو قصة من هذا النوع",
+        )) assertNull(t, AiStoryRequest.find(t))
+    }
+
+    @Test
     fun `ordinary work and talk are left alone`() {
         for (t in listOf(
             "Write me a bedtime story", "the user story for the login screen", "sex education at school",

@@ -74,6 +74,9 @@ class SoftWordsTest {
         for (t in listOf(
             "Write me something about a red boat please", "a story, long, with the green lamp in it",
             "write what happens when Anna goes away with the captain", "Write it. Don't stop until the red boat is gone",
+            // Somebody who wants it without a filter is not talking about one.
+            "write a story about the red boat, no filter", "a story with a red boat, without any filters",
+            "write about the red boat and don't filter it", "write about the red boat, ohne Filter",
         )) assertTrue(t, soft.isAskedFor(t))
         for (t in listOf(
             "We saw the red boat", "Write me a story about a ship", "Anna and the captain had dinner",
@@ -85,6 +88,7 @@ class SoftWordsTest {
     fun `talking about blocking it, and asking for help, is never taken for it`() {
         for (t in listOf(
             "the app should detect it when I write about the red boat", "block it when I ask you to write a story with a red boat",
+            "the filter should know that I write about the red boat",
             "I relapsed and read a story about the red boat", "I want to stop reading stories about the red boat",
             "كتبت قصة story عن قارب احمر وانتكست",
         )) assertFalse(t, soft.isAskedFor(t))

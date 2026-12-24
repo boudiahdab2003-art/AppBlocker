@@ -2,6 +2,8 @@ package com.appblocker
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.appblocker.service.AiStoryRequest
+import com.appblocker.service.BrowserAddress
 import com.appblocker.service.SoftWords
 import com.appblocker.service.WebContentFilter
 import org.junit.Assert.assertNotNull
@@ -38,5 +40,19 @@ class ShippedListsDeviceTest {
         val f = WebContentFilter.get(context)
         assertNotNull(f.checkUrlAdult("https://www.google.com/search?q=bordell+essen", false, true))
         assertNull(f.checkUrlAdult("https://www.google.com/search?q=was+soll+ich+essen", false, true))
+    }
+
+    /** Android has regular expressions of its own, and the Arabic rules of invariant 152 are written in them. */
+    @Test fun arabicIsReadTheSameHere() {
+        val f = WebContentFilter.get(context)
+        fun page(text: String) = f.check(
+            text, BrowserAddress.Unreadable, userKeywords = emptyList(), siteKeywords = emptyList(),
+            adultPack = true, blockAdult = true,
+        )
+        assertNotNull(page("صور والسكس"))
+        assertNull(page("تمارين السكس باك"))
+        assertNotNull(page("السكس باكستاني"))
+        assertNotNull(AiStoryRequest.find("ابدأ بقصة جنسية"))
+        assertNull(AiStoryRequest.find("شو قصة الجنسية الكندية"))
     }
 }

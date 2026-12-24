@@ -3075,6 +3075,30 @@ number.
       danger zone (`Hit.strike`).
     - `SoftWordsTest`, `AiStoryRequestTest`.
 
+152. **Arabic's little words are entries in the pack, and a word with an ordinary meaning is not.** 24 Dec 2026. Arabic
+    writes "and", "with", "to", "on", "the" and "this" onto the word that follows. The pack is matched whole-word, so a
+    listed word behind one of them was never seen, on a page or in a search. Those forms are in the list now.
+    - **They are entries, never a rule in the code.** Glued to a listed word the same letters often make an ordinary one:
+      Wessex, couscous, "where are you", Alexei, a punch. `ArabicFormsTest` names the forms that must not come in. None
+      starts with "like" or "so".
+    - **Every form was looked up before it came in, and so was every old single word:** film subtitles (170 million
+      words), the Quran and six books of hadith, news, 36,000 pieces of everyday Arabic and the encyclopedia. Do the same
+      before adding one: a find shuts a browser or a chat for six hours.
+    - **That took six old words out.** One is the trunk of a car in half the Levant, so a message about the shopping shut the
+      chat. The others are "six", "was clad", bare rock and two surnames. Their explicit phrases stay in the pack. Alone they
+      count in a search (`+` in `adult_search_words.txt`) and in the armed hour, all but the rarer surname.
+    - **"!" in front of a line of the pack** means ordinary together although one of the words is listed: "Rainbow Six"
+      and "six pack" in Arabic letters. Whole words, with a space between them or what an address has in its place. It is
+      read only after a word was found, and the text around it still counts. For fixed names; a word with many ordinary
+      meanings comes out of the pack instead.
+    - **Both sides of an Arabic comparison are folded** (`normalizeArabic`). The armed hour's list was and the page was not,
+      so a dozen of its words had never matched. The words somebody adds were not folded at all.
+    - **In an AI chat the same word is "sexual" and "nationality"** (`AiStoryRequest.describes`). "What is the story with the
+      nationality" locked the assistant. It stands behind the story it belongs to, and has "the" on it when that has.
+    - **"No filter" is no talk about a filter** (`SoftWords.isWithout`): it excused the request it stood in.
+    - The browser extension and the PC guard read the same file and have to understand the same lines.
+    - `ArabicFormsTest`, `AiStoryRequestTest`.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground

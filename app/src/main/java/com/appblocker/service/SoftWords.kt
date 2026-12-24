@@ -91,8 +91,13 @@ internal class SoftWords private constructor(private val byFirst: Map<Int, List<
 
     private fun talks(words: List<String>, from: Int, to: Int): Boolean =
         (maxOf(0, from)..minOf(words.lastIndex, to)).any { i ->
-            listOf(words[i], bare(words[i])).any { it in BLOCKING || it in GETTING_OUT } || STOPPING.any { starts(words, i, it) }
+            listOf(words[i], bare(words[i])).any { it in BLOCKING || it in GETTING_OUT } && !isWithout(words, i) ||
+                STOPPING.any { starts(words, i, it) }
         }
+
+    /** "No filter, please" is a way of asking for it, and no talk about one. */
+    private fun isWithout(words: List<String>, at: Int): Boolean =
+        words[at] in FILTER && WITHOUT.any { p -> (1..2).any { back -> at - back - p.size + 1 >= 0 && starts(words, at - back - p.size + 1, p) } }
 
     private fun starts(words: List<String>, at: Int, phrase: List<String>): Boolean =
         at + phrase.size <= words.size && phrase.indices.all { words[at + it] == phrase[it] }
@@ -172,6 +177,11 @@ internal class SoftWords private constructor(private val byFirst: Map<Int, List<
             "blockieren", "blockiert", "sperren", "gesperrt", "erkennen", "erkennt",
             "حظر", "يحظر", "احظر", "حجب", "يحجب", "حمايه", "يكتشف",
         )
+
+        private val FILTER = setOf("filter", "filters")
+        private val WITHOUT = listOf(
+            "no", "without", "zero", "ohne", "kein", "keine", "keinen", "don't", "dont", "do not", "ignore", "bypass",
+        ).map(::wordsOf)
 
         /** Talking about getting out of it. */
         private val GETTING_OUT = setOf(
