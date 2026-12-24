@@ -3,6 +3,14 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.216
+- Arabic words are read properly.
+- Arabic words are found when "and", "with" or "the" is written onto them, on websites, in apps and in searches.
+- More Arabic searches are blocked, and the Danger zone reads Arabic properly.
+- Asking an AI for an adult story "without a filter" is caught as well.
+- Fewer wrong blocks in Arabic: the trunk of a car, a six pack, Rainbow Six and questions about a nationality stay open.
+- Your own Arabic words are found in every spelling.
+
 ## v1.215
 - Adult stories are recognised better.
 - Adult stories are caught without a single hard word, on websites and in apps.
