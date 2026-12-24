@@ -3,6 +3,14 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.214
+- A tidier Profile page and far less text.
+- Profile has a new look: coloured icons, clear groups, short lines.
+- Much less text on every page, in English and Arabic.
+- A new update popup. You will see it when the next update comes.
+- What's new is short now: a few plain lines for each version.
+- Time check-ins moved from the Blocking tab to Profile ▸ Appearance.
+
 ## v1.213
 - Every time is shown the way your phone shows it, 12- or 24-hour, and dates are in the language of the app. The AI Coach has an off switch (Profile ▸ Protection): while it is off, nothing is sent to Google, and a new phone is asked before anything is sent at all. A website the app learned by mistake can be taken off at the bottom of Blocked words, with the typed paragraph and a seven-day wait. A schedule you swipe away stays under your finger, and in Arabic the bars on Insights stand over the right hours and days.
 
