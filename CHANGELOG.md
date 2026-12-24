@@ -3,6 +3,13 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.215
+- Adult stories are recognised better.
+- Adult stories are caught without a single hard word, on websites and in apps.
+- The same when an AI is asked for one, or writes one. English, German and Arabic.
+- The block screen names nothing when it was a story.
+- You can still ask an AI for help to stop.
+
 ## v1.214
 - A tidier Profile page and far less text.
 - Profile has a new look: coloured icons, clear groups, short lines.
