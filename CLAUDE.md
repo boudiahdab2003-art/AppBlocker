@@ -63,8 +63,11 @@ enforcement). Owner is non-technical; explain things in plain language.
 - CHANGELOG.md entries are written by the publish workflow — don't hand-edit
   version sections. **`data/Changelog.kt` is different**: it is the in-app "What's new" list,
   hand-written, and `ChangelogTest` fails the publish if the version being released has no
-  entry. Write it for the *next* version — and if a release goes out mid-session, the entry you
-  were editing is now history: start a new one rather than editing a shipped version's text.
+  entry, or if an entry is long: five points, 90 words. **Only what somebody using the app notices, in plain
+  words**; causes and history go into the invariants. The release note is short for the same reason: the update
+  popup shows it (one sentence, then lines starting with "- "). Write it for the *next* version — and if a
+  release goes out mid-session, the entry you were editing is now history: start a new one rather than editing a
+  shipped version's text.
 - Develop on the session branch, merge to `master` after the Build check is green.
 - **This repository is public, and `docs/` is also a website.** `docs/_config.yml` publishes the privacy policy
   (the app and the store link to it) and nothing else; keep it that way. The files themselves can still be read in
@@ -305,6 +308,8 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   not learned again. Reports carry only `learnedCount`, never a name.
 - **A time of day is written by `data/PhoneClock.kt` and nowhere else** (invariant 147): the phone's own 12/24-hour
   setting, asked in the phone's language. Reports and the coach's data keep their fixed form.
+- **Every text in the app has a length limit** (invariant 150, `GuidanceLengthTest`): when it fails, the text gets
+  shorter, never the limit higher. What is read, stored or sent, and how long a wait is, stays complete.
 - **Dialog windows report zero insets while drawing edge-to-edge** on this device —
   never rely on inset modifiers inside a `Dialog`; capture
   `WindowInsets.safeDrawing` in the activity window's scope and pass it in

@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.appblocker.data.DisplayName
@@ -229,12 +230,16 @@ private fun NamePreview(name: String) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    DisplayName.display(name), style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                    if (DisplayName.isSet(name)) DisplayName.display(name)
+                    else stringResource(R.string.profile_section_you),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold, color = Color.White,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (DisplayName.isSet(name)) "This is how you'll be greeted"
-                    else "Add your name and the app will greet you by it",
+                    stringResource(
+                        if (DisplayName.isSet(name)) R.string.account_greeted else R.string.account_add_name,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.85f),
                 )

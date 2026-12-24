@@ -27,7 +27,6 @@
     <!-- ===================== اللغة ===================== -->
     <string name="language">اللغة</string>
     <string name="language_system">لغة هاتفك</string>
-    <string name="language_subtitle">الحالية: %1$s. يتحدّث AppBlocker العربية والإنجليزية.</string>
 
     <!-- ===================== شاشة الحظر ===================== -->
     <string name="block_title">محظور</string>
@@ -105,10 +104,10 @@
     <string name="block_app_site_message">هذا الموقع محظور لأن تطبيقه في قائمة الحظر لديك.</string>
 
     <string name="block_browser_title">متصفّح محظور</string>
-    <string name="block_browser_message">لا يمكن فلترة هذا المتصفّح، لذلك يُحظر ما دام حظر الكلمات مُفعَّلًا.</string>
+    <string name="block_browser_message">لا يمكن فلترة هذا المتصفّح، لذلك هو محظور.</string>
 
     <string name="block_offswitch_title">هذا هو مفتاح إيقافك</string>
-    <string name="block_offswitch_message">الحظر يحرس هذه الصفحة. يمكنك فتحها من داخل AppBlocker — ويستغرق ذلك %1$s.</string>
+    <string name="block_offswitch_message">هذه الصفحة محروسة. فتحها من داخل AppBlocker يستغرق %1$s.</string>
     <string name="block_offswitch_strict_title">مُقفل أثناء الوضع الصارم</string>
     <string name="block_offswitch_strict_message">لا يمكنك تغيير هذا بينما الوضع الصارم يعمل.</string>
     <string name="coach_urge_button">🆘 عندي رغبة قوية الآن</string>
@@ -119,25 +118,36 @@
     <string name="coach_note_share">📤 مشاركة</string>
     <string name="coach_note_copied">تم النسخ</string>
     <string name="coach_urge_message">🆘 عندي رغبة قوية الآن.</string>
-    <string name="coach_urge_card">فتحت هذا بدل أن تستسلم، وهذا وحده يُحسب لك.\n\nالآن: ضع الهاتف على وجهه وخذ أربعة أنفاس بطيئة، شهيق لأربع وزفير لست.\n\nالرغبة ترتفع ثم تبلغ ذروتها ثم تمر كالموجة، عادة خلال 15 إلى 20 دقيقة. لست مضطرًا لمحاربتها، فقط لا تغذّها. أكتب لك ردًا كاملًا الآن.</string>
+    <string name="coach_urge_card">فتحت هذا بدل أن تستسلم، وهذا وحده يُحسب لك.\n\nالآن: ضع الهاتف على وجهه وخذ أربعة أنفاس بطيئة، شهيق لأربع وزفير لست.\n\nالرغبة تمر كالموجة، عادة خلال 15 إلى 20 دقيقة. أكتب لك ردًا الآن.</string>
     <string name="coach_blocked_something">شيئًا</string>
-    <string name="coach_blocked_intro">حُجب عنك %1$s للتو. هذا التطبيق يقوم بعمله، وأنت جئت إلى هنا بدل أن تقاومه. هل تريد أن نتحدث؟ إن كان الدافع قويًا الآن، اضغط 🆘.</string>
+    <string name="coach_blocked_intro">حُظر %1$s للتو، وجئت إلى هنا بدلًا منه. هل تريد أن نتحدث؟ إن كانت الرغبة قوية فاضغط 🆘.</string>
     <string name="coach_blocked_why">لماذا أستمر في فتح %1$s؟</string>
     <string name="coach_blocked_instead">ماذا أفعل بدلًا من ذلك الآن؟</string>
-    <string name="coach_error_blocked">رفض فلتر الأمان من Google الرد على هذه الرسالة. جرّب صياغتها بطريقة أخرى، وإن كانت عن رغبة قوية فاضغط 🆘 للمساعدة الآن.</string>
+    <string name="coach_error_blocked">حجب فلتر الأمان من Google هذا الرد. جرّب صياغة أخرى، أو اضغط 🆘 إن كانت رغبة قوية.</string>
+    <string name="coach_greeting">مرحبًا! أنا مدرّبك. أرى وقت شاشتك وما أعددته في التطبيق. اسألني أي شيء، أو لنضع هدفًا معًا.</string>
+    <string name="coach_greeting_named">مرحبًا %1$s! أنا مدرّبك. أرى وقت شاشتك وما أعددته في التطبيق. اسألني أي شيء، أو لنضع هدفًا معًا.</string>
     <string name="coach_retry">أعد المحاولة</string>
     <!-- Invariant 148: the coach's switch, on Profile and on its page in the set-up. -->
-    <string name="coach_error_off">المدرّب متوقف. يمكنك تشغيله من جديد في الملف الشخصي.</string>
-    <string name="coach_switch_on">مُفعَّل. نصائح ومحادثة واقتراحات يجيب عنها Gemini من Google.</string>
-    <string name="coach_switch_off">متوقف. لا يُرسل المدرّب أي شيء إلى Google.</string>
+    <string name="coach_error_off">المدرّب متوقف. شغّله من الملف الشخصي.</string>
+    <string name="coach_error_offline">أنت غير متصل بالإنترنت، والمدرّب يحتاج إلى اتصال.</string>
+    <string name="coach_error_server_down">تعذّر الوصول إلى خادم المدرّب. حاول مجددًا بعد دقيقة.</string>
+    <string name="coach_error_quota">استهلك المدرّب حصته المجانية لهذا اليوم. سيعود غدًا.</string>
+    <string name="coach_error_rejected">رفض الخادم الطلب. ليس الخطأ منك: أرسل تقريرًا من فضلك.</string>
+    <string name="coach_error_bad_reply">لم يستطع التطبيق قراءة ردّ المدرّب. حاول مجددًا، وإن تكرر ذلك فأرسل تقريرًا.</string>
+    <string name="coach_error_no_key">المدرّب غير مهيّأ في هذا الإصدار من التطبيق.</string>
+    <string name="coach_error_unknown">حدث خطأ ما. أرسل تقريرًا من فضلك.</string>
+    <string name="coach_clear_body">تُحذف هذه المحادثة من الهاتف. تبقى أهدافك وما يعرفه المدرّب عنك.</string>
+    <string name="icon_picker_intro">تظهر على شاشتك الرئيسية وعلى شاشة الحظر.</string>
+    <string name="coach_switch_on">يجيب عنه Gemini من Google</string>
+    <string name="coach_switch_off">لا يُرسَل شيء إلى Google</string>
     <string name="coach_off_title">أتوقف المدرّب؟</string>
-    <string name="coach_off_body">لن يُرسل بعد الآن أي شيء إلى Google. تختفي نصائحه ومحادثته واقتراحاته، ويختفي زرّه من شاشة الحظر أيضًا. وتُصنَّف التطبيقات الجديدة من دونه. كل ما حظرته يبقى محظورًا، ويمكنك تشغيل المدرّب من جديد في أي وقت.</string>
+    <string name="coach_off_body">لن يُرسل أي شيء آخر إلى Google، وتختفي نصائحه ومحادثته واقتراحاته. كل ما حظرته يبقى محظورًا، ويمكنك تشغيله من جديد في أي وقت.</string>
     <string name="coach_off_forget">احذف أيضًا المحادثة وكل ما يتذكّره عني</string>
     <string name="coach_off_confirm">إيقاف</string>
     <string name="coach_on_title">أتشغّل المدرّب؟</string>
     <string name="coach_on_confirm">تشغيل</string>
     <string name="coach_thinking_seconds">يفكّر… %1$s ث</string>
-    <string name="coach_recovery_shared">ما يراه المدرّب: أيام التعافي وأطول سلسلة وتواريخ الانتكاس. لا يرى يومياتك أبدًا.</string>
+    <string name="coach_recovery_shared">يرى المدرّب أيام التعافي وأطول سلسلة وتواريخ الانتكاس. ولا يرى يومياتك أبدًا.</string>
     <string name="coach_action_lock">🔒 قفل %1$s %2$s</string>
     <string name="coach_action_tonight">🌙 قفل %1$s حتى %2$s</string>
     <string name="coach_action_limit">⏱ %1$s %2$s د/يوم</string>
@@ -181,7 +191,7 @@
     <string name="insights_more_details">تفاصيل أكثر</string>
     <string name="insights_fewer_details">تفاصيل أقل</string>
     <string name="profile_section_guides">مساعدة وأدلة</string>
-    <string name="profile_shortcut_guides">الأدلة</string>
+    <string name="profile_shortcut_guides">مساعدة</string>
     <!-- Invariant 120 -->
     <string name="hero_protected_title">أنت محمي</string>
     <string name="hero_qb_on">الحظر السريع يعمل</string>
@@ -219,7 +229,7 @@
     <string name="suggest_ask_coach_title">تريد فكرة لهذه اللحظة؟</string>
     <string name="suggest_ask_coach_body">يستطيع مدرّبك النظر في أسبوعك واقتراح واحدة.</string>
     <string name="suggest_none_title">لا شيء نقترحه الآن</string>
-    <string name="suggest_none_body">حين يبدأ تطبيق بالاستيلاء على يومك، يظهر هنا حلّ بضغطة واحدة.</string>
+    <string name="suggest_none_body">حين يستولي تطبيق على يومك تجد هنا حلًا بضغطة واحدة.</string>
     <!-- Invariant 117 -->
     <string name="suggest_resume_title">الحظر السريع متوقّف مؤقتًا</string>
     <plurals name="suggest_reason_resume_apps">
@@ -234,19 +244,19 @@
     <string name="suggest_btn_resume">▶️ أعِد تشغيله</string>
     <string name="suggest_done_resume">✅ عاد للعمل</string>
     <string name="suggest_strict_title">الوضع الصارم</string>
-    <string name="suggest_reason_strict">كل ما في قائمة الحظر يبقى محظورًا حتى %1$s، ولا يمكن إيقافه قبل ذلك</string>
+    <string name="suggest_reason_strict">تبقى قائمة الحظر مقفلة حتى %1$s</string>
     <string name="suggest_reason_late">الوقت متأخر، والليل هو الوقت الأصعب</string>
     <string name="coach_action_resume">▶️ أعِد تشغيل الحظر السريع</string>
     <string name="block_instagram_title">إنستغرام محظور</string>
-    <string name="block_instagram_message">يبقى إنستغرام محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>
-    <string name="block_instagram_site_message">إنستغرام والمواقع التي تعرضه محظورة على هذا الهاتف، كل يوم، في كل متصفح.</string>
+    <string name="block_instagram_message">إنستغرام محظور دائمًا على هذا الهاتف. ولا يوجد مفتاح له.</string>
+    <string name="block_instagram_site_message">إنستغرام والمواقع التي تعرضه محظورة دائمًا، في كل متصفح.</string>
     <string name="block_grok_title">غروك محظور</string>
-    <string name="block_grok_message">يبقى غروك محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه.</string>
-    <string name="block_grok_site_message">غروك وموقعه محظوران على هذا الهاتف، كل يوم، في كل متصفح.</string>
+    <string name="block_grok_message">غروك محظور دائمًا على هذا الهاتف. ولا يوجد مفتاح له.</string>
+    <string name="block_grok_site_message">غروك وموقعه محظوران دائمًا، في كل متصفح.</string>
     <string name="block_mibrowser_title">متصفح Mi محظور</string>
-    <string name="block_mibrowser_message">يبقى متصفح Mi محظورًا على هذا الهاتف كل يوم. أنت اخترت هذا، ولا يوجد مفتاح لإلغائه. متصفحاتك الأخرى ما زالت تعمل.</string>
+    <string name="block_mibrowser_message">متصفح Mi محظور دائمًا على هذا الهاتف. متصفحاتك الأخرى ما زالت تعمل.</string>
     <string name="block_uninstall_title">إلغاء التثبيت مُقفل</string>
-    <string name="block_uninstall_message">لا يمكن إزالة AppBlocker من هنا. إيقاف منع إلغاء التثبيت داخل AppBlocker يستغرق %1$s.</string>
+    <string name="block_uninstall_message">لا يمكن إزالة AppBlocker. إيقاف منع إلغاء التثبيت يستغرق %1$s.</string>
     <string name="block_purchase_title">شراء محظور</string>
     <string name="block_purchase_message">عمليات الشراء داخل التطبيقات محظورة.</string>
     <string name="block_shorts_title">Shorts محظور</string>
@@ -255,16 +265,16 @@
     <string name="block_gemini_temp_title">الدردشة المؤقتة محظورة</string>
     <string name="block_gemini_temp_message">الدردشة المؤقتة في Gemini محظورة. أما بقية Gemini فتعمل كالمعتاد.</string>
     <string name="block_gemini_instructions_title">تعليمات Gemini مقفلة</string>
-    <string name="block_gemini_instructions_message">تعليماتك لـ Gemini مقفلة، لتبقى كما كتبتها. أما بقية Gemini فتعمل كالمعتاد.</string>
+    <string name="block_gemini_instructions_message">تعليماتك لـ Gemini مقفلة. أما بقية Gemini فتعمل كالمعتاد.</string>
     <string name="block_discover_title">موجز أخبار Google محظور</string>
     <string name="block_discover_message">موجز الأخبار محظور. أما بحث Google وGemini فيعملان كالمعتاد.</string>
     <string name="recents_shield_label">أخفاه AppBlocker</string>
     <string name="block_lowbattery_title">اشحن هاتفك</string>
-    <string name="block_lowbattery_message">بطاريتك عند %1$s%%. تحت 5%%، تعمل المكالمات والرسائل فقط حتى توصل الشاحن. عند 1%% سيُوقف هاتفك AppBlocker.</string>
+    <string name="block_lowbattery_message">بطاريتك عند %1$s%%. تحت 5%% تعمل المكالمات والرسائل فقط حتى تشحن.</string>
     <string name="block_ultra_saver_title">موفّر البطارية الفائق محظور</string>
-    <string name="block_ultra_saver_message">موفّر البطارية الفائق يوقف AppBlocker، لذلك يبقى مغلقًا.</string>
+    <string name="block_ultra_saver_message">موفّر البطارية الفائق يوقف AppBlocker. أما موفّر البطارية العادي فيعمل.</string>
     <string name="block_tile_edit_title">تعديل لوحة التحكم مقفل</string>
-    <string name="block_tile_edit_message">تعديل لوحة التحكم مقفل. أما لوحة التحكم نفسها فتعمل كالمعتاد.</string>
+    <string name="block_tile_edit_message">التعديل مقفل حتى لا يُضاف زر موفّر البطارية الفائق. أما لوحة التحكم نفسها فتعمل كالمعتاد.</string>
 
     <string name="block_word_title">كلمة محظورة</string>
     <string name="block_word_message">«%1$s» ضمن قائمتك المحظورة.</string>
@@ -329,11 +339,8 @@
     <string name="length_moment">أقل من دقيقة</string>
 
     <!-- ===================== الملف الشخصي: التعافي ===================== -->
-    <string name="profile_section_recovery">التعافي</string>
-    <string name="profile_counter_title">عدّادك</string>
-    <string name="profile_counter_subtitle">كم مضى منذ انتكاستك الأخيرة — أيام وساعات ودقائق وثوانٍ، تمضي الآن.</string>
+    <string name="profile_counter_title">العدّاد</string>
     <string name="profile_journal_title">اليوميات</string>
-    <string name="profile_journal_subtitle">اكتب عن أي يوم — كيف كان شعورك، وما الذي أشعل الرغبة، وما الذي ساعدك. محفوظ على هذا الهاتف وحده.</string>
 
     <!-- ===================== العدّاد ===================== -->
     <string name="counter_title">عدّادك</string>
@@ -374,23 +381,23 @@
     <string name="counter_since">منذ %1$s.</string>
     <string name="counter_record">أطول فترة صمدتها حتى الآن كانت %1$s.</string>
     <string name="counter_record_beaten">هذه أطول فترة قطعتها في حياتك.</string>
-    <string name="counter_fresh">العدّاد يمضي من هنا من جديد. هذا كل ما على اليوم أن يكونه.</string>
+    <string name="counter_fresh">العدّاد يمضي من هنا من جديد. وهذا يكفي لليوم.</string>
     <string name="counter_not_started_title">لم يبدأ العدّ بعد</string>
-    <string name="counter_not_started_body">ابدأه وستُظهر لك هذه الشاشة كم مضى بالضبط — أيامًا وساعات ودقائق وثوانٍ — من تلك اللحظة فصاعدًا. وإن كنتَ صامدًا منذ فترة بالفعل، فبإمكانك أن تخبره متى بدأت حقًا.</string>
+    <string name="counter_not_started_body">يَعُدّ الأيام والساعات والدقائق من لحظة البدء. بدأت قبل الآن؟ أخبره متى.</string>
     <string name="counter_start">ابدأ العدّ</string>
     <string name="counter_started_earlier">بدأتُ قبل الآن</string>
     <string name="counter_write_today">اكتب عن اليوم</string>
     <string name="counter_undo_title">ضغطتَ عليه بالخطأ؟</string>
-    <string name="counter_undo_body">التراجع يُعيد العدّاد إلى ما كان عليه تمامًا. متاح لمدة %1$s بعد إعادة التصفير.</string>
+    <string name="counter_undo_body">يُعيد العدّاد إلى ما كان عليه تمامًا. متاح لمدة %1$s.</string>
     <string name="counter_undo">تراجع</string>
     <string name="counter_change_start_title">تعديل وقت البداية</string>
-    <string name="counter_change_start_body">إن كان العدّ قد بدأ قبل أن تخبر التطبيق. هذا لا يسجّل شيئًا — إنما يصحّح التاريخ الذي يَعُدّ منه.</string>
+    <string name="counter_change_start_body">يصحّح تاريخ البداية فقط. ولا يُسجَّل شيء.</string>
     <string name="counter_relapse_title">حدث الأمر — ابدأ من جديد</string>
-    <string name="counter_relapse_body">يسجّل اليوم ويبدأ العدّ من الصفر. يمكنك التراجع عن ذلك خلال %1$s بعدها.</string>
-    <string name="counter_privacy">يومياتك تبقى على هذا الهاتف ولا تُرسل إلى أي مكان. والعدّاد محفوظ هنا أيضًا، ولا يطّلع على أرقامه وتواريخه إلا المدرّب الذكي ليستطيع مساعدتك. ولا يظهر أيٌّ منهما في تقرير خلل.</string>
-    <string name="counter_privacy_alone">يومياتك وعدّادك يبقيان على هذا الهاتف ولا يُرسَلان إلى أي مكان، ولا حتى في تقرير خلل.</string>
+    <string name="counter_relapse_body">يسجّل اليوم ويبدأ من الصفر. يمكنك التراجع خلال %1$s.</string>
+    <string name="counter_privacy">يومياتك تبقى على هذا الهاتف. ولا يطّلع على أرقام العدّاد وتواريخه إلا المدرّب الذكي. ولا يظهر أيٌّ منهما في أي تقرير.</string>
+    <string name="counter_privacy_alone">اليوميات والعدّاد لا يغادران هذا الهاتف أبدًا، ولا حتى في تقرير.</string>
     <string name="counter_confirm_title">هل نبدأ العدّ من جديد؟</string>
-    <string name="counter_confirm_body_after_run">الـ%1$s التي قطعتها للتو حدثت فعلًا ولن تُمحى. هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
+    <string name="counter_confirm_body_after_run">الـ%1$s التي قطعتها تبقى لك. هذا يسجّل اليوم ويبدأ العدّ من الآن.</string>
     <string name="counter_confirm_body">هذا يسجّل اليوم ويبدأ الساعة من الآن.</string>
     <string name="counter_confirm_undo_note">يمكنك التراجع عنه خلال %1$s القادمة.</string>
     <string name="counter_confirm_earlier">حدث الأمر قبل الآن — اختر متى</string>
@@ -409,7 +416,7 @@
     <!-- ===================== اليوميات ===================== -->
     <string name="journal_title">اليوميات</string>
     <string name="journal_index_title">اكتبه</string>
-    <string name="journal_index_body">صفحة واحدة لكل يوم — كيف كان شعورك، وما الذي أشعل الرغبة، وما الذي ساعدك. لا شيء هنا يغادر هاتفك.</string>
+    <string name="journal_index_body">صفحة واحدة لكل يوم. لا شيء هنا يغادر هاتفك.</string>
     <string name="journal_today">اليوم · %1$s</string>
     <string name="journal_empty_today">لم تكتب شيئًا بعد. اضغط لتبدأ.</string>
     <string name="journal_write_today">اكتب اليوم</string>
@@ -420,7 +427,7 @@
     <string name="journal_saved_private">يُحفظ تلقائيًا على هذا الهاتف وحده.</string>
     <string name="journal_delete_cd">حذف هذه الصفحة</string>
     <string name="journal_delete_title">حذف هذه الصفحة؟</string>
-    <string name="journal_delete_body">ما كتبته في %1$s سيُحذف من هذا الهاتف. لا توجد نسخة منه في أي مكان آخر.</string>
+    <string name="journal_delete_body">سيُحذف ما كتبته في %1$s. لا توجد نسخة أخرى.</string>
     <string name="journal_prompt_what_happened">ما الذي حدث</string>
     <string name="journal_prompt_set_off">ما الذي أشعله</string>
     <string name="journal_prompt_helped">ما الذي ساعد</string>
@@ -430,23 +437,11 @@
     <string name="profile_section_you">أنت</string>
     <string name="profile_section_protection">الحماية</string>
     <string name="profile_section_appearance">المظهر</string>
-    <string name="profile_section_permissions">الأذونات</string>
     <string name="profile_section_about">حول التطبيق</string>
 
     <string name="profile_header_all_set">كل شيء جاهز — الحماية تستطيع العمل بالكامل.</string>
-    <string name="profile_strict_banner">🔒 الوضع الصارم مُفعَّل — الإعدادات مُقفلة حتى ينتهي المؤقّت.</string>
-    <string name="profile_tap_add_name">اضغط لإضافة اسمك</string>
-    <string name="profile_version_line">AppBlocker · إصدار %1$s</string>
-    <string name="profile_stat_apps">تطبيقًا محظورًا</string>
-    <plurals name="profile_stat_schedules">
-        <item quantity="zero">جداول</item>
-        <item quantity="one">جدول</item>
-        <item quantity="two">جدولان</item>
-        <item quantity="few">جداول</item>
-        <item quantity="many">جدولًا</item>
-        <item quantity="other">جدول</item>
-    </plurals>
-    <string name="profile_stat_blocks">حظرًا اليوم</string>
+    <string name="profile_strict_banner">الوضع الصارم مُفعَّل. بعض الإعدادات مُقفلة حتى ينتهي.</string>
+    <string name="profile_tap_add_name">أضِف اسمك</string>
     <string name="profile_selected">مُختار</string>
 
     <string name="status_action_needed">مطلوب إجراء — اضغط للإصلاح</string>
@@ -455,8 +450,6 @@
     <string name="status_paused">متوقّف مؤقتًا بعد التحديث — راجع تبويب الحظر</string>
 
     <string name="profile_your_profile">ملفك الشخصي</string>
-    <string name="profile_your_profile_set">أنت مُسجَّل باسم %1$s. غيّر اسمك، أو أعِد تشغيل خطوات الإعداد.</string>
-    <string name="profile_your_profile_unset">أخبر التطبيق بما يناديك به — يُحفظ على هذا الهاتف ولا مكان سواه.</string>
 
     <plurals name="profile_health_errors_title">
         <item quantity="zero">لم يصادف الحظر أي خلل</item>
@@ -466,13 +459,12 @@
         <item quantity="many">صادف الحظر %1$s خللًا</item>
         <item quantity="other">صادف الحظر %1$s خلل</item>
     </plurals>
-    <string name="profile_health_reported">استمر الحظر في العمل. أُرسل التقرير تلقائيًا — اضغط للمسح.</string>
-    <string name="profile_health_unreported">استمر الحظر في العمل. اضغط للمسح بعد أن تُبلّغ عنه.</string>
+    <string name="profile_health_reported">استمر الحظر في العمل. أُبلغ عنه بالفعل. اضغط للمسح.</string>
+    <string name="profile_health_unreported">استمر الحظر في العمل. اضغط للمسح.</string>
 
     <string name="profile_report_title">أبلغ عن مشكلة</string>
-    <string name="profile_report_subtitle">اشرح ما الذي حدث ويصل مباشرة إلى المطوّر. لا يتضمّن أبدًا كلماتك المحظورة ولا مواقعك ولا أسماء تطبيقاتك.</string>
     <string name="profile_report_disabled">الإبلاغ غير مُفعَّل في هذه النسخة.</string>
-    <string name="profile_report_prompt">اضغط على ما حدث إن أردت، ثم أرسِل. لست مضطرًا لكتابة شيء — التقرير يحمل أصلًا ما يعرفه الحاجب عن نفسه.</string>
+    <string name="profile_report_prompt">اضغط على ما حدث ثم أرسِل. لست مضطرًا لكتابة شيء.</string>
     <string name="profile_report_placeholder">أي شيء تريد إضافته (اختياري)</string>
     <string name="profile_report_kind_wrong">حظَر شيئًا بالخطأ</string>
     <string name="profile_report_kind_missed">لم يحظُر شيئًا كان يجب حظره</string>
@@ -483,8 +475,8 @@
     <string name="profile_report_send">إرسال</string>
     <string name="profile_report_thanks">أُرسل — شكرًا لك</string>
     <string name="profile_autoreport_title">التقارير التلقائية</string>
-    <string name="profile_autoreport_on">تُرسَل من تلقاء نفسها حين يتوقف الحظر، ومرة كل أسبوع. لا تتضمن أبدًا كلماتك المحظورة ولا المواقع ولا التطبيقات.</string>
-    <string name="profile_autoreport_off">متوقفة. لا يُرسَل شيء إلا إذا ضغطت «إرسال» في «الإبلاغ عن مشكلة».</string>
+    <string name="profile_autoreport_on">حين يتوقف الحظر، ومرة كل أسبوع. دون كلماتك أو مواقعك أو تطبيقاتك أبدًا.</string>
+    <string name="profile_autoreport_off">فقط ما ترسله بنفسك</string>
 
     <string name="report_consent_title">هل تُرسَل التقارير إلى المطوّر؟</string>
     <string name="report_consent_body">حين يتوقف الحظر أو يحدث خطأ، يستطيع AppBlocker إرسال تقرير قصير حتى يُصلَح: كيف يعمل الحظر، وإعداداتك، وطراز هاتفك.\n\nلا يُرسَل أبدًا: كلماتك المحظورة، ولا المواقع التي تزورها، ولا التطبيقات التي تحظرها، ولا أي شيء من قسم التعافي.\n\nيمكنك تغيير ذلك في أي وقت من الملف الشخصي.</string>
@@ -493,48 +485,45 @@
 
     <string name="profile_pin_set">ضع رمز PIN</string>
     <string name="profile_pin_remove">إزالة رمز PIN</string>
-    <string name="profile_pin_remove_subtitle">أوقف طلب الرمز عند فتح الإعدادات.</string>
+    <string name="profile_pin_remove_subtitle">افتح الإعدادات دون رمز</string>
 
     <string name="profile_uninstall_title">منع إلغاء التثبيت</string>
-    <string name="profile_uninstall_on">مُفعَّل. لا يمكن إلغاء تثبيت AppBlocker. إيقافه يتطلّب كتابة فقرة ثم الانتظار %1$s.</string>
-    <string name="profile_uninstall_off">مُعطَّل — يمكن إلغاء تثبيت AppBlocker في هذه اللحظة. فعّله؛ فالحارس يجعل الصفحة صعبة الوصول فقط، أما هذا فهو ما يمنع الإزالة فعلًا.</string>
-    <string name="profile_uninstall_waiting">يُفتح بعد %1$s. لا يزال إلغاء تثبيت AppBlocker غير ممكن.</string>
-    <string name="profile_uninstall_waiting_strict">يُفتح بعد %1$s، لكن الوضع الصارم يعمل — لا يمكن إيقافه حتى تنتهي الجلسة.</string>
-    <string name="profile_uninstall_strict">مُفعَّل، ومُقفل أثناء الوضع الصارم.</string>
-    <string name="profile_uninstall_open">مفتوح — اضغط للسماح بإلغاء التثبيت. يُغلق مجددًا بعد %1$s.</string>
+    <string name="profile_uninstall_on">إيقافه يستغرق %1$s</string>
+    <string name="profile_uninstall_off">يمكن إلغاء تثبيته الآن</string>
+    <string name="profile_uninstall_waiting">يُفتح بعد %1$s. ما زال محميًا.</string>
+    <string name="profile_uninstall_waiting_strict">يُفتح بعد %1$s، لكن ليس قبل انتهاء الوضع الصارم.</string>
+    <string name="profile_uninstall_strict">مُقفل حتى ينتهي الوضع الصارم</string>
+    <string name="profile_uninstall_open">مفتوح لمدة %1$s. اضغط لإيقافه.</string>
     <string name="profile_uninstall_cancel_title">إلغاء طلب السماح بإلغاء التثبيت</string>
-    <string name="profile_uninstall_cancel_subtitle">غيّرت رأيك — يبقى منع إلغاء التثبيت مُفعَّلًا ويُلغى الانتظار.</string>
+    <string name="profile_uninstall_cancel_subtitle">يبقى منع إلغاء التثبيت مُفعَّلًا</string>
 
     <string name="profile_guard_title">احرس مفتاح الإيقاف</string>
-    <string name="profile_guard_off">مُعطَّل. يمكن إيقاف الحظر من الإعدادات في أي لحظة.</string>
-    <string name="profile_guard_waiting_strict">سيُفتح خلال %1$s، لكن الوضع الصارم يعمل — لا يمكن للحارس أن ينزل قبل انتهاء الجلسة.</string>
-    <string name="profile_guard_strict">مُفعَّل، ومُقفل ما دام الوضع الصارم يعمل. لا يمكنك خفضه قبل انتهاء الجلسة.</string>
-    <string name="profile_guard_waiting">سيُفتح خلال %1$s. الحارس ما زال قائمًا.</string>
-    <string name="profile_guard_open">مفتوح — اضغط لإيقاف الحارس. يُغلق مجددًا خلال %1$s.</string>
-    <string name="profile_guard_on">مُفعَّل. صفحة إمكانية الوصول وصفحة معلومات تطبيق AppBlocker محظورتان، فلا يمكن إيقاف الحظر في لحظة اندفاع. إيقاف هذا يستغرق %1$s.</string>
+    <string name="profile_guard_off">يمكن إيقاف الحظر الآن</string>
+    <string name="profile_guard_waiting_strict">يُفتح بعد %1$s، لكن ليس قبل انتهاء الوضع الصارم.</string>
+    <string name="profile_guard_strict">مُقفل حتى ينتهي الوضع الصارم</string>
+    <string name="profile_guard_waiting">يُفتح بعد %1$s. ما زال يعمل.</string>
+    <string name="profile_guard_open">مفتوح لمدة %1$s. اضغط لإيقافه.</string>
+    <string name="profile_guard_on">إيقافه يستغرق %1$s</string>
     <string name="profile_guard_cancel_title">إلغاء طلب الفتح</string>
-    <string name="profile_guard_cancel_subtitle">غيّرت رأيك — يبقى الحارس قائمًا ويُلغى الطلب.</string>
+    <string name="profile_guard_cancel_subtitle">يبقى الحارس قائمًا</string>
 
     <string name="gate_guard_title">إيقاف الحارس</string>
-    <string name="gate_guard_blurb">هذا هو المفتاح الذي يمنعك من إيقاف الحظر في لحظة سيئة. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
-    <string name="gate_guard_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، يبقى الحارس قائمًا %1$s أخرى؛ بعدها أمامك %2$s لإيقافه.</string>
+    <string name="gate_guard_blurb">اكتب الفقرة أدناه قبل أن ينفد الوقت. لا يمكن لصقها.</string>
+    <string name="gate_guard_detail">نفد الوقت؟ تحصل على فقرة جديدة. وبعد كتابتها يبقى الحارس قائمًا %1$s أخرى، ثم أمامك %2$s لإيقافه.</string>
     <string name="gate_guard_confirm">ابدأ انتظار %1$s</string>
 
-    <string name="profile_appearance_title">المظهر</string>
-    <string name="profile_appearance_subtitle">السمة: %1$s.</string>
+    <string name="profile_appearance_title">السمة</string>
     <string name="profile_grayscale_title">شاشة بالأبيض والأسود</string>
-    <string name="profile_grayscale_subtitle">يجعل الهاتف كله رماديًا فتفقد التطبيقات جاذبيتها.</string>
-    <string name="profile_grayscale_manual">يحتاج AppBlocker إلى إذن الكمبيوتر لهذا (نفس إذن الإصلاح الصامت). أو فعّله بنفسك: الإعدادات ◂ إمكانية الوصول ◂ تصحيح الألوان ◂ تدرّج الرمادي.</string>
+    <string name="profile_grayscale_subtitle">يجعل كل التطبيقات أقل إغراءً</string>
+    <string name="profile_grayscale_manual">يحتاج إلى إذن الكمبيوتر. أو فعّله بنفسك: الإعدادات ◂ إمكانية الوصول ◂ تصحيح الألوان ◂ تدرّج الرمادي.</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_system">حسب النظام</string>
     <string name="profile_icon_title">أيقونة التطبيق</string>
-    <string name="profile_icon_subtitle">الحالية: %1$s. اختر من مجموعة أيقوناتك.</string>
     <string name="profile_blockscreen_title">شاشة الحظر</string>
-    <string name="profile_blockscreen_subtitle">الحالية: %1$s بألوان %2$s. غيّر ما يظهر على شاشة الحظر ولونها.</string>
+    <string name="profile_blockscreen_subtitle">%1$s · %2$s</string>
 
     <string name="profile_permissions_title">الإعداد والأذونات</string>
-    <string name="profile_permissions_subtitle">إمكانية الوصول، والعرض فوق التطبيقات، وإحصاءات الاستخدام، والبطارية، والتشغيل التلقائي — كلها في مكان واحد.</string>
 
     <string name="profile_update_play">التحديثات تصل عبر Google Play.</string>
     <string name="profile_update_checking">جارٍ البحث عن تحديثات…</string>
@@ -546,23 +535,22 @@
     <string name="profile_version_title">AppBlocker إصدار %1$s</string>
 
     <string name="profile_instructions_title">الشرح</string>
-    <string name="profile_instructions_subtitle">كيف تعمل كل ميزة، مشروحة بالتفصيل.</string>
+    <string name="profile_instructions_subtitle">كيف تعمل كل ميزة</string>
     <string name="profile_diagnostics_title">ما الذي يراه الحاظر</string>
-    <string name="profile_diagnostics_subtitle">لماذا لا يُحظر شيء ما.</string>
+    <string name="profile_diagnostics_subtitle">لماذا لا يُحظر شيء ما</string>
     <string name="profile_scenarios_title">مواقف</string>
-    <string name="profile_scenarios_subtitle">أدلّة للحظات الصعبة — الانتكاسة، والتركيز، والنوم، وغيرها.</string>
+    <string name="profile_scenarios_subtitle">مساعدة للحظات الصعبة</string>
     <string name="profile_changelog_title">الجديد</string>
-    <string name="profile_changelog_subtitle">كل إصدار وما الذي غيّره.</string>
     <string name="profile_autoupdate_title">التحديث تلقائيًا</string>
-    <string name="profile_autoupdate_on">مُفعَّل. تُثبَّت الإصدارات الجديدة من تلقاء نفسها عبر Wi-Fi.</string>
-    <string name="profile_autoupdate_off">مُعطَّل. ستُخبَر عندما يجهز تحديث وتُثبّته بنفسك.</string>
+    <string name="profile_autoupdate_on">يثبّت الإصدارات الجديدة عبر Wi-Fi</string>
+    <string name="profile_autoupdate_off">تُسأل أولًا</string>
     <string name="profile_privacy_title">سياسة الخصوصية</string>
-    <string name="profile_privacy_subtitle">ما الذي يحفظه التطبيق، وما الذي لا يرسله أبدًا، وما الذي يراه المدرّب الذكي.</string>
+    <string name="profile_privacy_subtitle">ما الذي يُحفظ وما الذي يُرسَل</string>
     <string name="profile_share_title">شارك AppBlocker</string>
-    <string name="profile_share_subtitle">أرسل رابط التثبيت إلى صديق.</string>
+    <string name="profile_share_subtitle">أرسل الرابط إلى صديق</string>
     <string name="profile_share_text">احظر التطبيقات والمواقع المشتِّتة مع AppBlocker:\n%1$s</string>
     <string name="profile_sponsor_title">ادعم AppBlocker</string>
-    <string name="profile_sponsor_subtitle">مجاني، بلا إعلانات، ولا يجمع عنك شيئًا. إن كان قد ساعدك فبإمكانك المساهمة — وكل شيء يعمل بالضبط كما هو في الحالتين.</string>
+    <string name="profile_sponsor_subtitle">مجاني وبلا إعلانات. كل شيء يعمل كما هو في الحالتين.</string>
     <string name="profile_status_on">مُفعَّل</string>
     <string name="profile_status_off">مُعطَّل</string>
     <string name="profile_required">مطلوب</string>
@@ -572,11 +560,11 @@
     <string name="onboarding_step">الخطوة %1$s من %2$s</string>
     <string name="onboarding_get_started">لنبدأ</string>
     <string name="onboarding_welcome_title">أهلًا بك في AppBlocker</string>
-    <string name="onboarding_welcome_body">يُبعدك AppBlocker عن التطبيقات والمواقع التي تشتّتك. إذنان سريعان وتصبح جاهزًا للحظر.</string>
+    <string name="onboarding_welcome_body">يُبعدك عن التطبيقات والمواقع التي تشتّتك. إذنان وتصبح جاهزًا.</string>
     <string name="onboarding_pill_switches">مفتاحان سريعان</string>
     <string name="onboarding_pill_private">خصوصية على هاتفك</string>
     <string name="onboarding_welcome_calm_title">هادئ وفي صفّك</string>
-    <string name="onboarding_welcome_calm_body">لا حاجة لحساب. تبقى بياناتك وإعداداتك بخصوصية على هذا الهاتف.</string>
+    <string name="onboarding_welcome_calm_body">لا حاجة لحساب. كل شيء محفوظ على هذا الهاتف.</string>
     <string name="onboarding_back">رجوع</string>
     <string name="onboarding_perm_turn_on">تشغيل</string>
     <string name="onboarding_continue">متابعة</string>
@@ -586,17 +574,17 @@
     <string name="onboarding_name_title">بماذا نناديك؟</string>
     <string name="onboarding_name_label">اسمك</string>
     <string name="onboarding_name_placeholder">اختياري</string>
-    <string name="onboarding_name_body">الاسم الأول يكفي. يُستخدم فقط لتحيّتك، في ملفك الشخصي ومن المدرّب الذكي. وهو محفوظ على هذا الهاتف، ويمكنك تغييره أو حذفه في أي وقت.</string>
+    <string name="onboarding_name_body">الاسم الأول يكفي. يُستخدم فقط لتحيّتك، في التطبيق ومن المدرّب الذكي. ويمكنك تغييره أو حذفه في أي وقت.</string>
     <string name="onboarding_coach_title">تعرّف على مدرّبك الذكي</string>
-    <string name="onboarding_coach_body">ليس مجرد حاجب — بل مدرّب في جيبك يساعدك على استعادة وقتك.</string>
+    <string name="onboarding_coach_body">مدرّب في جيبك يساعدك على استعادة وقتك.</string>
     <string name="onboarding_coach_told_title">ما الذي يُخبَر به</string>
     <string name="onboarding_coach_numbers_title">يعرف أرقامك الحقيقية</string>
     <string name="onboarding_coach_numbers_body">يتحدث عن وقت شاشتك وعاداتك أنت، لا نصائح عامة.</string>
     <string name="onboarding_coach_knows_title">يتعرّف عليك</string>
-    <string name="onboarding_coach_knows_body">يتذكّر لماذا تحظر وما الذي يغريك. اسأله ما شئت في المحادثة.</string>
+    <string name="onboarding_coach_knows_body">يتذكّر لماذا تحظر وما الذي يغريك.</string>
     <string name="onboarding_coach_goals_title">يضع الأهداف معك</string>
-    <string name="onboarding_coach_goals_body">تتفقان على أهداف، وتتابعها مباشرة، وتصلك نصائح جديدة خلال اليوم.</string>
-    <string name="onboarding_coach_footer">مجاني، ويعمل فور تشغيله — تجده في الإحصاءات ▸ المدرّب الذكي. ويمكنك إيقافه أو تشغيله في أي وقت من الملف الشخصي.</string>
+    <string name="onboarding_coach_goals_body">ضعا أهدافًا معًا وتابع تقدّمك.</string>
+    <string name="onboarding_coach_footer">مجاني. تجده في الإحصاءات ▸ المدرّب الذكي، ويمكنك إيقافه في أي وقت من الملف الشخصي.</string>
     <string name="onboarding_coach_with">المتابعة مع المدرّب</string>
     <string name="onboarding_coach_without">المتابعة من دونه</string>
     <string name="onboarding_try_again">حاول مجددًا</string>
@@ -604,7 +592,7 @@
     <string name="onboarding_open_settings">افتح الإعدادات</string>
     <string name="onboarding_done">هذا كل شيء — إنه يعمل. اضغط متابعة.</string>
     <string name="onboarding_steps_heading">ما عليك فعله في الإعدادات — %1$s خطوات</string>
-    <string name="onboarding_leaves_app">الزر أدناه يخرجك من AppBlocker ويفتح إعدادات هاتفك. عُد إلى هنا عند الانتهاء وستخبرك هذه الشاشة إن نجح الأمر. الخطوات ترافقك — اسحب من أعلى الشاشة لرؤيتها مجددًا.</string>
+    <string name="onboarding_leaves_app">يخرجك الزر من AppBlocker ويفتح إعدادات هاتفك. ارجع عندما تنتهي. اسحب من أعلى الشاشة لرؤية الخطوات.</string>
     <string name="onboarding_headline_accessibility">الحظر يحتاج مفتاحًا واحدًا</string>
     <string name="onboarding_headline_overlay">دع شاشة الحظر تظهر</string>
     <string name="onboarding_stuck_title">لم يُشغَّل بعد</string>
@@ -615,35 +603,35 @@
     <string name="onboarding_done_title_not_on">الحظر لم يعمل بعد</string>
     <string name="onboarding_done_body_ready">يستطيع AppBlocker الآن أن يحظر بثبات. ابدأ بإضافة التطبيقات التي تريد حظرها.</string>
     <plurals name="onboarding_done_body_skipped">
-        <item quantity="zero">تخطّيتَ %1$s مفتاح يحتاجها AppBlocker، لذلك لن يُحظر شيء بعد. يمكنك الإكمال في أي وقت — اضغط «أكمِل الإعداد» في الشاشة الرئيسية، وستُعرض عليك الصور مرة أخرى.</item>
-        <item quantity="one">تخطّيتَ مفتاحًا واحدًا يحتاجه AppBlocker، لذلك لن يُحظر شيء بعد. يمكنك الإكمال في أي وقت — اضغط «أكمِل الإعداد» في الشاشة الرئيسية، وستُعرض عليك الصور مرة أخرى.</item>
-        <item quantity="two">تخطّيتَ مفتاحين يحتاجهما AppBlocker، لذلك لن يُحظر شيء بعد. يمكنك الإكمال في أي وقت — اضغط «أكمِل الإعداد» في الشاشة الرئيسية، وستُعرض عليك الصور مرة أخرى.</item>
-        <item quantity="few">تخطّيتَ %1$s مفاتيح يحتاجها AppBlocker، لذلك لن يُحظر شيء بعد. يمكنك الإكمال في أي وقت — اضغط «أكمِل الإعداد» في الشاشة الرئيسية، وستُعرض عليك الصور مرة أخرى.</item>
-        <item quantity="many">تخطّيتَ %1$s مفتاحًا يحتاجها AppBlocker، لذلك لن يُحظر شيء بعد. يمكنك الإكمال في أي وقت — اضغط «أكمِل الإعداد» في الشاشة الرئيسية، وستُعرض عليك الصور مرة أخرى.</item>
-        <item quantity="other">تخطّيتَ %1$s مفتاح يحتاجها AppBlocker، لذلك لن يُحظر شيء بعد. يمكنك الإكمال في أي وقت — اضغط «أكمِل الإعداد» في الشاشة الرئيسية، وستُعرض عليك الصور مرة أخرى.</item>
+        <item quantity="zero">تخطّيتَ %1$s مفتاح يحتاجها AppBlocker، لذلك لا شيء محظور بعد. اضغط «أكمِل الإعداد» في الشاشة الرئيسية في أي وقت.</item>
+        <item quantity="one">تخطّيتَ مفتاحًا واحدًا يحتاجه AppBlocker، لذلك لا شيء محظور بعد. اضغط «أكمِل الإعداد» في الشاشة الرئيسية في أي وقت.</item>
+        <item quantity="two">تخطّيتَ مفتاحين يحتاجهما AppBlocker، لذلك لا شيء محظور بعد. اضغط «أكمِل الإعداد» في الشاشة الرئيسية في أي وقت.</item>
+        <item quantity="few">تخطّيتَ %1$s مفاتيح يحتاجها AppBlocker، لذلك لا شيء محظور بعد. اضغط «أكمِل الإعداد» في الشاشة الرئيسية في أي وقت.</item>
+        <item quantity="many">تخطّيتَ %1$s مفتاحًا يحتاجها AppBlocker، لذلك لا شيء محظور بعد. اضغط «أكمِل الإعداد» في الشاشة الرئيسية في أي وقت.</item>
+        <item quantity="other">تخطّيتَ %1$s مفتاح يحتاجها AppBlocker، لذلك لا شيء محظور بعد. اضغط «أكمِل الإعداد» في الشاشة الرئيسية في أي وقت.</item>
     </plurals>
 
     <string name="perm_accessibility_label">إمكانية الوصول (الحاظر)</string>
-    <string name="perm_accessibility_desc">هذا هو المفتاح الوحيد الذي يجعل الحظر يعمل. في إعدادات هاتفك يُسمّى «إمكانية الوصول».</string>
+    <string name="perm_accessibility_desc">المفتاح الوحيد الذي يجعل الحظر يعمل. في الإعدادات يُسمّى «إمكانية الوصول».</string>
     <string name="perm_overlay_label">العرض فوق التطبيقات الأخرى</string>
-    <string name="perm_overlay_desc">هذا يسمح لشاشة الحظر بالظهور فوق التطبيق المحظور. في الإعدادات يُسمّى «العرض فوق التطبيقات الأخرى».</string>
+    <string name="perm_overlay_desc">يسمح لشاشة الحظر بتغطية التطبيق المحظور. في الإعدادات يُسمّى «العرض فوق التطبيقات الأخرى».</string>
     <string name="perm_usage_label">الوصول إلى بيانات الاستخدام</string>
     <string name="perm_usage_desc">لازم للحدود اليومية وللإحصاءات.</string>
     <string name="perm_notifications_label">الوصول إلى الإشعارات</string>
-    <string name="perm_notifications_desc">يتيح لأندرويد إعادة تشغيل AppBlocker بعد أن يوقفه هاتفك. بدونه يبقى AppBlocker متوقفًا حتى تفتحه. ويعدّ الإشعارات من أجل الإحصاءات أيضًا، ولا يقرأ محتواها أبدًا.</string>
+    <string name="perm_notifications_desc">يتيح تشغيل AppBlocker من جديد بعد أن يوقفه هاتفك. ويعدّ الإشعارات من أجل الإحصاءات أيضًا، ولا يقرأ محتواها أبدًا.</string>
     <string name="perm_battery_label">إيقاف تحسين البطارية</string>
-    <string name="perm_battery_desc">يُبقي الحاظر يعمل حتى لا يُقتل في الخلفية.</string>
+    <string name="perm_battery_desc">يمنع هاتفك من إيقاف الحاظر في الخلفية.</string>
     <string name="perm_location_label">الموقع</string>
     <string name="perm_location_desc">فقط لجداول Wi-Fi والموقع. غير لازم فيما عدا ذلك.</string>
     <string name="perm_deviceadmin_label">منع إلغاء التثبيت (مسؤول الجهاز)</string>
-    <string name="perm_deviceadmin_desc">يمنع إلغاء تثبيت AppBlocker حتى توقف هذا — عائق إضافي أمام الالتفاف على قوائم حظرك.</string>
+    <string name="perm_deviceadmin_desc">لا يمكن إلغاء تثبيت AppBlocker حتى توقف هذا.</string>
     <string name="perm_grant">امنح</string>
     <string name="perm_granted">مُفعَّل</string>
     <string name="perm_on">مُفعَّل</string>
 
     <string name="gate_uninstall_title">السماح بإلغاء التثبيت</string>
-    <string name="gate_uninstall_blurb">هذا هو المفتاح الذي يرفض إلغاء التثبيت فعلًا. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
-    <string name="gate_uninstall_detail">الحارس يجعل صفحة الإعدادات صعبة الوصول فقط؛ أما هذا فهو المفتاح الذي يرفض الإزالة نفسها. كتابة الفقرة لا توقفه: بل تبدأ انتظارًا مدته %1$s، وبعده فقط يعمل المفتاح لمدة %2$s. وإن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد. أما إعادة تشغيله فنقرة واحدة دائمًا.</string>
+    <string name="gate_uninstall_blurb">اكتب الفقرة أدناه قبل أن ينفد الوقت. لا يمكن لصقها.</string>
+    <string name="gate_uninstall_detail">نفد الوقت؟ تحصل على فقرة جديدة. كتابتها لا توقف المفتاح، بل تبدأ انتظارًا مدته %1$s. ثم أمامك %2$s لإيقافه.</string>
     <string name="gate_uninstall_confirm">ابدأ انتظار %1$s</string>
     <string name="admin_explanation">يتيح لـAppBlocker مقاومة إلغاء التثبيت حتى توقف هذا.</string>
 
@@ -672,26 +660,26 @@
     <string name="permissions_brand_note">ملاحظة لهواتف %1$s</string>
 
     <string name="permissions_tips_title">إبقاؤه يعمل على %1$s</string>
-    <string name="permissions_clone_note">نسخة التطبيق داخل %1$s هي تطبيق منفصل لا يستطيع AppBlocker رؤيته ولا حظره. وحظر الأصل لا يشمل النسخة.</string>
+    <string name="permissions_clone_note">نسخة التطبيق داخل %1$s هي تطبيق منفصل. لا يستطيع AppBlocker حظرها.</string>
     <string name="permissions_spaces_title">تبديل المساحات أو المستخدمين</string>
     <string name="permissions_alert_title">تنبيه الحماية</string>
-    <string name="permissions_alert_body">ينبّهك AppBlocker بإشعار إذا توقّف الحظر يومًا — سواء أوقفته أنت أو أغلقه هاتفك بينما ما زال يُظهره مُفعَّلًا. اضغط أدناه للتأكد من وصول التنبيه إلى هاتفك.</string>
+    <string name="permissions_alert_body">ينبّهك AppBlocker إذا توقّف الحظر. جرّب هنا إن كان التنبيه يصلك.</string>
     <string name="permissions_alert_button">أرسل تنبيهًا تجريبيًا</string>
     <string name="restricted_title">مفتاح إمكانية الوصول باهت ولا يعمل؟</string>
-    <string name="restricted_body">فقط إذا كان المفتاح باهتًا فعلًا. أندرويد 13 وما بعده يمنعه للتطبيقات المثبتة من خارج متجر التطبيقات. لفتحه: الإعدادات ▸ التطبيقات ▸ AppBlocker، اضغط ⋮ في الأعلى، واختر “السماح بالإعدادات المقيدة”، ثم عُد.</string>
-    <string name="restricted_android15">في أندرويد 15 قد لا تجد قائمة ⋮. إن لم تجدها، جرّب المفتاح مرة أخرى — فإن لم يكن باهتًا فهذا لا ينطبق عليك.</string>
+    <string name="restricted_body">فقط إذا كان المفتاح باهتًا: افتح الإعدادات ▸ التطبيقات ▸ AppBlocker، اضغط ⋮ في الأعلى، اختر “السماح بالإعدادات المقيدة”، ثم عُد.</string>
+    <string name="restricted_android15">لا توجد قائمة ⋮ في أندرويد 15؟ جرّب المفتاح مرة أخرى. إن لم يكن باهتًا فلا تحتاج هذا.</string>
 
     <string name="disclosure_noaccount_body">لا يوجد تسجيل دخول في AppBlocker. لا أحد، بمن فيهم المطوّر، يستطيع رؤية ما على شاشتك. ولا تُرسَل التقارير إلى المطوّر إلا إذا وافقت، ولا تحمل أبدًا ما على شاشتك ولا الكلمات والمواقع والتطبيقات التي في قوائمك.</string>
-    <string name="onboarding_stuck_accessibility">لا شيء معطّل — هذه الشاشة يسهل تفويتها. %1$s اضغط «حاول مجددًا» واتبع الصور أدناه؛ السطر الذي تبحث عنه اسمه AppBlocker.</string>
-    <string name="onboarding_stuck_other">لا شيء معطّل — تلك القائمة يسهل تفويتها. اضغط «حاول مجددًا»، وابحث عن AppBlocker في القائمة، وشغّل مفتاحه.</string>
+    <string name="onboarding_stuck_accessibility">يسهل تفويتها. %1$s اضغط «حاول مجددًا» وابحث عن السطر الذي اسمه AppBlocker.</string>
+    <string name="onboarding_stuck_other">يسهل تفويتها. اضغط «حاول مجددًا»، وابحث عن AppBlocker في القائمة، وشغّل مفتاحه.</string>
 
     <!-- ===================== الإشعارات ===================== -->
     <string name="channel_protection_name">تنبيهات الحماية</string>
     <string name="channel_protection_desc">تخبرك إن توقّفت خدمة الحظر في AppBlocker.</string>
     <string name="channel_stalled_name">الحظر توقّف</string>
-    <string name="channel_stalled_desc">التنبيه الذي يقول إن الحظر مُفعَّل لكنه لا يعمل فعليًا. أبقِ صوته مرتفعًا.</string>
+    <string name="channel_stalled_desc">الحظر مُفعَّل لكنه لا يعمل. أبقِ صوته مرتفعًا.</string>
     <string name="channel_setup_name">مساعدة الإعداد</string>
-    <string name="channel_setup_desc">بينما أنت داخل الإعدادات، يحتفظ هذا بخطوات تشغيل الحظر. ويختفي بمجرد عودتك.</string>
+    <string name="channel_setup_desc">خطوات تشغيل الحظر بينما أنت داخل الإعدادات.</string>
     <string name="channel_updates_name">تحديثات التطبيق</string>
     <string name="channel_updates_desc">تخبرك عندما يكون هناك إصدار جديد جاهز للتثبيت.</string>
 
@@ -705,30 +693,30 @@
 
     <string name="notif_off_title">الحماية متوقّفة</string>
     <string name="notif_off_collapsed">اضغط لإعادة تشغيل الحظر</string>
-    <string name="notif_off_expanded">الحظر غير نشط حاليًا. افتح AppBlocker لإعادة تشغيله.</string>
+    <string name="notif_off_expanded">لا شيء يُحظر الآن. افتح AppBlocker لإعادة تشغيله.</string>
     <string name="notif_was_off_title">كان AppBlocker متوقّفًا لمدة %1$s</string>
-    <string name="notif_was_off_text">لم يُحظر أي شيء منذ %1$s حتى عاد للتو. إنه يعمل الآن من جديد.</string>
+    <string name="notif_was_off_text">لم يُحظر شيء من %1$s حتى الآن. عاد الحظر للعمل.</string>
     <string name="notif_was_off_used">استخدمت هاتفك لمدة %1$s خلال ذلك الوقت.</string>
     <string name="notif_off_action">شغّل</string>
 
     <string name="notif_stalled_title">الحظر توقّف</string>
-    <string name="notif_stalled_collapsed">هاتفك أغلقه — اضغط لإعادة تشغيله</string>
-    <string name="notif_stalled_expanded">لا شيء يُحظر حاليًا. أوقف هاتفك AppBlocker في الخلفية — اضغط «أصلحه» لإعادة تشغيل الحماية.</string>
+    <string name="notif_stalled_collapsed">هاتفك أغلقه. اضغط لإعادة تشغيله.</string>
+    <string name="notif_stalled_expanded">لا شيء يُحظر: أوقف هاتفك AppBlocker. اضغط «أصلحه» لتشغيله من جديد.</string>
     <string name="notif_stalled_action">أصلحه</string>
 
     <string name="notif_paused_title">الحظر متوقّف مؤقتًا بعد التحديث</string>
     <string name="notif_paused_collapsed">اضغط لإعادة تشغيله</string>
-    <string name="notif_paused_expanded">توقّف الحظر مؤقتًا بعد التحديث. اضغط أدناه عندما تكون مستعدًا لإعادة تشغيله.</string>
+    <string name="notif_paused_expanded">توقّف الحظر بعد التحديث. اضغط أدناه لإعادة تشغيله.</string>
     <string name="notif_paused_action">أعد تشغيله</string>
 
     <string name="notif_test_title">الإشعارات تعمل</string>
     <string name="notif_test_collapsed">سنحذّرك إن توقّفت الحماية</string>
-    <string name="notif_test_expanded">سيصلك تنبيه واضح هنا إذا توقّف الحظر مؤقتًا أو تعثّر.</string>
+    <string name="notif_test_expanded">هكذا يصلك الخبر إذا توقّف الحظر يومًا.</string>
     <string name="notif_test_action">فتح</string>
 
     <string name="notif_update_title">التحديث جاهز للتثبيت</string>
     <string name="notif_update_collapsed">اضغط للإكمال — خطوة واحدة فقط.</string>
-    <string name="notif_update_expanded">تم تنزيل إصدار جديد من AppBlocker وهو جاهز. يطلب Android موافقتك هذه المرة — بعدها ستصل التحديثات تلقائيًا.</string>
+    <string name="notif_update_expanded">إصدار جديد جاهز. يطلب Android موافقتك مرة واحدة. بعدها تُثبَّت التحديثات من تلقاء نفسها.</string>
     <string name="notif_update_action">تثبيت</string>
 
     <string name="tile_label">الحظر السريع</string>
@@ -749,28 +737,28 @@
     <string name="strict_locked_uninstall">إلغاء تثبيت التطبيق</string>
     <string name="strict_unlock_method">طريقة الفتح</string>
     <string name="strict_timer">مؤقّت</string>
-    <string name="strict_nothing_to_lock">أضِف ما تريد حظره أولًا — أعِدّ الحظر السريع أو جدولًا.</string>
+    <string name="strict_nothing_to_lock">أعِدّ الحظر السريع أو جدولًا أولًا.</string>
     <string name="strict_activate">فعّل القفل</string>
     <string name="strict_set_timer">اضبط المؤقّت</string>
     <string name="wheel_choose">اختر مدة.</string>
     <string name="wheel_ends">ينتهي %1$s.</string>
     <string name="strict_start_lock">ابدأ القفل</string>
     <string name="strict_confirm_title">هل نبدأ الوضع الصارم؟</string>
-    <string name="strict_confirm_body">ستُقفل قوائم حظرك لمدة %1$s — حتى %2$s. تستطيع إضافة وقت أثناء عمله، لكن لا تستطيع تقصيره أبدًا.</string>
+    <string name="strict_confirm_body">تُقفل قوائم حظرك لمدة %1$s، حتى %2$s. تستطيع إضافة وقت، لكن لا تستطيع تقصيره أبدًا.</string>
     <string name="strict_add_time_header">أضِف مزيدًا من الوقت</string>
     <string name="strict_ends_at">ينتهي %1$s. وإضافة الوقت لا يمكن التراجع عنها.</string>
     <string name="strict_add_more_time">أضِف مزيدًا من الوقت</string>
     <string name="strict_add_the_time">أضِف الوقت</string>
     <string name="strict_add_confirm_title">أتضيف %1$s؟</string>
     <string name="strict_relapse_button">انتكست</string>
-    <string name="strict_relapse_hint">يضيف يومًا واحدًا من الوضع الصارم. لا لوم، فقط يوم إضافي.</string>
+    <string name="strict_relapse_hint">يضيف يومًا واحدًا من الوضع الصارم. لا لوم.</string>
     <string name="strict_relapse_title">إضافة يوم واحد من الوضع الصارم؟</string>
-    <string name="strict_relapse_body">ستبقى حظوراتك مقفلة 24 ساعة إضافية. إن لم يكن الوضع الصارم يعمل، تبدأ الآن جلسة مدتها يوم واحد.\n\nلا يمكنك التراجع عن هذا أو تقصيره.</string>
+    <string name="strict_relapse_body">تبقى حظوراتك مقفلة 24 ساعة إضافية. وإن لم يكن الوضع الصارم يعمل، يبدأ الآن ليوم واحد.\n\nلا يمكن التراجع عن هذا أو تقصيره.</string>
     <string name="strict_relapse_confirm">أضف يومًا</string>
     <string name="strict_add_confirm_body">ستبقى قوائم حظرك مُقفلة حتى %1$s.</string>
     <string name="strict_locks_summary">يقفل %1$s.</string>
     <string name="strict_adult_filter">فلتر البالغين</string>
-    <string name="strict_needs_admin">يحتاج الوضع الصارم هذا حتى لا يمكن إلغاء تثبيت AppBlocker قبل انتهاء المؤقّت.</string>
+    <string name="strict_needs_admin">مطلوب حتى لا يُلغى تثبيت AppBlocker قبل انتهاء المؤقّت.</string>
     <string name="strict_hero_protected">أنت محميّ الآن</string>
     <string name="strict_hero_ends">ينتهي %1$s</string>
     <string name="strict_hero_no_stopping">لا توقّف مبكرًا — ويمكنك إضافة وقت متى شئت.</string>
@@ -806,9 +794,7 @@
     <string name="blocking_back_on">عاد الحظر يعمل 💪</string>
     <string name="quick_block">الحظر السريع</string>
     <string name="quick_start">ابدأ</string>
-    <string name="quick_paused">متوقّف مؤقتًا — اضغط البطاقة لتعديل قائمتك.</string>
     <string name="quick_active">يعمل</string>
-    <string name="quick_tap_to_edit">اضغط للتعديل</string>
     <string name="blocked_words">الكلمات المحظورة</string>
     <string name="blocked_words_none">احظر كلمات في كل مكان على هاتفك</string>
     <plurals name="blocked_words_count">
@@ -853,23 +839,23 @@
         <item quantity="other">بقيت %1$s خطوة مطلوبة — اضغط للإصلاح</item>
     </plurals>
     <string name="banner_notif_title">فعّل الوصول إلى الإشعارات</string>
-    <string name="banner_notif_body">إذا أوقف هاتفك AppBlocker فهذا ما يعيد تشغيله. بدونه يبقى الحظر متوقفًا حتى تفتح التطبيق.</string>
+    <string name="banner_notif_body">بدون هذا لا يستطيع AppBlocker العودة للعمل بعد أن يوقفه هاتفك.</string>
     <string name="banner_notif_action">فعّله</string>
     <string name="banner_autostart_title">فعّل التشغيل التلقائي</string>
-    <string name="banner_autostart_body">إذا أوقف هاتفك AppBlocker فلن تسمح Xiaomi بتشغيله مجددًا بدون هذا. يبقى الحظر متوقفًا حتى تفتح التطبيق.</string>
+    <string name="banner_autostart_body">بدون هذا لن تسمح Xiaomi بتشغيل AppBlocker مجددًا بعد إيقافه.</string>
     <string name="banner_both_title">فعّل الوصول إلى الإشعارات والتشغيل التلقائي</string>
-    <string name="banner_both_body">إذا أوقف هاتفك AppBlocker فهذان ما يعيدان تشغيله. بدونهما يبقى الحظر متوقفًا حتى تفتح التطبيق.</string>
+    <string name="banner_both_body">بدون هذين لا يستطيع AppBlocker العودة للعمل بعد أن يوقفه هاتفك.</string>
     <string name="channel_keepalive_name">AppBlocker لا يستطيع إعادة تشغيل نفسه</string>
-    <string name="channel_keepalive_desc">التحذير بأن الوصول إلى الإشعارات أو التشغيل التلقائي متوقف. أبقِ صوته مرتفعًا.</string>
+    <string name="channel_keepalive_desc">يحذّر عند توقف الوصول إلى الإشعارات أو التشغيل التلقائي. أبقِ صوته مرتفعًا.</string>
     <string name="notif_keepalive_title_notif">الوصول إلى الإشعارات متوقف</string>
     <string name="notif_keepalive_title_autostart">التشغيل التلقائي متوقف</string>
     <string name="notif_keepalive_title_both">الوصول إلى الإشعارات والتشغيل التلقائي متوقفان</string>
-    <string name="notif_keepalive_collapsed">إذا أوقف هاتفك AppBlocker فلن يعيد تشغيله شيء. اضغط لتفعيله.</string>
+    <string name="notif_keepalive_collapsed">لن يعود AppBlocker للعمل بعد إيقافه. اضغط لتفعيله.</string>
     <string name="notif_keepalive_title_admin">منع إلغاء التثبيت متوقف</string>
     <string name="notif_keepalive_title_several">بعض حمايات AppBlocker متوقفة</string>
-    <string name="notif_keepalive_collapsed_admin">يمكن إلغاء تثبيت AppBlocker الآن ببضع نقرات. اضغط لإعادة تفعيل منع إلغاء التثبيت.</string>
+    <string name="notif_keepalive_collapsed_admin">يمكن إلغاء تثبيت AppBlocker الآن. اضغط لإعادة تفعيل منع إلغاء التثبيت.</string>
     <string name="banner_stopped_title">الحظر توقّف</string>
-    <string name="banner_stopped_body">هاتفك أغلقه — اضغط لإعادة تشغيله</string>
+    <string name="banner_stopped_body">هاتفك أغلقه. اضغط لإعادة تشغيله.</string>
     <string name="banner_update_title">يتوفّر تحديث — الإصدار %1$s</string>
     <string name="banner_update_body">اضغط لتنزيل أحدث إصدار وتثبيته</string>
     <string name="banner_paused_title">الحظر متوقّف مؤقتًا بعد التحديث</string>
@@ -949,8 +935,8 @@
     <string name="goals_title">الأهداف</string>
     <string name="goals_subtitle">أهداف يومية يتابعها التطبيق نيابةً عنك</string>
     <string name="goals_new">هدف جديد</string>
-    <string name="goals_empty">لا أهداف بعد. ضع هدفًا هنا، أو اتفق على واحد مع مدرّبك — وسيتابعه التطبيق مقابل استخدامك الحقيقي كل يوم.</string>
-    <string name="goals_empty_alone">لا أهداف بعد. ضع هدفًا هنا وسيتابعه التطبيق مقابل استخدامك الحقيقي كل يوم.</string>
+    <string name="goals_empty">لا أهداف بعد. ضع هدفًا هنا أو مع مدرّبك، وتابع كل يوم كيف يسير.</string>
+    <string name="goals_empty_alone">لا أهداف بعد. ضع هدفًا هنا، وتابع كل يوم كيف يسير.</string>
     <string name="goals_set_one">ضع هدفًا</string>
     <string name="goals_ask_coach">اسأل المدرّب</string>
     <string name="goals_remove_title">أتزيل الهدف؟</string>
@@ -1128,7 +1114,7 @@
 
     <!-- ===================== ملفك / الرمز / الكلمات ===================== -->
     <string name="account_name_placeholder">الاسم الأول يكفي</string>
-    <string name="account_name_note">يُستخدم فقط لتحيّتك. اتركه فارغًا وسيقول التطبيق «أنت» ببساطة.</string>
+    <string name="account_name_note">يُستخدم فقط لتحيّتك. يمكنك تركه فارغًا.</string>
     <string name="account_where_shows">أين يظهر اسمك</string>
     <string name="account_profile_page">صفحة الملف الشخصي</string>
     <string name="account_profile_page_body">التحية ودائرة الأحرف الأولى في الأعلى.</string>
@@ -1136,10 +1122,10 @@
     <string name="account_coach_body">يستخدم اسمك الأول حين يخاطبك.</string>
     <string name="account_on_this_phone">على هذا الهاتف</string>
     <string name="account_no_account">لا حساب ولا تسجيل دخول</string>
-    <string name="account_no_account_body">لا يوجد في AppBlocker تسجيل دخول ولا حساب على الإنترنت. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده، وإلغاء تثبيت التطبيق يمحوها. ويُخبَر المدرّب الذكي ببعضها حين يساعدك.</string>
-    <string name="account_no_account_body_alone">لا يوجد في AppBlocker تسجيل دخول ولا حساب على الإنترنت. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده، وإلغاء تثبيت التطبيق يمحوها.</string>
+    <string name="account_no_account_body">لا يوجد تسجيل دخول. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده وتُمحى عند إلغاء التثبيت. ويُخبَر المدرّب الذكي ببعضها حين يساعدك.</string>
+    <string name="account_no_account_body_alone">لا يوجد تسجيل دخول. اسمك وقوائم حظرك وإحصاءاتك محفوظة على هذا الهاتف وحده وتُمحى عند إلغاء التثبيت.</string>
     <string name="account_run_setup">أعِد تشغيل الإعداد</string>
-    <string name="account_run_setup_body">امشِ في خطوات الترحيب والأذونات مرة أخرى. أما قوائم حظرك وجداولك وكلماتك ورمزك فتبقى كما هي تمامًا.</string>
+    <string name="account_run_setup_body">تبقى قوائم حظرك وجداولك وكلماتك ورمزك كما هي تمامًا.</string>
     <string name="account_clear_name">امسح اسمي</string>
     <string name="account_greeted">هكذا ستُحيّا</string>
     <string name="account_add_name">أضِف اسمك وسيحيّيك التطبيق به</string>
@@ -1152,34 +1138,34 @@
     <string name="pin_new">رمز جديد</string>
     <string name="pin_confirm">أكّد الرمز</string>
 
-    <string name="words_intro">أضِف كلمات لا تريد أن تراها أبدًا. في متصفحك تحظر المواقع وعمليات البحث المطابقة؛ وفي أي تطبيق آخر، تُحظر لحظة ظهورها على الشاشة.</string>
+    <string name="words_intro">في المتصفح تُحظر المواقع وعمليات البحث التي تحتوي هذه الكلمات. وتُغطّى التطبيقات الأخرى بمجرد ظهور إحداها.</string>
     <string name="words_add_placeholder">أضِف كلمة</string>
-    <string name="words_empty">لا كلمات محظورة بعد — أضِف كلمة مثل «كازينو» أو «مراهنات».</string>
+    <string name="words_empty">لا كلمات محظورة بعد. جرّب «كازينو» أو «مراهنات».</string>
     <string name="words_adult_pack">حزمة محتوى البالغين</string>
-    <string name="words_adult_pack_desc">مئات الكلمات الإباحية — بالعربية والإنجليزية — تُحظر تلقائيًا، فوق قائمتك الخاصة.</string>
-    <string name="words_pack_unlocked">تستطيع إيقاف الحزمة الآن — اضغط المفتاح. ينتهي هذا الفتح خلال %1$s.</string>
+    <string name="words_adult_pack_desc">مئات الكلمات الإباحية بالعربية والإنجليزية، فوق قائمتك الخاصة.</string>
+    <string name="words_pack_unlocked">تستطيع إيقافها الآن، لمدة %1$s. اضغط المفتاح.</string>
     <string name="words_pack_waiting">طُلب الإيقاف. وتبقى الحزمة تحميك %1$s أخرى.</string>
     <string name="words_everywhere">احظر هذه الكلمات في كل تطبيق</string>
     <string name="words_everywhere_desc">موصى به. عند إيقافه تُحظر الكلمات في متصفحك فقط.</string>
     <string name="words_skip_title">تخطَّ هذه التطبيقات</string>
     <string name="words_skip_none">لا شيء. يُفحص كل تطبيق.</string>
     <string name="words_skip_picker_title">التطبيقات المستثناة</string>
-    <string name="words_skip_desc">لا يُبحث عن الكلمات المحظورة في التطبيقات التي تختارها، وهذا يوفّر البطارية. المتصفحات تُفحص دائمًا، ومقاطع YouTube Shorts تبقى محظورة، وفي ساعة الخطر يُفحص كل تطبيق من جديد.</string>
+    <string name="words_skip_desc">التطبيقات التي تختارها لا تُفحص بحثًا عن الكلمات المحظورة. هذا يوفّر البطارية. وفي ساعة الخطر يُفحص كل تطبيق من جديد.</string>
     <string name="words_skip_always_row">مستثنى دائمًا، كما اخترت. لا يُفحص إلا في ساعة الخطر.</string>
-    <string name="words_skip_strict">الوضع الصارم مفعّل: يمكنك إزالة تطبيقات من هذه القائمة، لكن لا يمكنك إضافتها.</string>
-    <string name="words_skip_never">تطبيقات التواصل الاجتماعي والمواعدة والذكاء الاصطناعي (مثل Reddit وX وTikTok وTelegram وChatGPT وClaude وGemini) تُفحص دائمًا ولا يمكن تخطّيها، لذلك لا تظهر في هذه القائمة.</string>
+    <string name="words_skip_strict">الوضع الصارم مفعّل: يمكنك إزالة تطبيقات من هذه القائمة، لا إضافتها.</string>
+    <string name="words_skip_never">لا تظهر هنا لأنها تُفحص دائمًا: المتصفحات، وتطبيقات التواصل والمواعدة والذكاء الاصطناعي مثل Reddit وX وTikTok وTelegram وChatGPT.</string>
     <string name="gate_adult_title">إيقاف حماية البالغين</string>
-    <string name="gate_adult_blurb">هذا يخفض حارسك. اكتب الفقرة أدناه — لا يمكنك لصقها — قبل أن ينفد الوقت.</string>
-    <string name="gate_adult_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى الحزمة مُفعَّلة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
-    <string name="gate_sites_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، تبقى مواقع البالغين محظورة %1$s أخرى؛ وبعدها فقط تستطيع إيقاف المفتاح، ولمدة %2$s فقط.</string>
+    <string name="gate_adult_blurb">اكتب الفقرة أدناه قبل أن ينفد الوقت. لا يمكن لصقها.</string>
+    <string name="gate_adult_detail">نفد الوقت؟ تحصل على فقرة جديدة. وبعد كتابتها تبقى الحزمة مُفعَّلة %1$s أخرى، ثم أمامك %2$s لإيقافها.</string>
+    <string name="gate_sites_detail">نفد الوقت؟ تحصل على فقرة جديدة. وبعد كتابتها تبقى مواقع البالغين محظورة %1$s أخرى، ثم أمامك %2$s لإيقاف المفتاح.</string>
     <string name="gate_adult_confirm">ابدأ انتظار %1$s</string>
     <string name="learned_title">مواقع تعلّمها هاتفك</string>
-    <string name="learned_desc">محظورة لأن كلمات إباحية ظهرت فيها في متصفحين مختلفين. إن كان أحدها خطأً فأزِله بسلّة المهملات. ويستمر البحث عن الكلمات المحظورة في صفحاته.</string>
+    <string name="learned_desc">ظهرت كلمات إباحية في هذه المواقع في متصفحين. هل أحدها خطأ؟ أزِله بسلّة المهملات.</string>
     <string name="learned_waiting">طُلبت الإزالة. ويبقى الموقع محظورًا %1$s أخرى.</string>
-    <string name="learned_unlocked">تستطيع إزالته الآن: اضغط سلّة المهملات. ينتهي هذا الفتح خلال %1$s.</string>
+    <string name="learned_unlocked">تستطيع إزالته الآن، لمدة %1$s. اضغط سلّة المهملات.</string>
     <string name="learned_remove">إزالة %1$s</string>
     <string name="gate_site_title">إزالة هذا الموقع</string>
-    <string name="gate_site_detail">إن فاتك الوقت حصلت على فقرة جديدة ومؤقّت جديد، مهما تكرّر ذلك. وحتى بعد أن تكتبها، يبقى الموقع محظورًا %1$s أخرى؛ وبعدها فقط تستطيع إزالته، ولمدة %2$s فقط.</string>
+    <string name="gate_site_detail">نفد الوقت؟ تحصل على فقرة جديدة. وبعد كتابتها يبقى الموقع محظورًا %1$s أخرى، ثم أمامك %2$s لإزالته.</string>
 
     <string name="expand">توسيع</string>
     <string name="collapse">طيّ</string>
@@ -1190,7 +1176,7 @@
     <string name="sched_create_off">أنشئه متوقّفًا</string>
     <string name="sched_is_on">هذا الجدول مُفعَّل</string>
     <string name="sched_is_off">هذا الجدول متوقّف</string>
-    <string name="sched_strict_note">الوضع الصارم يعمل. يمكن تشغيل جدول أثناء الجلسة، لكن لا يمكن إيقافه.</string>
+    <string name="sched_strict_note">الوضع الصارم يعمل: يمكن تشغيل جدول، لا إيقافه.</string>
     <string name="sched_will_start">سيبدأ العمل بمجرد إنشائه.</string>
     <string name="sched_saved_off">سيُحفظ في قائمتك، جاهزًا لتشغيله لاحقًا.</string>
     <string name="sched_enforcing">يعمل. يحظر كلما انطبقت القاعدة أدناه.</string>
@@ -1202,8 +1188,8 @@
     <string name="sched_name">الاسم</string>
     <string name="sched_start">البداية</string>
     <string name="sched_days">الأيام</string>
-    <string name="sched_pick_a_day">اختر يومًا واحدًا على الأقل — وإلا فلن يعمل هذا الجدول أبدًا.</string>
-    <string name="sched_same_time">البداية والنهاية متطابقتان، فلن يعمل هذا أبدًا. لليوم كامل استخدم %1$s إلى %2$s.</string>
+    <string name="sched_pick_a_day">اختر يومًا واحدًا على الأقل.</string>
+    <string name="sched_same_time">البداية والنهاية متطابقتان. لليوم كامل استخدم %1$s إلى %2$s.</string>
     <string name="sched_daily_limit">الحدّ اليومي</string>
     <string name="sched_open_limit">احظر بعد كم فتحة في اليوم</string>
     <string name="sched_any_wifi">أي شبكة Wi-Fi</string>
@@ -1257,8 +1243,8 @@
     <string name="sched_radius">النطاق</string>
     <string name="sched_saved_places">الأماكن المحفوظة</string>
     <string name="sched_captured">الموقع: %1$s، %2$s</string>
-    <string name="sched_usage_warning_body">الحدّ اليومي يعتمد على إحصاءات الاستخدام في أندرويد، ولم يُسمح لـ AppBlocker بقراءتها بعد. وحتى تسمح بذلك سيبدو كل تطبيق وكأنه صفر دقيقة ولن يحظر هذا الجدول أبدًا. اضغط لفتح الإعدادات ثم فعّل AppBlocker.</string>
-    <string name="sched_bg_location_body">الحظر يعمل في الخلفية، فإذن الموقع أثناء الاستخدام فقط لا يكفي. اضغط لفتح الإعدادات ثم اختر الموقع ← «السماح طوال الوقت» (مع الدقة العالية).</string>
+    <string name="sched_usage_warning_body">لا يستطيع AppBlocker قراءة وقت شاشتك بعد، فلن يحظر هذا الحدّ أبدًا. اضغط لفتح الإعدادات وفعّل AppBlocker.</string>
+    <string name="sched_bg_location_body">اضغط لفتح الإعدادات ثم اختر الموقع ← «السماح طوال الوقت» (مع الدقة العالية).</string>
     <string name="sched_default_time">حظر بالوقت</string>
     <string name="sched_default_usage">حدّ الاستخدام</string>
     <string name="sched_default_launch">حدّ الفتح</string>
@@ -1309,21 +1295,21 @@
     <string name="editor_porn_title">حظر المواقع الإباحية</string>
     <string name="editor_porn_desc">يكتشف مواقع البالغين في متصفحاتك ويحظرها.</string>
     <string name="editor_porn_waiting">طُلب الإيقاف. وتبقى مواقع البالغين محظورة %1$s أخرى.</string>
-    <string name="editor_porn_unlocked">تستطيع إيقاف هذا الآن: اضغط المفتاح ثم «حفظ». ينتهي هذا الفتح خلال %1$s.</string>
+    <string name="editor_porn_unlocked">تستطيع إيقافه الآن، لمدة %1$s. اضغط المفتاح ثم «حفظ».</string>
     <string name="editor_newapps_title">أضِف التطبيقات المثبَّتة حديثًا</string>
-    <string name="editor_newapps_desc">تُحظر التطبيقات المثبّتة حديثًا تلقائيًا. وتُستثنى قائمة قصيرة مدمجة من الأدوات الآمنة، كالمترجمات والآلات الحاسبة.</string>
+    <string name="editor_newapps_desc">تُحظر التطبيقات الجديدة من تلقاء نفسها. أما الأدوات الآمنة كالمترجمات والآلات الحاسبة فلا.</string>
     <string name="editor_purchases_title">حظر عمليات الشراء داخل التطبيقات</string>
     <string name="editor_purchases_desc">يحظر نافذة الشراء من Google Play في الألعاب والتطبيقات.</string>
     <string name="editor_browsers_title">احظر المتصفحات غير المدعومة</string>
-    <string name="editor_browsers_desc">يعمل دائمًا ولا يمكن إيقافه. أي متصفح لا يستطيع التطبيق قراءته يُحظر بالكامل، حتى لا يُستخدم للالتفاف على حظر المواقع.</string>
+    <string name="editor_browsers_desc">يعمل دائمًا. أي متصفح لا يستطيع التطبيق قراءته يُحظر بالكامل.</string>
     <string name="editor_pick_allowed">اختر التطبيقات التي تبقى مفتوحة. وكل ما عداها محظور.</string>
     <string name="editor_pick_blocked">اختر التطبيقات التي تريد حظرها.</string>
     <string name="editor_search_apps">ابحث في التطبيقات</string>
     <string name="editor_loading">يحمّل التطبيقات…</string>
     <string name="editor_hypothetical">تطبيقات افتراضية</string>
-    <string name="editor_hypothetical_desc">تطبيقات لا تملكها بعد. احظرها الآن وستُحظر لحظة تثبيتها.</string>
+    <string name="editor_hypothetical_desc">تطبيقات لا تملكها بعد. تُحظر لحظة تثبيتها.</string>
     <string name="editor_not_installed">غير مثبَّت بعد</string>
-    <string name="editor_words_intro">أي عنوان ويب أو بحث يحتوي على واحدة من هذه يُحظر. وهي أيضًا في شاشة الكلمات المحظورة (تبويب الحظر)، حيث تستطيع حظرها داخل التطبيقات كذلك.</string>
+    <string name="editor_words_intro">تُحظر المواقع وعمليات البحث التي تحتوي على واحدة من هذه الكلمات.</string>
     <string name="editor_add_word_site">أضِف كلمة أو موقعًا</string>
     <string name="editor_blocking">الحظر</string>
     <string name="editor_allowlist">قائمة السماح</string>
@@ -1335,7 +1321,7 @@
     <string name="chat_thinking">يفكّر…</string>
     <string name="chat_clear_title">أتمسح المحادثة؟</string>
     <string name="chat_clear_confirm">امسح</string>
-    <string name="chat_nothing_yet">لا شيء بعد — كلما تحدثت أكثر، عرفك مدرّبك أفضل.</string>
+    <string name="chat_nothing_yet">لا شيء بعد. كلما تحدثت أكثر، عرفك مدرّبك أفضل.</string>
     <string name="chat_close">إغلاق</string>
     <string name="chat_forget">انسَ كل شيء</string>
     <string name="chat_your_goals">أهدافك</string>
@@ -1343,7 +1329,7 @@
     <string name="chat_send">إرسال</string>
 
     <!-- ===================== ما تبقّى ===================== -->
-    <string name="sched_wifi_needs_location_body">لا يكشف أندرويد أي شبكة Wi-Fi أنت عليها إلا إذا كان لدى AppBlocker إذن الموقع. وبدونه لن يتطابق هذا الجدول أبدًا. استخدم «أي شبكة Wi-Fi» بدلاً من ذلك، أو امنح الإذن أدناه.</string>
+    <string name="sched_wifi_needs_location_body">لا يخبر أندرويد التطبيق باسم الشبكة إلا إذا سُمح له برؤية موقعك. امنح الإذن أدناه، أو استخدم «أي شبكة Wi-Fi».</string>
     <string name="sched_use_location">استخدم موقعي الحالي</string>
     <string name="sched_save_place">احفظ هذا المكان</string>
     <string name="sched_longpress_tip">تلميح: اضغط مطوّلًا على مكان لحذفه.</string>
@@ -1358,6 +1344,16 @@
     <string name="update_now">حدّث الآن</string>
     <string name="update_later">لاحقًا</string>
     <string name="update_downloading">جارٍ تنزيل التحديث</string>
+    <string name="update_versions">الإصدار %1$s. لديك الإصدار %2$s.</string>
+    <string name="update_percent">%1$s%%</string>
+    <string name="update_failed_title">فشل التنزيل</string>
+    <string name="update_failed_body">تعذّر تنزيل التحديث. تحقّق من اتصالك بالإنترنت.</string>
+    <string name="update_try_again">حاول مجددًا</string>
+    <string name="update_allow_title">ينقص إذن واحد</string>
+    <string name="update_allow_body">اسمح لـAppBlocker بتثبيت التطبيقات، ثم عُد إلى هنا.</string>
+    <string name="update_allow_by_hand">اسمح أولًا بـ«تثبيت التطبيقات غير المعروفة» لـAppBlocker من الإعدادات.</string>
+    <string name="update_allow_action">افتح الإعدادات</string>
+    <string name="update_error_server">تعذّر الوصول إلى خادم التحديثات.</string>
 
     <string name="gate_placeholder">اكتب الفقرة أعلاه</string>
     <string name="gate_how_title">كيف يعمل هذا</string>
@@ -1367,8 +1363,8 @@
     <string name="word_remove">أزِل</string>
     <string name="word_keep">أبقِها</string>
     <string name="word_covered_note">%1$s محظور، لذلك موقعه محظور أيضًا</string>
-    <string name="word_covered_stays">يبقى الموقع محظورًا. لقد حظرتَ %1$s، وحظر التطبيق يحظر موقعه أيضًا، لذلك يسمح الوضع الصارم بإزالة هذه الكلمة.</string>
-    <string name="word_covered_cost">ما تخسره: لن تُحظر الكلمة داخل التطبيقات الأخرى، فلن تُغطّى محادثة أو مقالة تذكرها فقط. وفي متصفحك يُغطّى الموقع دون قفل المتصفح %1$s بعدها.</string>
+    <string name="word_covered_stays">يبقى الموقع محظورًا لأنك حظرتَ %1$s. لذلك يسمح الوضع الصارم بإزالة هذه الكلمة.</string>
+    <string name="word_covered_cost">لن تُحظر الكلمة داخل التطبيقات الأخرى. وفي متصفحك لن يقفل الموقع المتصفح %1$s بعد الآن.</string>
     <string name="word_covered_back">يمكنك إضافتها من جديد في أي وقت، في الوضع الصارم أو خارجه.</string>
 
     <string name="editor_mode_title">نمط الحظر</string>
@@ -1384,7 +1380,7 @@
     <string name="insights_thing_settings">الإعدادات المحمية</string>
     <string name="insights_thing_purchase">عمليات الشراء داخل التطبيقات</string>
     <string name="shorts_pip_title">أوقف ظهور الريل فوق شاشتك</string>
-    <string name="shorts_pip_body">يمكن ليوتيوب مواصلة تشغيل الريل في نافذة صغيرة فوق كل شيء. ضغطة واحدة توقف ذلك نهائيًا.</string>
+    <string name="shorts_pip_body">يمكن ليوتيوب مواصلة تشغيل الريل في نافذة صغيرة. ضغطة واحدة توقف ذلك نهائيًا.</string>
     <string name="shorts_pip_button">افتح الإعداد</string>
     <string name="editor_protection_off">الحماية متوقّفة</string>
     <string name="editor_protection_off_body">شغّل الحاظر حتى تحظر اختياراتك فعلًا.</string>
@@ -1393,14 +1389,14 @@
     <!-- شاشة الإصلاح عند توقف الحظر. -->
     <string name="repair_title">توقّف الحظر</string>
     <string name="repair_what_title">ما الذي حدث</string>
-    <string name="repair_what_body_1">أوقف هاتفك الحاظر، وهناك أكثر من سبب يفعل ذلك: تفريغ الذاكرة في الخلفية، أو اللحظة التي تلي تحديث AppBlocker نفسه، أو — على شياومي — التنقل بين المساحات. أيُّها السبب على هاتفك ليس أمرًا ينبغي للتطبيق أن يخمّنه، لذا صار الآن يقيس كل توقف ويسجل شكله. هكذا يُحَل هذا الأمر بدل أن يُشرَح.</string>
+    <string name="repair_what_body_1">أوقف هاتفك الحاظر في الخلفية. يحدث ذلك عند تفريغ الذاكرة، أو بعد تحديث مباشرة، أو على شياومي عند التنقل بين المساحات.</string>
     <string name="repair_record_title">ما سجّله هذا الهاتف</string>
     <string name="repair_record_count">عدد المرات التي توقف فيها الحجب على هذا الهاتف: %1$s</string>
     <string name="repair_record_last">آخر مرة استمرت نحو %1$s من الدقائق قبل أن يعود.</string>
-    <string name="repair_record_first">هذه أول مرة يقيسها التطبيق. من الآن فصاعدًا يسجل كم دام كل توقف، وكم مضى منه قبل أن تُخبَر به.</string>
+    <string name="repair_record_first">هذا أول توقف يقيسه التطبيق.</string>
     <string name="repair_held_title">ما ظل يعمل</string>
-    <string name="repair_held_body">مرشِّح العائلة يقع تحت التطبيق، في نظام DNS الخاص بهاتفك، لذلك ظل يرفض المواقع السيئة طوال فترة التوقف هذه. ما توقف هو حجب التطبيقات والجداول وساعة الخطر — لا كل شيء.</string>
-    <string name="repair_what_body_2">ما زال أندرويد يعرض المفتاح مفتوحًا، ولهذا بدا كل شيء سليمًا بينما لم يُحظر شيء. ذلك المفتاح يتذكر ما اخترته — لا يتحقق مما إذا كان الحاظر يعمل فعلًا. الآن التطبيق يتحقق، ويخبرك.</string>
+    <string name="repair_held_body">مرشِّح العائلة جزء من إعدادات هاتفك، لذلك ظل يحظر المواقع الإباحية. ما توقف هو حظر التطبيقات والجداول وساعة الخطر.</string>
+    <string name="repair_what_body_2">ما زال أندرويد يعرض المفتاح مفتوحًا. فهو يتذكر ما اخترته فقط، لا ما إذا كان الحاظر يعمل.</string>
     <string name="repair_steps_title">أعد تشغيله</string>
     <string name="repair_step_1">اضغط الزر بالأسفل — يفتح صفحة AppBlocker نفسها.</string>
     <string name="repair_step_2">أوقف AppBlocker.</string>
@@ -1408,65 +1404,62 @@
     <string name="repair_step_4">عُد إلى هنا. تتحول هذه الصفحة إلى الأخضر عندما يعمل الحظر.</string>
     <string name="repair_open_switch">افتح المفتاح</string>
     <string name="repair_floating_title">لترى هذا فعلًا في المرة القادمة</string>
-    <string name="repair_floating_body">التنبيه الذي أحضرك إلى هنا يظهر فوق ما تفعله ويعود كل بضع دقائق حتى يعود الحظر للعمل. لكن هاتفك يحتفظ بـ«الإشعارات العائمة» كمفتاح مستقل، وهو مُطفأ افتراضيًا لمعظم التطبيقات — وما دام مُطفأ، لن يستطيع التنبيه إلا الجلوس صامتًا في الشريط. هذا هو الشيء الوحيد الذي لا يستطيع AppBlocker تشغيله نيابةً عنك.</string>
+    <string name="repair_floating_body">لدى هاتفك مفتاح مستقل للتنبيهات التي تظهر فوق الشاشة، وهو مُطفأ عادةً. شغّل «الإشعارات العائمة»، وإلا بقي التنبيه صامتًا.</string>
     <string name="repair_notification_settings">إعدادات الإشعارات</string>
     <string name="repair_why_title">لماذا لا يستطيع التطبيق فعل ذلك نيابةً عنك</string>
-    <string name="repair_why_body">لا يسمح أندرويد لتطبيق بإعادة تشغيل حظره بنفسه. هذه القاعدة هي ما يمنع تطبيقًا سيئًا من تشغيل نفسه بصمت ومراقبة شاشتك — وهي نفسها التي تمنع هذا التطبيق من إعادة تشغيل نفسه. لا بد أن تكون لمستك أنت.</string>
+    <string name="repair_why_body">لا يسمح أندرويد لأي تطبيق بتشغيل هذا بنفسه، حتى لا يفعلها تطبيق سيئ. لا بد أن تكون لمستك أنت.</string>
     <string name="repair_shortcut_title">طريقة أسرع بكثير</string>
-    <string name="repair_shortcut_body">في الإعدادات ▸ إمكانية الوصول ▸ AppBlocker يوجد خيار «اختصار». شغّله واختر مفاتيح الصوت. بعد ذلك، الضغط على مفتاحي الصوت معًا ثلاث ثوانٍ يوقف الحاظر، والضغط عليهما مرة أخرى يعيد تشغيله — من أي مكان، دون البحث داخل الإعدادات.</string>
+    <string name="repair_shortcut_body">الإعدادات ▸ إمكانية الوصول ▸ AppBlocker ▸ اختصار: اختر مفاتيح الصوت. عندها الضغط عليهما معًا ثلاث ثوانٍ يوقف الحاظر، ومرة أخرى يشغّله.</string>
     <string name="repair_vendor_title">لتقليل تكرار المشكلة</string>
     <string name="repair_status_on">الحظر يعمل مجددًا</string>
     <string name="repair_status_off">الحظر لا يعمل</string>
     <string name="repair_status_on_body">الحاظر يعمل ويراقب من جديد. لا شيء آخر عليك فعله.</string>
-    <string name="repair_status_off_body">هو مُفعّل في الإعدادات، لكنه لا يعمل — لذا لا شيء يُحظر الآن.</string>
+    <string name="repair_status_off_body">هو مُفعّل في الإعدادات لكنه لا يعمل. لا شيء يُحظر.</string>
 
     <!-- الغطاء الذي يظهر عند توقف فلتر DNS العائلي. -->
 
     <!-- شاشة فلتر DNS العائلي. -->
     <string name="netdns_title">فلتر العائلة</string>
     <string name="netdns_status_on">الفلترة تعمل</string>
-    <string name="netdns_status_on_body">هاتفك يرسل كل طلبات العناوين إلى فلتر العائلة. المواقع الإباحية تُحظر قبل أن تُحمَّل، في كل التطبيقات — لا في التي يستطيع الحاظر قراءتها فقط.</string>
+    <string name="netdns_status_on_body">المواقع الإباحية تُحظر قبل أن تُحمَّل، في كل التطبيقات.</string>
     <string name="netdns_status_off">الفلترة متوقفة</string>
-    <string name="netdns_status_off_body">لا شيء يُفلتَر على مستوى الشبكة. الحاظر ما زال يراقب شاشتك، لكن كل ما لا يستطيع قراءته يمر.</string>
+    <string name="netdns_status_off_body">ما زال الحاظر يراقب شاشتك، لكن ما لا يستطيع قراءته يمر.</string>
     <string name="netdns_status_unknown">الـ DNS الخاص مُفعّل، لكنه لا يفلتر</string>
-    <string name="netdns_status_unknown_body">هاتفك يستخدم طلبًا مشفّرًا، وهذا جيد — لكن الخادم الذي يستخدمه لا يحظر شيئًا. التشفير ليس فلترة. الصق العنوان بالأسفل بدلًا منه.</string>
+    <string name="netdns_status_unknown_body">يستخدم هاتفك خادم DNS آخر لا يحظر شيئًا. الصق العنوان بالأسفل بدلًا منه.</string>
     <string name="netdns_status_unknown_device">هذا الهاتف أقدم من أن يدعمها</string>
-    <string name="netdns_status_unknown_device_body">هذه الميزة تحتاج أندرويد 9 أو أحدث. كل شيء آخر في التطبيق يعمل كالمعتاد.</string>
+    <string name="netdns_status_unknown_device_body">يحتاج هذا أندرويد 9 أو أحدث. كل شيء آخر يعمل كالمعتاد.</string>
     <string name="netdns_what_title">ما الذي تفعله</string>
-    <string name="netdns_what_body">قبل أن يفتح هاتفك أي موقع، عليه أن يسأل أين يقع ذلك الموقع. هذا الفلتر هو من يجيب على هذا السؤال — ويرفض الإجابة عن المواقع الإباحية. يعمل تحت كل شيء: كل تطبيق، وكل متصفح، والصور داخل التطبيقات، والصفحات التي لا يستطيع الحاظر قراءة كلمة منها.</string>
-    <string name="netdns_what_body_2">كما أنه لا يمكن لمدير البطارية في هاتفك أن يوقفه، لأنه ليس تطبيقًا — بل إعداد. وهذا هو الشيء الوحيد الذي لا تستطيع بقية أجزاء الحاظر أن تعدك به.</string>
+    <string name="netdns_what_body">يسأل الهاتف هذا الفلتر عن عنوان كل موقع، وهو لا يعطي عنوان المواقع الإباحية. لذلك يعمل في كل تطبيق ومتصفح.</string>
+    <string name="netdns_what_body_2">إنه إعداد وليس تطبيقًا، لذلك لا يستطيع هاتفك إيقافه.</string>
     <string name="netdns_steps_title">شغّله — مرة واحدة</string>
     <string name="netdns_step_1">اضغط «انسخ العنوان» بالأسفل.</string>
     <string name="netdns_step_2">اضغط «افتح الإعدادات».</string>
     <string name="netdns_step_3">ابحث عن «DNS خاص». عادةً تحت «الشبكة والإنترنت»؛ وعلى شياومي تحت «الاتصال والمشاركة».</string>
     <string name="netdns_step_4">اختر «اسم مضيف مزوّد DNS الخاص» والصق العنوان.</string>
-    <string name="netdns_step_5">احفظ، ثم عُد إلى هنا. تتحول هذه الصفحة إلى الأخضر عندما يرى التطبيق أنها تعمل.</string>
+    <string name="netdns_step_5">احفظ ثم عُد. تتحول هذه الصفحة إلى الأخضر عندما يعمل.</string>
     <string name="netdns_address_label">العنوان الذي تلصقه</string>
-    <string name="netdns_blocks_categories">يحجب هذا المرشّح فئات كاملة، وليس المواقع الإباحية وحدها — ومنها عناوين ‏«الـ DNS المتغيّر» التي تُستخدم غالبًا للالتفاف على المرشّحات. وهذا ما تريده عادةً. وإن توقّف يومًا تطبيق عن الوصول إلى خادمه والمرشّح مُفعّل، فهذا هو السبب.</string>
+    <string name="netdns_blocks_categories">يحظر أيضًا أنواعًا أخرى من المواقع، مثل عناوين «الـ DNS المتغيّر». إن لم يصل تطبيق إلى خادمه والفلتر مُفعّل، فهذا هو السبب.</string>
     <string name="netdns_copy">انسخ العنوان</string>
     <string name="netdns_copied">تم النسخ — الصقه الآن في «DNS خاص»</string>
     <string name="netdns_open_settings">افتح الإعدادات</string>
     <string name="netdns_why_title">لماذا لا يستطيع التطبيق تشغيله نيابةً عنك</string>
-    <string name="netdns_why_body">لا يسمح أندرويد لتطبيق بتغيير هذا الإعداد — وهي نفس القاعدة التي تمنع تطبيقًا سيئًا من إعادة توجيه كل ما تبحث عنه بصمت. لا بد أن تكون لمستك أنت. يستطيع التطبيق رؤيته، لكنه لا يستطيع ضبطه.</string>
+    <string name="netdns_why_body">لا يسمح أندرويد لأي تطبيق بتغيير هذا الإعداد، حتى لا يفعلها تطبيق سيئ. لا بد أن تكون لمستك أنت.</string>
     <string name="profile_netdns_title">فلتر العائلة</string>
-    <string name="profile_netdns_subtitle_on">يعمل — يحظر المواقع الإباحية لكل التطبيقات</string>
-    <string name="profile_netdns_subtitle_off">لم يُضبط بعد — أقوى حظر يمكنك إضافته</string>
+    <string name="profile_netdns_subtitle">يحظر المواقع الإباحية في كل تطبيق</string>
     <!-- Locks: Strict Mode for one thing at a time (invariant 95) -->
     <string name="block_item_locked_title">مقفل</string>
     <string name="block_item_locked_message">لقد قفلت هذا التطبيق. سيبقى محظورًا حتى ينتهي القفل.</string>
     <string name="locks_title">الأقفال</string>
-    <string name="locks_card_desc">اقفل تطبيقًا أو موقعًا واحدًا لعدة أيام، واترك كل شيء آخر حرًا</string>
-    <string name="locks_intro">اقفل تطبيقًا أو موقعًا محظورًا واحدًا لعدد الأيام الذي تختاره. حتى ذلك الحين لا يمكن إزالته، حتى مع إيقاف الوضع الصارم، ويبقى التطبيق المقفل محظورًا حتى عند إيقاف الحظر السريع مؤقتًا. كل شيء آخر يبقى قابلًا للتغيير.</string>
     <string name="locks_now">مقفل الآن</string>
     <string name="locks_until">حتى %1$s</string>
     <string name="locks_extend">مدّد القفل</string>
     <string name="locks_lock">اقفل</string>
     <string name="locks_apps">التطبيقات المحظورة</string>
-    <string name="locks_apps_none">لا توجد تطبيقات محظورة غير مقفلة. احظر تطبيقًا أولًا ثم اقفله هنا.</string>
+    <string name="locks_apps_none">احظر تطبيقًا أولًا ثم اقفله هنا.</string>
     <string name="locks_words">الكلمات والمواقع المحظورة</string>
     <string name="locks_words_none">لا توجد كلمات محظورة غير مقفلة. أضف كلمة في الكلمات المحظورة أولًا.</string>
     <string name="locks_dialog_title">اقفل %1$s</string>
-    <string name="locks_dialog_warning">لا يمكن التراجع عن هذا مبكرًا. يمكنك إطالة القفل لاحقًا، ولا يمكنك تقصيره أبدًا.</string>
+    <string name="locks_dialog_warning">لا يمكن التراجع عن هذا. يمكنك إطالة القفل لاحقًا، لا تقصيره.</string>
     <plurals name="locks_days">
         <item quantity="zero">%1$s يوم</item>
         <item quantity="one">يوم واحد</item>
@@ -1493,7 +1486,7 @@
     </plurals>
     <string name="locks_hero_none">لا توجد عناصر مُقفلة بعد</string>
     <string name="locks_hero_none_sub">اقفل أي تطبيق أو كلمة محظورة لعدة أيام</string>
-    <string name="locks_hero_foot">تبقى العناصر المُقفلة محظورة حتى لو أوقفت الحظر السريع مؤقتًا. وكل شيء آخر يبقى حرًا.</string>
+    <string name="locks_hero_foot">تبقى محظورة حتى أثناء إيقاف الحظر السريع مؤقتًا.</string>
     <string name="locks_left_days">متبقٍ %1$s ي</string>
     <string name="locks_left_hours">متبقٍ %1$s س</string>
     <string name="locks_left_minutes">متبقٍ %1$s د</string>
@@ -1503,7 +1496,7 @@
 
     <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
     <string name="panic_title">أنا أعاني. اقفل كل شيء الآن</string>
-    <string name="panic_body">لمسة واحدة: تُقفل وسائل التواصل (ما عدا واتساب) ويوتيوب حتى الساعة %1$s. لا يمكن التراجع عنها.</string>
+    <string name="panic_body">يقفل وسائل التواصل (ما عدا واتساب) ويوتيوب حتى الساعة %1$s. لا يمكن التراجع عنه.</string>
     <string name="panic_active_title">مُقفل حتى %1$s</string>
     <plurals name="panic_active_body">
         <item quantity="zero">لا تطبيقات: وسائل التواصل ويوتيوب. المس مرة أخرى لإضافة أي تطبيق جديد.</item>
@@ -1531,10 +1524,11 @@
     <string name="nudge_sub_2">هل هذا ما تريد فعله الآن؟</string>
     <string name="nudge_sub_3">استراحة قصيرة قد تكون مفيدة.</string>
     <string name="nudge_card_title">تذكير بالوقت</string>
-    <string name="nudge_card_on">بعد %1$s دقيقة متواصلة على مواقع التواصل أو يوتيوب، تظهر بطاقة صغيرة في الأعلى، ثم كل ١٠ دقائق. لا تمنعك أبدًا.</string>
-    <string name="nudge_card_off">متوقف. شغّله لتصلك بطاقة تذكير صغيرة عندما تطيل البقاء على مواقع التواصل.</string>
+    <string name="nudge_card_on">بطاقة صغيرة بعد %1$s د على مواقع التواصل أو يوتيوب، ثم كل 10 دقائق.</string>
+    <string name="nudge_row_subtitle">تذكير على مواقع التواصل</string>
+    <string name="nudge_page_off">بطاقة صغيرة عندما تطيل البقاء على مواقع التواصل.</string>
     <string name="nudge_card_after">ذكّرني بعد</string>
     <string name="nudge_minutes_chip">%1$s د</string>
     <string name="nudge_card_preview">ما ستراه</string>
-    <string name="nudge_card_footer">واتساب وتطبيقات المراسلة الأخرى لا تُحسب أبدًا. استراحة دقيقتين تبدأ العدّ من جديد.</string>
+    <string name="nudge_card_footer">تطبيقات المراسلة مثل واتساب لا تُحسب. استراحة دقيقتين تبدأ العدّ من جديد.</string>
 </resources>

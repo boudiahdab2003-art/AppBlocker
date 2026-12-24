@@ -2526,18 +2526,20 @@ number.
       distraction tiles, mood) folds under "More details" (`MoreDetailsToggle`, `rememberSaveable`). Nothing
       was removed.
 
-122. **Profile, "Grouped and short".** Same ask and drawing; his pick: A.
-    - The hero keeps name, version, status and edit; the apps / schedules / blocks numbers are gone (the
-      Blocking tab shows them). `ui/ProfileShortcuts.kt`: Your counter, Journal, Guides, What's new as big
-      tiles — the counter is a way IN only, never its number (his recovery-screen rule). The You and Recovery
-      sections and the What's new row went into those tiles.
-    - "Help & guides" is its own section (Instructions, What the blocker sees, Detox guide, Scenarios, Twelve
-      Steps); the Guides tile scrolls to it (`guidesY`). The family filter moved from About to Protection.
+122. **Profile, "Grouped and short".** His pick of the drawn options: A. Redrawn in 1.214 (his ask: a better look),
+    with every setting kept; only look, order and wording changed.
+    - The hero is the name, whether blocking works (tap to fix) and the pencil. No numbers: the Blocking tab has
+      them. Under it four tiles (`ui/ProfileShortcuts.kt`): Counter, Journal, Help, What's new; two by two once the
+      system font is above 1.2. The counter tile is a way IN only, never its number.
+    - Four groups, each row with its own coloured icon: **Protection** (uninstall, off-switch guard, family filter,
+      the coach, setup & permissions, an old PIN), **Appearance** (language, theme, black & white, time check-ins,
+      app icon, block screen), **Help & guides** (`guidesY`: the Help tile scrolls to it; what the blocker sees and
+      both report rows are here too), **About** (update, privacy, share, support last and quietest). A row says what
+      is set at its right edge and explains itself in a few words or not at all.
     - On/Off is drawn as a switch (`SwitchLook`, with a state description); the tap still goes to each row's
-      own handler, so Prevent uninstall and the guard keep their gates and waits. Three long static subtitles
-      shortened (black & white, what the blocker sees, auto-update on).
-    - `InsightsProfileRedesignTest` (7), 6 mutations red (scratchpad `prove_v1201b.py`). Emulator a16: both
-      pages light + dark, the fold opened, the Guides tile scrolled.
+      own handler, so Prevent uninstall and the guard keep their gates and waits.
+    - `InsightsProfileRedesignTest`, `ProfileTrimTest`, and `ProfilePageTest` (androidTest: every row is there,
+      large letters on a narrow phone cut nothing off).
 
 123. **Profile trimmed: no PIN to set, no Dopamine detox guide, no Twelve Steps.** 29 Nov 2026, his choice. The
     detox guide's opening "Three truths to hold" is gone with it. `DopamineDetoxScreen.kt` and
@@ -2813,14 +2815,16 @@ number.
       `removeNow` takes the window down even if the exit animation never ends.
     - **Outside Strict Mode, both ways** — a reminder, not a protection, the same reading as the black
       & white screen (Profile ▸ Appearance). On by default (he asked for it); per Android user, so each
-      space has its own setting. Settings card on the Blocking tab under Your blocking, with a still of
-      the card in its own colours. Nothing about it leaves the phone; no report field.
+      space has its own setting. Since 1.214 its settings are a page of their own in Profile ▸ Appearance
+      (`ui/SocialNudgeScreen.kt`, with a still of the card in its own colours), no longer a card on the
+      Blocking tab: he found it not important enough for the main page. Nothing about it leaves the phone;
+      no report field.
     - `CodeShapeTest` ("the check-in card stays out of the way") fails on an ordinary overlay, a
       touchable card, a missing removal backstop, a cover raised without removing the card first, a
       screen off that leaves it up, or a tick that does not ask about the cover. All six broken on
       purpose and watched fail.
     - **Found on the way:** the Blocking tab's `NEW_SCHEDULE_INDEX` was still 4 after v1.204 put
-      "I'm struggling" above it, so the Schedules tile scrolled to the tiles. Now 6, and
+      "I'm struggling" above it, so the Schedules tile scrolled to the tiles. Now 5, and
       `CodeShapeTest` counts the list items instead of trusting the number.
     - Not measured on his phone: whether HyperOS shows an accessibility overlay's shadow, and how the
       card reads over a full-screen video. The design is a deep-navy card, so it reads over both.
@@ -3032,6 +3036,25 @@ number.
       that: the shape of 139. It only reads now, and follows `KEY_LEARNED_DOMAINS`.
     - The list is folded. Nobody should meet the names of adult sites on the way to adding a word.
     - `LearnedSitesTest`, `GuardWaitsTest`, `LearnedSiteListTest` (androidTest).
+
+150. **A page says what a setting does, how long a wait is and what gets locked, and then stops.** 1.214, his ask:
+    less talk everywhere. What's new went from about 61,000 words to 5,500, the long texts on the pages to about half.
+    - **The ceilings are tests** (`GuidanceLengthTest`: 28 words a text and a total per guide, with the few that
+      may be longer named; `ChangelogTest.entriesStayShort`). A text that is too long gets shorter; the number
+      stays. The why and the history belong in this file.
+    - **What was not cut:** what is read, stored or sent before somebody agrees to it, every wait, and the reason
+      on a block screen. "What the blocker sees" folds its explanations and opens the ones that need a hand.
+    - **A new text goes into `strings.xml` with its Arabic.** On the way, the coach's greeting and all its error
+      messages turned out to be English on an Arabic phone, and so did the name card of "Your profile".
+    - **The update popup** (`ui/UpdatePopup.kt`) is one card for the offer, the download and a download that did
+      not come. A layer over the window, not a Dialog (see the quirk below). Only its buttons are pinned, so they
+      stay on screen however long the notes and however large the letters. It shows the release note as it was
+      written, so that has to be short too: one plain sentence, then points starting with "- ".
+    - A tap beside it means Later, but never stops a download. **After Cancel nothing may bring it back:** a
+      stalled transfer gives up with an error of its own half a minute later, so `UpdateViewModel` asks the job
+      whether it was cancelled, never the exception.
+    - It is drawn by the version that is *installed*. A change to it is first seen one update later.
+    - `UpdateNotesTest`, `UpdatePopupTest` (androidTest).
 
 ## Device quirks these invariants exist for
 

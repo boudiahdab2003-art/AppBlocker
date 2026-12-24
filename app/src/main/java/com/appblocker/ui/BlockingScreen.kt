@@ -280,12 +280,6 @@ fun BlockingScreen(
             Spacer(Modifier.padding(top = 28.dp))
         }
 
-        // Time check-ins (invariant 134): a reminder after a while on social media, never a block.
-        item {
-            SocialNudgeCard()
-            Spacer(Modifier.padding(top = 28.dp))
-        }
-
         // New schedule
         item {
             Text(
@@ -451,7 +445,7 @@ fun BlockingScreen(
 }
 
 /** The "New schedule" section's place in the list: banners, "I'm struggling", status card,
- *  suggestions, tiles, time check-ins, then it. The Schedules tile scrolls here. It said 4 from
- *  v1.204, when "I'm struggling" went in above it, so the tile scrolled to the tiles themselves;
+ *  suggestions, tiles, then it. The Schedules tile scrolls here. It said 4 from v1.204, when
+ *  "I'm struggling" went in above it, so the tile scrolled to the tiles themselves;
  *  `CodeShapeTest` now counts the items. */
-private const val NEW_SCHEDULE_INDEX = 6
+private const val NEW_SCHEDULE_INDEX = 5

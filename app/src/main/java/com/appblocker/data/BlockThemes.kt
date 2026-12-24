@@ -70,7 +70,7 @@ object BlockThemes {
         BlockTheme(
             id = "midnight",
             label = "Midnight",
-            blurb = "Deep velvety sapphire with soft zenith light. Calm and focused.",
+            blurb = "Deep blue with soft light.",
             backgroundRes = R.drawable.overlay_bg,
             primaryText = WHITE,
             secondaryText = 0xFFA8B3C7.toInt(),
@@ -95,7 +95,7 @@ object BlockThemes {
         BlockTheme(
             id = "aurora",
             label = "Aurora",
-            blurb = "The full brand gradient, edge to edge. Bold and bright.",
+            blurb = "Bright blue, edge to edge.",
             backgroundRes = R.drawable.overlay_bg_aurora,
             primaryText = WHITE,
             secondaryText = 0xFFE2E0FF.toInt(),
@@ -118,7 +118,7 @@ object BlockThemes {
         BlockTheme(
             id = "paper",
             label = "Paper",
-            blurb = "Porcelain light and crisp slate. Easiest on the eyes in daylight.",
+            blurb = "Light. Easy on the eyes in daylight.",
             backgroundRes = R.drawable.overlay_bg_paper,
             primaryText = 0xFF0F172A.toInt(),
             secondaryText = 0xFF475569.toInt(),
@@ -142,7 +142,7 @@ object BlockThemes {
         BlockTheme(
             id = "ink",
             label = "Ink",
-            blurb = "Pure black, quiet graphite lines. Minimal distraction.",
+            blurb = "Pure black with thin lines.",
             backgroundRes = R.drawable.overlay_bg_ink,
             primaryText = WHITE,
             secondaryText = 0xFF94A3B8.toInt(),
@@ -167,7 +167,7 @@ object BlockThemes {
         BlockTheme(
             id = "tide",
             label = "Tide",
-            blurb = "Calm, deep sea-blue. Breathing rings expand and contract so you can breathe with them.",
+            blurb = "Sea blue, with rings to breathe along with.",
             backgroundRes = R.drawable.overlay_bg_tide,
             primaryText = 0xFFEAF7F6.toInt(),
             secondaryText = 0xFF8BD8D1.toInt(),

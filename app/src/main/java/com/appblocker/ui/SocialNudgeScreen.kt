@@ -13,19 +13,23 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,18 +55,31 @@ import com.appblocker.R
 import com.appblocker.data.AppIcons
 import com.appblocker.data.SocialNudge
 import com.appblocker.ui.theme.AppGradients
+import com.appblocker.ui.theme.pageWidth
 
 /**
- * **Time check-ins, on the Blocking tab** (invariant 134, [SocialNudge]): on or off, after how many
- * minutes, and a picture of the card itself so he knows what will slide in.
+ * **Profile ▸ Appearance ▸ Time check-ins** (invariant 134, [SocialNudge]): on or off, after how many
+ * minutes, and a picture of the card itself so it is clear what will slide in. It was a card on the
+ * Blocking tab until 1.214: not important enough for the main page.
  *
- * Outside Strict Mode, like the black & white screen: a reminder, not a block. The preview mirrors
- * `service/SocialNudgeBanner` — the same navy, the same blue-violet ring and bar — and takes its
- * number from the chip he picked, so changing the minutes changes the picture.
+ * Outside Strict Mode, like the black & white screen above it: a reminder, not a block. The preview
+ * mirrors `service/SocialNudgeBanner` — the same navy, the same blue-violet ring and bar — and takes
+ * its number from the chosen chip, so changing the minutes changes the picture.
  */
+@Composable
+internal fun SocialNudgeScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        EditorTopBar(title = stringResource(R.string.nudge_card_title), onBack = onBack)
+        Column(
+            Modifier.pageWidth().verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+        ) { SocialNudgeSettings() }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SocialNudgeCard() {
+private fun SocialNudgeSettings() {
     val context = LocalContext.current
     var on by remember { mutableStateOf(SocialNudge.enabled(context)) }
     var minutes by remember { mutableIntStateOf(SocialNudge.minutes(context)) }
@@ -80,7 +97,13 @@ internal fun SocialNudgeCard() {
             )
             .padding(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.toggleable(value = on, role = Role.Switch) {
+                on = it
+                SocialNudge.setEnabled(context, it)
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(
                     if (on) AppGradients.accent
@@ -96,26 +119,20 @@ internal fun SocialNudgeCard() {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.nudge_card_title),
+                    stringResource(if (on) R.string.profile_status_on else R.string.profile_status_off),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     if (on) stringResource(R.string.nudge_card_on, minutes)
-                    else stringResource(R.string.nudge_card_off),
+                    else stringResource(R.string.nudge_page_off),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Switch(
-                checked = on,
-                onCheckedChange = {
-                    on = it
-                    SocialNudge.setEnabled(context, it)
-                },
-            )
+            SwitchLook(on)
         }
 
         AnimatedVisibility(on) {

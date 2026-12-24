@@ -444,8 +444,8 @@ object HealthFacts {
         )
         else -> Fact(
             "Switched on, but NOT running",
-            "Android says it is on, but the watcher is not there — the phone shut it down and " +
-                "left the switch reading ON. Nothing is being blocked.",
+            "Android says it is on, but the phone shut the blocker down. Nothing is being " +
+                "blocked.",
             good = false,
         )
     }
@@ -770,11 +770,9 @@ object HealthFacts {
         } else {
             Fact(
                 "Notification access is off",
-                "It is the one thing that lets Android start AppBlocker again after the phone has " +
-                    "shut it down completely (a force stop: an empty battery, a battery mode, a " +
-                    "cleaner). With it off, AppBlocker stays off until it is opened by hand — every " +
-                    "long gap on this phone happened that way. Switch it on in Settings ▸ " +
-                    "Notification access, in each space.",
+                "It lets Android start AppBlocker again after the phone shut it down completely. " +
+                    "Without it, AppBlocker stays off until it is opened by hand. Switch it on in " +
+                    "Settings ▸ Notification access, in each space.",
                 good = false,
             )
         }
@@ -790,9 +788,9 @@ object HealthFacts {
         } else {
             Fact(
                 "Autostart is off",
-                "On Xiaomi phones it is what lets AppBlocker be started again after the phone has " +
-                    "shut it down completely. With it off, AppBlocker stays off until it is opened " +
-                    "by hand. Switch it on in Security ▸ Autostart, in each space.",
+                "On Xiaomi phones it lets AppBlocker start again after the phone shut it down " +
+                    "completely. Without it, AppBlocker stays off until it is opened by hand. Switch " +
+                    "it on in Security ▸ Autostart, in each space.",
                 good = false,
             )
         }
@@ -808,9 +806,8 @@ object HealthFacts {
         } else {
             Fact(
                 "Prevent uninstall is off",
-                "Device admin is what makes Android refuse to uninstall AppBlocker. With it off, " +
-                    "the app — and every block with it — can be removed in a few taps from the home " +
-                    "screen. Switch it on in Profile ▸ Prevent uninstall, in each space.",
+                "AppBlocker and every block with it can be removed in a few taps. Switch it on in " +
+                    "Profile ▸ Prevent uninstall, in each space.",
                 good = false,
             )
         }

@@ -34,9 +34,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.appblocker.R
 import com.appblocker.data.AppIcons
 import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.AppShapes
@@ -53,8 +55,7 @@ fun IconPickerScreen(onBack: () -> Unit) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             item {
                 Text(
-                    "Pick the icon AppBlocker wears on your home screen. The block screen " +
-                        "matches your choice.",
+                    stringResource(R.string.icon_picker_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 16.dp),

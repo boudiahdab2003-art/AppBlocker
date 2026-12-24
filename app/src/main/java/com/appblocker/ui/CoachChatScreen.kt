@@ -62,6 +62,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -202,8 +203,7 @@ fun CoachChatScreen(
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.chat_clear_title)) },
-            text = { Text("The conversation is deleted from this device. Your goals and what " +
-                "your coach knows about you are kept.") },
+            text = { Text(stringResource(R.string.coach_clear_body)) },
             confirmButton = {
                 TextButton(onClick = { vm.clearChat(); confirmClear = false }) {
                 Text(stringResource(R.string.chat_clear_confirm))
@@ -495,11 +495,12 @@ private fun UrgeButton(onTap: () -> Unit) {
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.errorContainer)
             .clickable(onClick = onTap)
-            .padding(vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(stringResource(R.string.coach_urge_button), style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer,
+            textAlign = TextAlign.Center)
     }
 }
 
@@ -514,11 +515,12 @@ private fun PsychButton(onTap: () -> Unit) {
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
             .clickable(onClick = onTap)
-            .padding(vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(stringResource(R.string.coach_psych_button), style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center)
     }
 }
 

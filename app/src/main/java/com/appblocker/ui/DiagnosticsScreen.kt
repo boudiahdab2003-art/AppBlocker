@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,12 +23,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +69,7 @@ import com.appblocker.service.MiBrowserBan
 import com.appblocker.service.findBrowserPackages
 import com.appblocker.service.findRealBrowserPackages
 import com.appblocker.ui.theme.AppCard
+import com.appblocker.ui.theme.AppShapes
 import com.appblocker.ui.theme.Space
 import com.appblocker.ui.theme.appBackground
 import com.appblocker.ui.theme.pageWidth
@@ -121,8 +128,8 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
         ) {
             item {
                 Text(
-                    "This is what the blocker believes right now. If something isn't being " +
-                        "blocked, the reason is almost always on this page.",
+                    "If something isn't blocked, the reason is almost always on this page. Tap a " +
+                        "line to read more.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = Space.xs),
@@ -163,9 +170,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             item {
                 AppCard {
                     Text(
-                        "Everything else on this page is about blocks that happened. This is " +
-                            "the opposite: the moments it decided not to block. Zeroes here are " +
-                            "the good answer, and they are worth as much as the numbers.",
+                        "The moments the blocker decided not to block. Zero is the good answer.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = Space.sm),
@@ -181,15 +186,13 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                         FactRow(
                             Fact(
                                 "No browsers found",
-                                "Nothing on this phone is being treated as a browser, so no " +
-                                    "website blocking can happen anywhere.",
+                                "So no website can be blocked anywhere.",
                                 good = false,
                             ),
                         )
                     } else {
                         Text(
-                            "A browser missing from this list is not filtered at all — no " +
-                                "blocked sites, no adult sites, nothing.",
+                            "A browser missing here is not filtered at all.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = Space.sm),
@@ -201,31 +204,26 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                                     when {
                                         // Invariant 131: asked first, like decideBlock does.
                                         MiBrowserBan.isBannedApp(b) ->
-                                            "$b — Mi Browser, blocked for good as you chose. " +
-                                                "There is no switch for it."
+                                            "$b — always blocked. There is no switch for it."
                                         b !in snapshot.realBrowsers ->
-                                            "$b — not really a browser, just an app that opens " +
-                                                "web links. It's read for blocked words, and it " +
-                                                "is never blocked as an unsupported browser."
+                                            "$b — opens web links but is no real browser. It is " +
+                                                "read for blocked words."
                                         // Confirmed BEFORE assumed, so a browser that is both
                                         // reads as the stronger of the two.
                                         b in snapshot.confirmedReadable ->
-                                            "$b — its address bar HAS been read on this phone, " +
-                                                "so blocked sites are caught here."
+                                            "$b — its address bar has been read here, so blocked " +
+                                                "sites are caught."
                                         // The distinction the Mi Browser hole hid behind: this
                                         // browser is exempt from the unsupported-browser block on
                                         // the strength of an assumption nothing has tested.
                                         b in snapshot.assumedReadable ->
-                                            "$b — assumed readable, but its address bar has " +
-                                                "never actually been read on this phone. If " +
-                                                "blocked sites open here, this line is why. Visit " +
-                                                "a site in it and tap Refresh."
+                                            "$b — its address bar has never been read on this " +
+                                                "phone yet. If blocked sites open here, this is why. " +
+                                                "Visit a site in it and tap Refresh."
                                         // Always blocked outright now (invariant 130), and a
                                         // blocked browser is never read, so it stays that way.
                                         else ->
-                                            "$b — its address bar has never been read on this " +
-                                                "phone, so this browser is blocked outright. " +
-                                                "That can't be switched off."
+                                            "$b — can't be read, so it is always blocked."
                                     },
                                     good = when {
                                         MiBrowserBan.isBannedApp(b) -> null
@@ -237,6 +235,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                                         else -> null
                                     },
                                 ),
+                                folded = false,
                             )
                         }
                     }
@@ -246,25 +245,23 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             item { SectionHeading("The last app it looked at") }
             item {
                 AppCard(modifier = Modifier.testTag(DIAGNOSTICS_LAST_LOOK_TAG)) {
-                    for (line in snapshot.lastLook) FactRow(line)
+                    for (line in snapshot.lastLook) FactRow(line, folded = false)
                 }
             }
 
             item {
                 Text(
-                    "Automatic reports carry counts and facts about this phone, like its brand, its " +
-                        "browsers and whether blocking is running, " +
+                    "Automatic reports carry counts and facts about this phone, " +
                         "never the words, websites or apps on your lists. " +
                         "Profile has the switch for them. " +
                         (if (coachOn) {
                             "The AI Coach is told which apps are on this phone and which ones you use and " +
-                                "block, so it can help, but no words or websites. "
+                                "block, but no words or websites. "
                         } else {
-                            "The AI Coach is switched off and is told nothing. "
+                            "The AI Coach is off and is told nothing. "
                         }) +
-                        "Of the pages you open only " +
-                        "website names are kept, here on the phone: the last one, and any an adult " +
-                        "word was found on. Never the full address.",
+                        "Of the pages you open only website names are kept, here on the phone: the last " +
+                        "one, and any an adult word was found on. Never the full address.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = Space.sm),
@@ -346,16 +343,15 @@ private fun readSnapshot(context: Context): Snapshot {
             if (zoneLeft > 0L) {
                 Fact(
                     "Danger zone is on — ${(zoneLeft + 59_999L) / 60_000L} min left",
-                    "Three different adult words came up inside half an hour, so every browser " +
-                        "is shut and the word list is wider than usual until it runs out.",
+                    "Three different adult words came up within half an hour, so every browser is " +
+                        "closed.",
                     good = null,
                 )
             } else {
                 Fact(
                     "Danger zone is off",
-                    "It switches itself on if three different adult words come up within half " +
-                        "an hour, and closes every browser for an hour. Nothing else is touched " +
-                        "— not your maps, not your bank, not any other app.",
+                    "Three different adult words within half an hour switch it on. It closes " +
+                        "every browser for an hour, and nothing else.",
                     good = true,
                 )
             },
@@ -364,17 +360,15 @@ private fun readSnapshot(context: Context): Snapshot {
             if (wideLeft > 0L) {
                 Fact(
                     "Wider word list is on — ${HealthFacts.minutesText(wideLeft)} left",
-                    "Five different adult words came up, so the wider list keeps running for a " +
-                        "day. Browsers are NOT shut for that day — only the first hour does " +
-                        "that. This is the list still watching once they are back.",
+                    "Five different adult words came up, so more words are blocked for a day. " +
+                        "Browsers open again after the first hour.",
                     good = null,
                 )
             } else {
                 Fact(
                     "Wider word list is off",
-                    "It switches on for 24 hours after five different adult words, and keeps " +
-                        "the bigger list running once the browsers reopen. It only widens what " +
-                        "counts as a blocked word; it never shuts anything by itself.",
+                    "Five different adult words switch it on for 24 hours. It only blocks more " +
+                        "words.",
                     good = true,
                 )
             },
@@ -383,13 +377,10 @@ private fun readSnapshot(context: Context): Snapshot {
             Fact(
                 "Sites it worked out for itself: ${learned.size}",
                 if (learned.isEmpty()) {
-                    "None yet. A site is added only after being caught in TWO different " +
-                        "browsers — going to a second browser to reach the same place is the " +
-                        "part that isn't an accident."
+                    "None yet. A site is added once it was caught in two different browsers."
                 } else {
-                    learned.sorted().joinToString(", ") + " — each was caught in two different " +
-                        "browsers. If one of these is wrong, it comes off at the bottom of " +
-                        "Blocking ▸ Blocked words."
+                    learned.sorted().joinToString(", ") + " — each was caught in two different browsers. A wrong one comes off at the " +
+                        "bottom of Blocking ▸ Blocked words."
                 },
                 good = null,
             ),
@@ -406,14 +397,10 @@ private fun readSnapshot(context: Context): Snapshot {
                     "How fast blocks appear: $quick% land in under half a second"
                 },
                 if (quick == null) {
-                    "This starts filling in from your next block. It counts how long the " +
-                        "block screen took to arrive after the app first saw something, so " +
-                        "\"it feels slow\" turns into a number we can both look at."
+                    "It counts how long the block screen takes to appear, from your next block " +
+                        "on."
                 } else {
-                    "Half a second is roughly where a block stops feeling like an answer to " +
-                        "what you did and starts feeling like a wait. The rows below are every " +
-                        "block since you installed this version, so give it a few days before " +
-                        "reading much into them."
+                    "Every block since you installed this version. Give it a few days."
                 },
                 good = if (quick == null) null else quick >= 80,
             ),
@@ -430,13 +417,10 @@ private fun readSnapshot(context: Context): Snapshot {
                 "Times the blocked app stayed on screen after \"Got it\": ${deaf.today} today, " +
                     "${deaf.total} in total",
                 if (deaf.total == 0) {
-                    "None. Every time a block was dismissed, the app it covered left the screen " +
-                        "straight away."
+                    "None. The app left the screen straight away every time."
                 } else {
-                    "Each one is a block you dismissed while the phone was slow to go Home, so " +
-                        "the app stayed in front for a few seconds. The blocker looks again the " +
-                        "moment that wait ends — the row below counts the times it had to put " +
-                        "the block back."
+                    "The phone was slow to go Home, so the app stayed in front for a few seconds. " +
+                        "The blocker looks again right after."
                 },
                 good = if (deaf.total == 0) true else null,
             ),
@@ -467,13 +451,10 @@ private fun readSnapshot(context: Context): Snapshot {
                     "Blocks that came back on their own: ${recovers.today} today, " +
                         "${recovers.total} in total",
                     if (recovers.total == 0) {
-                        "None yet. Read this next to the spells above: if those keep climbing " +
-                            "and this stays at zero, the blocker is not coming back by itself " +
-                            "and I need to know."
+                        "None yet. If the number above keeps climbing and this stays at zero, " +
+                            "please send a report."
                     } else {
-                        "Each one is the blocker returning by itself after a quiet spell, " +
-                            "instead of waiting for you to switch apps. This is the number that " +
-                            "says the quiet spells above are being closed rather than counted."
+                        "The blocker came back by itself, without waiting for you to switch apps."
                     },
                     good = if (recovers.total > 0) true else null,
                 ),
@@ -483,13 +464,10 @@ private fun readSnapshot(context: Context): Snapshot {
             Fact(
                 "Decisions made before the block list loaded: ${unready.total}",
                 if (unready.total == 0) {
-                    "None. Every time the blocker restarted, it knew what to block before " +
-                        "anything asked it."
+                    "None. It always knew what to block right after a restart."
                 } else {
-                    "Each restart — switching spaces is the usual cause — has a moment before " +
-                        "the app's own list has loaded. It now remembers what was blocked and " +
-                        "enforces that straight away, so this is a count of moments survived, " +
-                        "not moments lost."
+                    "After a restart the list takes a moment to load. Until then the remembered " +
+                        "list is used, so nothing got through."
                 },
                 good = if (unready.total == 0) true else null,
             ),
@@ -502,9 +480,8 @@ private fun readSnapshot(context: Context): Snapshot {
             add(
                 Fact(
                     "Decisions made with nothing to go on: ${unreadyBlind.total}",
-                    "The blocker restarted, was asked about an app before its list had loaded, " +
-                        "and had no remembered copy either. Those are moments lost, not moments " +
-                        "survived.",
+                    "After a restart there was no list yet and no remembered copy either. Nothing " +
+                        "was blocked in those moments.",
                     good = false,
                 ),
             )
@@ -515,15 +492,12 @@ private fun readSnapshot(context: Context): Snapshot {
                     "Shorts closed before leaving YouTube: ${shortsShut.total}" +
                         if (shortsBlind.total > 0) " (${shortsBlind.total} not confirmed)" else "",
                     if (shortsBlind.total == 0) {
-                        "Every time a Short was blocked, the player was shut before you were sent " +
-                            "out — so nothing was left playing behind you and opening YouTube " +
-                            "again lands on the normal feed."
+                        "The Shorts player was closed every time, so nothing kept playing behind " +
+                            "you."
                     } else {
-                        "Most of the time the player is shut before you leave. When it can't be " +
-                            "confirmed the app deliberately does nothing rather than send you " +
-                            "Home, because sending you Home is what used to leave the Short " +
-                            "playing in a little floating window. Those times the block screen " +
-                            "simply comes back instead."
+                        "When the app can't tell whether the player closed, it shows the block " +
+                            "screen again instead of going Home. Going Home could leave the Short " +
+                            "playing in a small window."
                     },
                     good = if (shortsBlind.total == 0) true else null,
                 ),
@@ -535,12 +509,9 @@ private fun readSnapshot(context: Context): Snapshot {
                 "Blocks put back the moment you unlocked: ${unlockCovers.today} today, " +
                     "${unlockCovers.total} in total",
                 if (unlockCovers.total == 0) {
-                    "None yet. Each one would be a blocked app that was still open when the " +
-                        "screen went off — it used to stay uncovered after unlocking until you " +
-                        "touched it."
+                    "None yet. Counts blocked apps that were still open when the screen went off."
                 } else {
-                    "Each one is a blocked app that was still open when the screen went off. " +
-                        "Before this, it stayed uncovered after unlocking until you touched it."
+                    "Blocked apps that were still open when the screen went off."
                 },
                 good = null,
             ),
@@ -551,19 +522,14 @@ private fun readSnapshot(context: Context): Snapshot {
                 "Recents: ${recentsSeen.total} visits seen, pictures hidden in ${recentsHid.total}",
                 when {
                     recentsOdd.total > 0 ->
-                        "${recentsOdd.total} times a blocked app's card could not be found around " +
-                            "its name, so its picture was not hidden. Send a report — and switch " +
-                            "on Blur app previews for it in the meantime (Settings > Home " +
-                            "screen > Arrange items in Recents)."
+                        "${recentsOdd.total} times a blocked app's card was not found, so its " +
+                            "picture showed. Send a report, and switch on Blur app previews for it " +
+                            "(Settings > Home screen > Arrange items in Recents)."
                     recentsSeen.total == 0 ->
-                        "Not seen yet. On a Xiaomi phone this fills in once you open Recents; if " +
-                            "it stays at zero, the blocker cannot recognise Recents here — Blur " +
-                            "app previews still works (Settings > Home screen > Arrange items in " +
-                            "Recents)."
+                        "Not seen yet. If this stays at zero on a Xiaomi phone, use Blur app " +
+                            "previews instead (Settings > Home screen > Arrange items in Recents)."
                     else ->
-                        "While Recents is open, the cards of blocked apps — and of apps you left " +
-                            "with a block screen over them — are covered, so their last picture " +
-                            "does not show. Swiping the card away removes the picture for good."
+                        "The cards of blocked apps are covered while Recents is open."
                 },
                 good = if (recentsOdd.total > 0) false else null,
             ),
@@ -602,10 +568,10 @@ private fun readSnapshot(context: Context): Snapshot {
                     buildString {
                         append(
                             if (last.aliveButDeaf) {
-                                "The app was still running the whole time - your phone stopped " +
-                                    "sending it what it needs to see."
+                                "The app kept running, but the phone stopped telling it what is " +
+                                    "on screen."
                             } else {
-                                "The app itself was shut down and never restarted."
+                                "The phone shut the app down."
                             },
                         )
                         append(
@@ -614,7 +580,7 @@ private fun readSnapshot(context: Context): Snapshot {
                                     " It started right after AppBlocker updated itself."
                                 OutageLog.Preceded.BOOT ->
                                     " It started right after the phone restarted."
-                                else -> " Nothing in particular happened just before it."
+                                else -> " Nothing special happened just before."
                             },
                         )
                         if (last.detectedAfterMs >= 0) {
@@ -629,14 +595,13 @@ private fun readSnapshot(context: Context): Snapshot {
                         append(
                             when (last.detectedBy) {
                                 OutageLog.DetectedBy.UNBOUND ->
-                                    " It was caught by the app noticing the blocker was not " +
-                                        "running at all."
+                                    " It was found because the blocker was not running."
                                 OutageLog.DetectedBy.PROBE ->
-                                    " It was caught by the blocker checking whether it could " +
-                                        "still read your screen, and finding it could not."
+                                    " It was found because the blocker could no longer read the " +
+                                        "screen."
                                 OutageLog.DetectedBy.STALE ->
-                                    " It was caught the slow way: hours of you using the phone " +
-                                        "with the blocker seeing none of it."
+                                    " It was found after hours of phone use the blocker saw " +
+                                        "nothing of."
                                 else -> ""
                             },
                         )
@@ -651,10 +616,7 @@ private fun readSnapshot(context: Context): Snapshot {
             add(
                 Fact(
                     "The blocker has been shut down properly $n time${if (n == 1) "" else "s"}",
-                    "That means something asked it to stop — you switching it off, or Android " +
-                        "taking it down cleanly — rather than the app being killed where it " +
-                        "stood. Knowing which of the two happens to you is half of finding the " +
-                        "cause.",
+                    "Something asked it to stop, like you or Android. It was not killed.",
                     good = null,
                 ),
             )
@@ -666,30 +628,24 @@ private fun readSnapshot(context: Context): Snapshot {
             when (NetworkFilter.read(context).state) {
                 FilterState.FILTERING -> Fact(
                     "Family DNS filter is on",
-                    "Adult sites are refused before they load, in every app - including ones " +
-                        "the blocker cannot read a word of. This is the only layer your phone " +
-                        "cannot kill, because it is a setting rather than an app.",
+                    "Adult sites are blocked before they load, in every app.",
                     good = true,
                 )
                 FilterState.ON_BUT_UNKNOWN -> Fact(
                     "Private DNS is on, but it is not filtering",
-                    "Your lookups are encrypted, which is good, but the server doing them blocks " +
-                        "nothing. Encrypted is not the same as filtered - Profile has the " +
-                        "address to paste instead.",
+                    "The DNS server in use blocks nothing. Profile ▸ Family filter has the right " +
+                        "address.",
                     good = false,
                 )
                 FilterState.OFF -> Fact(
                     "Family DNS filter is off",
-                    "Nothing is being filtered at the network level. This is the strongest block " +
-                        "you can add and it takes about a minute to set up - Profile has it.",
+                    "The strongest block you can add, in about a minute: Profile ▸ Family filter.",
                     good = false,
                 )
                 // Not his fault and not a failure: an old phone, or a moment with no network.
                 FilterState.CANT_TELL -> Fact(
                     "Family DNS filter: cannot tell right now",
-                    "Either this phone is older than Android 9, or there is no network to read. " +
-                        "Nothing is blocked because of this - the guard never acts on an answer " +
-                        "it does not have.",
+                    "This phone is older than Android 9, or there is no network right now.",
                     good = null,
                 )
             },
@@ -697,8 +653,8 @@ private fun readSnapshot(context: Context): Snapshot {
         add(
             if (updatePaused) Fact(
                 "Blocking is paused after the update",
-                "Nothing is blocked until you tap Reactivate on the Blocking tab. Updates no " +
-                    "longer pause blocking, so this is a fault: please send a report.",
+                "Nothing is blocked until you tap Reactivate on the Blocking tab. This should not " +
+                    "happen any more: please send a report.",
                 good = false,
             ) else Fact("Not paused for an update", "Blocking is not being held off.", good = true),
         )
@@ -709,8 +665,7 @@ private fun readSnapshot(context: Context): Snapshot {
                 )
                 quickPaused -> Fact(
                     "Quick Block is paused",
-                    "You paused it. Blocked apps and their websites are open until you turn it " +
-                        "back on.",
+                    "Blocked apps and their websites are open until you turn it back on.",
                     good = false,
                 )
                 else -> Fact("Quick Block is on", "Blocking is enforcing.", good = true)
@@ -720,8 +675,8 @@ private fun readSnapshot(context: Context): Snapshot {
             Fact(
                 if (allowlist) "Allowlist mode" else "Blocklist mode",
                 if (allowlist) {
-                    "Only your allowed apps work. Blocked apps' websites are NOT auto-blocked " +
-                        "in this mode — that's a Blocklist feature."
+                    "Only your allowed apps work. The websites of blocked apps are not blocked in " +
+                        "this mode."
                 } else "Only the apps you chose are blocked.",
                 good = null,
             ),
@@ -730,7 +685,7 @@ private fun readSnapshot(context: Context): Snapshot {
         add(
             Fact(
                 "\"Block unsupported browsers\" is always on",
-                "A browser the app can't read is blocked outright. There is no switch for it.",
+                "A browser the app can't read is always blocked. There is no switch for it.",
                 good = true,
             ),
         )
@@ -741,8 +696,8 @@ private fun readSnapshot(context: Context): Snapshot {
         look == null -> listOf(
             Fact(
                 "It hasn't looked at anything yet",
-                "Open an app, come back here and tap Refresh. If this stays empty, the blocking " +
-                    "service isn't running — check Profile ▸ Permissions.",
+                "Open an app, come back and tap Refresh. Still empty? Then the blocker isn't " +
+                    "running: check Profile ▸ Setup & permissions.",
                 good = false,
             ),
         )
@@ -759,9 +714,8 @@ private fun readSnapshot(context: Context): Snapshot {
                     "Treated as a browser", "Website filtering runs in this app.", good = true,
                 ) else Fact(
                     "NOT treated as a browser",
-                    "If this is a browser, that is the bug: no website filtering runs here at " +
-                        "all, and the unsupported-browser block can't act on it either, " +
-                        "because that check starts by asking the same question.",
+                    "If this is a browser, that is a fault: websites are not filtered here. " +
+                        "Please send a report.",
                     good = false,
                 ),
             )
@@ -769,14 +723,12 @@ private fun readSnapshot(context: Context): Snapshot {
                 add(
                     if (look.host != null) Fact(
                         "Address bar read: ${look.host}",
-                        "The app can see which site you're on here, so blocked sites can be " +
-                            "caught.",
+                        "Blocked sites are caught here.",
                         good = true,
                     ) else Fact(
                         "Couldn't read the address bar",
-                        "Blocked words are still caught from the text on the page, but " +
-                            "blocking a site because you blocked its app needs the address, so " +
-                            "that part can't work in this browser.",
+                        "Blocked words are still caught, but the website of a blocked app can't " +
+                            "be.",
                         good = false,
                     ),
                 )
@@ -786,8 +738,7 @@ private fun readSnapshot(context: Context): Snapshot {
                     "Websites being blocked", look.siteWords, good = true,
                 ) else Fact(
                     "No website words are live",
-                    "No blocked app contributed a website. Either nothing is blocked right now, " +
-                        "the blocked apps have no known website, or blocking is paused above.",
+                    "Nothing is blocked right now, or the blocked apps have no known website.",
                     good = false,
                 ),
             )
@@ -843,8 +794,7 @@ private fun phoneFacts(context: Context): List<Fact> {
                 good = null,
             ) else Fact(
                 "Phone brand not recognised",
-                "Setup shows general advice instead of steps for this exact phone. Not a fault — " +
-                    "blocking works the same either way; only the instructions are less specific.",
+                "Setup shows general steps. Blocking works the same.",
                 good = null,
             ),
         )
@@ -852,24 +802,22 @@ private fun phoneFacts(context: Context): List<Fact> {
             when (uninstallGuardVerdict(facts.uninstallHandler, GuardPackages.INSTALLERS)) {
                 UninstallGuardVerdict.RECOGNISED -> Fact(
                     "The uninstall screen is recognised",
-                    "${facts.uninstallHandler} — Strict Mode can catch an attempt to uninstall " +
-                        "AppBlocker while a session is running.",
+                    "${facts.uninstallHandler} — Strict Mode can stop AppBlocker from being " +
+                        "uninstalled.",
                     good = true,
                 )
                 // The one this whole section is for. On a phone whose installer we guessed wrong,
                 // this is the only place that failure is ever visible.
                 UninstallGuardVerdict.UNRECOGNISED -> Fact(
                     "The uninstall screen is NOT recognised",
-                    "${facts.uninstallHandler} shows the \"uninstall this app?\" screen on this " +
-                        "phone, and AppBlocker doesn't know that screen — so Strict Mode can't " +
-                        "stop an uninstall mid-session. Please report this line; it's a one-word " +
-                        "fix once we know the name.",
+                    "${facts.uninstallHandler} shows it on this phone, and AppBlocker doesn't " +
+                        "know that app. So Strict Mode can't stop an uninstall. Please report this " +
+                        "line.",
                     good = false,
                 )
                 UninstallGuardVerdict.UNKNOWN -> Fact(
                     "Couldn't check the uninstall screen",
-                    "This phone didn't say which app shows it. Nothing is necessarily wrong — " +
-                        "it just can't be confirmed from here.",
+                    "This phone didn't say which app shows it.",
                     good = null,
                 )
             },
@@ -885,9 +833,8 @@ private fun phoneFacts(context: Context): List<Fact> {
             false -> add(
                 Fact(
                     "The \"${advice.keepAliveLabel}\" button opens the app's settings page instead",
-                    "This phone doesn't have the page AppBlocker expected, so the button falls " +
-                        "back. Follow the written steps on the Setup screen — they're what " +
-                        "matters, and they still apply.",
+                    "This phone doesn't have the expected page. Follow the written steps on the " +
+                        "Setup screen.",
                     good = false,
                 ),
             )
@@ -897,8 +844,8 @@ private fun phoneFacts(context: Context): List<Fact> {
             add(
                 Fact(
                     "Android ${facts.sdkInt}, installed outside the Play Store",
-                    "On this combination Android greys out the Accessibility switch until you " +
-                        "allow restricted settings — Setup explains where.",
+                    "Android greys out the Accessibility switch until you allow restricted " +
+                        "settings. Setup explains where.",
                     good = null,
                 ),
             )
@@ -956,14 +903,29 @@ private fun SectionHeading(text: String) {
     )
 }
 
+/**
+ * One line of the page. The explanation is folded away until the line is tapped, except where
+ * something is wrong: the page is read for the one line that is not in order. [folded] is off where
+ * the explanation is the answer itself, as for each browser: one screenshot has to show it.
+ */
 @Composable
-private fun FactRow(fact: Fact) {
+private fun FactRow(fact: Fact, folded: Boolean = true) {
     val dot = when (fact.good) {
         true -> MaterialTheme.colorScheme.primary
         false -> MaterialTheme.colorScheme.error
         null -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = Space.sm)) {
+    var open by rememberSaveable(fact.title) { mutableStateOf(fact.good == false) }
+    val more = folded && fact.detail.isNotBlank()
+    Row(
+        Modifier.fillMaxWidth()
+            .then(
+                if (!more) Modifier
+                else Modifier.clip(AppShapes.small)
+                    .clickable(onClickLabel = if (open) "Show less" else "Show more") { open = !open },
+            )
+            .padding(vertical = Space.sm),
+    ) {
         Box(
             Modifier.padding(top = 6.dp).size(10.dp).clip(CircleShape).background(dot),
         )
@@ -975,10 +937,21 @@ private fun FactRow(fact: Fact) {
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(
-                parseBold(fact.detail),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (fact.detail.isNotBlank() && (open || !folded)) {
+                Text(
+                    parseBold(fact.detail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+        if (more) {
+            Icon(
+                if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = Space.sm).size(20.dp),
             )
         }
     }

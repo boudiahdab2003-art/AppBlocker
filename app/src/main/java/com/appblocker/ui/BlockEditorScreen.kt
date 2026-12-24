@@ -699,6 +699,7 @@ internal fun ToggleRow(
             Text(desc, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Spacer(Modifier.width(12.dp))
         Switch(checked = checked, enabled = enabled, onCheckedChange = onChange)
     }
 }

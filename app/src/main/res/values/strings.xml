@@ -24,7 +24,6 @@
     <!-- ===================== Language picker ===================== -->
     <string name="language">Language</string>
     <string name="language_system">Your phone\'s language</string>
-    <string name="language_subtitle">Currently: %1$s. AppBlocker speaks English and Arabic.</string>
 
     <!-- ===================== The block screen ===================== -->
     <!-- The chrome, shared by the overlay layouts and the fallback activity. -->
@@ -86,10 +85,10 @@
     <string name="block_app_site_message">This site is blocked because its app is on your blocked list.</string>
 
     <string name="block_browser_title">Browser blocked</string>
-    <string name="block_browser_message">This browser can\'t be filtered, so it\'s blocked while word blocking is on.</string>
+    <string name="block_browser_message">This browser can\'t be filtered, so it\'s blocked.</string>
 
     <string name="block_offswitch_title">This is your off-switch</string>
-    <string name="block_offswitch_message">Blocking guards this page. You can unlock it in AppBlocker — it takes %1$s.</string>
+    <string name="block_offswitch_message">This page is guarded. Unlocking it in AppBlocker takes %1$s.</string>
     <string name="block_offswitch_strict_title">Locked during Strict Mode</string>
     <string name="block_offswitch_strict_message">You can\'t change this while Strict Mode is active.</string>
     <string name="coach_urge_button">🆘 I have an urge</string>
@@ -100,25 +99,36 @@
     <string name="coach_note_share">📤 Share</string>
     <string name="coach_note_copied">Copied</string>
     <string name="coach_urge_message">🆘 I have an urge right now.</string>
-    <string name="coach_urge_card">You opened this instead of giving in. That already counts.\n\nRight now: put the phone face down and take four slow breaths, in for four, out for six.\n\nAn urge rises, peaks and passes like a wave, usually within 15 to 20 minutes. You don\'t have to fight it, just don\'t feed it. I\'m writing you a proper answer now.</string>
+    <string name="coach_urge_card">You opened this instead of giving in. That already counts.\n\nRight now: phone face down, four slow breaths, in for four, out for six.\n\nAn urge passes like a wave, usually within 15 to 20 minutes. I\'m writing you an answer now.</string>
     <string name="coach_blocked_something">something</string>
-    <string name="coach_blocked_intro">You were just blocked from %1$s. That\'s the app doing its job, and you came here instead of fighting it. Want to talk it through? If the pull is strong right now, tap 🆘.</string>
+    <string name="coach_blocked_intro">%1$s was just blocked, and you came here instead. Want to talk about it? If the pull is strong, tap 🆘.</string>
     <string name="coach_blocked_why">Why do I keep opening %1$s?</string>
     <string name="coach_blocked_instead">What can I do instead right now?</string>
-    <string name="coach_error_blocked">Google\'s safety filter wouldn\'t answer that one. Try saying it another way, and if it\'s about an urge, tap 🆘 for help right now.</string>
+    <string name="coach_error_blocked">Google\'s safety filter blocked that answer. Say it another way, or tap 🆘 if it\'s an urge.</string>
+    <string name="coach_greeting">Hi! I\'m your coach. I can see your screen time and what\'s set up in the app. Ask me anything, or let\'s set a goal together.</string>
+    <string name="coach_greeting_named">Hi %1$s! I\'m your coach. I can see your screen time and what\'s set up in the app. Ask me anything, or let\'s set a goal together.</string>
     <string name="coach_retry">Try again</string>
     <!-- Invariant 148: the coach's switch, on Profile and on its page in the set-up. -->
-    <string name="coach_error_off">The coach is switched off. You can switch it back on in Profile.</string>
-    <string name="coach_switch_on">On. Tips, chat and suggestions, answered by Google\'s Gemini.</string>
-    <string name="coach_switch_off">Off. The coach sends nothing to Google.</string>
+    <string name="coach_error_off">The coach is off. Switch it on in Profile.</string>
+    <string name="coach_error_offline">You\'re offline. The coach needs a connection.</string>
+    <string name="coach_error_server_down">Couldn\'t reach the coach\'s server. Try again in a minute.</string>
+    <string name="coach_error_quota">The coach has used up today\'s free allowance. It\'s back tomorrow.</string>
+    <string name="coach_error_rejected">The server refused the request. It\'s not your fault: please send a report.</string>
+    <string name="coach_error_bad_reply">The app couldn\'t read the coach\'s answer. Try again. If it keeps happening, send a report.</string>
+    <string name="coach_error_no_key">The coach isn\'t set up in this version of the app.</string>
+    <string name="coach_error_unknown">Something went wrong. Please send a report.</string>
+    <string name="coach_clear_body">Deletes this chat from the phone. Your goals and what the coach knows about you stay.</string>
+    <string name="icon_picker_intro">Shown on your home screen and on the block screen.</string>
+    <string name="coach_switch_on">Answered by Google\'s Gemini</string>
+    <string name="coach_switch_off">Nothing is sent to Google</string>
     <string name="coach_off_title">Switch the coach off?</string>
-    <string name="coach_off_body">It sends nothing more to Google. Its tips, its chat and its suggestions go, and so does its button on the block screen. New apps are sorted without it. Everything you blocked stays blocked, and you can switch the coach back on any time.</string>
+    <string name="coach_off_body">Nothing more is sent to Google, and its tips, chat and suggestions go. Everything you blocked stays blocked. You can switch it back on any time.</string>
     <string name="coach_off_forget">Also delete the chat and everything it remembers about me</string>
     <string name="coach_off_confirm">Switch off</string>
     <string name="coach_on_title">Switch the coach on?</string>
     <string name="coach_on_confirm">Switch on</string>
     <string name="coach_thinking_seconds">Thinking… %1$s s</string>
-    <string name="coach_recovery_shared">Shared with the coach: your days clean, best streak and relapse dates. Never your journal.</string>
+    <string name="coach_recovery_shared">The coach sees your days clean, best streak and relapse dates. Never your journal.</string>
     <string name="coach_action_lock">🔒 Lock %1$s %2$s</string>
     <string name="coach_action_tonight">🌙 Lock %1$s till %2$s</string>
     <string name="coach_action_limit">⏱ %1$s %2$s min/day</string>
@@ -162,7 +172,7 @@
     <string name="insights_more_details">More details</string>
     <string name="insights_fewer_details">Fewer details</string>
     <string name="profile_section_guides">Help &amp; guides</string>
-    <string name="profile_shortcut_guides">Guides</string>
+    <string name="profile_shortcut_guides">Help</string>
     <!-- Invariant 120: the Blocking tab's status card, tiles and the coach card. -->
     <string name="hero_protected_title">You\'re protected</string>
     <string name="hero_qb_on">Quick Block is on</string>
@@ -192,7 +202,7 @@
     <string name="suggest_ask_coach_title">Want an idea for right now?</string>
     <string name="suggest_ask_coach_body">Your coach can look at your week and suggest one.</string>
     <string name="suggest_none_title">Nothing to suggest right now</string>
-    <string name="suggest_none_body">When an app starts to take over your day, a one-tap fix shows up here.</string>
+    <string name="suggest_none_body">When an app takes over your day, you\'ll find a one-tap fix here.</string>
     <!-- Invariant 117: what the suggestions card offers when no app is left to suggest. -->
     <string name="suggest_resume_title">Quick Block is paused</string>
     <plurals name="suggest_reason_resume_apps">
@@ -203,19 +213,19 @@
     <string name="suggest_btn_resume">▶️ Turn it back on</string>
     <string name="suggest_done_resume">✅ Back on</string>
     <string name="suggest_strict_title">Strict Mode</string>
-    <string name="suggest_reason_strict">Everything on your block list stays blocked until %1$s, with no way to stop it early</string>
+    <string name="suggest_reason_strict">Your block list stays locked until %1$s</string>
     <string name="suggest_reason_late">It is late, and late nights are the risky time</string>
     <string name="coach_action_resume">▶️ Turn Quick Block back on</string>
     <string name="block_instagram_title">Instagram is blocked</string>
-    <string name="block_instagram_message">Instagram stays blocked on this phone, every day. You chose this, and there is no switch to undo it.</string>
-    <string name="block_instagram_site_message">Instagram and the sites that show it are blocked on this phone, every day, in every browser.</string>
+    <string name="block_instagram_message">Instagram is always blocked on this phone. There is no switch for it.</string>
+    <string name="block_instagram_site_message">Instagram and the sites that show it are always blocked, in every browser.</string>
     <string name="block_grok_title">Grok is blocked</string>
-    <string name="block_grok_message">Grok stays blocked on this phone, every day. You chose this, and there is no switch to undo it.</string>
-    <string name="block_grok_site_message">Grok and its website are blocked on this phone, every day, in every browser.</string>
+    <string name="block_grok_message">Grok is always blocked on this phone. There is no switch for it.</string>
+    <string name="block_grok_site_message">Grok and its website are always blocked, in every browser.</string>
     <string name="block_mibrowser_title">Mi Browser is blocked</string>
-    <string name="block_mibrowser_message">Mi Browser stays blocked on this phone, every day. You chose this, and there is no switch to undo it. Your other browsers still work.</string>
+    <string name="block_mibrowser_message">Mi Browser is always blocked on this phone. Your other browsers still work.</string>
     <string name="block_uninstall_title">Uninstalling is locked</string>
-    <string name="block_uninstall_message">AppBlocker can\'t be removed from here. Switching Prevent uninstall off in AppBlocker takes %1$s.</string>
+    <string name="block_uninstall_message">AppBlocker can\'t be removed. Switching Prevent uninstall off takes %1$s.</string>
     <string name="block_purchase_title">Purchase blocked</string>
     <string name="block_purchase_message">In-app purchases are blocked.</string>
     <string name="block_shorts_title">Shorts blocked</string>
@@ -224,16 +234,16 @@
     <string name="block_gemini_temp_title">Temporary chat blocked</string>
     <string name="block_gemini_temp_message">Gemini\'s temporary chat is blocked. The rest of Gemini still works.</string>
     <string name="block_gemini_instructions_title">Gemini instructions locked</string>
-    <string name="block_gemini_instructions_message">Your instructions for Gemini are locked, so they stay as you wrote them. The rest of Gemini still works.</string>
+    <string name="block_gemini_instructions_message">Your instructions for Gemini are locked. The rest of Gemini still works.</string>
     <string name="block_discover_title">Google news feed blocked</string>
     <string name="block_discover_message">The news feed is blocked. Google search and Gemini still work.</string>
     <string name="recents_shield_label">Hidden by AppBlocker</string>
     <string name="block_lowbattery_title">Charge your phone</string>
-    <string name="block_lowbattery_message">Your battery is at %1$s%%. Below 5%%, only calls and messages open until you plug in the charger. At 1%% your phone would switch AppBlocker off.</string>
+    <string name="block_lowbattery_message">Your battery is at %1$s%%. Below 5%% only calls and messages open until you charge.</string>
     <string name="block_ultra_saver_title">Ultra battery saver blocked</string>
-    <string name="block_ultra_saver_message">Ultra battery saver shuts AppBlocker down, so it stays off. Normal Battery saver still works.</string>
+    <string name="block_ultra_saver_message">Ultra battery saver would shut AppBlocker down. Normal Battery saver still works.</string>
     <string name="block_tile_edit_title">Control panel editing locked</string>
-    <string name="block_tile_edit_message">Editing the control panel is locked, so the Ultra battery saver tile stays out. The control panel itself still works.</string>
+    <string name="block_tile_edit_message">Editing is locked, so the Ultra battery saver tile stays out. The control panel itself still works.</string>
 
     <!-- What the web filter caught. -->
     <string name="block_word_title">Blocked word</string>
@@ -251,7 +261,7 @@
     <string name="block_danger_word_message">“%1$s” is blocked for the rest of the hour. It normally wouldn\'t be.</string>
     <!-- A site the phone learned itself, by catching it in two different browsers. -->
     <string name="block_learned_site_title">Blocked site</string>
-    <string name="block_learned_site_message">“%1$s” was caught in two different browsers, so it is blocked everywhere now.</string>
+    <string name="block_learned_site_message">“%1$s” was caught in two different browsers, so it is blocked everywhere.</string>
     <string name="block_adult_site_message">“%1$s” is on the adult-content list.</string>
 
     <!-- ===================== Shared words ===================== -->
@@ -285,11 +295,8 @@
     <string name="length_moment">less than a minute</string>
 
     <!-- ===================== Profile: Recovery ===================== -->
-    <string name="profile_section_recovery">Recovery</string>
-    <string name="profile_counter_title">Your counter</string>
-    <string name="profile_counter_subtitle">How long it has been since your last relapse — days, hours, minutes and seconds, counting.</string>
+    <string name="profile_counter_title">Counter</string>
     <string name="profile_journal_title">Journal</string>
-    <string name="profile_journal_subtitle">Write about any day — how it felt, what set it off, what helped. Stored on this phone only.</string>
 
     <!-- ===================== The counter ===================== -->
     <string name="counter_title">Your counter</string>
@@ -314,23 +321,23 @@
     <string name="counter_since">Since %1$s.</string>
     <string name="counter_record">Your longest run so far was %1$s.</string>
     <string name="counter_record_beaten">This is the longest you have ever gone.</string>
-    <string name="counter_fresh">It is running again from here. That is the whole of what today has to be.</string>
+    <string name="counter_fresh">It is running again from here. That is enough for today.</string>
     <string name="counter_not_started_title">Not counting yet</string>
-    <string name="counter_not_started_body">Start it and this screen shows exactly how long it has been — days, hours, minutes and seconds — from that moment on. If you have already been going a while, you can tell it when you really started.</string>
+    <string name="counter_not_started_body">It counts the days, hours and minutes from the moment you start. Already on your way? Tell it when you began.</string>
     <string name="counter_start">Start the count</string>
     <string name="counter_started_earlier">I started earlier than now</string>
     <string name="counter_write_today">Write about today</string>
     <string name="counter_undo_title">Reset by mistake?</string>
-    <string name="counter_undo_body">Undo puts the count back exactly where it was. Available for %1$s after a reset.</string>
+    <string name="counter_undo_body">Puts the count back exactly where it was. Possible for %1$s.</string>
     <string name="counter_undo">Undo</string>
     <string name="counter_change_start_title">Change the start time</string>
-    <string name="counter_change_start_body">If the count started before you told the app. This records nothing — it just corrects the date it is counting from.</string>
+    <string name="counter_change_start_body">Only corrects the start date. Nothing is recorded.</string>
     <string name="counter_relapse_title">It happened — start again</string>
-    <string name="counter_relapse_body">Records today and starts the count from zero. You can take this back for %1$s afterwards.</string>
-    <string name="counter_privacy">Your journal stays on this phone and is never sent anywhere. The counter is kept here too. Only the AI Coach is told its numbers and dates, so it can help. Neither is ever in a bug report.</string>
-    <string name="counter_privacy_alone">Your journal and your counter stay on this phone and are never sent anywhere, not even in a bug report.</string>
+    <string name="counter_relapse_body">Records today and starts from zero. You can undo it for %1$s.</string>
+    <string name="counter_privacy">Your journal stays on this phone. Only the AI Coach is told the counter\'s numbers and dates. Neither is ever in a report.</string>
+    <string name="counter_privacy_alone">Journal and counter never leave this phone, not even in a report.</string>
     <string name="counter_confirm_title">Start the count again?</string>
-    <string name="counter_confirm_body_after_run">The %1$s you have just done still happened. This records today and starts the clock from now.</string>
+    <string name="counter_confirm_body_after_run">Your %1$s still count. This records today and starts the clock from now.</string>
     <string name="counter_confirm_body">This records today and starts the clock from now.</string>
     <string name="counter_confirm_undo_note">You can undo it for the next %1$s.</string>
     <string name="counter_confirm_earlier">It happened earlier — pick when</string>
@@ -349,7 +356,7 @@
     <!-- ===================== The journal ===================== -->
     <string name="journal_title">Journal</string>
     <string name="journal_index_title">Write it down</string>
-    <string name="journal_index_body">One entry for each day — how it felt, what set it off, what helped. Nothing here leaves your phone.</string>
+    <string name="journal_index_body">One page for each day. Nothing here leaves your phone.</string>
     <string name="journal_today">Today · %1$s</string>
     <string name="journal_empty_today">Nothing written yet. Tap to start.</string>
     <string name="journal_write_today">Write today</string>
@@ -360,7 +367,7 @@
     <string name="journal_saved_private">Saved automatically on this phone only.</string>
     <string name="journal_delete_cd">Delete this entry</string>
     <string name="journal_delete_title">Delete this entry?</string>
-    <string name="journal_delete_body">What you wrote on %1$s is removed from this phone. There is no copy of it anywhere else.</string>
+    <string name="journal_delete_body">What you wrote on %1$s is deleted. There is no other copy.</string>
     <string name="journal_prompt_what_happened">What happened</string>
     <string name="journal_prompt_set_off">What set it off</string>
     <string name="journal_prompt_helped">What helped</string>
@@ -370,19 +377,11 @@
     <string name="profile_section_you">You</string>
     <string name="profile_section_protection">Protection</string>
     <string name="profile_section_appearance">Appearance</string>
-    <string name="profile_section_permissions">Permissions</string>
     <string name="profile_section_about">About</string>
 
     <string name="profile_header_all_set">You\'re all set — protection can run fully.</string>
-    <string name="profile_strict_banner">🔒 Strict Mode is on — settings are locked until the timer ends.</string>
-    <string name="profile_tap_add_name">Tap to add your name</string>
-    <string name="profile_version_line">AppBlocker · v%1$s</string>
-    <string name="profile_stat_apps">apps blocked</string>
-    <plurals name="profile_stat_schedules">
-        <item quantity="one">schedule</item>
-        <item quantity="other">schedules</item>
-    </plurals>
-    <string name="profile_stat_blocks">blocks today</string>
+    <string name="profile_strict_banner">Strict Mode is on. Some settings are locked until it ends.</string>
+    <string name="profile_tap_add_name">Add your name</string>
     <string name="profile_selected">Selected</string>
 
     <string name="status_action_needed">Action needed — tap to fix</string>
@@ -391,20 +390,17 @@
     <string name="status_paused">Paused after update — see Blocking tab</string>
 
     <string name="profile_your_profile">Your profile</string>
-    <string name="profile_your_profile_set">You\'re set up as %1$s. Change your name, or run the setup walkthrough again.</string>
-    <string name="profile_your_profile_unset">Tell the app what to call you — it\'s stored on this phone and nowhere else.</string>
 
     <plurals name="profile_health_errors_title">
         <item quantity="one">Blocking hit %1$s error</item>
         <item quantity="other">Blocking hit %1$s errors</item>
     </plurals>
-    <string name="profile_health_reported">Blocking kept running. Reported automatically — tap to clear.</string>
-    <string name="profile_health_unreported">Blocking kept running. Tap to clear once you\'ve reported it.</string>
+    <string name="profile_health_reported">Blocking kept running. Already reported. Tap to clear.</string>
+    <string name="profile_health_unreported">Blocking kept running. Tap to clear.</string>
 
     <string name="profile_report_title">Report a problem</string>
-    <string name="profile_report_subtitle">Describe what went wrong and it goes straight to the developer. Never includes your blocked words, sites or app names.</string>
     <string name="profile_report_disabled">Reporting isn\'t set up in this build.</string>
-    <string name="profile_report_prompt">Tap what went wrong if you like, then send. You don\'t have to write anything — the report already carries what the blocker knows about itself.</string>
+    <string name="profile_report_prompt">Tap what went wrong, then send. You don\'t have to write anything.</string>
     <string name="profile_report_placeholder">Anything you want to add (optional)</string>
     <string name="profile_report_kind_wrong">It blocked something wrongly</string>
     <string name="profile_report_kind_missed">It did NOT block something</string>
@@ -415,8 +411,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="profile_report_send">Send</string>
     <string name="profile_report_thanks">Sent — thank you</string>
     <string name="profile_autoreport_title">Automatic reports</string>
-    <string name="profile_autoreport_on">Sent by themselves when blocking stops, and once a week. Never your blocked words, sites or apps.</string>
-    <string name="profile_autoreport_off">Off. Nothing is sent unless you press Send in Report a problem.</string>
+    <string name="profile_autoreport_on">When blocking stops, and once a week. Never your words, sites or apps.</string>
+    <string name="profile_autoreport_off">Only what you send yourself</string>
 
     <string name="report_consent_title">Send reports to the developer?</string>
     <string name="report_consent_body">When blocking stops or something goes wrong, AppBlocker can send a short report so it can be fixed: how the blocker is running, your settings and your phone model.\n\nNever sent: your blocked words, the sites you visit, which apps you block, or anything from Recovery.\n\nYou can change this any time in Profile.</string>
@@ -425,48 +421,45 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
 
     <string name="profile_pin_set">Set a PIN</string>
     <string name="profile_pin_remove">Remove PIN</string>
-    <string name="profile_pin_remove_subtitle">Stop requiring a PIN to open settings.</string>
+    <string name="profile_pin_remove_subtitle">Open settings without a PIN</string>
 
     <string name="profile_uninstall_title">Prevent uninstall</string>
-    <string name="profile_uninstall_on">On. AppBlocker can\'t be uninstalled. Turning this off means typing a paragraph and then waiting %1$s.</string>
-    <string name="profile_uninstall_off">OFF — AppBlocker can be uninstalled right now. Turn this on; the guard only makes the page hard to reach, this is what actually stops removal.</string>
-    <string name="profile_uninstall_waiting">Unlocking in %1$s. AppBlocker still can\'t be uninstalled.</string>
-    <string name="profile_uninstall_waiting_strict">Unlocking in %1$s, but Strict Mode is running — it can\'t be switched off until the session ends.</string>
-    <string name="profile_uninstall_strict">On, and locked while Strict Mode is running.</string>
-    <string name="profile_uninstall_open">Unlocked — tap to allow uninstalling. Closes again in %1$s.</string>
+    <string name="profile_uninstall_on">Takes %1$s to turn off</string>
+    <string name="profile_uninstall_off">It can be uninstalled right now</string>
+    <string name="profile_uninstall_waiting">Unlocks in %1$s. Still protected.</string>
+    <string name="profile_uninstall_waiting_strict">Unlocks in %1$s, but not before Strict Mode ends.</string>
+    <string name="profile_uninstall_strict">Locked until Strict Mode ends</string>
+    <string name="profile_uninstall_open">Unlocked for %1$s. Tap to turn it off.</string>
     <string name="profile_uninstall_cancel_title">Cancel the uninstall unlock</string>
-    <string name="profile_uninstall_cancel_subtitle">Change your mind — Prevent uninstall stays on and the wait is dropped.</string>
+    <string name="profile_uninstall_cancel_subtitle">Prevent uninstall stays on</string>
 
     <string name="profile_guard_title">Guard the off-switch</string>
-    <string name="profile_guard_off">Off. Blocking can be switched off in Settings at any moment.</string>
-    <string name="profile_guard_waiting_strict">Unlocking in %1$s, but Strict Mode is running — the guard can\'t come down until the session ends.</string>
-    <string name="profile_guard_strict">On, and locked while Strict Mode is running. You can\'t lower it until the session ends.</string>
-    <string name="profile_guard_waiting">Unlocking in %1$s. The guard is still on.</string>
-    <string name="profile_guard_open">Unlocked — tap to turn the guard off. Closes again in %1$s.</string>
-    <string name="profile_guard_on">On. The Accessibility page and AppBlocker\'s own App info page are blocked, so blocking can\'t be switched off on a whim. Turning this off takes %1$s.</string>
+    <string name="profile_guard_off">Blocking can be switched off now</string>
+    <string name="profile_guard_waiting_strict">Unlocks in %1$s, but not before Strict Mode ends.</string>
+    <string name="profile_guard_strict">Locked until Strict Mode ends</string>
+    <string name="profile_guard_waiting">Unlocks in %1$s. Still on.</string>
+    <string name="profile_guard_open">Unlocked for %1$s. Tap to turn it off.</string>
+    <string name="profile_guard_on">Takes %1$s to turn off</string>
     <string name="profile_guard_cancel_title">Cancel the unlock</string>
-    <string name="profile_guard_cancel_subtitle">Change your mind — the guard stays on and the wait is dropped.</string>
+    <string name="profile_guard_cancel_subtitle">The guard stays on</string>
 
     <string name="gate_guard_title">Turn off the guard</string>
-    <string name="gate_guard_blurb">This is the switch that stops you switching blocking off in a bad moment. Type the paragraph below — you can\'t paste it — before the clock runs out.</string>
-    <string name="gate_guard_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the guard stays on for another %1$s; after that you have %2$s to turn it off.</string>
+    <string name="gate_guard_blurb">Type the paragraph below before the clock runs out. It can\'t be pasted.</string>
+    <string name="gate_guard_detail">Out of time? You get a new paragraph. Once it is typed, the guard stays on for another %1$s. Then you have %2$s to turn it off.</string>
     <string name="gate_guard_confirm">Start the %1$s wait</string>
 
-    <string name="profile_appearance_title">Appearance</string>
-    <string name="profile_appearance_subtitle">Theme: %1$s.</string>
+    <string name="profile_appearance_title">Theme</string>
     <string name="profile_grayscale_title">Black &amp; white screen</string>
-    <string name="profile_grayscale_subtitle">Turns the whole phone grey, so apps lose their pull.</string>
-    <string name="profile_grayscale_manual">AppBlocker needs the computer permission for this (the same one as the silent repair). Or switch it on yourself: Settings ▸ Accessibility ▸ Color correction ▸ Grayscale.</string>
+    <string name="profile_grayscale_subtitle">Makes every app less tempting</string>
+    <string name="profile_grayscale_manual">Needs the computer permission. Or do it yourself: Settings ▸ Accessibility ▸ Color correction ▸ Grayscale.</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System default</string>
     <string name="profile_icon_title">App icon</string>
-    <string name="profile_icon_subtitle">Current: %1$s. Choose from your icon collection.</string>
     <string name="profile_blockscreen_title">Block screen</string>
-    <string name="profile_blockscreen_subtitle">Current: %1$s in %2$s. Change what\'s on the block screen and its colour.</string>
+    <string name="profile_blockscreen_subtitle">%1$s · %2$s</string>
 
     <string name="profile_permissions_title">Setup &amp; permissions</string>
-    <string name="profile_permissions_subtitle">Accessibility, overlay, usage access, battery &amp; auto-start — all in one place.</string>
 
     <string name="profile_update_play">Updates arrive through Google Play.</string>
     <string name="profile_update_checking">Checking for updates…</string>
@@ -478,23 +471,22 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="profile_version_title">AppBlocker v%1$s</string>
 
     <string name="profile_instructions_title">Instructions</string>
-    <string name="profile_instructions_subtitle">How every feature works, explained in detail.</string>
+    <string name="profile_instructions_subtitle">How every feature works</string>
     <string name="profile_diagnostics_title">What the blocker sees</string>
-    <string name="profile_diagnostics_subtitle">Why something isn\'t being blocked.</string>
+    <string name="profile_diagnostics_subtitle">Why something isn\'t blocked</string>
     <string name="profile_scenarios_title">Scenarios</string>
-    <string name="profile_scenarios_subtitle">Guides for the hard moments — relapse, focus, sleep, and more.</string>
+    <string name="profile_scenarios_subtitle">Help for the hard moments</string>
     <string name="profile_changelog_title">What\'s new</string>
-    <string name="profile_changelog_subtitle">Every version and what it changed.</string>
     <string name="profile_autoupdate_title">Update automatically</string>
-    <string name="profile_autoupdate_on">On. New versions install by themselves on Wi-Fi.</string>
-    <string name="profile_autoupdate_off">Off. You\'ll be told when an update is ready and install it yourself.</string>
+    <string name="profile_autoupdate_on">Installs new versions on Wi-Fi</string>
+    <string name="profile_autoupdate_off">You are asked first</string>
     <string name="profile_privacy_title">Privacy policy</string>
-    <string name="profile_privacy_subtitle">What the app stores, what it never sends, and what the AI Coach sees.</string>
+    <string name="profile_privacy_subtitle">What is stored and what is sent</string>
     <string name="profile_share_title">Share AppBlocker</string>
-    <string name="profile_share_subtitle">Send the install link to a friend.</string>
+    <string name="profile_share_subtitle">Send a friend the link</string>
     <string name="profile_share_text">Block distracting apps &amp; websites with AppBlocker:\n%1$s</string>
     <string name="profile_sponsor_title">Support AppBlocker</string>
-    <string name="profile_sponsor_subtitle">It\'s free, has no ads, and collects nothing about you. If it\'s helped, you can chip in — everything works exactly the same either way.</string>
+    <string name="profile_sponsor_subtitle">Free and without ads. Everything works the same either way.</string>
     <string name="profile_status_on">On</string>
     <string name="profile_status_off">Off</string>
     <string name="profile_required">Required</string>
@@ -504,11 +496,11 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_step">Step %1$s of %2$s</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_welcome_title">Welcome to AppBlocker</string>
-    <string name="onboarding_welcome_body">AppBlocker keeps you off distracting apps and sites. Two quick permissions and you\'re ready to block.</string>
+    <string name="onboarding_welcome_body">Keeps you off distracting apps and sites. Two permissions and you\'re ready.</string>
     <string name="onboarding_pill_switches">2 quick switches</string>
     <string name="onboarding_pill_private">Private on phone</string>
     <string name="onboarding_welcome_calm_title">Calm and on your side</string>
-    <string name="onboarding_welcome_calm_body">No account needed. Your data and settings stay privately on this phone.</string>
+    <string name="onboarding_welcome_calm_body">No account needed. Everything is stored on this phone.</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_perm_turn_on">Turn on</string>
     <string name="onboarding_continue">Continue</string>
@@ -518,17 +510,17 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_name_title">What should we call you?</string>
     <string name="onboarding_name_label">Your name</string>
     <string name="onboarding_name_placeholder">Optional</string>
-    <string name="onboarding_name_body">A first name is plenty. It\'s only used to greet you, on your profile and by the AI Coach. It is kept on this phone, and you can change or remove it any time.</string>
+    <string name="onboarding_name_body">A first name is enough. It\'s only used to greet you, in the app and by the AI Coach. You can change or remove it any time.</string>
     <string name="onboarding_coach_title">Meet your AI Coach</string>
-    <string name="onboarding_coach_body">Not just a blocker — a coach in your pocket that helps you win back your time.</string>
+    <string name="onboarding_coach_body">A coach in your pocket that helps you win back your time.</string>
     <string name="onboarding_coach_told_title">What it is told</string>
     <string name="onboarding_coach_numbers_title">Knows your real numbers</string>
     <string name="onboarding_coach_numbers_body">Talks about your actual screen time and habits, never generic advice.</string>
     <string name="onboarding_coach_knows_title">Gets to know you</string>
-    <string name="onboarding_coach_knows_body">Remembers why you\'re blocking and what tempts you. Ask it anything in chat.</string>
+    <string name="onboarding_coach_knows_body">It remembers why you block and what tempts you.</string>
     <string name="onboarding_coach_goals_title">Sets goals with you</string>
-    <string name="onboarding_coach_goals_body">Agree on targets together, track them live, and get fresh tips through the day.</string>
-    <string name="onboarding_coach_footer">Free, and works right out of the box — find it in Insights ▸ AI Coach. You can switch it off or on any time in Profile.</string>
+    <string name="onboarding_coach_goals_body">Set targets together and see how you\'re doing.</string>
+    <string name="onboarding_coach_footer">Free. You find it in Insights ▸ AI Coach and can switch it off any time in Profile.</string>
     <string name="onboarding_coach_with">Continue with the coach</string>
     <string name="onboarding_coach_without">Continue without it</string>
     <string name="onboarding_try_again">Try again</string>
@@ -536,7 +528,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_open_settings">Open Settings</string>
     <string name="onboarding_done">That\'s it — it\'s on. Tap Continue.</string>
     <string name="onboarding_steps_heading">What to do in Settings — %1$s steps</string>
-    <string name="onboarding_leaves_app">The button below leaves AppBlocker and opens your phone\'s own Settings. Come back here when you\'re done and this screen will tell you if it worked. The steps follow you — swipe down from the top to see them again.</string>
+    <string name="onboarding_leaves_app">The button leaves AppBlocker and opens your phone\'s Settings. Come back when you\'re done. Swipe down from the top to see the steps.</string>
     <string name="onboarding_headline_accessibility">Blocking needs one switch</string>
     <string name="onboarding_headline_overlay">Let the block screen show</string>
     <string name="onboarding_stuck_title">Not switched on yet</string>
@@ -547,31 +539,31 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="onboarding_done_title_not_on">Blocking is not on yet</string>
     <string name="onboarding_done_body_ready">AppBlocker can now block reliably. Start adding apps to block.</string>
     <plurals name="onboarding_done_body_skipped">
-        <item quantity="one">You skipped %1$s of the %2$s switches AppBlocker needs, so nothing will be blocked yet. You can finish any time — tap “Finish setup” on the home screen, and it will show you the pictures again.</item>
-        <item quantity="other">You skipped %1$s of the %2$s switches AppBlocker needs, so nothing will be blocked yet. You can finish any time — tap “Finish setup” on the home screen, and it will show you the pictures again.</item>
+        <item quantity="one">You skipped %1$s of the %2$s switches AppBlocker needs, so nothing is blocked yet. Tap “Finish setup” on the home screen any time.</item>
+        <item quantity="other">You skipped %1$s of the %2$s switches AppBlocker needs, so nothing is blocked yet. Tap “Finish setup” on the home screen any time.</item>
     </plurals>
 
     <string name="perm_accessibility_label">Accessibility (the blocker)</string>
-    <string name="perm_accessibility_desc">This is the one switch that makes blocking work. In your phone\'s Settings it is called “Accessibility”.</string>
+    <string name="perm_accessibility_desc">The one switch that makes blocking work. In Settings it is called “Accessibility”.</string>
     <string name="perm_overlay_label">Display over other apps</string>
-    <string name="perm_overlay_desc">This lets the block screen appear on top of a blocked app. In Settings it is called “Display over other apps”.</string>
+    <string name="perm_overlay_desc">Lets the block screen cover a blocked app. In Settings it is called “Display over other apps”.</string>
     <string name="perm_usage_label">Usage access</string>
     <string name="perm_usage_desc">Needed for daily limits and Insights.</string>
     <string name="perm_notifications_label">Notification access</string>
-    <string name="perm_notifications_desc">Lets Android restart AppBlocker after your phone shuts it down. Without it, AppBlocker stays off until you open it. Also counts notifications for Insights; their content is never read.</string>
+    <string name="perm_notifications_desc">Lets AppBlocker start again after your phone shuts it down. Also counts notifications for Insights; their content is never read.</string>
     <string name="perm_battery_label">Disable battery optimization</string>
-    <string name="perm_battery_desc">Keeps the blocker running so it can\'t be killed in the background.</string>
+    <string name="perm_battery_desc">Keeps your phone from stopping the blocker in the background.</string>
     <string name="perm_location_label">Location</string>
     <string name="perm_location_desc">Only for Wi-Fi and Location schedules. Not needed otherwise.</string>
     <string name="perm_deviceadmin_label">Prevent uninstall (Device admin)</string>
-    <string name="perm_deviceadmin_desc">Stops AppBlocker being uninstalled until you turn this off — extra friction against bypassing your blocks.</string>
+    <string name="perm_deviceadmin_desc">AppBlocker can\'t be uninstalled until you turn this off.</string>
     <string name="perm_grant">Grant</string>
     <string name="perm_granted">Granted</string>
     <string name="perm_on">On</string>
 
     <string name="gate_uninstall_title">Allow uninstalling</string>
-    <string name="gate_uninstall_blurb">This is the switch that actually refuses an uninstall. Type the paragraph below — you can\'t paste it — before the clock runs out.</string>
-    <string name="gate_uninstall_detail">The guard only makes the Settings page hard to reach; this is the switch that refuses the uninstall itself. Passing this does NOT switch it off: it starts a %1$s wait, and only after that does the switch work, for %2$s. Miss the clock and you get a fresh paragraph and a fresh clock. Turning it back on is always one tap.</string>
+    <string name="gate_uninstall_blurb">Type the paragraph below before the clock runs out. It can\'t be pasted.</string>
+    <string name="gate_uninstall_detail">Out of time? You get a new paragraph. Typing it does not switch this off: it starts a wait of %1$s. Then you have %2$s to switch it off.</string>
     <string name="gate_uninstall_confirm">Start the %1$s wait</string>
     <string name="admin_explanation">Lets AppBlocker resist being uninstalled until you turn this off.</string>
 
@@ -599,26 +591,26 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="permissions_header">Grant these so AppBlocker can block reliably.</string>
     <string name="permissions_brand_note">Note for %1$s phones</string>
     <string name="permissions_tips_title">Keeping it running on %1$s</string>
-    <string name="permissions_clone_note">A copy of an app inside %1$s is a separate app that AppBlocker cannot see or block. Blocking the original doesn\'t cover the copy.</string>
+    <string name="permissions_clone_note">A copy of an app inside %1$s is a separate app. AppBlocker can\'t block it.</string>
     <string name="permissions_spaces_title">Switching spaces or users</string>
     <string name="permissions_alert_title">Protection alert</string>
-    <string name="permissions_alert_body">AppBlocker warns you with a notification if blocking ever stops — whether you switched it off or your phone shut it down while still showing it as on. Tap below to check the alert reaches your phone.</string>
+    <string name="permissions_alert_body">AppBlocker notifies you if blocking ever stops. Test here whether that alert reaches you.</string>
     <string name="permissions_alert_button">Send a test alert</string>
     <string name="restricted_title">Accessibility toggle greyed out?</string>
-    <string name="restricted_body">Only if the switch is actually greyed out. Android 13 and newer block it for apps installed outside an app store. To unlock it: Settings ▸ Apps ▸ AppBlocker, tap ⋮ in the top corner, choose “Allow restricted settings”, then come back.</string>
-    <string name="restricted_android15">On Android 15 that ⋮ menu may be gone. If you can\'t find it, try the switch again — if it isn\'t greyed out, none of this applies to you.</string>
+    <string name="restricted_body">Only if the switch is greyed out: go to Settings ▸ Apps ▸ AppBlocker, tap ⋮ in the top corner, choose “Allow restricted settings”, then come back.</string>
+    <string name="restricted_android15">No ⋮ menu on Android 15? Try the switch again. If it isn\'t greyed out, you don\'t need this.</string>
 
     <string name="disclosure_noaccount_body">AppBlocker has no sign-in. Nobody, the developer included, can see what\'s on your screen. Reports to the developer are sent only if you say yes, and never carry your screen or the words, websites and apps on your lists.</string>
-    <string name="onboarding_stuck_accessibility">Nothing is broken — this screen is easy to miss. %1$s Tap “Try again” and follow the pictures below; the row you are looking for is called AppBlocker.</string>
-    <string name="onboarding_stuck_other">Nothing is broken — that list is easy to miss. Tap “Try again”, find AppBlocker in the list, and turn its switch on.</string>
+    <string name="onboarding_stuck_accessibility">Easy to miss. %1$s Tap “Try again” and look for the row called AppBlocker.</string>
+    <string name="onboarding_stuck_other">Easy to miss. Tap “Try again”, find AppBlocker in the list and turn its switch on.</string>
 
     <!-- ===================== Notifications ===================== -->
     <string name="channel_protection_name">Protection alerts</string>
     <string name="channel_protection_desc">Tells you if AppBlocker\'s blocking service gets turned off.</string>
     <string name="channel_stalled_name">Blocking has stopped</string>
-    <string name="channel_stalled_desc">The alert that says blocking is switched on but not actually running. Keep this one loud.</string>
+    <string name="channel_stalled_desc">Blocking is switched on but not running. Keep this one loud.</string>
     <string name="channel_setup_name">Setup help</string>
-    <string name="channel_setup_desc">While you\'re in Settings, this holds the steps for switching blocking on. It disappears as soon as you come back.</string>
+    <string name="channel_setup_desc">The steps for switching blocking on, while you are in Settings.</string>
     <string name="channel_updates_name">App updates</string>
     <string name="channel_updates_desc">Tells you when a new version is ready to install.</string>
 
@@ -632,30 +624,30 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
 
     <string name="notif_off_title">Protection is off</string>
     <string name="notif_off_collapsed">Tap to turn blocking back on</string>
-    <string name="notif_off_expanded">Blocking isn\'t active right now. Open AppBlocker to switch it back on.</string>
+    <string name="notif_off_expanded">Nothing is being blocked. Open AppBlocker to switch it back on.</string>
     <string name="notif_was_off_title">AppBlocker was off for %1$s</string>
-    <string name="notif_was_off_text">Nothing was blocked from %1$s until it came back just now. It is working again.</string>
+    <string name="notif_was_off_text">Nothing was blocked from %1$s until now. It is working again.</string>
     <string name="notif_was_off_used">You used your phone for %1$s in that time.</string>
     <string name="notif_off_action">Turn on</string>
 
     <string name="notif_stalled_title">Blocking has stopped</string>
-    <string name="notif_stalled_collapsed">Your phone shut it down — tap to switch it back on</string>
-    <string name="notif_stalled_expanded">Nothing is being blocked right now. Your phone stopped AppBlocker in the background — tap Fix it to restart protection.</string>
+    <string name="notif_stalled_collapsed">Your phone shut it down. Tap to switch it back on.</string>
+    <string name="notif_stalled_expanded">Nothing is being blocked: your phone stopped AppBlocker. Tap Fix it to start it again.</string>
     <string name="notif_stalled_action">Fix it</string>
 
     <string name="notif_paused_title">Blocking is paused after the update</string>
     <string name="notif_paused_collapsed">Tap to turn it back on</string>
-    <string name="notif_paused_expanded">Blocking paused automatically after the update. Tap below when you\'re ready to turn it back on.</string>
+    <string name="notif_paused_expanded">Blocking paused after the update. Tap below to turn it back on.</string>
     <string name="notif_paused_action">Turn it back on</string>
 
     <string name="notif_test_title">Notifications are on</string>
     <string name="notif_test_collapsed">You\'ll be warned if protection stops</string>
-    <string name="notif_test_expanded">You\'ll get a clear heads-up here if blocking ever pauses or stops.</string>
+    <string name="notif_test_expanded">This is how you hear about it if blocking ever stops.</string>
     <string name="notif_test_action">Open</string>
 
     <string name="notif_update_title">Update ready to install</string>
     <string name="notif_update_collapsed">Tap to finish — it takes one screen.</string>
-    <string name="notif_update_expanded">A new version of AppBlocker is downloaded and ready. Android asks for your confirmation once — later updates should install automatically.</string>
+    <string name="notif_update_expanded">A new version is ready. Android asks you to confirm once. Later updates install by themselves.</string>
     <string name="notif_update_action">Install</string>
 
     <string name="tile_label">Quick Block</string>
@@ -676,28 +668,28 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="strict_locked_uninstall">Uninstalling the app</string>
     <string name="strict_unlock_method">UNLOCK METHOD</string>
     <string name="strict_timer">Timer</string>
-    <string name="strict_nothing_to_lock">Add something to block first — set up Quick Block or a schedule.</string>
+    <string name="strict_nothing_to_lock">Set up Quick Block or a schedule first.</string>
     <string name="strict_activate">Activate lock</string>
     <string name="strict_set_timer">Set the timer</string>
     <string name="wheel_choose">Choose a duration.</string>
     <string name="wheel_ends">Ends %1$s.</string>
     <string name="strict_start_lock">Start lock</string>
     <string name="strict_confirm_title">Start Strict Mode?</string>
-    <string name="strict_confirm_body">Your blocks will be locked for %1$s — until %2$s. You can add more time while it runs, but never cut it short.</string>
+    <string name="strict_confirm_body">Your blocks are locked for %1$s, until %2$s. You can add time, but never cut it short.</string>
     <string name="strict_add_time_header">ADD MORE TIME</string>
     <string name="strict_ends_at">Ends %1$s. Adding time can\'t be undone.</string>
     <string name="strict_add_more_time">Add more time</string>
     <string name="strict_add_the_time">Add the time</string>
     <string name="strict_add_confirm_title">Add %1$s?</string>
     <string name="strict_relapse_button">I relapsed</string>
-    <string name="strict_relapse_hint">Adds one day of Strict Mode. No shame, just one more day.</string>
+    <string name="strict_relapse_hint">Adds one day of Strict Mode. No shame.</string>
     <string name="strict_relapse_title">Add one day of Strict Mode?</string>
-    <string name="strict_relapse_body">Your blocks will stay locked for 24 more hours. If Strict Mode is not running, a one-day session starts now.\n\nYou can\'t undo this or cut it short.</string>
+    <string name="strict_relapse_body">Your blocks stay locked for 24 more hours. If Strict Mode is off, it starts now for one day.\n\nThis can\'t be undone or cut short.</string>
     <string name="strict_relapse_confirm">Add one day</string>
     <string name="strict_add_confirm_body">Your blocks will stay locked until %1$s.</string>
     <string name="strict_locks_summary">Locks %1$s.</string>
-    <string name="strict_adult_filter">adult filter</string>
-    <string name="strict_needs_admin">Strict Mode needs this so AppBlocker can\'t be uninstalled until the timer ends.</string>
+    <string name="strict_adult_filter">the adult filter</string>
+    <string name="strict_needs_admin">Needed so AppBlocker can\'t be uninstalled until the timer ends.</string>
     <string name="strict_hero_protected">You\'re protected</string>
     <string name="strict_hero_ends">Ends %1$s</string>
     <string name="strict_hero_no_stopping">No stopping early — you can add time anytime.</string>
@@ -729,9 +721,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="blocking_back_on">Blocking is back on 💪</string>
     <string name="quick_block">Quick Block</string>
     <string name="quick_start">Start</string>
-    <string name="quick_paused">Paused — tap the card to edit your list.</string>
     <string name="quick_active">Active</string>
-    <string name="quick_tap_to_edit">Tap to edit</string>
     <string name="blocked_words">Blocked words</string>
     <string name="blocked_words_none">Block words everywhere on your phone</string>
     <plurals name="blocked_words_count">
@@ -768,23 +758,23 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item quantity="other">%1$s required steps left — tap to fix</item>
     </plurals>
     <string name="banner_notif_title">Turn on Notification access</string>
-    <string name="banner_notif_body">If your phone shuts AppBlocker down, this is what starts it again. Without it, blocking stays off until you open the app.</string>
+    <string name="banner_notif_body">Without this, AppBlocker can\'t start again after your phone shuts it down.</string>
     <string name="banner_notif_action">Turn it on</string>
     <string name="banner_autostart_title">Turn on Autostart</string>
-    <string name="banner_autostart_body">If your phone shuts AppBlocker down, Xiaomi will not let it start again without this. Blocking then stays off until you open the app.</string>
+    <string name="banner_autostart_body">Without this, Xiaomi won\'t let AppBlocker start again after shutting it down.</string>
     <string name="banner_both_title">Turn on Notification access and Autostart</string>
-    <string name="banner_both_body">If your phone shuts AppBlocker down, these two are what start it again. Without them, blocking stays off until you open the app.</string>
+    <string name="banner_both_body">Without these two, AppBlocker can\'t start again after your phone shuts it down.</string>
     <string name="channel_keepalive_name">AppBlocker can\'t restart itself</string>
-    <string name="channel_keepalive_desc">The warning that Notification access or Autostart is off. Keep this one loud.</string>
+    <string name="channel_keepalive_desc">Warns when Notification access or Autostart is off. Keep this one loud.</string>
     <string name="notif_keepalive_title_notif">Notification access is off</string>
     <string name="notif_keepalive_title_autostart">Autostart is off</string>
     <string name="notif_keepalive_title_both">Notification access and Autostart are off</string>
-    <string name="notif_keepalive_collapsed">If your phone shuts AppBlocker down, nothing will start it again. Tap to turn it on.</string>
+    <string name="notif_keepalive_collapsed">AppBlocker can\'t start again after a shutdown. Tap to turn it on.</string>
     <string name="notif_keepalive_title_admin">Prevent uninstall is off</string>
     <string name="notif_keepalive_title_several">Some of AppBlocker\'s protections are off</string>
-    <string name="notif_keepalive_collapsed_admin">AppBlocker can be uninstalled in a few taps right now. Tap to turn Prevent uninstall back on.</string>
+    <string name="notif_keepalive_collapsed_admin">AppBlocker can be uninstalled right now. Tap to turn Prevent uninstall back on.</string>
     <string name="banner_stopped_title">Blocking has stopped</string>
-    <string name="banner_stopped_body">Your phone shut it down — tap to switch it back on</string>
+    <string name="banner_stopped_body">Your phone shut it down. Tap to switch it back on.</string>
     <string name="banner_update_title">Update available — v%1$s</string>
     <string name="banner_update_body">Tap to download &amp; install the latest version</string>
     <string name="banner_paused_title">Blocking is paused after the update</string>
@@ -864,8 +854,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="goals_title">Goals</string>
     <string name="goals_subtitle">Daily targets the app tracks for you</string>
     <string name="goals_new">New goal</string>
-    <string name="goals_empty">No goals yet. Set one here, or agree on one with your coach — the app will track it against your real usage every day.</string>
-    <string name="goals_empty_alone">No goals yet. Set one here, and the app will track it against your real usage every day.</string>
+    <string name="goals_empty">No goals yet. Set one here or with your coach, and see every day how it goes.</string>
+    <string name="goals_empty_alone">No goals yet. Set one here, and see every day how it goes.</string>
     <string name="goals_set_one">Set a goal</string>
     <string name="goals_ask_coach">Ask the coach</string>
     <string name="goals_remove_title">Remove goal?</string>
@@ -1045,7 +1035,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
 
     <!-- ===================== Your profile / PIN / words ===================== -->
     <string name="account_name_placeholder">First name is fine</string>
-    <string name="account_name_note">Only used to greet you. Leave it empty and the app just says \"You\".</string>
+    <string name="account_name_note">Only used to greet you. You can leave it empty.</string>
     <string name="account_where_shows">Where your name shows up</string>
     <string name="account_profile_page">The Profile page</string>
     <string name="account_profile_page_body">The greeting and the circle of initials at the top.</string>
@@ -1053,10 +1043,10 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="account_coach_body">It uses your first name when it talks to you.</string>
     <string name="account_on_this_phone">On this phone</string>
     <string name="account_no_account">No account, no sign-in</string>
-    <string name="account_no_account_body">AppBlocker has no login and no online account. Your name, your blocks and your statistics are stored on this phone only, and uninstalling the app removes them. The AI Coach is told some of them when it helps you.</string>
-    <string name="account_no_account_body_alone">AppBlocker has no login and no online account. Your name, your blocks and your statistics are stored on this phone only, and uninstalling the app removes them.</string>
+    <string name="account_no_account_body">There is no login. Your name, blocks and statistics are stored on this phone only and go when you uninstall. The AI Coach is told some of them when it helps you.</string>
+    <string name="account_no_account_body_alone">There is no login. Your name, blocks and statistics are stored on this phone only and go when you uninstall.</string>
     <string name="account_run_setup">Run setup again</string>
-    <string name="account_run_setup_body">Walk through the welcome and permission steps once more. Your blocks, schedules, words and PIN are left exactly as they are.</string>
+    <string name="account_run_setup_body">Your blocks, schedules, words and PIN stay exactly as they are.</string>
     <string name="account_clear_name">Clear my name</string>
     <string name="account_greeted">This is how you\'ll be greeted</string>
     <string name="account_add_name">Add your name and the app will greet you by it</string>
@@ -1069,34 +1059,34 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="pin_new">New PIN</string>
     <string name="pin_confirm">Confirm PIN</string>
 
-    <string name="words_intro">Add words you never want to see. In your browser they block matching sites and searches; in any other app, the moment one shows up on screen it\'s blocked.</string>
+    <string name="words_intro">Browsers block sites and searches with these words. Other apps are covered as soon as one shows up.</string>
     <string name="words_add_placeholder">Add a word</string>
-    <string name="words_empty">No blocked words yet — add a word like “casino” or “betting”.</string>
+    <string name="words_empty">No blocked words yet. Try “casino” or “betting”.</string>
     <string name="words_adult_pack">Adult content pack</string>
-    <string name="words_adult_pack_desc">Hundreds of pornographic words — English and Arabic — blocked automatically, on top of your own list.</string>
-    <string name="words_pack_unlocked">You can turn the pack off now — tap the switch. This unlock expires in %1$s.</string>
+    <string name="words_adult_pack_desc">Hundreds of pornographic words in English and Arabic, on top of your own list.</string>
+    <string name="words_pack_unlocked">You can turn it off now, for %1$s. Tap the switch.</string>
     <string name="words_pack_waiting">Turn-off requested. The pack keeps protecting you for another %1$s.</string>
     <string name="words_everywhere">Block these words in every app</string>
     <string name="words_everywhere_desc">Recommended. When off, words are only blocked in your browser.</string>
     <string name="words_skip_title">Skip these apps</string>
     <string name="words_skip_none">None. Every app is checked.</string>
     <string name="words_skip_picker_title">Apps to skip</string>
-    <string name="words_skip_desc">Blocked words are not looked for in the apps you tick, which saves battery. Browsers are always checked, YouTube Shorts stay blocked, and during a danger hour every app is checked again.</string>
+    <string name="words_skip_desc">Apps you tick are not checked for blocked words. That saves battery. In a danger hour every app is checked again.</string>
     <string name="words_skip_always_row">Always skipped, as you chose. Only a danger hour checks it.</string>
-    <string name="words_skip_strict">Strict Mode is on: you can take apps off this list, but not add them.</string>
-    <string name="words_skip_never">Social media, dating and AI apps (Reddit, X, TikTok, Telegram, ChatGPT, Claude, Gemini and the like) are always checked and can\'t be skipped, so they are not on this list.</string>
+    <string name="words_skip_strict">Strict Mode is on: you can take apps off this list, not add them.</string>
+    <string name="words_skip_never">Not listed because they are always checked: browsers, and social media, dating and AI apps like Reddit, X, TikTok, Telegram or ChatGPT.</string>
     <string name="gate_adult_title">Turn off adult protection</string>
-    <string name="gate_adult_blurb">This lowers your guard. Type the paragraph below — you can\'t paste it — before the clock runs out.</string>
-    <string name="gate_adult_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the pack stays on for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
-    <string name="gate_sites_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, adult sites stay blocked for another %1$s; only after that can you flip the switch off, and only for %2$s.</string>
+    <string name="gate_adult_blurb">Type the paragraph below before the clock runs out. It can\'t be pasted.</string>
+    <string name="gate_adult_detail">Out of time? You get a new paragraph. Once it is typed, the pack stays on for another %1$s. Then you have %2$s to switch it off.</string>
+    <string name="gate_sites_detail">Out of time? You get a new paragraph. Once it is typed, adult sites stay blocked for another %1$s. Then you have %2$s to switch it off.</string>
     <string name="gate_adult_confirm">Start the %1$s wait</string>
     <string name="learned_title">Sites your phone learned</string>
-    <string name="learned_desc">Blocked because adult words came up there in two different browsers. The bin takes a wrong one off. Blocked words are still looked for on its pages.</string>
+    <string name="learned_desc">Adult words came up on these sites in two browsers. Is one wrong? Remove it with the bin.</string>
     <string name="learned_waiting">Removal requested. The site stays blocked for another %1$s.</string>
-    <string name="learned_unlocked">You can remove it now: tap the bin. This unlock expires in %1$s.</string>
+    <string name="learned_unlocked">You can remove it now, for %1$s. Tap the bin.</string>
     <string name="learned_remove">Remove %1$s</string>
     <string name="gate_site_title">Remove this site</string>
-    <string name="gate_site_detail">Miss the clock and you get a fresh paragraph and a fresh clock, as many times as it takes. Even once you\'ve typed it, the site stays blocked for another %1$s; only after that can you remove it, and only for %2$s.</string>
+    <string name="gate_site_detail">Out of time? You get a new paragraph. Once it is typed, the site stays blocked for another %1$s. Then you have %2$s to remove it.</string>
 
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>
@@ -1107,7 +1097,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_create_off">Create it switched off</string>
     <string name="sched_is_on">This schedule is on</string>
     <string name="sched_is_off">This schedule is off</string>
-    <string name="sched_strict_note">Strict Mode is running. A schedule can be switched on while a session is active, but not off.</string>
+    <string name="sched_strict_note">Strict Mode is running: a schedule can be switched on, but not off.</string>
     <string name="sched_will_start">It\'ll start working as soon as you create it.</string>
     <string name="sched_saved_off">It\'ll be saved in your list, ready to switch on later.</string>
     <string name="sched_enforcing">It\'s on. It blocks whenever the rule below applies.</string>
@@ -1119,8 +1109,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_name">Name</string>
     <string name="sched_start">Start</string>
     <string name="sched_days">Days</string>
-    <string name="sched_pick_a_day">Pick at least one day — otherwise this schedule would never run.</string>
-    <string name="sched_same_time">Start and end are the same, so this would never run. For a whole day, use %1$s to %2$s.</string>
+    <string name="sched_pick_a_day">Pick at least one day.</string>
+    <string name="sched_same_time">Start and end are the same. For a whole day, use %1$s to %2$s.</string>
     <string name="sched_daily_limit">Daily limit</string>
     <string name="sched_open_limit">Block after how many opens / day</string>
     <string name="sched_any_wifi">Any Wi-Fi network</string>
@@ -1162,8 +1152,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="sched_radius">Radius</string>
     <string name="sched_saved_places">Saved places</string>
     <string name="sched_captured">Captured: %1$s, %2$s</string>
-    <string name="sched_usage_warning_body">A daily limit is measured from Android\'s usage statistics, which AppBlocker can\'t read yet. Until you allow it, every app looks like zero minutes and this schedule can never block. Tap to open settings, then switch AppBlocker on.</string>
-    <string name="sched_bg_location_body">Blocking runs in the background, so foreground-only location isn\'t enough. Tap to open settings, then choose Location → “Allow all the time” (and Precise).</string>
+    <string name="sched_usage_warning_body">AppBlocker can\'t read your screen time yet, so this limit would never block. Tap to open Settings and switch AppBlocker on.</string>
+    <string name="sched_bg_location_body">Tap to open Settings, then choose Location → “Allow all the time” (and Precise).</string>
     <string name="sched_default_time">Time block</string>
     <string name="sched_default_usage">Usage limit</string>
     <string name="sched_default_launch">Launch limit</string>
@@ -1202,21 +1192,21 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="editor_porn_title">Porn sites blocking</string>
     <string name="editor_porn_desc">Detects and blocks adult sites in your browsers.</string>
     <string name="editor_porn_waiting">Turn-off requested. Adult sites stay blocked for another %1$s.</string>
-    <string name="editor_porn_unlocked">You can turn this off now: tap the switch, then Save. This unlock expires in %1$s.</string>
+    <string name="editor_porn_unlocked">You can turn it off now, for %1$s. Tap the switch, then Save.</string>
     <string name="editor_newapps_title">Add newly installed apps</string>
-    <string name="editor_newapps_desc">Newly installed apps are automatically blocked. A short built-in list of safe tools, like translators and calculators, is left alone.</string>
+    <string name="editor_newapps_desc">New apps are blocked by themselves. Safe tools like translators and calculators are not.</string>
     <string name="editor_purchases_title">In-app purchases blocking</string>
     <string name="editor_purchases_desc">Blocks the Google Play purchase prompt in games and apps.</string>
     <string name="editor_browsers_title">Block unsupported browsers</string>
-    <string name="editor_browsers_desc">Always on, and can\'t be turned off. A browser the app can\'t read is blocked outright, so it can\'t be used to get round website blocking.</string>
+    <string name="editor_browsers_desc">Always on. A browser the app can\'t read is blocked completely.</string>
     <string name="editor_pick_allowed">Pick the apps that stay open. Everything else is blocked.</string>
     <string name="editor_pick_blocked">Pick the apps to block.</string>
     <string name="editor_search_apps">Search apps</string>
     <string name="editor_loading">Loading apps…</string>
     <string name="editor_hypothetical">Hypothetical apps</string>
-    <string name="editor_hypothetical_desc">Apps you don\'t have yet. Block them now and they\'ll be blocked the moment you install them.</string>
+    <string name="editor_hypothetical_desc">Apps you don\'t have yet. They are blocked the moment you install them.</string>
     <string name="editor_not_installed">Not installed yet</string>
-    <string name="editor_words_intro">Any web address or search containing one of these is blocked. Also on the Blocked words screen (Blocking tab), where you can block them inside apps too.</string>
+    <string name="editor_words_intro">Sites and searches with one of these words are blocked.</string>
     <string name="editor_add_word_site">Add a word or site</string>
     <string name="editor_blocking">Blocking</string>
     <string name="editor_allowlist">Allowlist</string>
@@ -1228,7 +1218,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="chat_thinking">Thinking…</string>
     <string name="chat_clear_title">Clear chat?</string>
     <string name="chat_clear_confirm">Clear</string>
-    <string name="chat_nothing_yet">Nothing yet — the more you chat, the better your coach knows you.</string>
+    <string name="chat_nothing_yet">Nothing yet. The more you chat, the better your coach knows you.</string>
     <string name="chat_close">Close</string>
     <string name="chat_forget">Forget everything</string>
     <string name="chat_your_goals">Your goals</string>
@@ -1236,7 +1226,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="chat_send">Send</string>
 
     <!-- ===================== Last stragglers ===================== -->
-    <string name="sched_wifi_needs_location_body">Android only reveals which Wi-Fi network you\'re on if AppBlocker has location access. Without it this schedule can never match. Use “Any Wi-Fi network” instead, or grant access below.</string>
+    <string name="sched_wifi_needs_location_body">Android only tells an app the network\'s name if it may see your location. Allow that below, or use “Any Wi-Fi network”.</string>
     <string name="sched_use_location">Use my current location</string>
     <string name="sched_save_place">Save this place</string>
     <string name="sched_longpress_tip">Tip: long-press a place to delete it.</string>
@@ -1251,6 +1241,17 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="update_now">Update now</string>
     <string name="update_later">Later</string>
     <string name="update_downloading">Downloading update</string>
+    <!-- The update popup: the two versions read out loud, the ring's number, and a download that did not come. -->
+    <string name="update_versions">Version %1$s. You have %2$s.</string>
+    <string name="update_percent">%1$s%%</string>
+    <string name="update_failed_title">Download failed</string>
+    <string name="update_failed_body">The update couldn\'t be downloaded. Check your internet connection.</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_allow_title">One permission is missing</string>
+    <string name="update_allow_body">Allow AppBlocker to install apps, then come back here.</string>
+    <string name="update_allow_by_hand">Allow \"install unknown apps\" for AppBlocker in Settings first.</string>
+    <string name="update_allow_action">Open settings</string>
+    <string name="update_error_server">Couldn\'t reach the update server.</string>
 
     <string name="gate_placeholder">Type the paragraph above</string>
     <string name="gate_how_title">How this works</string>
@@ -1260,8 +1261,8 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="word_remove">Remove</string>
     <string name="word_keep">Keep it</string>
     <string name="word_covered_note">%1$s is blocked, so its website is too</string>
-    <string name="word_covered_stays">The website stays blocked. You\'ve blocked %1$s, and blocking an app blocks its website too, so Strict Mode can let this word go.</string>
-    <string name="word_covered_cost">What you lose: the word stops being blocked inside other apps, so a chat or an article that only mentions it won\'t be covered any more. And in your browser the site is covered without locking the browser for %1$s afterwards.</string>
+    <string name="word_covered_stays">The website stays blocked, because you blocked %1$s. So Strict Mode lets this word go.</string>
+    <string name="word_covered_cost">The word is no longer blocked inside other apps. And in your browser the site no longer locks the browser for %1$s.</string>
     <string name="word_covered_back">You can add it back any time, Strict Mode or not.</string>
 
     <string name="editor_mode_title">Blocking mode</string>
@@ -1277,7 +1278,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="insights_thing_settings">Protected settings</string>
     <string name="insights_thing_purchase">In-app purchases</string>
     <string name="shorts_pip_title">Stop a Short floating over your screen</string>
-    <string name="shorts_pip_body">YouTube can keep a Short playing in a small window on top of everything else. One tap turns that off for good.</string>
+    <string name="shorts_pip_body">YouTube can keep a Short playing in a small window. One tap turns that off for good.</string>
     <string name="shorts_pip_button">Open the setting</string>
     <string name="editor_protection_off">Protection is off</string>
     <string name="editor_protection_off_body">Turn on the blocker so your choices actually block.</string>
@@ -1286,14 +1287,14 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <!-- The "blocking has stopped" repair screen. -->
     <string name="repair_title">Blocking has stopped</string>
     <string name="repair_what_title">What happened</string>
-    <string name="repair_what_body_1">Your phone stopped the blocker, and more than one thing does that: clearing memory in the background, the moment right after AppBlocker updates itself, or — on Xiaomi — switching between spaces. Which one it is on your phone is not something the app should be guessing at, so it now times every single stoppage and records the shape of it. That is how this gets fixed rather than explained.</string>
+    <string name="repair_what_body_1">Your phone stopped the blocker in the background. That can happen when it frees memory, right after an update or, on Xiaomi, when you switch spaces.</string>
     <string name="repair_record_title">What this phone has recorded</string>
     <string name="repair_record_count">Times blocking has stopped on this phone: %1$s</string>
     <string name="repair_record_last">The last one lasted about %1$s minutes before it was back.</string>
-    <string name="repair_record_first">This is the first one the app has timed. From now on it records how long each stoppage lasts, and how much of that goes by before you are told.</string>
+    <string name="repair_record_first">This is the first stoppage the app has timed.</string>
     <string name="repair_held_title">What kept working</string>
-    <string name="repair_held_body">The family filter sits underneath the app, in your phone\'s own DNS, so it carried on refusing bad sites for the whole time this was down. What stopped was app blocking, schedules and the danger hour — not everything.</string>
-    <string name="repair_what_body_2">Android still shows the switch as on, which is why it looked fine and blocked nothing. That switch remembers what you chose — it doesn\'t check whether the blocker is actually running. Now the app checks, and tells you.</string>
+    <string name="repair_held_body">The family filter is part of your phone\'s own settings, so it kept blocking adult sites. Apps, schedules and the danger hour stopped.</string>
+    <string name="repair_what_body_2">Android still shows the switch as on. It only remembers what you chose, not whether the blocker is running.</string>
     <string name="repair_steps_title">Switch it back on</string>
     <string name="repair_step_1">Tap the button below — it opens AppBlocker\'s own page.</string>
     <string name="repair_step_2">Turn AppBlocker OFF.</string>
@@ -1301,65 +1302,62 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="repair_step_4">Come back here. This page turns green when blocking is running.</string>
     <string name="repair_open_switch">Open the switch</string>
     <string name="repair_floating_title">So you actually see this next time</string>
-    <string name="repair_floating_body">The alert that brought you here pops up over whatever you\'re doing and comes back every few minutes until blocking is running again. But your phone keeps “Floating notifications” as its own switch, and it\'s off by default for most apps — while it\'s off, the alert can only sit silently in the shade. This is the one thing AppBlocker can\'t switch on for you.</string>
+    <string name="repair_floating_body">Your phone has its own switch for alerts that pop up, and it is usually off. Turn on “Floating notifications”, or the alert stays silent.</string>
     <string name="repair_notification_settings">Notification settings</string>
     <string name="repair_why_title">Why the app can\'t do this for you</string>
-    <string name="repair_why_body">Android doesn\'t let an app switch its own blocking back on. That rule is what stops a bad app from quietly switching itself on and watching your screen — and it\'s the same rule that stops this one from switching itself back. It has to be your tap.</string>
+    <string name="repair_why_body">Android lets no app switch this on by itself, so that a bad app can\'t either. It has to be your tap.</string>
     <string name="repair_shortcut_title">A much faster way to do it</string>
-    <string name="repair_shortcut_body">In Settings ▸ Accessibility ▸ AppBlocker there\'s a Shortcut option. Turn it on and pick the volume keys. After that, holding both volume keys for three seconds switches the blocker off, and holding them again switches it back on — from anywhere, without hunting through Settings.</string>
+    <string name="repair_shortcut_body">Settings ▸ Accessibility ▸ AppBlocker ▸ Shortcut: pick the volume keys. Holding both for three seconds then switches the blocker off, and again switches it on.</string>
     <string name="repair_vendor_title">Making it happen less often</string>
     <string name="repair_status_on">Blocking is back on</string>
     <string name="repair_status_off">Blocking is not running</string>
     <string name="repair_status_on_body">The blocker is running and watching again. Nothing else to do.</string>
-    <string name="repair_status_off_body">It\'s switched on in Settings, but it isn\'t running — so nothing is being blocked right now.</string>
+    <string name="repair_status_off_body">It is on in Settings but not running. Nothing is being blocked.</string>
 
     <!-- The cover raised when the family DNS filter has stopped. -->
 
     <!-- The family DNS filter screen. -->
     <string name="netdns_title">Family filter</string>
     <string name="netdns_status_on">Filtering is on</string>
-    <string name="netdns_status_on_body">Your phone is sending every lookup to the family filter. Adult sites are blocked before they load, in every app — not just the ones the blocker can read.</string>
+    <string name="netdns_status_on_body">Adult sites are blocked before they load, in every app.</string>
     <string name="netdns_status_off">Filtering is off</string>
-    <string name="netdns_status_off_body">Nothing is being filtered at the network level. The blocker still watches your screen, but anything it cannot read gets through.</string>
+    <string name="netdns_status_off_body">The blocker still watches your screen, but what it can\'t read gets through.</string>
     <string name="netdns_status_unknown">Private DNS is on, but it isn\'t filtering</string>
-    <string name="netdns_status_unknown_body">Your phone is using an encrypted lookup, which is good — but the server it uses doesn\'t block anything. Encrypted is not the same as filtered. Paste the address below instead.</string>
+    <string name="netdns_status_unknown_body">Your phone uses another DNS server, and that one blocks nothing. Paste the address below instead.</string>
     <string name="netdns_status_unknown_device">This phone is too old for it</string>
-    <string name="netdns_status_unknown_device_body">This needs Android 9 or newer. Everything else in the app works as normal.</string>
+    <string name="netdns_status_unknown_device_body">This needs Android 9 or newer. Everything else works as normal.</string>
     <string name="netdns_what_title">What this does</string>
-    <string name="netdns_what_body">Before your phone can open any site, it has to ask where that site is. This filter answers that question — and refuses to answer it for adult sites. It works underneath everything: every app, every browser, pictures inside an app, and pages the blocker can\'t read a word of.</string>
-    <string name="netdns_what_body_2">It also can\'t be killed by your phone\'s battery manager, because it isn\'t an app — it\'s a setting. That is the one thing the rest of the blocker cannot promise you.</string>
+    <string name="netdns_what_body">The phone asks this filter for the address of every site, and it gives none for adult sites. So it works in every app and browser.</string>
+    <string name="netdns_what_body_2">It is a setting, not an app, so your phone can\'t shut it down.</string>
     <string name="netdns_steps_title">Switch it on — once</string>
     <string name="netdns_step_1">Tap Copy the address below.</string>
     <string name="netdns_step_2">Tap Open settings.</string>
-    <string name="netdns_step_3">Find Private DNS. It is usually under Network and internet; on Xiaomi it is under Connection and sharing.</string>
+    <string name="netdns_step_3">Find Private DNS. Usually under Network and internet; on Xiaomi under Connection and sharing.</string>
     <string name="netdns_step_4">Choose Private DNS provider hostname and paste the address.</string>
-    <string name="netdns_step_5">Save, then come back here. This page turns green when the app can see it working.</string>
+    <string name="netdns_step_5">Save and come back. This page turns green once it works.</string>
     <string name="netdns_address_label">The address to paste</string>
-    <string name="netdns_blocks_categories">This filter blocks whole categories, not just adult sites — including dynamic-DNS addresses, which are often used to get around filters. That is usually what you want. If an app ever stops reaching its own server while the filter is on, this is why: check Profile ▸ What the blocker sees, which now says so plainly.</string>
+    <string name="netdns_blocks_categories">It also blocks other kinds of sites, such as dynamic-DNS addresses. If an app can\'t reach its server while the filter is on, this is why.</string>
     <string name="netdns_copy">Copy the address</string>
     <string name="netdns_copied">Copied — now paste it into Private DNS</string>
     <string name="netdns_open_settings">Open settings</string>
     <string name="netdns_why_title">Why the app can\'t switch it on for you</string>
-    <string name="netdns_why_body">Android doesn\'t let an app change this setting — the same rule that stops a bad app from quietly redirecting everything you look up. It has to be your tap. The app can see it, but it cannot set it.</string>
+    <string name="netdns_why_body">Android lets no app change this setting, so that a bad app can\'t either. It has to be your tap.</string>
     <string name="profile_netdns_title">Family filter</string>
-    <string name="profile_netdns_subtitle_on">On — blocking adult sites for every app</string>
-    <string name="profile_netdns_subtitle_off">Not set up — the strongest block you can add</string>
+    <string name="profile_netdns_subtitle">Blocks adult sites in every app</string>
     <!-- Locks: Strict Mode for one thing at a time (invariant 95) -->
     <string name="block_item_locked_title">Locked</string>
     <string name="block_item_locked_message">You locked this app. It stays blocked until the lock ends.</string>
     <string name="locks_title">Locks</string>
-    <string name="locks_card_desc">Lock one app or website for days, and keep everything else free</string>
-    <string name="locks_intro">Lock a single blocked app or website for as many days as you choose. Until then it cannot be removed, even with Strict Mode off, and a locked app stays blocked even when Quick Block is paused. Everything else stays free to change.</string>
     <string name="locks_now">Locked now</string>
     <string name="locks_until">Until %1$s</string>
     <string name="locks_extend">Make longer</string>
     <string name="locks_lock">Lock</string>
     <string name="locks_apps">Blocked apps</string>
-    <string name="locks_apps_none">No unlocked blocked apps. Block an app first, then lock it here.</string>
+    <string name="locks_apps_none">Block an app first, then lock it here.</string>
     <string name="locks_words">Blocked words and websites</string>
     <string name="locks_words_none">No unlocked blocked words. Add one under Blocked words first.</string>
     <string name="locks_dialog_title">Lock %1$s</string>
-    <string name="locks_dialog_warning">This cannot be undone early. You can make a lock longer later, never shorter.</string>
+    <string name="locks_dialog_warning">This can\'t be undone. You can make a lock longer later, never shorter.</string>
     <plurals name="locks_days">
         <item quantity="one">%1$s day</item>
         <item quantity="other">%1$s days</item>
@@ -1374,7 +1372,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     </plurals>
     <string name="locks_hero_none">No items locked yet</string>
     <string name="locks_hero_none_sub">Lock any blocked app or word for days</string>
-    <string name="locks_hero_foot">Locked items stay blocked even if Quick Block is paused. Everything else stays free.</string>
+    <string name="locks_hero_foot">They stay blocked even while Quick Block is paused.</string>
     <string name="locks_left_days">%1$sd left</string>
     <string name="locks_left_hours">%1$sh left</string>
     <string name="locks_left_minutes">%1$sm left</string>
@@ -1384,7 +1382,7 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
 
     <!-- The one-tap "I'm struggling" lock (invariant 132, ui/PanicButton.kt). -->
     <string name="panic_title">I\'m struggling. Lock it all now</string>
-    <string name="panic_body">One tap: social media (not WhatsApp) and YouTube are locked until %1$s. It can\'t be undone.</string>
+    <string name="panic_body">Locks social media (not WhatsApp) and YouTube until %1$s. It can\'t be undone.</string>
     <string name="panic_active_title">Locked until %1$s</string>
     <plurals name="panic_active_body">
         <item quantity="one">%1$s app: social media and YouTube. Tap again to add any new one.</item>
@@ -1394,9 +1392,9 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
         <item quantity="one">Done. %1$s app is locked until %2$s.</item>
         <item quantity="other">Done. %1$s apps are locked until %2$s.</item>
     </plurals>
-    <string name="panic_nothing">There was nothing to lock: no social media apps or YouTube on this phone.</string>
+    <string name="panic_nothing">Nothing to lock: no social media or YouTube on this phone.</string>
     <string name="panic_failed">The lock couldn\'t be saved. Tap again.</string>
-    <!-- Time check-ins (invariant 134): the card over a social app, and its settings card. -->
+    <!-- Time check-ins (invariant 134): the card over a social app, its page and its row in Profile. -->
     <string name="nudge_kicker">Time check-in</string>
     <string name="nudge_title_app">%1$s min on %2$s</string>
     <string name="nudge_title_social">%1$s min on social media</string>
@@ -1404,10 +1402,11 @@ Never sent: your blocked words, the sites you visit, which apps you block, or an
     <string name="nudge_sub_2">Is this still what you want to be doing?</string>
     <string name="nudge_sub_3">A short break could feel good.</string>
     <string name="nudge_card_title">Time check-ins</string>
-    <string name="nudge_card_on">After %1$s min of social media or YouTube in one go, a small card slides in at the top. Then again every 10 min. It never stops you.</string>
-    <string name="nudge_card_off">Off. Turn on for a small reminder when you\'ve been on social media for a while.</string>
+    <string name="nudge_card_on">A small card after %1$s min of social media or YouTube, then every 10 min.</string>
+    <string name="nudge_row_subtitle">A reminder on social media</string>
+    <string name="nudge_page_off">A small card when you\'ve been on social media for a while.</string>
     <string name="nudge_card_after">Remind me after</string>
     <string name="nudge_minutes_chip">%1$s min</string>
     <string name="nudge_card_preview">What you\'ll see</string>
-    <string name="nudge_card_footer">WhatsApp and your other messengers never count. A break of 2 min starts the count again.</string>
+    <string name="nudge_card_footer">Messengers like WhatsApp don\'t count. A 2 min break starts the count again.</string>
 </resources>

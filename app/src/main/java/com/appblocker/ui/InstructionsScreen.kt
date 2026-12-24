@@ -106,12 +106,7 @@ private fun TopicIndex(onBack: () -> Unit, onOpen: (Int) -> Unit) {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    "Every feature, explained in detail. Tap a topic to read it.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 16.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
             }
             items(TOPICS.size) { i ->
@@ -224,285 +219,173 @@ private fun PointCard(title: String, body: String, modifier: Modifier = Modifier
     }
 }
 
+/**
+ * Short on purpose: what a feature does and what it costs to undo it, in a sentence or two. The rest
+ * is seen by using it. [com.appblocker.GuidanceLengthTest] keeps it that way.
+ */
 private val TOPICS = listOf(
     Topic(
         icon = Icons.Filled.Shield,
         title = "Getting started & protection",
-        summary = "What powers the blocking, and how it protects itself.",
-        paragraphs = listOf(
-            "AppBlocker watches which app or page is on screen and covers it with a block " +
-                "screen the moment something you've blocked appears. That needs two special " +
-                "permissions, both requested in the setup wizard.",
-        ),
+        summary = "How blocking works and protects itself.",
+        paragraphs = listOf("AppBlocker sees which app or page is open and covers it when it is on your list."),
         points = listOf(
-            "Accessibility service" to
-                "The engine. It's how the app sees which app is in front and reads the screen " +
-                "for blocked words. What it reads never leaves your phone.",
-            "Prevent uninstall (device admin)" to
-                "Optional but recommended: it stops the app from being uninstalled in a weak " +
-                "moment. Strict Mode asks for it when you start a session. Turning it off means " +
-                "typing out a paragraph and then waiting ${UninstallUnlock.DELAY_LABEL}.",
+            "Accessibility" to
+                "The engine. It reads the screen for blocked words. What it reads never leaves your phone.",
+            "Prevent uninstall" to
+                "AppBlocker can't be uninstalled in a weak moment. Turning this off takes a typed " +
+                "paragraph and ${UninstallUnlock.DELAY_LABEL}.",
             "Guard the off-switch" to
-                "Shuts the settings pages that could switch blocking off, even with no Strict " +
-                "session running. Lowering it takes the same paragraph and " +
-                "${OffSwitchGuard.DELAY_LABEL}; after that you have " +
-                "${OffSwitchGuard.WINDOW_LABEL} to do it. Profile ▸ Protection.",
-            "If protection turns off" to
-                "Some phones shut the engine down by themselves. If you gave the app the " +
-                "computer permission it switches itself back on, usually within about two " +
-                "minutes. Otherwise a banner appears in the app and a notification is posted, " +
-                "so you can turn it back on. Profile ▸ Setup & permissions re-checks everything.",
+                "Closes the settings pages that could switch blocking off. Turning it off takes the " +
+                "paragraph and ${OffSwitchGuard.DELAY_LABEL}; then you have ${OffSwitchGuard.WINDOW_LABEL} to do it.",
+            "If blocking stops" to
+                "Some phones shut AppBlocker down. With the computer permission it comes back by itself, " +
+                "usually within two minutes. Otherwise a notification tells you.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Block,
         title = "Quick Block",
-        summary = "Your main on/off block list.",
-        paragraphs = listOf(
-            "Quick Block is one list of apps that are blocked whenever it's on. Edit the list " +
-                "from the Blocking tab; opening any app on it shows the block screen instead.",
-        ),
+        summary = "Your main block list.",
+        paragraphs = listOf("The apps on this list are blocked while Quick Block is on."),
         points = listOf(
-            "Sessions" to
-                "Start a Timer (block for a set duration) or a Pomodoro (blocked focus rounds " +
-                "with unblocked breaks) from the Quick Block card.",
+            "Timer & Pomodoro" to "Block for a set time, or in focus rounds with breaks.",
             "Pause" to
-                "Quick Block can be paused when no Strict session is running. Pausing also lifts " +
-                "the websites that were auto-blocked with your apps. Anything you locked on the " +
-                "Locks page stays blocked through the pause.",
-            "Extra options" to
-                "Block adult sites and in-app purchase popups, and auto-add newly installed apps " +
-                "to the block list so a fresh install can't sidestep you.",
-            "Websites come along" to
-                "Blocking a popular social app also blocks its website and short links in " +
-                "your browser automatically — YouTube → youtube.com and youtu.be, X → x.com " +
-                "and t.co…",
-            "Always blocked" to
-                "Instagram, Grok and Mi Browser are blocked for good. There is no switch for " +
-                "them, whatever Quick Block is doing.",
+                "Possible while no Strict Mode runs. What you locked on the Locks page stays blocked.",
+            "Extra options" to "Block adult sites, in-app purchases and every new app you install.",
+            "Websites come along" to "Blocking a social app also blocks its website and short links.",
+            "Always blocked" to "Instagram, Grok and Mi Browser. There is no switch for them.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Password,
         title = "Locks & \"I'm struggling\"",
-        summary = "Shut one thing for days, or everything in one tap.",
-        paragraphs = listOf(
-            "A lock is Strict Mode for a single app or word. Everything else stays free to " +
-                "change; the locked one can't be taken off your list until its time is up.",
-        ),
+        summary = "Lock one thing for days, or everything in one tap.",
+        paragraphs = listOf("A lock is Strict Mode for a single app or word."),
         points = listOf(
             "Locking something" to
-                "Blocking tab ▸ Locks. Pick a blocked app or word and a number of days. A lock " +
-                "can be made longer, never shorter, and it holds while Quick Block is paused.",
+                "Blocking tab ▸ Locks: pick an app or word and the number of days. A lock can be made " +
+                "longer, never shorter.",
             "\"I'm struggling. Lock it all now\"" to
-                "The red button at the top of the Blocking tab. One tap locks your social media " +
-                "apps and YouTube until 6:00 in the morning, for at least three hours. It asks " +
-                "nothing and it can't be undone.",
-            "What stays open" to
-                "WhatsApp and your other messengers, calls, browsers and the AI apps.",
+                "One tap locks your social media apps and YouTube until 6:00 in the morning, for at " +
+                "least three hours. It can't be undone.",
+            "What stays open" to "WhatsApp and other messengers, calls, browsers and AI apps.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Widgets,
         title = "Templates",
-        summary = "One-tap presets for common situations.",
+        summary = "Ready-made schedules.",
         paragraphs = listOf(
-            "A template is a ready-made time schedule with its own set of apps — Social Detox, " +
-                "Study, Sleep and friends. Tapping one adds it to your schedules and can switch " +
-                "on matching extras, like blocking adult sites or in-app purchases.",
-            "You can choose which apps a template covers before you use it; nothing changes " +
-                "until you tap Save. Tapping it again later never takes away apps you have added " +
-                "to that schedule while a Strict session runs.",
+            "Social Detox, Study, Sleep and more, each with its own apps. Nothing changes until you tap Save.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Schedule,
         title = "Schedules",
-        summary = "Five kinds of automatic, conditional blocking.",
-        paragraphs = listOf(
-            "A schedule blocks its chosen apps only while its condition is met — so the same " +
-                "app can be free at lunch and blocked all evening. The five types:",
-        ),
+        summary = "Blocking at certain times or places.",
+        paragraphs = listOf("A schedule blocks its apps only while its condition is met."),
         points = listOf(
-            "Time" to "Blocked during a daily time window, on the weekdays you pick.",
-            "Daily limit" to
-                "A minutes-per-day allowance; once it's used up, blocked till midnight.",
-            "Open limit" to "A number of opens per day; past it, blocked till midnight.",
-            "Wi-Fi" to "Blocked while you're on a chosen network (or any Wi-Fi).",
-            "Location" to "Blocked within a radius of a place you pick (school, office…).",
+            "Time" to "In a daily time window, on the weekdays you pick.",
+            "Daily limit" to "After so many minutes a day, blocked until midnight.",
+            "Open limit" to "After so many opens a day, blocked until midnight.",
+            "Wi-Fi" to "While you're on a chosen network, or on any Wi-Fi.",
+            "Location" to "Near a place you pick, like school or the office.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Lock,
         title = "Strict Mode",
-        summary = "The no-way-out commitment timer.",
-        paragraphs = listOf(
-            "Strict Mode is for when you don't trust future-you. Set a timer and every app on " +
-                "your block list is blocked outright until it runs out — no stopping early, " +
-                "that's the point.",
-        ),
+        summary = "A timer you can't stop.",
+        paragraphs = listOf("Everything on your block list stays blocked until the timer ends."),
         points = listOf(
-            "While it's active" to
-                "You can add blocks but not remove them, and turning off the built-in adult " +
-                "filter is locked. The Allowlist and daily-limit schedules can still be changed, " +
-                "but everything on your block list stays blocked in both.",
-            "Escape hatches sealed" to
-                "The dangerous settings pages (accessibility, device admin, the app's own " +
-                "App info) bounce you straight back out, and uninstalling is prevented.",
+            "While it runs" to
+                "You can add blocks, not remove them. Allowlist and daily-limit schedules can still be " +
+                "changed, but your block list stays blocked in both.",
+            "No way round" to
+                "The settings pages that could switch blocking off are closed, and AppBlocker can't be uninstalled.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Language,
         title = "Blocked words & websites",
-        summary = "Word and site filtering, in your browser and beyond.",
+        summary = "Filter words and sites, in browsers and apps.",
         paragraphs = listOf(
-            "Add words you never want to see under Blocking ▸ Blocked words. In your browser, a " +
-                "word blocks the sites and searches that match it — it reads the address bar, " +
-                "so a page that merely mentions the word doesn't trigger it. In every other " +
-                "app (when \"block in every app\" is on), the word appearing on screen blocks " +
-                "immediately.",
+            "In a browser, a word blocks the sites and searches that match it. In other apps it blocks as " +
+                "soon as it shows up on screen.",
         ),
         points = listOf(
             "Six hours" to
-                "The app a blocked word appeared in stays locked for six hours, your browser " +
-                "included. A website you added yourself counts as a word. Only the website of an " +
-                "app you blocked is gentler: just that page is covered.",
+                "The app a blocked word appeared in stays locked for six hours, your browser included. " +
+                "A website you added yourself counts as a word. The website of an app you blocked is only covered.",
             "Apps that are never read" to
-                "The phone app and Settings are always left alone. You can add others under " +
-                "\"Skip these apps\", except browsers, social media, dating and AI apps.",
+                "The phone app and Settings. You can add others under \"Skip these apps\", but not " +
+                "browsers, social media, dating or AI apps.",
             "Adult filter" to
-                "A built-in adult site list plus a word pack (English + Arabic) that works " +
-                "everywhere, on by default. Turning either one off means typing out a paragraph " +
-                "and then waiting seven days, and it is impossible during Strict Mode. The sites " +
-                "are \"Porn sites blocking\" in the Quick Block editor, the words \"Adult content " +
-                "pack\" under Blocked words.",
+                "A site list and a word pack in English and Arabic. Turning either one off takes a typed " +
+                "paragraph and seven days. During Strict Mode it is impossible.",
             "The danger hour" to
-                "Three different adult words within half an hour close every browser for an " +
-                "hour. Nothing else on the phone is touched.",
+                "Three different adult words within half an hour close every browser for an hour.",
             "Sites it learns" to
-                "A site where adult words came up in two different browsers is blocked from then " +
-                "on. Search engines and AI assistants are never learned. The list is at the bottom " +
-                "of Blocked words. A wrong one comes off there: type out the paragraph, wait seven " +
-                "days, then tap the bin again within half an hour. Not during Strict Mode. Its " +
-                "pages are still read for blocked words, and it isn't learned a second time.",
-            "Unsupported browsers" to
-                "Blocking a site needs the address bar, which AppBlocker can read in most " +
-                "browsers but can't promise in all of them. So a browser it can't read is " +
-                "always blocked outright — there's no switch — and can't be used as a loophole.",
-            "Auto site blocking" to
-                "Blocking a social app adds its domains and short links (fb.watch, redd.it, " +
-                "pin.it, t.co…) without you typing anything.",
+                "A site where adult words came up in two browsers is blocked from then on. The list is at " +
+                "the bottom of Blocked words. Removing one takes the paragraph and seven days, then a tap " +
+                "on the bin within half an hour.",
+            "Unsupported browsers" to "A browser AppBlocker can't read is always blocked.",
             "Family filter" to
-                "Profile ▸ Family filter sets up a filter in the network itself, which keeps " +
-                "working even while this app is not.",
+                "A filter in the network itself (Profile ▸ Family filter). It works even while this app does not.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Block,
         title = "The block screen",
-        summary = "What you see when something is blocked — and why.",
-        paragraphs = listOf(
-            "When a blocked app or page opens, a full-screen cover appears instantly. It " +
-                "always tells you exactly why: which schedule (by name), which limit you hit, " +
-                "Quick Block, Strict Mode, or the matched word.",
-        ),
+        summary = "What you see when something is blocked.",
+        paragraphs = listOf("It covers the app or page and tells you why."),
         points = listOf(
-            "Minutes reclaimed" to
-                "The big number counts every blocked attempt as roughly three minutes of " +
-                "scrolling you didn't do.",
-            "Honest counting" to
-                "Each attempt is counted once — sitting on the block screen doesn't inflate " +
-                "your stats.",
+            "Minutes reclaimed" to "Each blocked attempt counts as about three minutes you didn't scroll.",
             "\"Got it\"" to
-                "On a blocked app it takes you to your home screen. On a blocked page it goes one " +
-                "page back; if the page is still there, a second tap goes to the home screen. If a " +
-                "blocked word or an adult site was the reason, the browser itself is locked then.",
+                "An app: back to your home screen. A page: one page back, and a second tap goes to the home screen.",
             "\"Talk to coach\"" to
-                "Closes the block screen and opens the AI Coach, which knows what had just been " +
-                "blocked: the app's name or the kind of thing, never the word or the address. " +
-                "The button is only there while the coach is switched on.",
+                "Opens the AI Coach. It is told the app's name or the kind of thing, never the word or the address.",
         ),
     ),
     Topic(
         icon = Icons.Filled.PlayCircle,
         title = "YouTube Shorts",
-        summary = "Kill the Shorts feed, keep the rest of YouTube.",
+        summary = "Blocks Shorts, keeps the rest of YouTube.",
         paragraphs = listOf(
-            "With the Shorts option on (and Quick Block active), the Shorts player is " +
-                "covered the moment it appears — in the YouTube app and at youtube.com/shorts " +
-                "in your browser — while search, subscriptions and normal videos keep working. " +
-                "Scroll out of Shorts and the cover lifts by itself.",
+            "With this option and Quick Block on, Shorts are covered in the app and in your browser. " +
+                "Normal videos keep working.",
         ),
     ),
     Topic(
         icon = Icons.Filled.BarChart,
         title = "Insights: your numbers",
-        summary = "Everything the Insights tab shows, view by view.",
-        paragraphs = listOf(
-            "The Insights tab needs Usage Access (a one-time system permission — the tab " +
-                "prompts you, and the gear icon reopens that settings page). It has three " +
-                "views: Day, Week and Trend (the last 30 days).",
-        ),
+        summary = "What the Insights tab shows.",
+        paragraphs = listOf("It needs Usage Access and has three views: Day, Week and Trend (30 days)."),
         points = listOf(
-            "Your day in words" to
-                "The top card says how it is going in a sentence: your screen time for the view " +
-                "and how that compares with your usual.",
-            "Today's wins" to
-                "On the Day view: how often something was blocked today, roughly how much time " +
-                "that gave back, and how long Strict Mode ran.",
-            "The activity chart" to
-                "Tap or drag across the bars to inspect any hour (Day) or day (Week/Trend); " +
-                "the busiest bar gets a \"peak\" badge, and Day/Week add a category breakdown " +
-                "(Social media, Entertainment, Games…).",
-            "Most used" to
-                "Your top apps, straight under the chart. Tap one for its details. The AI Coach " +
-                "and your goals come next, and Trend adds your biggest time-savers and biggest " +
-                "increases.",
+            "The chart" to "Tap or drag across the bars to look at an hour or a day.",
+            "Most used" to "Your top apps. Tap one for its details.",
             "More details" to
-                "Everything else is folded behind this button: how much of a 16-hour waking day " +
-                "went to the phone, your busiest hour, a productive/distracting/neutral split, " +
-                "weekdays against weekends, apps going up or down, a summary with a usage rating, " +
-                "the most opened apps and every blocked attempt.",
-            "Focus & distractions" to
-                "Also under More details, on the Day view: your longest focus stretch and longest " +
-                "continuous use, notifications (needs Notification access — tap the tile to grant " +
-                "it), pickups and the mood check-in.",
+                "Your busiest hour, productive and distracting time, blocked attempts, notifications, " +
+                "pickups and the mood check-in.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Flag,
         title = "Goals, mood & AI Coach",
-        summary = "Set targets, track streaks, and get coached on your data.",
-        paragraphs = listOf(
-            "The AI Coach and your goals sit on the Insights tab, under your most used apps. " +
-                "The mood check-in is at the end of the Day view, under More details.",
-        ),
+        summary = "Targets, streaks and a coach who knows your numbers.",
+        paragraphs = listOf("All of it is on the Insights tab."),
         points = listOf(
-            "Three kinds of goal" to
-                "Total screen time under X per day, one app under X per day, or fewer than " +
-                "N unlocks per day. Each shows a live progress bar, a streak flame, and dots " +
-                "for the last 7 days (hit or missed). You hit a goal by finishing the day " +
-                "under its target.",
-            "Enforce with a schedule" to
-                "Turns a time goal into a real daily-limit schedule — the app then blocks " +
-                "when the time is up instead of just reporting it.",
-            "No editing" to
-                "Remove a goal (this clears its history) and add it again.",
-            "Mood check-in" to
-                "Once a day, slide from \"Very distracted\" to \"In control\" and optionally " +
-                "add a note. Your last week of moods feeds the coach's context.",
+            "Goals" to
+                "For total screen time, one app, or unlocks per day. You reach one by finishing the day under it.",
+            "Enforce with a schedule" to "Turns a time goal into a daily limit that really blocks.",
+            "Mood check-in" to "Once a day, with a note if you like. The coach sees your last week.",
             "AI Coach" to
-                "Writes short daily tips from your stats, goals and moods, and you can chat " +
-                "with it. It is also told your clean counter (days, longest run and when you " +
-                "relapsed), never your journal. It runs on Google's Gemini and works right out " +
-                "of the box — nothing " +
-                "to set up. \"New tips\" fetches a fresh take; when you're offline the coach " +
-                "pauses and everything else in the app works normally.",
+                "Daily tips and a chat, answered by Google's Gemini. It is told your screen time, goals, " +
+                "moods and your counter, never your journal.",
             "Switching the coach off" to
-                "Profile ▸ Protection has a switch for it. Off, the coach sends nothing to Google and " +
-                "its tips, chat, suggestions and block screen button are gone. Everything you " +
-                "blocked stays blocked, so Strict Mode doesn't lock this switch. You can also have " +
-                "the chat, and everything the coach remembers about you, deleted.",
+                "Profile ▸ Protection. Nothing is sent to Google then, and what you blocked stays blocked. " +
+                "You can also delete the chat and what it remembers about you.",
         ),
     ),
     Topic(
@@ -510,49 +393,16 @@ private val TOPICS = listOf(
         title = "Your counter & journal",
         summary = "How long it has been, and a page for every day.",
         paragraphs = listOf(
-            "Both live in Profile under Recovery. The counter is the only number in the app " +
-                "that is about you rather than about your phone, and the journal is the only " +
-                "place in it you write in your own words.",
-            "The journal never leaves this phone. The counter is kept here too, and the AI " +
-                "Coach is told its numbers so it can help: days clean, your longest run and when " +
-                "you relapsed. Neither is ever in a bug report or in the report your phone sends " +
-                "about itself.",
+            "Both are at the top of Profile. The journal never leaves this phone. The AI Coach is told the " +
+                "counter's numbers. Neither is ever in a report.",
         ),
         points = listOf(
-            "Your counter" to
-                "How long since your last relapse, in days, hours, minutes and seconds, " +
-                "counting live while the screen is open. The number appears here and nowhere " +
-                "else — no badge, no home-screen card.",
-            "Starting it" to
-                "“Start the count” begins from this moment. If you had already been " +
-                "going a while, “I started earlier than now” lets you say when. You can " +
-                "correct the start at any time from “Change the start time”; it records " +
-                "nothing, it just fixes the date being counted from.",
+            "Starting it" to "“Start the count” begins now. “I started earlier than now” lets you say when.",
             "When it happens" to
-                "“It happened — start again” asks first, then records the day and " +
-                "restarts from zero. “It happened earlier — pick when” dates it to " +
-                "when it really was, which is usually the night before you admit it.",
-            "Undo" to
-                "For 24 hours after a reset there is an Undo button that puts everything back " +
-                "exactly — the old start, the old record, and the date removed from the " +
-                "history. It is there so one mis-tap can never cost you a long run.",
-            "Your longest run" to
-                "Shown quietly under the count once you are past a day, and only while it is " +
-                "longer than the run you are on. On the day of a reset it is not shown at all.",
-            "The journal" to
-                "One page per calendar day. Today is the card at the top; every day you have " +
-                "written on is listed underneath, newest first, with a small red dot on the " +
-                "days a reset was recorded. The calendar button opens any date, so a day you " +
-                "missed can still be written about later.",
-            "The four headings" to
-                "What happened · What set it off · What helped · Tomorrow. Tapping " +
-                "one drops that heading into the page without touching what you have already " +
-                "written. They are optional — the page is yours to use however you like.",
-            "Saving and deleting" to
-                "It saves as you type and again when you leave the page, so nothing is lost if " +
-                "the phone dies mid-sentence. Empty a day completely and the day is removed " +
-                "instead of sitting in the list as a date with nothing on it. Entries are kept " +
-                "forever — unlike the mood check-in, nothing here is ever pruned.",
+                "“It happened — start again” records the day and starts from zero. “It happened earlier — " +
+                "pick when” dates it to when it really was.",
+            "Undo" to "For 24 hours after a reset, everything can be put back exactly.",
+            "The journal" to "One page per day, saved as you type. The calendar opens any day.",
         ),
     ),
     Topic(
@@ -560,31 +410,21 @@ private val TOPICS = listOf(
         title = "Updates",
         summary = "How new versions reach you.",
         paragraphs = listOf(
-            "The app updates itself: it checks its GitHub releases, and when a new version " +
-                "exists you get a prompt (or tap the version row in Profile to check " +
-                "manually). Blocking simply carries on afterwards; there is nothing to switch " +
-                "back on.",
-            "With Profile ▸ Update automatically on, new versions install by themselves on " +
-                "Wi-Fi.",
+            "You get a message when there is a new version. With Profile ▸ Update automatically on, it " +
+                "installs by itself on Wi-Fi. Blocking carries on.",
         ),
     ),
     Topic(
         icon = Icons.Filled.Palette,
         title = "Make it yours",
         summary = "Icon, theme, a grey screen and gentle reminders.",
-        paragraphs = listOf(
-            "Profile ▸ Appearance lets you pick the app's launcher icon (six styles — the " +
-                "block screen shows the same icon you picked) and choose light, dark or " +
-                "system theme. You can also set your name so the app greets you properly.",
-        ),
+        paragraphs = listOf("All of it is in Profile ▸ Appearance."),
         points = listOf(
-            "Black & white screen" to
-                "Profile ▸ Appearance turns the whole phone grey, so apps lose some of their pull. " +
-                "Switch it on and off whenever you like.",
+            "Icon, theme and block screen" to "Pick the app's icon, light or dark, and how the block screen looks.",
+            "Black & white screen" to "Turns the whole phone grey, so apps are less tempting.",
             "Time check-ins" to
-                "After 15 minutes of social media or YouTube in one go a small card slides in at " +
-                "the top, and again every 10 minutes. It only reminds you; it never blocks. The " +
-                "card for it is on the Blocking tab.",
+                "A small card after 15 minutes of social media or YouTube, then every 10 minutes. It only " +
+                "reminds you; it never blocks.",
         ),
     ),
 )

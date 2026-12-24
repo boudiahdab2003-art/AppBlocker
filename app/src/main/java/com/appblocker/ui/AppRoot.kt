@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.data.AiCoach
 import com.appblocker.data.OutageLog
@@ -90,6 +91,7 @@ private sealed interface Overlay {
     /** [startDay] opens straight onto one day — the counter's "write about today". */
     data class Journal(val startDay: Int? = null) : Overlay
     data object BlockThemePicker : Overlay
+    data object CheckIns : Overlay
     data class NewSchedule(val type: ScheduleType) : Overlay
     data class EditSchedule(val schedule: Schedule) : Overlay
 }
@@ -164,10 +166,20 @@ fun AppRoot(
     // System back closes an open editor overlay instead of exiting the app.
     BackHandler(enabled = overlay != null) { overlay = null }
 
+    // The update popup, drawn last. A download that is running or did not come always shows; the offer
+    // comes once per launch, and waits while something is being typed or set up.
+    val updatePopup = when (updateState) {
+        is UpdateState.Downloading, is UpdateState.Stopped -> updateState
+        else -> updatePrompt?.let { UpdateState.Available(it) }
+            ?.takeIf { gate == null && disclosure == null && overlay != Overlay.Onboarding }
+    }
+
     Box(Modifier.fillMaxSize().background(appBackground())) {
     // Editor overlays slide up over the current tab; the main scaffold cross-fades back in.
     AnimatedContent(
         targetState = overlay,
+        // Behind the update popup it is there to be seen, not to be read out or reached.
+        modifier = if (updatePopup != null) Modifier.clearAndSetSemantics {} else Modifier,
         transitionSpec = {
             if (targetState != null) {
                 (slideInVertically { it } + fadeIn()) togetherWith fadeOut()
@@ -250,6 +262,8 @@ fun AppRoot(
             is Overlay.BlockThemePicker ->
                 BlockThemePickerScreen(
                     strictActive = strictActive, onBack = { overlay = null })
+            is Overlay.CheckIns ->
+                SocialNudgeScreen(onBack = { overlay = null })
             is Overlay.NewSchedule ->
                 ScheduleEditorScreen(
                     type = o.type, existing = null, strictActive = strictActive,
@@ -282,6 +296,7 @@ fun AppRoot(
                 onOpenScenarios = { overlay = Overlay.Scenarios },
                 onOpenIconPicker = { overlay = Overlay.IconPicker },
                 onOpenBlockThemePicker = { overlay = Overlay.BlockThemePicker },
+                onOpenCheckIns = { overlay = Overlay.CheckIns },
                 onOpenCounter = { overlay = Overlay.CleanCounter },
                 onOpenJournal = { overlay = Overlay.Journal() },
                 onRequestGate = { copy, confirm -> gate = copy to confirm },
@@ -344,34 +359,6 @@ fun AppRoot(
         }
     }
 
-    // Big, unmissable prompt when a newer version is found — shown ONCE per launch (the
-    // launch check feeds it). Manual checks from Profile only update that row, no popup.
-    updatePrompt?.let { release ->
-        AlertDialog(
-            onDismissRequest = { updateVm.dismissPrompt() },
-            title = { Text(stringResource(R.string.update_available)) },
-            text = {
-                Text(
-                    "Version ${release.version} is ready." +
-                        if (release.notes.isNotBlank()) "\n\n${release.notes}" else ""
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        updateVm.dismissPrompt()
-                        updateVm.downloadAndInstall(release)
-                    }
-                ) { Text(stringResource(R.string.update_now)) }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { updateVm.dismissPrompt() }
-                ) { Text(stringResource(R.string.update_later)) }
-            },
-        )
-    }
-
     // ⚠️ **A new install is asked before it sends anything by itself** (ReportConsent — his choice
     // of 28 Sep 2026, after a stranger's install sent its profile unasked). After the walkthrough,
     // never over another dialog, and his own installs already count as yes so they never see it.
@@ -381,7 +368,7 @@ fun AppRoot(
         askReports = overlay == null && BugReportSender.enabled() && SettingsStore.setupSeen(context) &&
             ReportConsent.state(context) == ReportConsent.State.UNASKED
     }
-    if (askReports && updatePrompt == null && disclosure == null && gate == null) {
+    if (askReports && updatePopup == null && disclosure == null && gate == null) {
         AlertDialog(
             onDismissRequest = { askReports = false },
             title = { Text(stringResource(R.string.report_consent_title)) },
@@ -417,22 +404,13 @@ fun AppRoot(
         )
     }
 
-    // Global download progress while an update is being fetched.
-    (updateState as? UpdateState.Downloading)?.let { dl ->
-        AlertDialog(
-            // Not dismissable by tapping away — an accidental tap shouldn't abandon a download.
-            // Cancel is explicit, and it has to exist: this dialog covers the screen, so without
-            // it a stalled transfer leaves nothing to tap.
-            onDismissRequest = {},
-            confirmButton = {
-                TextButton(onClick = { updateVm.cancelDownload() }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-            title = { Text(stringResource(R.string.update_downloading)) },
-            text = { Text("${dl.percent}%") },
-        )
-    }
+    UpdatePopup(
+        state = updatePopup,
+        current = updateVm.currentVersion,
+        onUpdate = updateVm::downloadAndInstall,
+        onLater = updateVm::later,
+        onCancel = updateVm::cancelDownload,
+    )
     }
 }
 
@@ -459,6 +437,7 @@ private fun MainScaffold(
     onOpenScenarios: () -> Unit,
     onOpenIconPicker: () -> Unit,
     onOpenBlockThemePicker: () -> Unit,
+    onOpenCheckIns: () -> Unit,
     onOpenCounter: () -> Unit,
     onOpenJournal: () -> Unit,
     /** Ask for the typed gate. It is drawn by AppRoot, over the window — not here; see the layer
@@ -540,6 +519,7 @@ private fun MainScaffold(
                     onOpenScenarios = onOpenScenarios,
                     onOpenIconPicker = onOpenIconPicker,
                     onOpenBlockThemePicker = onOpenBlockThemePicker,
+                    onOpenCheckIns = onOpenCheckIns,
                     onOpenCounter = onOpenCounter,
                     onOpenJournal = onOpenJournal,
                     onRequestGate = onRequestGate,

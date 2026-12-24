@@ -33,7 +33,7 @@ import com.appblocker.ui.theme.AppGradients
 import com.appblocker.ui.theme.softGlow
 
 /** Profile ▸ What's new: the app's full version history, newest first, with the installed
- *  version highlighted. Written to show how far the project has come. */
+ *  version highlighted. */
 @Composable
 fun ChangelogScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -43,20 +43,6 @@ fun ChangelogScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         EditorTopBar(title = "What's new", onBack = onBack)
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-            item {
-                Text(
-                    "${changelog.size} versions and counting",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    "Everything this app has become, release by release.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 16.dp),
-                )
-            }
             items(changelog.size) { i ->
                 VersionCard(changelog[i], isCurrent = changelog[i].version == current)
                 Spacer(Modifier.padding(top = 14.dp))

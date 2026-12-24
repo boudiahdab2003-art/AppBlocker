@@ -10,7 +10,9 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BugReport
@@ -41,30 +45,27 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.Diversity3
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Timelapse
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -86,20 +87,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.appblocker.Dist
 import com.appblocker.R
 import com.appblocker.data.AppIcons
 import com.appblocker.data.AppLocale
-import com.appblocker.data.AttemptCounter
 import com.appblocker.data.BlockLayouts
 import com.appblocker.data.BlockThemes
 import com.appblocker.data.DeviceBoot
@@ -111,6 +115,7 @@ import com.appblocker.data.ReportConsent
 import com.appblocker.data.ServiceHealth
 import com.appblocker.data.NetworkFilter
 import com.appblocker.data.SettingsStore
+import com.appblocker.data.SocialNudge
 import com.appblocker.data.UninstallUnlock
 import com.appblocker.service.AccessibilityUtil
 import com.appblocker.service.BugReportSender
@@ -119,7 +124,10 @@ import com.appblocker.service.ProtectionState
 import com.appblocker.service.ProtectionWatchdog
 import com.appblocker.ui.theme.AppCard
 import com.appblocker.ui.theme.AppGradients
+import com.appblocker.ui.theme.AppShapes
 import com.appblocker.ui.theme.LocalThemeController
+import com.appblocker.ui.theme.Radius
+import com.appblocker.ui.theme.appStatusColors
 import com.appblocker.ui.theme.pageWidth
 import kotlinx.coroutines.delay
 
@@ -159,19 +167,16 @@ fun ProfileScreen(
     onOpenScenarios: () -> Unit = {},
     onOpenIconPicker: () -> Unit = {},
     onOpenBlockThemePicker: () -> Unit = {},
+    onOpenCheckIns: () -> Unit = {},
     onOpenCounter: () -> Unit = {},
     onOpenJournal: () -> Unit = {},
     /** Ask AppRoot for the typed gate. This screen must not draw it itself: it is a tab inside the
      *  scaffold, and [FrictionGate] sizes itself from the space it is handed. */
     onRequestGate: (GateCopy, () -> Unit) -> Unit = { _, _ -> },
     updateVm: UpdateViewModel = viewModel(),
-    vm: HomeViewModel = viewModel(),
-    scheduleVm: ScheduleViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val updateState by updateVm.state.collectAsState()
-    val appsBlocked by vm.appsBlocked.collectAsState()
-    val schedules by scheduleVm.schedules.collectAsState()
     // Re-read on each resume so PIN / device-admin / permission changes elsewhere are reflected.
     val resumeTick = resumeTick()
     var pinSet by remember(resumeTick) { mutableStateOf(PinStore.isSet(context)) }
@@ -195,7 +200,6 @@ fun ProfileScreen(
     // so they cannot be stranded this way.)
     var adminOn by remember { mutableStateOf(isDeviceAdminActive(context)) }
     LaunchedEffect(resumeTick) { adminOn = isDeviceAdminActive(context) }
-    val blocksToday = remember(resumeTick) { AttemptCounter.summary(context).sumOf { it.today } }
     // Swallowed-error report, re-read on resume like the rest of this screen's live state.
     var healthErrors by remember(resumeTick) { mutableStateOf(ServiceHealth.errorCount(context)) }
     val healthError = remember(resumeTick) { ServiceHealth.lastError(context) }
@@ -298,7 +302,6 @@ fun ProfileScreen(
     ) {
         ProfileHeader(
             name = userName,
-            version = appVersion(context),
             protectionOk = protectionStatus.ok,
             statusText = protectionStatus.text,
             fixable = protectionStatus.fixable,
@@ -313,20 +316,23 @@ fun ProfileScreen(
 
         if (locked) {
             Spacer(Modifier.height(12.dp))
-            Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)).padding(14.dp)
+            Row(
+                Modifier.fillMaxWidth().clip(AppShapes.medium).background(AppGradients.strict)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Icon(Icons.Filled.Lock, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(12.dp))
                 Text(
                     stringResource(R.string.profile_strict_banner),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodySmall, color = Color.White,
                 )
             }
         }
 
-        // "Grouped and short" (invariant 122, his pick of three drawn directions): the places he
-        // goes, as four big shortcuts. The counter keeps its rule — a way in, never its number.
-        Spacer(Modifier.height(14.dp))
+        // "Grouped and short" (invariant 122): the places people go, as shortcuts. The counter keeps
+        // its rule — a way in, never its number.
+        Spacer(Modifier.height(12.dp))
         ProfileShortcuts(
             onCounter = onOpenCounter,
             onJournal = onOpenJournal,
@@ -343,6 +349,7 @@ fun ProfileScreen(
             SettingCard {
                 ProfileRow(
                     icon = Icons.Filled.Warning,
+                    tint = Tile.amber,
                     title = pluralStringResource(
                         R.plurals.profile_health_errors_title,
                         healthErrors, healthErrors.toString(),
@@ -359,78 +366,17 @@ fun ProfileScreen(
                     onClick = { ServiceHealth.clearErrors(context); healthErrors = 0 },
                 )
             }
+            Spacer(Modifier.height(12.dp))
         }
         SettingCard {
-            ProfileRow(
-                icon = Icons.Filled.BugReport,
-                title = stringResource(R.string.profile_report_title),
-                subtitle = if (BugReportSender.enabled()) {
-                    stringResource(R.string.profile_report_subtitle)
-                } else {
-                    stringResource(R.string.profile_report_disabled)
-                },
-                chevron = true,
-                // Deliberately allowed during Strict: reporting a bug changes no protection, and
-                // Strict Mode is exactly when a bug is most worth hearing about.
-                enabled = BugReportSender.enabled(),
-                onClick = { showReport = true },
-            )
-            // The answer to the first-open question, changeable here (ReportConsent). Allowed
-            // during Strict for the same reason as the row above: it changes no protection.
-            if (BugReportSender.enabled()) {
-                Divider()
-                ProfileRow(
-                    icon = Icons.Filled.PrivacyTip,
-                    title = stringResource(R.string.profile_autoreport_title),
-                    subtitle = stringResource(
-                        if (autoReports) R.string.profile_autoreport_on else R.string.profile_autoreport_off,
-                    ),
-                    badge = autoReports,
-                    enabled = true,
-                    onClick = {
-                        autoReports = !autoReports
-                        ReportConsent.answer(context, yes = autoReports)
-                        if (autoReports) {
-                            BugReportSender.reportDeviceProfile(context.applicationContext)
-                            BugReportSender.flush(context.applicationContext)
-                        }
-                    },
-                )
-            }
-            // The other thing that leaves the phone, next to the reports (invariant 148). Never locked by
-            // Strict: with the coach off, everything that is blocked stays blocked.
-            Divider()
-            ProfileRow(
-                icon = Icons.Filled.AutoAwesome,
-                title = stringResource(R.string.account_coach),
-                subtitle = stringResource(if (coachOn) R.string.coach_switch_on else R.string.coach_switch_off),
-                badge = coachOn,
-                enabled = true,
-                onClick = { showCoachSwitch = true },
-            )
-        }
-        SettingCard {
-            // The PIN is gone from Profile (invariant 123, the owner's choice): no way to set or
-            // change one. A PIN set before keeps its Remove row, so nobody is left behind a lock
-            // with no way out of it.
-            if (pinSet) {
-                ProfileRow(
-                    icon = Icons.Filled.Delete,
-                    title = stringResource(R.string.profile_pin_remove),
-                    subtitle = stringResource(R.string.profile_pin_remove_subtitle),
-                    chevron = true,
-                    destructive = true,
-                    enabled = !locked,
-                    onClick = { PinStore.clear(context); pinSet = false },
-                )
-                Divider()
-            }
             ProfileRow(
                 icon = Icons.Filled.Shield,
+                tint = Tile.blue,
                 title = stringResource(R.string.profile_uninstall_title),
                 // Says so out loud when it's off. The guard makes the *page* hard to reach, but
                 // the actual "you cannot uninstall this" comes from device admin — and the two
                 // being separate switches means the app can look protected while it isn't.
+                warn = !adminOn,
                 subtitle = when {
                     !adminOn -> stringResource(R.string.profile_uninstall_off)
                     uninstallTap == OffSwitchGuard.Tap.REFUSED_STRICT &&
@@ -489,6 +435,7 @@ fun ProfileScreen(
                 Divider()
                 ProfileRow(
                     icon = Icons.Filled.Close,
+                    tint = Tile.slate,
                     title = stringResource(R.string.profile_uninstall_cancel_title),
                     subtitle = stringResource(R.string.profile_uninstall_cancel_subtitle),
                     chevron = true,
@@ -503,7 +450,9 @@ fun ProfileScreen(
             Divider()
             ProfileRow(
                 icon = Icons.Filled.Key,
+                tint = Tile.violet,
                 title = stringResource(R.string.profile_guard_title),
+                warn = !guardOn,
                 subtitle = when {
                     !guardOn -> stringResource(R.string.profile_guard_off)
                     // A wait started before the session keeps running, so it keeps its countdown —
@@ -566,6 +515,7 @@ fun ProfileScreen(
                 Divider()
                 ProfileRow(
                     icon = Icons.Filled.Close,
+                    tint = Tile.slate,
                     title = stringResource(R.string.profile_guard_cancel_title),
                     subtitle = stringResource(R.string.profile_guard_cancel_subtitle),
                     chevron = true,
@@ -578,33 +528,67 @@ fun ProfileScreen(
                     },
                 )
             }
-        }
-
-        // The family filter is protection, not "about" (invariant 122).
-        SettingCard {
+            // The family filter is protection, not "about" (invariant 122).
+            Divider()
             ProfileRow(
-                icon = Icons.Filled.Shield,
+                icon = Icons.Filled.Public,
+                tint = Tile.green,
                 title = stringResource(R.string.profile_netdns_title),
-                subtitle = stringResource(
-                    if (netFiltering) R.string.profile_netdns_subtitle_on
-                    else R.string.profile_netdns_subtitle_off,
+                subtitle = stringResource(R.string.profile_netdns_subtitle),
+                value = stringResource(
+                    if (netFiltering) R.string.profile_status_on else R.string.profile_status_off,
                 ),
                 chevron = true,
                 enabled = true,
                 onClick = onOpenNetworkFilter,
             )
+            // Never locked by Strict (invariant 148): with the coach off, everything that is blocked
+            // stays blocked.
+            Divider()
+            ProfileRow(
+                icon = Icons.Filled.AutoAwesome,
+                tint = Tile.pink,
+                title = stringResource(R.string.account_coach),
+                subtitle = stringResource(if (coachOn) R.string.coach_switch_on else R.string.coach_switch_off),
+                badge = coachOn,
+                enabled = true,
+                onClick = { showCoachSwitch = true },
+            )
+            Divider()
+            ProfileRow(
+                icon = Icons.Filled.Tune,
+                tint = Tile.slate,
+                title = stringResource(R.string.profile_permissions_title),
+                chevron = true,
+                enabled = !locked,
+                onClick = onOpenPermissions,
+            )
+            // The PIN is gone from Profile (invariant 123, the owner's choice): no way to set or
+            // change one. A PIN set before keeps its Remove row, so nobody is left behind a lock
+            // with no way out of it.
+            if (pinSet) {
+                Divider()
+                ProfileRow(
+                    icon = Icons.Filled.Delete,
+                    tint = MaterialTheme.colorScheme.error,
+                    title = stringResource(R.string.profile_pin_remove),
+                    subtitle = stringResource(R.string.profile_pin_remove_subtitle),
+                    chevron = true,
+                    destructive = true,
+                    enabled = !locked,
+                    onClick = { PinStore.clear(context); pinSet = false },
+                )
+            }
         }
 
         SectionTitle(stringResource(R.string.profile_section_appearance))
         SettingCard {
             ProfileRow(
                 icon = Icons.Filled.Language,
+                tint = Tile.sky,
                 title = stringResource(R.string.language),
-                subtitle = stringResource(
-                    R.string.language_subtitle,
-                    if (languageTag.isEmpty()) stringResource(R.string.language_system)
-                    else AppLocale.label(languageTag),
-                ),
+                // The one it is speaking now, also while it follows the phone.
+                value = AppLocale.label(stringResource(R.string.text_language)),
                 chevron = true,
                 // Never locked by Strict Mode. Reading the app in a language you understand is
                 // not a protection you can weaken.
@@ -614,11 +598,9 @@ fun ProfileScreen(
             Divider()
             ProfileRow(
                 icon = Icons.Filled.DarkMode,
+                tint = Tile.indigo,
                 title = stringResource(R.string.profile_appearance_title),
-                subtitle = stringResource(
-                    R.string.profile_appearance_subtitle,
-                    stringResource(themeModeLabel(themeController.mode)),
-                ),
+                value = stringResource(themeModeLabel(themeController.mode)),
                 chevron = true,
                 enabled = true, // cosmetic — allowed even during Strict
                 onClick = { showTheme = true },
@@ -626,6 +608,7 @@ fun ProfileScreen(
             Divider()
             ProfileRow(
                 icon = Icons.Filled.Contrast,
+                tint = Tile.slate,
                 title = stringResource(R.string.profile_grayscale_title),
                 subtitle = stringResource(R.string.profile_grayscale_subtitle),
                 badge = grayOn,
@@ -644,10 +627,27 @@ fun ProfileScreen(
                 },
             )
             Divider()
+            // A reminder and not a block (invariant 134), so outside Strict like the row above.
+            ProfileRow(
+                icon = Icons.Filled.Timer,
+                tint = Tile.amber,
+                title = stringResource(R.string.nudge_card_title),
+                subtitle = stringResource(R.string.nudge_row_subtitle),
+                value = if (SocialNudge.enabled(context)) {
+                    stringResource(R.string.nudge_minutes_chip, SocialNudge.minutes(context))
+                } else {
+                    stringResource(R.string.profile_status_off)
+                },
+                chevron = true,
+                enabled = true,
+                onClick = onOpenCheckIns,
+            )
+            Divider()
             ProfileRow(
                 icon = Icons.Filled.Palette,
+                tint = Tile.pink,
                 title = stringResource(R.string.profile_icon_title),
-                subtitle = stringResource(R.string.profile_icon_subtitle, currentIcon.label),
+                value = currentIcon.label,
                 chevron = true,
                 enabled = true, // cosmetic — allowed even during Strict
                 onClick = onOpenIconPicker,
@@ -655,6 +655,7 @@ fun ProfileScreen(
             Divider()
             ProfileRow(
                 icon = Icons.Filled.Wallpaper,
+                tint = Tile.orange,
                 title = stringResource(R.string.profile_blockscreen_title),
                 subtitle = stringResource(
                     R.string.profile_blockscreen_subtitle,
@@ -668,18 +669,6 @@ fun ProfileScreen(
             )
         }
 
-        SectionTitle(stringResource(R.string.profile_section_permissions))
-        SettingCard {
-            ProfileRow(
-                icon = Icons.Filled.Tune,
-                title = stringResource(R.string.profile_permissions_title),
-                subtitle = stringResource(R.string.profile_permissions_subtitle),
-                chevron = true,
-                enabled = !locked,
-                onClick = onOpenPermissions,
-            )
-        }
-
         // Help & guides (invariant 122): out of About, where they sat between the version and the
         // privacy policy. The Guides shortcut at the top scrolls here.
         Box(Modifier.onGloballyPositioned { guidesY = it.positionInParent().y.toInt() }) {
@@ -688,6 +677,7 @@ fun ProfileScreen(
         SettingCard {
             ProfileRow(
                 icon = Icons.AutoMirrored.Filled.MenuBook,
+                tint = Tile.blue,
                 title = stringResource(R.string.profile_instructions_title),
                 subtitle = stringResource(R.string.profile_instructions_subtitle),
                 chevron = true,
@@ -696,7 +686,18 @@ fun ProfileScreen(
             )
             Divider()
             ProfileRow(
-                icon = Icons.Filled.BugReport,
+                icon = Icons.Filled.Bolt,
+                tint = Tile.orange,
+                title = stringResource(R.string.profile_scenarios_title),
+                subtitle = stringResource(R.string.profile_scenarios_subtitle),
+                chevron = true,
+                enabled = true,
+                onClick = onOpenScenarios,
+            )
+            Divider()
+            ProfileRow(
+                icon = Icons.Filled.Visibility,
+                tint = Tile.green,
                 title = stringResource(R.string.profile_diagnostics_title),
                 subtitle = stringResource(R.string.profile_diagnostics_subtitle),
                 chevron = true,
@@ -705,13 +706,39 @@ fun ProfileScreen(
             )
             Divider()
             ProfileRow(
-                icon = Icons.Filled.Bolt,
-                title = stringResource(R.string.profile_scenarios_title),
-                subtitle = stringResource(R.string.profile_scenarios_subtitle),
+                icon = Icons.Filled.BugReport,
+                tint = Tile.red,
+                title = stringResource(R.string.profile_report_title),
+                subtitle = stringResource(R.string.profile_report_disabled).takeUnless { BugReportSender.enabled() },
                 chevron = true,
-                enabled = true,
-                onClick = onOpenScenarios,
+                // Deliberately allowed during Strict: reporting a bug changes no protection, and
+                // Strict Mode is exactly when a bug is most worth hearing about.
+                enabled = BugReportSender.enabled(),
+                onClick = { showReport = true },
             )
+            // The answer to the first-open question, changeable here (ReportConsent). Allowed
+            // during Strict for the same reason as the row above: it changes no protection.
+            if (BugReportSender.enabled()) {
+                Divider()
+                ProfileRow(
+                    icon = Icons.AutoMirrored.Filled.Send,
+                    tint = Tile.slate,
+                    title = stringResource(R.string.profile_autoreport_title),
+                    subtitle = stringResource(
+                        if (autoReports) R.string.profile_autoreport_on else R.string.profile_autoreport_off,
+                    ),
+                    badge = autoReports,
+                    enabled = true,
+                    onClick = {
+                        autoReports = !autoReports
+                        ReportConsent.answer(context, yes = autoReports)
+                        if (autoReports) {
+                            BugReportSender.reportDeviceProfile(context.applicationContext)
+                            BugReportSender.flush(context.applicationContext)
+                        }
+                    },
+                )
+            }
         }
 
         SectionTitle(stringResource(R.string.profile_section_about))
@@ -725,18 +752,23 @@ fun ProfileScreen(
                         stringResource(R.string.profile_update_available, s.release.version)
                     is UpdateState.Downloading ->
                         stringResource(R.string.profile_update_downloading, s.percent.toString())
-                    is UpdateState.Error -> stringResource(R.string.profile_update_retry, s.message)
+                    is UpdateState.Stopped ->
+                        stringResource(R.string.profile_update_retry, stringResource(s.why.message))
+                    is UpdateState.Error ->
+                        stringResource(R.string.profile_update_retry, stringResource(s.message))
                     else -> stringResource(R.string.profile_update_check)
                 }
             }
             ProfileRow(
                 icon = Icons.Filled.Info,
+                tint = Tile.blue,
                 title = stringResource(R.string.profile_version_title, appVersion(context)),
                 subtitle = sub,
                 enabled = Dist.SELF_UPDATE && updateState !is UpdateState.Downloading,
                 onClick = {
                     when (val s = updateState) {
                         is UpdateState.Available -> updateVm.downloadAndInstall(s.release)
+                        is UpdateState.Stopped -> updateVm.downloadAndInstall(s.release)
                         else -> updateVm.check()
                     }
                 },
@@ -745,6 +777,7 @@ fun ProfileScreen(
                 Divider()
                 ProfileRow(
                     icon = Icons.Filled.SystemUpdate,
+                    tint = Tile.green,
                     title = stringResource(R.string.profile_autoupdate_title),
                     subtitle = stringResource(
                         if (autoUpdate) R.string.profile_autoupdate_on
@@ -766,6 +799,7 @@ fun ProfileScreen(
             // promises, so it belongs somewhere a suspicious person can find it.
             ProfileRow(
                 icon = Icons.Filled.PrivacyTip,
+                tint = Tile.slate,
                 title = stringResource(R.string.profile_privacy_title),
                 subtitle = stringResource(R.string.profile_privacy_subtitle),
                 chevron = true,
@@ -775,6 +809,7 @@ fun ProfileScreen(
             Divider()
             ProfileRow(
                 icon = Icons.Filled.Share,
+                tint = Tile.sky,
                 title = stringResource(R.string.profile_share_title),
                 subtitle = stringResource(R.string.profile_share_subtitle),
                 chevron = true,
@@ -796,6 +831,7 @@ fun ProfileScreen(
                 Divider()
                 ProfileRow(
                     icon = Icons.Filled.Favorite,
+                    tint = Tile.slate,
                     title = stringResource(R.string.profile_sponsor_title),
                     subtitle = stringResource(R.string.profile_sponsor_subtitle),
                     chevron = true,
@@ -806,13 +842,6 @@ fun ProfileScreen(
         }
 
         Spacer(Modifier.height(20.dp))
-        Text(
-            stringResource(R.string.profile_version_line, appVersion(context)),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            textAlign = TextAlign.Center,
-        )
     }
     }
 
@@ -953,82 +982,74 @@ private fun ThemeDialog(current: String, onSelect: (String) -> Unit, onDismiss: 
     )
 }
 
-/** Gradient hero: who's using the app (avatar + name) + live protection status + key numbers.
+/** The top of the page: whose app this is, and whether blocking is working right now.
  *  [name] is the raw stored name and may be empty — [DisplayName] decides what that looks like. */
 @Composable
 private fun ProfileHeader(
     name: String,
-    version: String,
     protectionOk: Boolean,
     statusText: String,
     fixable: Boolean,
     onEditName: () -> Unit,
     onFix: () -> Unit,
 ) {
-    Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(AppGradients.accent)
-            .padding(20.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.hero)).background(AppGradients.counter)
+            .clickable(onClick = onEditName)
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(DisplayName.initials(name), style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, color = Color.White)
-                }
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(DisplayName.display(name), style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-                    Text(
-                        if (DisplayName.isSet(name))
-                            stringResource(R.string.profile_version_line, version)
-                        else stringResource(R.string.profile_tap_add_name),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.8f),
-                    )
-                }
-                IconButton(onClick = onEditName) {
-                    Icon(
-                        Icons.Filled.Edit,
-                        contentDescription = stringResource(R.string.profile_your_profile),
-                        tint = Color.White,
-                    )
+        Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            // The still rings of the update popup and the block screen, reaching out over the card.
+            Canvas(Modifier.matchParentSize()) {
+                for (radius in listOf(52, 80, 112)) {
+                    drawCircle(Color.White.copy(alpha = 0.05f), radius.dp.toPx())
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Box(
+                Modifier.matchParentSize().clip(CircleShape).background(Color.Black.copy(alpha = 0.22f))
+                    .border(3.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (DisplayName.isSet(name)) {
+                    Text(DisplayName.initials(name), style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, color = Color.White)
+                } else {
+                    Icon(Icons.Filled.Person, null, tint = Color.White, modifier = Modifier.size(32.dp))
+                }
+            }
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (DisplayName.isSet(name)) DisplayName.display(name)
+                else stringResource(R.string.profile_tap_add_name),
+                // Beside the circle and the pencil a narrow phone with large letters would break the name up.
+                style = if (LocalDensity.current.fontScale > 1.3f) MaterialTheme.typography.titleMedium
+                else MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.22f))
-                    .clickable(enabled = fixable, onClick = onFix)
+                modifier = Modifier.clip(AppShapes.medium)
+                    .background(Color.Black.copy(alpha = 0.24f))
+                    .then(if (fixable) Modifier.clickable(onClick = onFix) else Modifier)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Box(Modifier.size(9.dp).clip(CircleShape)
-                    .background(if (protectionOk) Color(0xFF22C55E) else Color(0xFFFFB020)))
-                Spacer(Modifier.width(7.dp))
-                Text(statusText,
-                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
-                    color = Color.White)
+                    .background(if (protectionOk) Color(0xFF4ADE80) else Color(0xFFFFB020)))
+                Spacer(Modifier.width(8.dp))
+                Text(statusText, style = MaterialTheme.typography.labelMedium, color = Color.White)
             }
         }
-    }
-}
-
-/** One translucent number chip in the hero (e.g. "6 / apps blocked"). */
-@Composable
-private fun HeroStat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.14f))
-            .padding(vertical = 10.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-            color = Color.White)
-        Text(label, style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+        Spacer(Modifier.width(8.dp))
+        Icon(
+            Icons.Filled.Edit,
+            contentDescription = stringResource(R.string.profile_your_profile),
+            tint = Color.White, modifier = Modifier.size(22.dp),
+        )
     }
 }
 
@@ -1110,11 +1131,11 @@ private fun appVersion(context: Context): String = runCatching {
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
+        text,
+        style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 8.dp, top = 22.dp, bottom = 8.dp),
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.padding(start = 6.dp, top = 24.dp, bottom = 10.dp),
     )
 }
 
@@ -1126,44 +1147,89 @@ private fun SettingCard(content: @Composable () -> Unit) {
     AppCard(elevation = 4.dp, contentPadding = PaddingValues(0.dp)) { content() }
 }
 
-/** An iconed settings row with an optional On/Off status badge and/or chevron.
- *  [destructive] renders it in the error color (e.g. Remove PIN). */
+/** The colours of the rows' icons, so that a row is found by its colour before it is read. White
+ *  has to stay clear on every one of them, in the light theme as well. */
+internal object Tile {
+    val blue = Color(0xFF2563EB)
+    val violet = Color(0xFF7C3AED)
+    val green = Color(0xFF12904A)
+    val pink = Color(0xFFDB2777)
+    val slate = Color(0xFF5B6B82)
+    val sky = Color(0xFF0284C7)
+    val indigo = Color(0xFF4F46E5)
+    val amber = Color(0xFFC77700)
+    val orange = Color(0xFFE2560B)
+    val red = Color(0xFFE11D48)
+}
+
+/** An icon in white on its own colour, lit a little from above. */
+@Composable
+internal fun IconTile(icon: ImageVector, tint: Color, size: Dp = 38.dp) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size * 0.3f))
+            .background(Brush.verticalGradient(listOf(lerp(tint, Color.White, 0.14f), tint))),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.56f)) }
+}
+
+/**
+ * One line of settings: what it is, what it is set to, and at the end a switch or an arrow.
+ *
+ * Short on purpose. The state is the switch or [value], so [subtitle] never repeats it, and what a
+ * setting does in detail stands on its own page or in the Instructions.
+ */
 @Composable
 private fun ProfileRow(
     icon: ImageVector,
+    tint: Color,
     title: String,
-    subtitle: String,
     enabled: Boolean,
     onClick: () -> Unit,
+    subtitle: String? = null,
+    /** What it is set to, in a word or two. */
+    value: String? = null,
     badge: Boolean? = null,
     chevron: Boolean = false,
     destructive: Boolean = false,
+    /** The subtitle says that something is open which should not be. */
+    warn: Boolean = false,
 ) {
-    val accent = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // Beside a title in large letters there is no room for a value: it goes under it.
+    val valueBelow = LocalDensity.current.fontScale > 1.2f
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(16.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
+            .heightIn(min = 62.dp).padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-                .background(accent.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = accent, modifier = Modifier.size(22.dp)) }
+        IconTile(icon, tint)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                color = if (destructive) accent else MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                    color = if (warn) appStatusColors().warm else muted,
+                    modifier = Modifier.padding(top = 2.dp))
+            }
+            if (value != null && valueBelow) {
+                Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        if (value != null && !valueBelow) {
+            Spacer(Modifier.width(10.dp))
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = muted,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
         }
         if (badge != null) {
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             SwitchLook(badge)
         }
         if (chevron) {
-            Spacer(Modifier.width(6.dp))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(4.dp))
+            // A row that Strict Mode or this build refuses shows a lock where its arrow was.
+            Icon(if (enabled) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.Lock, null,
+                tint = muted, modifier = Modifier.size(if (enabled) 22.dp else 18.dp))
         }
     }
 }
@@ -1174,13 +1240,14 @@ private fun ProfileRow(
  * and the wait before anything is lowered.
  */
 @Composable
-private fun SwitchLook(on: Boolean) {
+internal fun SwitchLook(on: Boolean) {
     val label = stringResource(if (on) R.string.profile_status_on else R.string.profile_status_off)
     Box(
         Modifier.size(width = 46.dp, height = 28.dp).clip(RoundedCornerShape(50))
             .background(
+                // Off has to be seen as a switch too, on white as on black.
                 if (on) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
             )
             .semantics { stateDescription = label }
             .padding(3.dp),
@@ -1191,23 +1258,10 @@ private fun SwitchLook(on: Boolean) {
 }
 
 @Composable
-private fun StatusPill(on: Boolean) {
-    val color = if (on) Color(0xFF22C55E) else MaterialTheme.colorScheme.onSurfaceVariant
-    Box(
-        Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f))
-            .padding(horizontal = 10.dp, vertical = 3.dp),
-    ) {
-        Text(stringResource(if (on) R.string.profile_status_on else R.string.profile_status_off),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold, color = color)
-    }
-}
-
-@Composable
 private fun Divider() {
     HorizontalDivider(
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
-        modifier = Modifier.padding(start = 70.dp),
+        modifier = Modifier.padding(start = 68.dp),
     )
 }
 

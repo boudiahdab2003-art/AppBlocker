@@ -541,6 +541,7 @@ private fun ScheduleSummaryHero(
                         color = Color.White.copy(alpha = 0.92f),
                     )
                 }
+                Spacer(Modifier.width(12.dp))
                 Switch(
                     checked = enabled,
                     enabled = canChange,

@@ -94,13 +94,6 @@ fun BlockThemePickerScreen(strictActive: Boolean = false, onBack: () -> Unit) {
         EditorTopBar(title = "Block screen", onBack = onBack)
         LazyColumn(Modifier.pageWidth().weight(1f).padding(horizontal = 20.dp)) {
             item {
-                Text(
-                    "Pick a starting point, choose a colour, then show, hide and reorder the " +
-                        "pieces. The preview is the real block screen, not a picture of one.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 14.dp),
-                )
                 if (!editable) {
                     Box(
                         Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(AppShapes.medium)

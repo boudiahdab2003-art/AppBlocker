@@ -19,8 +19,8 @@ import android.os.Build
  * **The written steps are the deliverable; [VendorAdvice.deepLinks] is a bonus.** OEMs rename these
  * activities between versions, and Android 11+ package visibility can make an explicit component
  * unreachable — so every card shows the steps in words whether or not the button lands anywhere.
- * An unrecognised brand gets [GENERIC], which names the common brands and deep-links nowhere:
- * saying "look for something like this" beats sending someone to a page that does not exist.
+ * An unrecognised brand gets [GENERIC], which says what words to look for and deep-links nowhere:
+ * that beats sending someone to a page that does not exist.
  *
  * Pure data with one Android call (the default argument), so the mapping is unit-testable.
  */
@@ -119,15 +119,14 @@ object DeviceVendor {
     private val XIAOMI = VendorAdvice(
         brand = "Xiaomi",
         keepAliveLabel = "Auto-start",
-        keepAliveDesc = "Xiaomi phones stop background apps after a while. Allow auto-start for " +
-            "AppBlocker so blocking survives a reboot or a memory cleanup.",
+        keepAliveDesc = "Allow auto-start for AppBlocker, so blocking survives a restart or a memory cleanup.",
         // Trimmed 30 Aug 2026 from 59 words. It had grown a second copy of the whole
         // floating-notifications explanation that `repair_floating_body` already gives in full,
         // beside a button that opens the setting — so the longer half was being read twice and
         // acted on once.
-        extraTips = "On Xiaomi: lock AppBlocker in Recents (swipe down on its card) and set " +
-            "Battery saver to “No restrictions”. Switch on “Floating notifications” too — " +
-            "without it the “blocking has stopped” alert can only sit silently in the shade.",
+        extraTips = "On Xiaomi: lock AppBlocker in Recents (swipe down on its card), set Battery saver to “No " +
+            "restrictions”, and switch on “Floating notifications” so the “blocking has stopped” " +
+            "alert can pop up.",
         deepLinks = listOf(
             "com.miui.securitycenter" to
                 "com.miui.permcenter.autostart.AutoStartManagementActivity",
@@ -153,20 +152,19 @@ object DeviceVendor {
         // card this renders in is *headed* "Switching spaces or users", so a version that never
         // mentions them is incoherent. The v1.143 position is the right one and it still holds:
         // named as one cause among several, never as the explanation.
-        spacesWarning = "Xiaomi stops background apps for several reasons — a memory clean, or " +
-            "switching to Second Space and back, which shuts AppBlocker down in this space. " +
-            "Android's switch still says it's on either way. Auto-start, the Recents lock and " +
-            "Battery ▸ No restrictions make it rarer, not impossible.",
+        spacesWarning = "Xiaomi stops background apps after a memory clean, or when you switch to Second Space " +
+            "and back. Android's switch still says it's on. Auto-start, the Recents lock and “No " +
+            "restrictions” make it rarer, not impossible.",
     )
 
     private val SAMSUNG = VendorAdvice(
         brand = "Samsung",
         keepAliveLabel = "Stop Samsung sleeping the app",
-        keepAliveDesc = "Samsung puts unused apps to sleep, which switches blocking off without " +
-            "telling you. Open Battery ▸ Background usage limits, turn off “Put unused apps to " +
-            "sleep”, and add AppBlocker to “Never sleeping apps”.",
-        extraTips = "On Samsung: also check AppBlocker isn't listed under Sleeping apps or Deep " +
-            "sleeping apps — an app in either list is not running, so nothing gets blocked.",
+        keepAliveDesc = "Samsung puts unused apps to sleep, which stops blocking. Open Battery ▸ Background usage " +
+            "limits, turn off “Put unused apps to sleep”, and add AppBlocker to “Never sleeping " +
+            "apps”.",
+        extraTips = "On Samsung: also check AppBlocker isn't under Sleeping apps or Deep sleeping apps. " +
+            "Nothing is blocked while it sleeps.",
         deepLinks = listOf(
             // Device Care ▸ Battery. One UI has moved this class at least once, hence two.
             "com.samsung.android.lool" to "com.samsung.android.sm.ui.battery.BatteryActivity",
@@ -177,18 +175,17 @@ object DeviceVendor {
         // Read off a Galaxy A36 running One UI 8 on 23 Aug 2026, not recalled: the screen has
         // an "Installed apps" row and AppBlocker is inside it. See docs/DEVICE_MATRIX.md.
         accessibilityPathMeasured = true,
-        spacesWarning = "Coming back from Secure Folder, or switching between users, can stop " +
-            "AppBlocker while Android's switch still says it's on. Add AppBlocker to “Never " +
-            "sleeping apps” and lock it in Recents to make that rarer.",
+        spacesWarning = "Secure Folder, or switching between users, can stop AppBlocker while Android's switch " +
+            "still says it's on. “Never sleeping apps” and the Recents lock make that rarer.",
     )
 
     private val HUAWEI = VendorAdvice(
         brand = "Huawei",
         keepAliveLabel = "Startup manager",
-        keepAliveDesc = "Huawei phones close background apps aggressively. In Phone Manager ▸ " +
-            "Startup, switch AppBlocker to Manage manually and turn all three switches on.",
-        extraTips = "On Huawei/Honor: also set Battery ▸ App launch for AppBlocker to manual, or " +
-            "the phone will close it again after the next restart.",
+        keepAliveDesc = "In Phone Manager ▸ Startup, set AppBlocker to Manage manually and turn all three " +
+            "switches on.",
+        extraTips = "On Huawei/Honor: also set Battery ▸ App launch for AppBlocker to manual, or a restart " +
+            "stops it again.",
         deepLinks = listOf(
             "com.huawei.systemmanager" to
                 "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
@@ -202,11 +199,10 @@ object DeviceVendor {
     private val OPPO = VendorAdvice(
         brand = "Oppo",
         keepAliveLabel = "Allow background running",
-        keepAliveDesc = "ColorOS phones freeze background apps. In Battery ▸ App battery " +
-            "management, allow AppBlocker to run in the background and disable any sleep or " +
-            "optimisation for it.",
-        extraTips = "On Oppo/Realme/OnePlus: also lock AppBlocker in Recents so a swipe-away " +
-            "cleanup doesn't take blocking with it.",
+        keepAliveDesc = "In Battery ▸ App battery management, let AppBlocker run in the background and switch off " +
+            "any sleep or optimisation for it.",
+        extraTips = "On Oppo/Realme/OnePlus: also lock AppBlocker in Recents, so clearing your apps doesn't " +
+            "stop it.",
         deepLinks = listOf(
             "com.coloros.safecenter" to
                 "com.coloros.safecenter.permission.startup.StartupAppListActivity",
@@ -219,10 +215,9 @@ object DeviceVendor {
     private val VIVO = VendorAdvice(
         brand = "Vivo",
         keepAliveLabel = "Background app manager",
-        keepAliveDesc = "Vivo phones close background apps to save power. In Battery ▸ " +
-            "Background power consumption management, allow AppBlocker to run in the background.",
-        extraTips = "On Vivo: also allow AppBlocker under Autostart, or blocking won't come back " +
-            "after a restart.",
+        keepAliveDesc = "In Battery ▸ Background power consumption management, let AppBlocker run in the " +
+            "background.",
+        extraTips = "On Vivo: also allow AppBlocker under Autostart, or it won't come back after a restart.",
         deepLinks = listOf(
             "com.vivo.permissionmanager" to
                 "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
@@ -241,11 +236,9 @@ object DeviceVendor {
     private val GENERIC = VendorAdvice(
         brand = "",
         keepAliveLabel = "Keep AppBlocker running",
-        keepAliveDesc = "Some phones close background apps to save battery, which switches " +
-            "blocking off. In your phone's battery settings, allow AppBlocker to run in the " +
-            "background and exclude it from any power saving or app sleeping.",
-        extraTips = "Brands like Xiaomi, Samsung, Huawei, Oppo and Vivo each hide this in a " +
-            "different place — look for auto-start, sleeping apps, or background usage limits.",
+        keepAliveDesc = "Some phones close background apps, which stops blocking. In your phone's battery " +
+            "settings, let AppBlocker run in the background.",
+        extraTips = "It may be called auto-start, sleeping apps or background usage limits.",
     )
 
     /** Every entry, so a caller can ask about the whole table rather than one phone's row. */

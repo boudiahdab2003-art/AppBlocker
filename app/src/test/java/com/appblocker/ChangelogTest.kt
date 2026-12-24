@@ -55,6 +55,29 @@ class ChangelogTest {
         assertEquals("Entries missing a title, date or points", emptyList<String>(), empty)
     }
 
+    /**
+     * **A ceiling on the talk.** The list had grown to about 60,000 words, because every version told how its bug
+     * came about and how it was found. A person opens this page to see what is new. Set just above the longest
+     * entry of today, so it only refuses growth.
+     *
+     * ⚠️ When this fails, shorten the entry: do not raise the number. The explanation belongs in
+     * `docs/BLOCKING_INVARIANTS.md`. The same goes for the note a release goes out with: the update popup shows it.
+     */
+    @Test
+    fun entriesStayShort() {
+        fun words(s: String) = s.trim().split(Regex("""\s+""")).size
+        val tooLong = changelog.flatMap { log ->
+            val lines = log.points.map(::words)
+            listOfNotNull(
+                "${log.version}: ${lines.size} points (max 5)".takeIf { lines.size > 5 },
+                "${log.version}: ${lines.sum()} words (max 90)".takeIf { lines.sum() > 90 },
+                "${log.version}: a point of ${lines.maxOrNull()} words (max 32)".takeIf { lines.any { it > 32 } },
+                "${log.version}: a title of ${words(log.title)} words (max 12)".takeIf { words(log.title) > 12 },
+            )
+        }
+        assertEquals("Too much talk in data/Changelog.kt", emptyList<String>(), tooLong)
+    }
+
     /** The notes are written with stars for bold, and the page showed the stars: `ChangelogScreenTest` has the page. */
     @Test
     fun noNoteShowsAStar() {

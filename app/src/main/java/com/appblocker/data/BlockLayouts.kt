@@ -71,7 +71,7 @@ object BlockLayouts {
         BlockLayout(
             id = "focus",
             label = "Sanctuary",
-            blurb = "Precision watch-dial bezel around the app icon, with breathing rings on Tide and a quiet quote.",
+            blurb = "A watch dial around the app icon, with a quote.",
             layoutRes = R.layout.overlay_block_focus,
             defaultOrder = listOf(
                 BlockArrangement.Element.KICKER,
@@ -90,7 +90,7 @@ object BlockLayouts {
         BlockLayout(
             id = "monolith",
             label = "Monolith",
-            blurb = "Dawn horizon arc and a floating frosted card holding the app, quote and reclaimed time.",
+            blurb = "A horizon arc and a frosted card with everything on it.",
             layoutRes = R.layout.overlay_block_monolith,
             defaultOrder = listOf(
                 BlockArrangement.Element.KICKER,
@@ -106,7 +106,7 @@ object BlockLayouts {
         BlockLayout(
             id = "editorial",
             label = "Editorial",
-            blurb = "Silk corner arcs, metallic reclaimed minutes up top, a sapphire-ribbon quote and a quiet app footer.",
+            blurb = "Your minutes on top, then the quote, the app below.",
             layoutRes = R.layout.overlay_block,
             defaultOrder = listOf(
                 BlockArrangement.Element.KICKER,
@@ -119,7 +119,7 @@ object BlockLayouts {
         BlockLayout(
             id = "scoreboard",
             label = "Scoreboard",
-            blurb = "Today's reclaimed minutes, huge and centred. No quote.",
+            blurb = "Your minutes, huge. No quote.",
             layoutRes = R.layout.overlay_block_scoreboard,
             defaultOrder = listOf(
                 BlockArrangement.Element.KICKER,
@@ -130,7 +130,7 @@ object BlockLayouts {
         BlockLayout(
             id = "quote",
             label = "Quote",
-            blurb = "The line fills the screen; the app shrinks to a quiet header. No number.",
+            blurb = "The quote fills the screen. No number.",
             layoutRes = R.layout.overlay_block_quote,
             defaultOrder = listOf(
                 BlockArrangement.Element.APP,

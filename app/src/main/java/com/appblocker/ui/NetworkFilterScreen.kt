@@ -204,7 +204,8 @@ private fun AddressBox() {
     ) {
         Text(
             NetworkFilter.RECOMMENDED,
-            style = MaterialTheme.typography.titleMedium,
+            // Small enough for one line: a size up, the last letter stood alone on a second one.
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
         )

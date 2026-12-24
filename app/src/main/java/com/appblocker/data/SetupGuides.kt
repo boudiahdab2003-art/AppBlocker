@@ -53,8 +53,7 @@ data class SetupGuide(
 object SetupGuides {
 
     private const val STOCK_NOTE =
-        "These pictures are from a standard Android phone. Yours may look a little different, " +
-            "but the steps are the same."
+        "These pictures are from a standard Android phone. Yours may look a little different."
 
     private val STOCK_ACCESSIBILITY = SetupGuide(
         takenOn = STOCK_NOTE,
@@ -62,7 +61,7 @@ object SetupGuides {
             GuideShot(
                 R.drawable.setup_stock_a11y_list,
                 Ring(0.037f, 0.367f, 0.796f, 0.920f),
-                "Find AppBlocker in the list — it is usually under “Downloaded apps” — and tap it.",
+                "Find AppBlocker in the list, usually under “Downloaded apps”, and tap it.",
             ),
             GuideShot(
                 R.drawable.setup_stock_a11y_switch,
@@ -72,9 +71,8 @@ object SetupGuides {
             GuideShot(
                 R.drawable.setup_stock_a11y_allow,
                 Ring(0.000f, 0.122f, 1.000f, 0.367f),
-                "Android asks whether to allow full control. Tap “Allow”. That is what lets " +
-                    "AppBlocker see which app is open, so it can block it. Nothing on your screen " +
-                    "is recorded or sent anywhere.",
+                "Android asks whether to allow full control. Tap “Allow”. It lets AppBlocker see " +
+                    "which app is open. Nothing on your screen is recorded or sent anywhere.",
             ),
         ),
     )
@@ -102,8 +100,7 @@ object SetupGuides {
      * rows that are not on their phone.
      */
     private val SAMSUNG_ACCESSIBILITY = SetupGuide(
-        takenOn = "These pictures are from a Galaxy running One UI 8. Yours may look a little " +
-            "different, but the steps are the same.",
+        takenOn = "These pictures are from a Galaxy running One UI 8. Yours may look a little different.",
         shots = listOf(
             GuideShot(
                 R.drawable.setup_samsung_a11y_installed,
@@ -123,9 +120,8 @@ object SetupGuides {
             GuideShot(
                 R.drawable.setup_samsung_a11y_allow,
                 Ring(0.716f, 0.278f, 0.892f, 0.778f),
-                "Android asks whether to allow full control. Tap “Allow”. That is what " +
-                    "lets AppBlocker see which app is open, so it can block it. Nothing on " +
-                    "your screen is recorded or sent anywhere.",
+                "Android asks whether to allow full control. Tap “Allow”. It lets AppBlocker see " +
+                    "which app is open. Nothing on your screen is recorded or sent anywhere.",
             ),
         ),
     )

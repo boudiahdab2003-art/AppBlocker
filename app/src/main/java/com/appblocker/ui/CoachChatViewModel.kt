@@ -75,11 +75,14 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
         // The name can be unset — someone who skipped it during setup would otherwise be met with
         // "Hi !" as the very first thing the coach ever says to them.
         val stored = SettingsStore.userName(getApplication())
-        val hello = if (DisplayName.isSet(stored)) "Hi ${DisplayName.first(stored)}!" else "Hi!"
-        return ChatMsg("local",
-            "$hello I'm your coach — I can see your screen time and what's set up in the " +
-                "app. Ask me anything, or let's set a goal together. The more we talk, the " +
-                "better I get to know you.")
+        return ChatMsg(
+            "local",
+            if (DisplayName.isSet(stored)) {
+                words.get(R.string.coach_greeting_named, DisplayName.first(stored))
+            } else {
+                words.get(R.string.coach_greeting)
+            },
+        )
     }
 
     fun send(text: String) = send(text, ChatMode.NORMAL, kind = null)
@@ -272,28 +275,15 @@ class CoachChatViewModel(app: Application) : AndroidViewModel(app) {
      * which one it was without knowing anything about the inside of the app.
      */
     private fun explain(e: CoachError): String = when (e) {
-        CoachError.OFFLINE ->
-            "Your phone isn't online right now — the coach needs a connection. " +
-                "Try again once you're back on Wi-Fi or data."
-        CoachError.SERVER_DOWN ->
-            "Couldn't reach the coach's server. It may be down or just slow — " +
-                "try again in a minute."
-        CoachError.QUOTA ->
-            "The coach has used up today's free allowance from Google. It comes back " +
-                "tomorrow — everything else in the app is unaffected."
-        CoachError.REJECTED ->
-            "The server turned us away. That's a key or password problem on my side, " +
-                "not yours — send a report and I'll fix it."
-        CoachError.BAD_REPLY ->
-            "The coach answered in a form the app couldn't read. Try asking again; " +
-                "if it keeps happening, send a report."
+        CoachError.OFFLINE -> words.get(R.string.coach_error_offline)
+        CoachError.SERVER_DOWN -> words.get(R.string.coach_error_server_down)
+        CoachError.QUOTA -> words.get(R.string.coach_error_quota)
+        CoachError.REJECTED -> words.get(R.string.coach_error_rejected)
+        CoachError.BAD_REPLY -> words.get(R.string.coach_error_bad_reply)
         CoachError.BLOCKED -> words.get(R.string.coach_error_blocked)
         CoachError.OFF -> words.get(R.string.coach_error_off)
-        CoachError.NO_KEY ->
-            "The coach isn't set up in this build — there's no key for it to use."
-        CoachError.UNKNOWN ->
-            "Something went wrong that I haven't seen before. Please send a report — " +
-                "it'll carry the details."
+        CoachError.NO_KEY -> words.get(R.string.coach_error_no_key)
+        CoachError.UNKNOWN -> words.get(R.string.coach_error_unknown)
     }
 
     private fun defaultSuggestions(): List<String> = listOf(
