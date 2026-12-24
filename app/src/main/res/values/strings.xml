@@ -250,6 +250,7 @@
     <string name="block_word_message">“%1$s” is on your blocked list.</string>
     <string name="block_adult_title">Adult content blocked</string>
     <string name="block_adult_word_message">“%1$s” is a blocked adult word.</string>
+    <string name="block_adult_story_message">This looks like an adult story.</string>
     <string name="block_adult_search_message">“%1$s” looks like adult content.</string>
     <string name="block_adult_site_title">Adult site blocked</string>
     <!-- The danger zone: three different adult words inside half an hour. -->

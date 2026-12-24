@@ -280,6 +280,7 @@
     <string name="block_word_message">«%1$s» ضمن قائمتك المحظورة.</string>
     <string name="block_adult_title">محتوى للبالغين محظور</string>
     <string name="block_adult_word_message">«%1$s» كلمة محظورة ضمن محتوى البالغين.</string>
+    <string name="block_adult_story_message">تبدو هذه قصة للبالغين.</string>
     <string name="block_adult_search_message">«%1$s» يبدو محتوى للبالغين.</string>
     <string name="block_adult_site_title">موقع للبالغين محظور</string>
     <!-- منطقة الخطر: ثلاث كلمات مختلفة خلال نصف ساعة. -->

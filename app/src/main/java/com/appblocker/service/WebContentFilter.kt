@@ -74,7 +74,12 @@ class WebContentFilter internal constructor(
     private val hostList: AdultHostList = AdultHostList.EMPTY,
     /** Words that count in a search and nowhere else (invariant 136). */
     private val searchWords: AdultSearchWords = AdultSearchWords.EMPTY,
+    /** Stories told without one hard word (invariant 151). */
+    private val softWords: SoftWords = SoftWords.EMPTY,
 ) {
+    /** What has gone by in an AI chat lately. */
+    private val told = SoftWords.Told()
+
     /** [site] = matched because the user blocked an app and this is that app's WEBSITE (not a
      *  typed word). Callers treat site hits more gently (cover the page, but don't lock the
      *  whole browser), and they never fire on a mere page mention.
@@ -92,6 +97,8 @@ class WebContentFilter internal constructor(
         /** Found by `danger_words.txt`, which holds ordinary words and is only read for a while. Such
          *  a hit covers the page like any other and teaches the phone nothing (invariant 142). */
         val wide: Boolean = false,
+        /** What counts as one find for the danger zone. The [word], unless the cover does not name one. */
+        val strike: String? = word,
     )
 
     /**
@@ -198,6 +205,8 @@ class WebContentFilter internal constructor(
                 }
             }
         }
+        // A story told without one hard word: no single phrase of it counts, several different ones do (invariant 151).
+        if (adultPack && softWords.isStory(text)) return storyHit()
         // No address could be read at all — the toolbar is hidden behind a fullscreen video, or
         // this is a browser none of the tiers recognise. The address lists fall back to the page
         // text exactly as they always have: a failed measurement is not permission (invariant 4),
@@ -241,15 +250,33 @@ class WebContentFilter internal constructor(
     }
 
     /** A request for sexual writing, in an AI chat only — the caller checks where ([AiStoryRequest]). Part
-     *  of the adult word pack, so it follows the same switch and the same long wait. */
-    fun checkAiChat(text: String, adultPack: Boolean): Hit? {
+     *  of the adult word pack, so it follows the same switch and the same long wait.
+     *
+     *  Then the same without a hard word ([SoftWords]): asked for, or told, where fewer phrases are enough than on a page.
+     *  @param now a monotonic clock. A chat shows a few lines at a time, so what went by lately counts with it. */
+    fun checkAiChat(text: String, adultPack: Boolean, now: Long): Hit? {
         if (!adultPack) return null
-        val found = AiStoryRequest.find(text) ?: return null
-        return Hit(
-            words.get(R.string.block_adult_title),
-            words.get(R.string.block_adult_word_message, found), found, adult = true,
-        )
+        AiStoryRequest.find(text)?.let { found ->
+            return Hit(
+                words.get(R.string.block_adult_title),
+                words.get(R.string.block_adult_word_message, found), found, adult = true,
+            )
+        }
+        if (softWords.isAskedFor(text)) return storyHit()
+        // Somebody asking for help tells it with the same phrases, and must not be shut out for it. [check] still looks.
+        if (softWords.isHelpTalk(text)) return null
+        if (told.add(softWords.waysIn(text), now) < SoftWords.IN_AN_AI_CHAT) return null
+        told.forget()
+        return storyHit()
     }
+
+    /** Names nothing: not on the cover, and not on the locked screen that follows for hours. */
+    private fun storyHit() = Hit(
+        words.get(R.string.block_adult_title),
+        words.get(R.string.block_adult_story_message),
+        adult = true,
+        strike = "story",
+    )
 
     /** Names the word like every other layer does, and says plainly that this one is blocked
      *  only because of the hour — so an ordinary word being blocked can be understood rather
@@ -396,6 +423,7 @@ class WebContentFilter internal constructor(
             val raw = url.lowercase()
             sites.firstNotNullOfOrNull { hostList.match(it) }?.let { return adultSiteHit(it) }
             searchWords.match(raw)?.let { return adultSearchHit(it) }
+            if (AdultSearchWords.searchIn(raw)?.let(softWords::isSearched) == true) return storyHit()
         }
         return null
     }
@@ -443,13 +471,15 @@ class WebContentFilter internal constructor(
                     val danger = readLines(context, "danger_words.txt")?.map(::normalizeArabic)
                     val hosts = readHosts(context)
                     val search = readLines(context, "adult_search_words.txt")
+                    val soft = readSoftWords(context)
                     val loaded = domains != null && keywords != null && pack != null &&
-                        danger != null && hosts != null && search != null
+                        danger != null && hosts != null && search != null && soft != null
                     WebContentFilter(
                         domains.orEmpty(), keywords.orEmpty(), pack.orEmpty(), danger.orEmpty(),
                         words = Words.of(context),
                         hostList = hosts ?: AdultHostList.EMPTY,
                         searchWords = AdultSearchWords(search.orEmpty()),
+                        softWords = soft ?: SoftWords.EMPTY,
                     ).also {
                         if (loaded) {
                             INSTANCE = it
@@ -487,7 +517,15 @@ class WebContentFilter internal constructor(
                 checkNotNull(AdultHostList.of(bytes)) { "${bytes.size} bytes is not a site list" }
             }.onFailure { reportLoadFailure(context, HOSTS_ASSET, it) }.getOrNull()
 
+        /** The phrases, or null when they could not be read or are not whole. */
+        private fun readSoftWords(context: Context): SoftWords? =
+            runCatching {
+                val bytes = context.assets.open(SOFT_ASSET).use { it.readBytes() }
+                checkNotNull(SoftWords.of(bytes)) { "${bytes.size} bytes is not a phrase list" }
+            }.onFailure { reportLoadFailure(context, SOFT_ASSET, it) }.getOrNull()
+
         private const val HOSTS_ASSET = "adult_hosts.bin"
+        private const val SOFT_ASSET = "soft_words.bin"
 
         private fun reportLoadFailure(context: Context, asset: String, error: Throwable) {
             if (loadFailureReported) return

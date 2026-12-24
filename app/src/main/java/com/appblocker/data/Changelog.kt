@@ -17,6 +17,12 @@ data class VersionLog(
  * `ChangelogTest` holds the length.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.215", "Dec 24, 2026", "Adult stories are recognised better", listOf(
+        "**Adult stories are caught without a single hard word,** on websites and in apps.",
+        "**The same when an AI is asked for one,** or writes one. English, German and Arabic.",
+        "**The block screen names nothing** when it was a story.",
+        "**You can still ask an AI for help to stop.**",
+    )),
     VersionLog("1.214", "Dec 24, 2026", "A tidier Profile and far less text", listOf(
         "**Profile has a new look:** coloured icons, clear groups and short lines.",
         "**Much less text** on every page, in English and Arabic.",

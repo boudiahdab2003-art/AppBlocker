@@ -3302,7 +3302,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 // just covers the page. Arriving sooner must not change what happens.
                 if (!hit.site) addKeywordLockout(pkg, hit.word)
                 if (hit.adult) {
-                    recordDangerStrike(hit.word)
+                    recordDangerStrike(hit.strike)
                     recordSiteEvidence(pkg, url)
                 }
                 showBlockScreen(
@@ -3580,7 +3580,9 @@ class BlockerAccessibilityService : AccessibilityService() {
                 adultPackOn, blockAdult = false,
                 wideList = wideListOn(),
             )
-        } ?: if (inAiChat(pkg, isBrowser, address)) filter.checkAiChat(text, adultPackOn) else null
+        } ?: if (inAiChat(pkg, isBrowser, address)) {
+            filter.checkAiChat(text, adultPackOn, SystemClock.elapsedRealtime())
+        } else null
 
         if (hit == null) {
             lastWebText = null
@@ -3603,7 +3605,7 @@ class BlockerAccessibilityService : AccessibilityService() {
                 // so the site stays blocked every visit, but don't lock the whole browser.
                 if (!hit.site) addKeywordLockout(pkg, hit.word)
                 if (hit.adult) {
-                    recordDangerStrike(hit.word)
+                    recordDangerStrike(hit.strike)
                     if (!hit.wide) recordSiteEvidence(pkg, address.urlOrNull)
                 }
                 // Recorded under "web" (Insights shows one "Websites" row), but the OFFENCE is

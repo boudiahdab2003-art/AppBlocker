@@ -36,10 +36,10 @@ class AiStoryRequestTest {
     @Test
     fun `it names what it found and follows the adult word switch`() {
         val f = WebContentFilter(emptyList(), emptyList(), emptyList(), emptyList(), EnglishStrings)
-        val hit = f.checkAiChat("an erotic story", adultPack = true)
+        val hit = f.checkAiChat("an erotic story", adultPack = true, now = 0)
         assertEquals("erotic story", hit?.word)
         assertTrue(hit?.adult == true && !hit.site)
-        assertNull(f.checkAiChat("an erotic story", adultPack = false))
+        assertNull(f.checkAiChat("an erotic story", adultPack = false, now = 0))
     }
 
     @Test
@@ -57,7 +57,7 @@ class AiStoryRequestTest {
         val s = listOf("src/main", "app/src/main").map { File("$it/java/com/appblocker/service/BlockerAccessibilityService.kt") }
             .first { it.isFile }.readText()
         val scan = s.substringAfter("private suspend fun scanWebContent(").substringBefore("private enum class ExitView")
-        assertTrue("if (inAiChat(pkg, isBrowser, address)) filter.checkAiChat(text, adultPackOn)" in scan)
+        assertTrue("inAiChat(pkg, isBrowser, address)" in scan && "filter.checkAiChat(text, adultPackOn, SystemClock.elapsedRealtime())" in scan)
         val learn = s.substringAfter("private fun recordSiteEvidence(").substringBefore("LearnedSites.caught(")
         assertTrue("DangerZone.siteFor(WebAddress.onlyHostIn(" in learn) // DangerZoneTest: never an assistant
     }

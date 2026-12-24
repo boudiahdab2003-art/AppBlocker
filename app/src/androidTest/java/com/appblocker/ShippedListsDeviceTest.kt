@@ -2,10 +2,12 @@ package com.appblocker
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.appblocker.service.SoftWords
 import com.appblocker.service.WebContentFilter
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -24,6 +26,12 @@ class ShippedListsDeviceTest {
         val first = WebContentFilter.get(context)
         Thread.sleep(6_000) // an incomplete one is reused for five seconds, then built again
         assertSame("a list failed to load", first, WebContentFilter.get(context))
+    }
+
+    /** The phrases of invariant 151, as they were packed. Which ones they are is not checked here. */
+    @Test fun theStoryPhrasesAreWhole() {
+        val list = SoftWords.of(context.assets.open("soft_words.bin").use { it.readBytes() })
+        assertTrue("${list?.size}", list != null && list.size > 700 && list.ways >= 20)
     }
 
     @Test fun aSearchIsReadAndAnOrdinaryOneIsNot() {

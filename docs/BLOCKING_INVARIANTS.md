@@ -3056,6 +3056,25 @@ number.
     - It is drawn by the version that is *installed*. A change to it is first seen one update later.
     - `UpdateNotesTest`, `UpdatePopupTest` (androidTest).
 
+151. **An adult story is known by its phrases, and one phrase alone is never one.** 24 Dec 2026. A story can be told,
+    and asked of an AI, without a single word the pack knows. `service/SoftWords.kt` (pure) knows whole phrases in
+    English, German and Arabic, and counts the *different ways of telling it*: three on one screen of any page or app,
+    two in an AI chat (also when they go by within ten minutes), and one when it is asked for, that is within 14 words
+    of a word for writing or telling. Typed into a search, one of a smaller set is enough.
+    - **The list is hashes** (`assets/soft_words.bin`), like the site list and for the same reason (136): the repository is
+      public, and such a list is nobody's reading. It is built outside it, by the browser extension's
+      `tools/phone-soft-words.js`; its phrases stay out of comments, commits and tests here. `SoftWordsTest` makes its own
+      list about boats and checks the real one only where its samples are at hand (`SOFT_WORDS_SAMPLES`).
+    - ⚠️ **The watcher hands over the screen as one long line**, so there are no sentences to go by, only distance. The
+      numbers were measured: on 607 screens of real chats with an AI nothing was found at 14 and 16 words, two at 40. A
+      false find locks the assistant for six hours, and this app is built in one: measure again before widening.
+    - **Asking for help stays possible.** Somebody who wants to stop tells it with the same phrases. Words for getting
+      out of it, and for blocking it, excuse a request they stand near. Beside words for getting out of it a screen takes five
+      different ways instead of three, or of two in a chat. "stop" alone is not such a word: it stands in the stories too.
+    - **The cover names nothing** (`Hit.word` is null, so the locked screen says "a blocked word"), but it is still one find for the
+      danger zone (`Hit.strike`).
+    - `SoftWordsTest`, `AiStoryRequestTest`.
+
 ## Device quirks these invariants exist for
 
 - Gesture-nav Home on HyperOS often emits **no accessibility event at all**, so the foreground
