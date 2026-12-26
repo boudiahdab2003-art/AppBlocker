@@ -3102,7 +3102,9 @@ number.
 153. **imo is never read for words either.** 26 Dec 2026, the owner's word. All four of its packages (imo, Lite, beta, HD)
     are in `WordSkip.ALWAYS`, on Spotify's terms (invariant 94): no list entry, Strict or not, and the danger hour still
     reads it. ⚠️ imo also has public parts (stories, group rooms), and those are not read now. If they turn out to be a way
-    round, that is a question for the owner, not a line to change quietly. A six-hour word lock already running is not lifted.
+    round, that is a question for the owner, not a line to change quietly. A word lock on
+    imo from before the update is ended by it, on the owner's word: `SettingsStore.liftOldImoLock`, once per space and never
+    again, so a lock from a later danger hour survives a restart like any other. Not a pattern for lifting other locks.
 
 ## Device quirks these invariants exist for
 

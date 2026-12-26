@@ -19,6 +19,7 @@ data class VersionLog(
 val changelog: List<VersionLog> = listOf(
     VersionLog("1.217", "Dec 26, 2026", "imo is no longer checked for blocked words", listOf(
         "**imo is always left out of the word check,** except during a danger hour. There is nothing to switch on.",
+        "**If a blocked word had locked imo,** this update opens it again.",
     )),
     VersionLog("1.216", "Dec 24, 2026", "Arabic words are read properly", listOf(
         "**Arabic words are found when \"and\", \"with\" or \"the\" is written onto them,** on websites, in apps and in searches.",

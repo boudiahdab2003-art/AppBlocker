@@ -1294,6 +1294,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         // Filtered on the same reckoning that decides whether one is running, not on the wall
         // clock, or a clock change could drop a live lockout here instead of at the check.
         val boot = DeviceBoot.count(this)
+        SettingsStore.liftOldImoLock(this, boot) // once, for the update that stopped reading imo (invariant 153)
         synchronized(keywordLockouts) {
             keywordLockouts.putAll(
                 SettingsStore.keywordLockouts(this).filterValues { it.remaining(boot) > 0L }

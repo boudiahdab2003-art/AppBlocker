@@ -22,6 +22,12 @@ import com.appblocker.service.InstagramBan
  */
 object WordSkip {
 
+    /** imo, imo Lite, imo beta and imo HD (invariant 153). Above [ALWAYS], which is built from it. */
+    val IMO: Set<String> = setOf(
+        "com.imo.android.imoim", "com.imo.android.imoimlite", "com.imo.android.imoimbeta",
+        "com.imo.android.imoimhd",
+    )
+
     /**
      * **Apps never read for words, list or no list, Strict or not** (invariant 94). The owner's
      * choice on 25 Oct 2026: harmless titles in Spotify kept being covered, and a Strict session
@@ -39,11 +45,7 @@ object WordSkip {
      * app, and he did not ask to change it. Browsers are never in here, and [skips] says no for a
      * browser anyway.
      */
-    val ALWAYS: Set<String> = setOf(
-        "com.spotify.music", "com.spotify.lite",
-        "com.imo.android.imoim", "com.imo.android.imoimlite", "com.imo.android.imoimbeta",
-        "com.imo.android.imoimhd",
-    )
+    val ALWAYS: Set<String> = setOf("com.spotify.music", "com.spotify.lite") + IMO
 
     /**
      * **Apps that are always read for words, whatever the list says** (invariant 129).

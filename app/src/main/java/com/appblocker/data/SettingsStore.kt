@@ -510,6 +510,18 @@ object SettingsStore {
             .map { (pkg, lockout) -> lockout.encode(pkg) }.toSet(),
     ).apply()
 
+    private const val KEY_IMO_LOCK_LIFTED = "imo_word_lock_lifted"
+
+    /** Ends a word lock on imo left from before it stopped being read (invariant 153). **Once per space, ever:** a
+     *  lock from a later danger hour must survive a restart like any other. */
+    internal fun liftOldImoLock(context: Context, currentBootCount: Int) {
+        if (prefs(context).getBoolean(KEY_IMO_LOCK_LIFTED, false)) return
+        setKeywordLockouts(
+            context, keywordLockouts(context).filterKeys { it !in WordSkip.IMO }, currentBootCount,
+        )
+        prefs(context).edit().putBoolean(KEY_IMO_LOCK_LIFTED, true).apply()
+    }
+
     private const val KEY_DANGER_STRIKES = "danger_strikes"
     private const val KEY_DANGER_ZONE = "danger_zone"
 
