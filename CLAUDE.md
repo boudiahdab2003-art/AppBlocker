@@ -58,6 +58,11 @@ enforcement). Owner is non-technical; explain things in plain language.
      rehearsal is still running, let it finish first. There is no need to wait for master's own Build check.
   Without a rehearsal the release does all of it itself, about six minutes. Either way nothing goes out unless
   every phone and the unit tests passed on that exact commit. **Only publish when the owner says "publish".**
+  **The fast lane, when he says "fast"** (his choice, 26 Dec 2026): no rehearsal, `master` straight away, and the
+  workflow started with `fast` = `true`. `fast_lane.py` then leaves out the simulated phones, if nothing they measure has
+  changed since they last passed; that saves about two minutes of six. It decides, not you: a screen, a text in `res`, a
+  word list or anything it does not know gets the phones as always. Unit tests and the release key are never left out.
+  The Build check on `master` still puts the commit on the phones: look at it afterwards, and tell him if one says no.
   `test_release_gate.py` pins all this on every push (what counts as proof, the locks, the order of the
   steps); change it on purpose, never to get green.
 - CHANGELOG.md entries are written by the publish workflow — don't hand-edit

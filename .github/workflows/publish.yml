@@ -22,6 +22,10 @@ on:
         description: "What changed in this version?"
         required: false
         default: "Bug fixes and improvements."
+      fast:
+        description: "Fast lane: leave out the simulated phones if no screen has changed since they last passed"
+        type: boolean
+        default: false
 
 # Only the job that publishes may write (see there).
 permissions:
@@ -44,6 +48,10 @@ jobs:
   # The gate is as strict as it was, but it no longer tests a commit twice: if a rehearsal or the Build check
   # has already passed on this exact commit, that is the proof. If the Build check is testing it right now,
   # this waits for it. Otherwise the tests run here, as before.
+  #
+  # The one way past it is the fast lane (26 Dec 2026, the owner's choice, for small urgent changes): only when
+  # asked for, and only if fast_lane.py finds that nothing the phones measure has changed since they last passed.
+  # The unit tests and the release key are never left out.
   rendering:
     permissions:
       contents: read
@@ -51,6 +59,7 @@ jobs:
     uses: ./.github/workflows/screens.yml
     with:
       reuse: wait
+      fast: ${{ inputs.fast }}
 
   # The app: unit tests, build, release key. At the same time as the screens, since neither needs the other;
   # the job after this one needs both.

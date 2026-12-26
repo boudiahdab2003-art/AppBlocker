@@ -2,8 +2,9 @@
 """The rules that keep an untested version from being released, checked on every push (build.yml).
 
 A release no longer tests the screens or builds the app again when this exact commit has already been through
-it. That is only as safe as three things, all checked here in a second: the answer to "has it?"
-(already_done.py), the judgement on a phone's tests (run_screens.py), and the wiring of the workflows.
+it. That is only as safe as four things, all checked here in a second: the answer to "has it?"
+(already_done.py), the judgement on a phone's tests (run_screens.py), what the fast lane lets through
+(fast_lane.py), and the wiring of the workflows.
 A release runs this too, on itself.
 """
 import contextlib
@@ -17,6 +18,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent))
 import already_done  # noqa: E402
+import fast_lane  # noqa: E402
 from already_done import app, ours, screens  # noqa: E402
 from run_screens import judge, state  # noqa: E402
 
@@ -218,6 +220,84 @@ check("the fetching fails", asks(THE_APP, [rehearsing], [APP], kept, download=Fa
 check("GitHub does not answer about the app", asks(THE_APP, [rehearsing], ["down"], kept), (False, 0, []))
 
 
+# ---- the fast lane: which changes the phones have nothing to say about ---------------------------------------
+MAIN = "app/src/main/java/com/appblocker/"
+PLAIN = 'package x\n\nimport android.graphics.Rect\nimport android.view.accessibility.AccessibilityEvent\n\nobject WordSkip {\n    val A = setOf("a")\n}\n'
+OTHER = PLAIN.replace('"a"', '"b"')
+NAMES = {"BlockThemes", "todayStamp", "SettingsStore", "changelog"}
+
+
+def fine(path, old=PLAIN, new=OTHER):
+    return fast_lane.harmless(path, old, new, NAMES)
+
+
+check("a rule about blocking", fine(MAIN + "data/WordSkip.kt"), True)
+check("the watcher itself", fine(MAIN + "service/BlockerAccessibilityService.kt"), True)
+check("a new file of that kind", fine(MAIN + "data/New.kt", old=None), True)
+check("one that is gone", fine(MAIN + "data/Old.kt", new=None), True)
+check("the settings, and what is new", [fine(MAIN + f"data/{n}.kt", new=OTHER + f"val {v} = 1") for n, v in (("SettingsStore", "SettingsStore"), ("Changelog", "changelog"))], [True, True])
+check("notes and unit tests", [fine(p) for p in ("docs/a/b.md", "CLAUDE.md", "store/listing.md", "app/src/test/java/com/appblocker/XTest.kt")], [True] * 4)
+for path in (
+    MAIN + "ui/WordSkipPicker.kt", MAIN + "MainActivity.kt", MAIN + "admin/AppBlockerAdminReceiver.kt", MAIN + "data/a.txt",
+    "app/src/main/res/values/strings.xml", "app/src/main/assets/adult_words_pack.txt", "app/src/main/AndroidManifest.xml",
+    "app/src/github/java/com/appblocker/Dist.kt", "app/src/androidTest/java/com/appblocker/FontScaleTest.kt", "app/proguard-rules.pro",
+    "app/schemas/com.appblocker.data.BlockerDatabase/11.json", "build.gradle.kts", "gradle.properties", "settings.gradle.kts",
+    ".github/workflows/screens.yml", ".github/scripts/run_screens.py", ".github/scripts/fast_lane.py", "something/new.kt", "tools/x.md/y",
+):
+    check(f"needs the phones: {path}", fine(path), False)
+for line in (
+    "import androidx.compose.ui.Modifier", "import android.view.View", "import android.view.WindowManager", "import android.widget.TextView",
+    "import android.graphics.Canvas", "import androidx.room.Entity", "import android.app.Notification", "import androidx.core.app.NotificationCompat",
+    "    val v = android.view.View(c)",
+):
+    check(f"draws: {line}", fine(MAIN + "service/X.kt", new=PLAIN + line), False)
+    check(f"drew until now: {line}", fine(MAIN + "service/X.kt", old=PLAIN + line), False)
+for line in ("object BlockThemes {", "internal data class BlockThemes(", "fun todayStamp(): String", "fun Context.todayStamp() = 1", "fun <T> todayStamp() = 1", "val todayStamp = 1"):
+    check(f"the phones' tests take it from here: {line}", fine(MAIN + "data/X.kt", new=PLAIN + line), False)
+check("it only uses what they take", fine(MAIN + "data/X.kt", new=PLAIN + "private fun x() = BlockThemes.of(todayStamp())"), True)
+
+check("only the comments of a screen", fine(MAIN + "ui/X.kt", "/** Old. */\nval a = 1\n// old\n", "/**\n * New.\n */\nval a = 1\n    // new\n"), True)
+check("only its line ends", fine(MAIN + "ui/X.kt", "val a = 1\r\nval b = 2\r\n", "val a = 1\nval b = 2\n"), True)
+for new in ("/* x */ val a = 2", "val a = 2 // x", "/* x\n*/ val a = 2", "val a = 1\n*b", 'val a = """\n// shown\n"""'):
+    check(f"more than a comment: {new!r}", fine(MAIN + "ui/X.kt", 'val a = """\n// old\n"""' if '"""' in new else "val a = 1", new), False)
+GRADLE = 'android {\n        versionCode = 217\n        versionName = "1.216"\n        minSdk = 26\n}\n'
+check("the version number moved on", fine("app/build.gradle.kts", GRADLE, GRADLE.replace("217", "218").replace("1.216", "1.217")), True)
+check("something else in that file", fine("app/build.gradle.kts", GRADLE, GRADLE.replace("217", "218").replace("26", "27")), False)
+check("what the tests take", fast_lane.names_in("import com.appblocker.data.BlockThemes\nimport com.appblocker.ui.Home\nx = com.appblocker.service.KNOWN.y"), {"BlockThemes", "KNOWN"})
+check("they take everything", fast_lane.names_in("import com.appblocker.data.BlockThemes\nimport com.appblocker.service.*"), None)
+
+
+def lane(looks, changed=(MAIN + "data/WordSkip.kt",), fast="true", tests="import com.appblocker.data.BlockThemes"):
+    """The answer for the commits c0 (the newest), c1, ...: [looks] has the jobs of the run on each of them."""
+    def git(*args):
+        if args[0] == "show":
+            return PLAIN if args[1].startswith("HEAD:") else OTHER
+        return {"log": "\n".join(f"c{i}" for i in range(len(looks))), "grep": tests, "diff": "\0".join(changed) + "\0"}[args[0]]
+
+    def ask(_repo, path, _what):
+        if looks[int(path.split("/")[1])] == "down":
+            raise RuntimeError("HTTP 502")
+        return looks[int(path.split("/")[1])]
+
+    fast_lane.git, fast_lane.ask = git, ask
+    fast_lane.runs_of = lambda _repo, sha, _me: [{"id": int(sha[1:]), "status": "completed"}] if looks[int(sha[1:])] else []
+    os.environ.update(GITHUB_REPOSITORY=REPO, GITHUB_RUN_ID="8", FAST=fast)
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fast_lane.answer()
+
+
+NOTHING, FAILED = [BUILD], [LOOK, *phones(ok, bad, ok)]
+check("nothing for the phones since they passed", lane([NOTHING, None, PASSED]), True)
+check("nobody asked for the fast lane", [lane([PASSED], fast=f) for f in ("false", "", "True")], [False] * 3)
+check("one of the changes needs them", lane([NOTHING, PASSED], changed=(MAIN + "data/WordSkip.kt", MAIN + "ui/X.kt")), False)
+check("they have never passed", lane([NOTHING, None, NOTHING]), False)
+check("one of them said no since", lane([NOTHING, FAILED, PASSED]), False)
+check("one said no, and that was put right", lane([NOTHING, PASSED, FAILED]), True)
+check("they were stopped before the end", lane([[LOOK, *phones(ok, "cancelled", ok)], PASSED]), True)
+check("GitHub does not answer about one of them", lane([NOTHING, "down", PASSED]), False)
+check("no telling what their tests take", lane([PASSED], tests="import com.appblocker.data.*"), False)
+
+
 # ---- the wiring ---------------------------------------------------------------------------------------------
 def text(name):
     return re.sub(r"(?m)^\s*#.*\n", "", (WORKFLOWS / name).read_text(encoding="utf-8"))
@@ -246,7 +326,14 @@ check("the parts count up from 1", parts, list(range(1, len(parts) + 1)))
 check("the phones are named as already_done.py reads them", f"name: phone ${{{{ matrix.part }}}} of {len(parts)}\n" in test["phone"], True)
 check("each phone is told how many there are", f"run_screens.py ${{{{ matrix.part }}}} {len(parts)}\n" in test["phone"], True)
 for name in ("build", "phone"):
-    check(f"'{name}' runs unless the answer is exactly true", "    if: needs.look.outputs.passed != 'true'\n" in test[name], True)
+    check(f"'{name}' runs unless one of the two answers is exactly true",
+          "    if: needs.look.outputs.passed != 'true' && needs.look.outputs.unchanged != 'true'\n" in test[name], True)
+check("where the two answers come from", re.findall(r"(?m)^      (\w+: \$.+)$", test["look"]),
+      ["passed: ${{ steps.look.outputs.screens }}", "unchanged: ${{ steps.fast.outputs.fast }}"])
+check("the steps of the look", [(n, condition(s)) for n, s in steps_of(test["look"]).items()],
+      [("actions/checkout", None), ("May the fast lane leave the phones out?", None), ("Has this commit already passed?", "steps.fast.outputs.fast != 'true'")])
+check("the fast lane is only for a release, and only when asked for", re.findall(r"(?m)^ +fast:.*(?:\n {8,}.+)*", "".join(map(text, ("build.yml", "publish.yml")))),
+      ['      fast:\n        description: "Fast lane: leave out the simulated phones if no screen has changed since they last passed"\n        type: boolean\n        default: false', "      fast: ${{ inputs.fast }}"])
 everything = "".join(map(text, ("screens.yml", "build.yml", "publish.yml")))
 check("nothing may excuse a failure or go on after one", re.findall(r"continue-on-error|always\(\)|failure\(\)|cancelled\(\)", everything), [])
 for name, jobs in (("build.yml", build), ("publish.yml", release)):

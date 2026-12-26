@@ -19,6 +19,10 @@ on:
         description: "no: always test. yes: take over a finished result for this commit. wait: and wait for one in progress."
         type: string
         default: "no"
+      fast:
+        description: "Leave the phones out if nothing they measure has changed since they last passed (fast_lane.py)."
+        type: boolean
+        default: false
 
 jobs:
   look:
@@ -29,11 +33,23 @@ jobs:
       actions: read
     outputs:
       passed: ${{ steps.look.outputs.screens }}
+      unchanged: ${{ steps.fast.outputs.fast }}
     steps:
+      # The fast lane compares with older commits, so it needs them ('0' is all of them).
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: ${{ inputs.fast && '0' || '1' }}
+
+      - name: May the fast lane leave the phones out?
+        id: fast
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAST: ${{ inputs.fast }}
+        run: python3 .github/scripts/fast_lane.py
 
       - name: Has this commit already passed?
         id: look
+        if: steps.fast.outputs.fast != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REUSE: ${{ inputs.reuse }}
@@ -42,7 +58,7 @@ jobs:
   # Once for all phones, and not on a phone's own machine: the two together took five minutes, this takes three.
   build:
     needs: look
-    if: needs.look.outputs.passed != 'true'
+    if: needs.look.outputs.passed != 'true' && needs.look.outputs.unchanged != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -78,7 +94,7 @@ jobs:
   phone:
     name: phone ${{ matrix.part }} of 4
     needs: look
-    if: needs.look.outputs.passed != 'true'
+    if: needs.look.outputs.passed != 'true' && needs.look.outputs.unchanged != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:

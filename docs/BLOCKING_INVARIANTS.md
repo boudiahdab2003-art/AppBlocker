@@ -4569,7 +4569,10 @@ They run in CI on `master`, on demand, and — the part that matters — as a **
 release** (`publish.yml` publishes nothing until they pass). That cost ~10 minutes per publish, which was
 cheap given v1.104→v1.110 and v1.113→v1.117. Since 23 Dec 2026 the owner no longer waits for it: they run
 in a rehearsal before he says "publish", and the release takes that result over **for that exact commit
-only** (`already_done.py`; `test_release_gate.py` pins what counts as proof).
+only** (`already_done.py`; `test_release_gate.py` pins what counts as proof). Since 26 Dec 2026 there is one way past
+them, the **fast lane** (`fast_lane.py`, the owner's choice): asked for by name, and only when nothing the phones measure
+has changed since they last passed. The word lists do need them: Android reads patterns its own way, and a list that does
+not load there switches the whole filter off without a word.
 
 **So: when a fix is a layout fix, add a case here.** The failure mode this file keeps recording is
 a lesson learnt and then relearnt; a test is the only form of a lesson that cannot be forgotten.
