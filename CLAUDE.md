@@ -276,7 +276,7 @@ Telegram bot on first use) and ranked use-case plans live in **docs/SERVER.md**.
   `WordSkip.NEVER`/`mustBeChecked`): they are always read for words, whatever "Skip these apps" says,
   Claude included since 23 Dec 2026 (invariant 137; never ban Claude outright, this app is developed in
   it). Any new "leave this app out" list must start from that rule, not from "every app except browsers".
-  WhatsApp and YouTube stay skippable — his own picks.
+  WhatsApp and YouTube stay skippable — his own picks. Spotify and imo are never read (`WordSkip.ALWAYS`, invariants 94, 153).
 - **Unsupported browsers are always blocked, no switch** (invariant 130, 12 Dec 2026): the setting is
   gone, not forced on. A browser the app has never read is blocked outright and stays blocked (a blocked
   browser is never read), so a browser he really uses must be in `KNOWN_READABLE_BROWSERS` or learned.

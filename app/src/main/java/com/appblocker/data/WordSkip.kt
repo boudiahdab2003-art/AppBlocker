@@ -29,6 +29,9 @@ object WordSkip {
      * Strict for every app, so this is a named exception rather than a hole in the Strict rule:
      * [allowed] still refuses additions mid-session.
      *
+     * **imo joined on 26 Dec 2026** (invariant 153), on the same terms: chats and calls with people he
+     * knows. All four of its apps, so changing to imo Lite does not bring the check back.
+     *
      * **Claude was here too, from that day until 23 Dec 2026** (invariant 96, ended by 137 on his word:
      * "we need the app to check it for blocked words"). No AI app belongs here.
      *
@@ -36,7 +39,11 @@ object WordSkip {
      * app, and he did not ask to change it. Browsers are never in here, and [skips] says no for a
      * browser anyway.
      */
-    val ALWAYS: Set<String> = setOf("com.spotify.music", "com.spotify.lite")
+    val ALWAYS: Set<String> = setOf(
+        "com.spotify.music", "com.spotify.lite",
+        "com.imo.android.imoim", "com.imo.android.imoimlite", "com.imo.android.imoimbeta",
+        "com.imo.android.imoimhd",
+    )
 
     /**
      * **Apps that are always read for words, whatever the list says** (invariant 129).
@@ -120,7 +127,7 @@ object WordSkip {
      * Whether [pkg] must stay checked — not offered by the picker, and dropped from the list where
      * it is stored. [neverSkipped] by name, or any social-media app that is not a messenger, so a
      * feed missing from [NEVER] is still caught by what the phone says it is. [ALWAYS]
-     * (Spotify) is his own named exception and answers no.
+     * (Spotify, imo) are his own named exceptions and answer no.
      *
      * @param category what the app picker resolved it as, or null when it is not installed.
      */

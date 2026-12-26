@@ -144,7 +144,7 @@ internal fun WordSkipPicker(
                     )
                 }
                 items(apps, key = { it.packageName }) { app ->
-                    // Spotify is always left out (invariant 94): shown ticked and locked, never
+                    // Spotify and imo are always left out (invariants 94, 153): shown ticked and locked, never
                     // written to the list, so the screen says what the watcher does. ⚠️ And the row SAYS so:
                     // a grey tick with no reason read as "Spotify can't be skipped" (15 Dec 2026).
                     val always = app.packageName in WordSkip.ALWAYS

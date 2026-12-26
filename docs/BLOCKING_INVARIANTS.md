@@ -2878,7 +2878,7 @@ number.
 
 137. **Every AI chat is read for words, Claude included, and the request counts there.** 23 Dec 2026, his
     choice. **Ends invariant 96** (and the Claude half of 94 and 129): `com.anthropic.claude` moved from
-    `WordSkip.ALWAYS` to `WordSkip.AI_APPS`; `ALWAYS` is Spotify alone.
+    `WordSkip.ALWAYS` to `WordSkip.AI_APPS`; `ALWAYS` is Spotify alone (and imo since invariant 153).
     - **The pack alone would have missed it**: it knows explicit words, not a request for them.
       `service/AiStoryRequest.kt` (pure; English, German, Arabic) matches a flavour word near a kind word on one line,
       in the AI apps and on their websites only, through `WebContentFilter.checkAiChat`. Follows the adult pack's
@@ -3098,6 +3098,11 @@ number.
     - **"No filter" is no talk about a filter** (`SoftWords.isWithout`): it excused the request it stood in.
     - The browser extension and the PC guard read the same file and have to understand the same lines.
     - `ArabicFormsTest`, `AiStoryRequestTest`.
+
+153. **imo is never read for words either.** 26 Dec 2026, the owner's word. All four of its packages (imo, Lite, beta, HD)
+    are in `WordSkip.ALWAYS`, on Spotify's terms (invariant 94): no list entry, Strict or not, and the danger hour still
+    reads it. ⚠️ imo also has public parts (stories, group rooms), and those are not read now. If they turn out to be a way
+    round, that is a question for the owner, not a line to change quietly. A six-hour word lock already running is not lifted.
 
 ## Device quirks these invariants exist for
 
