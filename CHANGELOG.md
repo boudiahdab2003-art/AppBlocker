@@ -3,6 +3,12 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.217
+- imo is no longer checked for blocked words.
+- imo is always skipped, also during Strict Mode. There is nothing to switch on.
+- If a blocked word had locked imo, this update opens it again.
+- Only a danger hour still checks it.
+
 ## v1.216
 - Arabic words are read properly.
 - Arabic words are found when "and", "with" or "the" is written onto them, on websites, in apps and in searches.
