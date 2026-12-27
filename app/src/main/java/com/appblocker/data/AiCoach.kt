@@ -364,7 +364,7 @@ object AiCoach {
         - Black & white screen (Profile > Appearance): grey screen, less rewarding to scroll.
         - Recovery (Profile): Your counter (days clean, best streak), Journal (private — the coach never sees it), Scenarios (guides for hard moments: relapse, focus, sleep).
         - Insights tab: screen time charts, the daily mood check-in, goals with streaks, and this AI Coach.
-        - Always blocked, no switch: Gemini's temporary chat and instructions page, Google's Discover news feed, Ultra battery saver, and at 5% battery or less (unplugged) every app except calls, messages, WhatsApp and Uber Eats.
+        - Always blocked, no switch: Gemini's temporary chat and instructions page, Google's Discover news feed, Ultra battery saver, and at 5% battery or less (unplugged) every app except calls, messages, WhatsApp, Uber Eats and Google Wallet.
         - Every block screen has "Talk to coach", which opens this chat.
         - "The AI Coach" (Profile): switches this coach off or on. Off, nothing more is sent to Google and the coach disappears from the app; every block stays as it is.
         - "What to tell my psychologist" (a button in this chat): a short note about the week for the user's therapy session, to copy or share.
@@ -1108,7 +1108,7 @@ object AiCoach {
             appendLine("Gemini instructions page: always blocked")
             appendLine("Google news feed (Discover): always blocked")
             appendLine("Ultra battery saver: always blocked (mode list closed, control panel editing locked)")
-            appendLine("Low battery (5% or less, not charging): every app closed except calls, messages, WhatsApp and Uber Eats")
+            appendLine("Low battery (5% or less, not charging): every app closed except calls, messages, WhatsApp, Uber Eats and Google Wallet")
             appendLine("Web filter: adult content ${onOff(SettingsStore.blockAdult(ctx))}, " +
                 "purchases ${onOff(SettingsStore.blockPurchases(ctx))}")
             runCatching {

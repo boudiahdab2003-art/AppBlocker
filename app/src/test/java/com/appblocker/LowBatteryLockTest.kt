@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Invariant 104 (8 Nov 2026): at 5 % or less, unplugged, only calls, messages, WhatsApp and Uber Eats
- * open, so the phone is not used down to Xiaomi's 1 % hibernation, which force-stops AppBlocker.
+ * Invariant 104 (8 Nov 2026): at 5 % or less, unplugged, only calls, messages, WhatsApp, Uber Eats
+ * and Google Wallet open, so the phone is not used down to Xiaomi's 1 % hibernation, which force-stops AppBlocker.
  */
 class LowBatteryLockTest {
 
@@ -44,12 +44,15 @@ class LowBatteryLockTest {
         assertFalse(LowBatteryLock.allowed("com.android.chrome", false, null))
     }
 
-    @Test fun whatsAppAndUberEatsStayOpenAndNoOtherAppDoes() {
-        for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b", "com.ubercab.eats")) {
+    @Test fun whatsAppUberEatsAndWalletStayOpenAndNoOtherAppDoes() {
+        // Play services because paying by tap is its screen, not Wallet's.
+        for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b", "com.ubercab.eats",
+            "com.google.android.apps.walletnfcrel", "com.google.android.gms")) {
             assertTrue(pkg, LowBatteryLock.allowed(pkg, essential = false, smsPkg = null))
         }
         // The rides app is not the food app, and a name that only starts the same is neither.
-        for (pkg in listOf("com.ubercab", "com.ubercab.eats.fake", "com.whatsapp.fake", "org.telegram.messenger")) {
+        for (pkg in listOf("com.ubercab", "com.ubercab.eats.fake", "com.whatsapp.fake", "org.telegram.messenger",
+            "com.google.android.googlequicksearchbox", "com.android.vending")) {
             assertFalse(pkg, LowBatteryLock.allowed(pkg, essential = false, smsPkg = null))
         }
     }

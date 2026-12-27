@@ -2210,7 +2210,8 @@ number.
     NOT given the lost time back: his choice. `OffNoticeTest` (6 tests; dropping
     `reportSwitchOff` from `endSwitchOff` turns it red).
 
-104. **At 5 % battery or less and not charging, only calls, messages, WhatsApp and Uber Eats open — always, no switch.**
+104. **At 5 % battery or less and not charging, only calls, messages, WhatsApp, Uber Eats and Google Wallet open — always,
+    no switch.**
     8 Nov 2026, his choice, against the hibernation mode. Read from the phone's own
     `com.miui.securitycenter` APK (jadx via REA): hibernation = Xiaomi's "Extreme endurance mode"
     (`f7.u.f0`): battery 2 %→1 % while discharging starts a 30-second countdown (`T0`) whose dialog
@@ -2224,13 +2225,15 @@ number.
     `ACTION_BATTERY_CHANGED` receiver covers the app in front the moment the level crosses in and
     re-decides it when the charger goes in; `recheckMatters` stays true while locked. Unknown level
     never locks. `LowBatteryLockTest`.
-    **WhatsApp (Business too) and Uber Eats since 27 Dec 2026, the owner's word** (`LowBatteryLock.KEPT_OPEN`).
+    **WhatsApp (Business too), Uber Eats and Google Wallet since 27 Dec 2026, the owner's word**
+    (`LowBatteryLock.KEPT_OPEN`). Google Play services (`com.google.android.gms`) is on the list for Wallet: the
+    tap-to-pay screen and the Google Pay sheet are drawn by it.
     They pass this lock only: `lowBatteryReason(pkg) ?: blockReason(pkg)` still asks every rule after it, so one
     he blocked stays blocked. Do not move them into `findEssentialPackages`, which would lift those rules. ⚠️ An
     app that stays open can still drain the phone to 1 %, and there the hibernation takes the watcher with it: a
     long gap in a report after a low battery is this first. ⚠️ What they open OUTSIDE themselves (a bank or PayPal
-    app, a browser page, Google Pay's sheet, the photo picker) is another app and stays covered; reasoned from
-    the code, not seen on a phone.
+    app, a browser page, the photo picker) is another app and stays covered. Both this and the
+    Play services half are reasoned, not seen on a phone.
 
 105. **Notification access is part of protection, not an option.** 9 Nov 2026, from reading reports
     #282–#305. Every long `SWITCHED-OFF` on his phones (35 h 18 min, 27 h, 15 h 43 min) is a force

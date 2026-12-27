@@ -8,8 +8,8 @@ import android.provider.Telephony
 
 /**
  * **At 5 % battery or less and not charging, every app is covered except calls, messages and
- * [KEPT_OPEN] — always, no switch** (invariant 104, the owner's choice of 8 Nov 2026; WhatsApp and
- * Uber Eats since 27 Dec 2026).
+ * [KEPT_OPEN] — always, no switch** (invariant 104, the owner's choice of 8 Nov 2026; WhatsApp,
+ * Uber Eats and Google Wallet since 27 Dec 2026).
  *
  * Why: Xiaomi's hibernation is its "Extreme endurance mode" (`f7.u.f0` in `com.miui.securitycenter`,
  * read from the test phone's own APK). When the battery drops from 2 % to 1 % while discharging it
@@ -46,11 +46,16 @@ internal object LowBatteryLock {
         "com.samsung.android.incallui", "com.samsung.android.dialer",
     )
 
-    /** WhatsApp (Business too) and Uber Eats: the owner's pick of 27 Dec 2026, to reach people and to
-     *  order food on the last few percent. This lock lets them through and nothing more: a rule, a
+    /** WhatsApp (Business too), Uber Eats and Google Wallet: the owner's pick of 27 Dec 2026, to reach
+     *  people, order food and pay on the last few percent. **Google Play services is Wallet's other
+     *  half:** paying by tap and the Google Pay sheet inside another app are its screens, not Wallet's,
+     *  so Wallet without it would open and not pay. This lock lets them through and nothing more: a rule, a
      *  schedule or a word lock on one of them still blocks it, because [allowed] only answers for the
      *  battery. Not part of [findEssentialPackages], for the same reason. */
-    val KEPT_OPEN = setOf("com.whatsapp", "com.whatsapp.w4b", "com.ubercab.eats")
+    val KEPT_OPEN = setOf(
+        "com.whatsapp", "com.whatsapp.w4b", "com.ubercab.eats",
+        "com.google.android.apps.walletnfcrel", "com.google.android.gms",
+    )
 
     /** Calls, messages, [KEPT_OPEN] and the phone's own essentials (home, system UI, keyboard, settings, us). */
     fun allowed(pkg: String, essential: Boolean, smsPkg: String?): Boolean =
