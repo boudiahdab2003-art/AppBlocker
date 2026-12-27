@@ -114,7 +114,7 @@ object PanicLock {
             .toSet()
     }
 
-    /** The same set the suggestions and the low-battery lock keep open: the phone, texts, keyboard,
+    /** The same set the suggestions leave out: the phone, texts, keyboard,
      *  home screen and ourselves. A lock on one of them would block it — locks come before the
      *  essentials check in Blocklist mode. */
     private fun essential(context: Context): Set<String> {

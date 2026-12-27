@@ -2066,7 +2066,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     // --- App blocking (unchanged behaviour) ---
 
     private fun handleAppBlock(pkg: String, start: BlockLatency.Start? = null) {
-        // Invariant 104: at 5 % or less, unplugged, nothing but calls and messages opens — asked
+        // Invariant 104: at 5 % or less, unplugged, only what LowBatteryLock allows opens — asked
         // FIRST, before any rule, because it is not a rule: it is what keeps Xiaomi's hibernation
         // (which force-stops us at 1 %) from ever being reached while the phone is in use.
         val reason = lowBatteryReason(pkg) ?: blockReason(pkg)

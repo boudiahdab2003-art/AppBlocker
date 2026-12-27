@@ -270,7 +270,7 @@
     <string name="block_discover_message">موجز الأخبار محظور. أما بحث Google وGemini فيعملان كالمعتاد.</string>
     <string name="recents_shield_label">أخفاه AppBlocker</string>
     <string name="block_lowbattery_title">اشحن هاتفك</string>
-    <string name="block_lowbattery_message">بطاريتك عند %1$s%%. تحت 5%% تعمل المكالمات والرسائل فقط حتى تشحن.</string>
+    <string name="block_lowbattery_message">بطاريتك عند %1$s%%. عند 5%% أو أقل تعمل فقط المكالمات والرسائل وواتساب وأوبر إيتس حتى تشحن.</string>
     <string name="block_ultra_saver_title">موفّر البطارية الفائق محظور</string>
     <string name="block_ultra_saver_message">موفّر البطارية الفائق يوقف AppBlocker. أما موفّر البطارية العادي فيعمل.</string>
     <string name="block_tile_edit_title">تعديل لوحة التحكم مقفل</string>

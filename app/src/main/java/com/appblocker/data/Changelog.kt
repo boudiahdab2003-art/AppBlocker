@@ -17,6 +17,10 @@ data class VersionLog(
  * `ChangelogTest` holds the length.
  */
 val changelog: List<VersionLog> = listOf(
+    VersionLog("1.218", "Dec 27, 2026", "WhatsApp and Uber Eats stay open on a low battery", listOf(
+        "**At 5% battery or less, WhatsApp and Uber Eats open too,** next to calls and messages. Everything else still waits for the charger.",
+        "**If you blocked one of them yourself,** it stays blocked.",
+    )),
     VersionLog("1.217", "Dec 26, 2026", "imo is no longer checked for blocked words", listOf(
         "**imo is always left out of the word check,** except during a danger hour. There is nothing to switch on.",
         "**If a blocked word had locked imo,** this update opens it again.",

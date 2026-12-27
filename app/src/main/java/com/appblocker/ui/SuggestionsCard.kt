@@ -433,8 +433,8 @@ private suspend fun gather(context: Context): Gathered = runCatching {
         for (p in sch.packages) limits[p] = minOf(limits[p] ?: Int.MAX_VALUE, sch.limitMinutes)
     }
     val locked = ItemLocks.locked(context, ItemLocks.Kind.APP)
-    // The phone, messages, keyboard and home screen are never suggested — the same set the low-
-    // battery lock keeps open, so nothing here can lock anyone out of a call or a text.
+    // The phone, messages, keyboard and home screen are never suggested,
+    // so nothing here can lock anyone out of a call or a text.
     val essential = findEssentialPackages(context) +
         listOfNotNull(currentImePackage(context), LowBatteryLock.smsPackage(context)) +
         launcherPackages(context) + context.packageName

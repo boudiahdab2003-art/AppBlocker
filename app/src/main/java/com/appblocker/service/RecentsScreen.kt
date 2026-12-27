@@ -90,8 +90,8 @@ internal object RecentsScreen {
     /**
      * Whether an app blocked for [why] keeps its picture hidden in Recents. Everything that covers an
      * app for what is in it does. Two do not: the **Allowlist** blocks every app he did not list, and
-     * hiding all of those would hide Recents itself, and the **5 % battery lock** blocks everything
-     * but calls and messages for a reason that has nothing to do with what is on the screen.
+     * hiding all of those would hide Recents itself, and the **5 % battery lock** blocks nearly
+     * everything for a reason that has nothing to do with what is on the screen.
      */
     fun hidesFor(why: String): Boolean = why != BlockWhy.ALLOWLIST && why != BlockWhy.LOW_BATTERY
 

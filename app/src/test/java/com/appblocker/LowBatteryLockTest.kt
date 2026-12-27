@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Invariant 104 (8 Nov 2026): at 5 % or less, unplugged, only calls and messages open, so the phone
- * is never used down to Xiaomi's 1 % hibernation, which force-stops AppBlocker.
+ * Invariant 104 (8 Nov 2026): at 5 % or less, unplugged, only calls, messages, WhatsApp and Uber Eats
+ * open, so the phone is not used down to Xiaomi's 1 % hibernation, which force-stops AppBlocker.
  */
 class LowBatteryLockTest {
 
@@ -42,6 +42,25 @@ class LowBatteryLockTest {
         assertTrue(LowBatteryLock.allowed("com.miui.home", essential = true, smsPkg = null))
         assertFalse(LowBatteryLock.allowed("com.google.android.youtube", false, "com.google.android.apps.messaging"))
         assertFalse(LowBatteryLock.allowed("com.android.chrome", false, null))
+    }
+
+    @Test fun whatsAppAndUberEatsStayOpenAndNoOtherAppDoes() {
+        for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b", "com.ubercab.eats")) {
+            assertTrue(pkg, LowBatteryLock.allowed(pkg, essential = false, smsPkg = null))
+        }
+        // The rides app is not the food app, and a name that only starts the same is neither.
+        for (pkg in listOf("com.ubercab", "com.ubercab.eats.fake", "com.whatsapp.fake", "org.telegram.messenger")) {
+            assertFalse(pkg, LowBatteryLock.allowed(pkg, essential = false, smsPkg = null))
+        }
+    }
+
+    /** The battery lock lets them through; it does not free them. As an essential, a rule or a lock on
+     *  WhatsApp would stop counting in Allowlist mode and the word check would leave it alone. */
+    @Test fun beingKeptOpenIsNotBeingEssential() {
+        val sets = src("service/PackageSets.kt")
+        val body = sets.substringAfter("internal fun findEssentialPackages(").substringBefore("\n}")
+        assertFalse("KEPT_OPEN" in body)
+        for (pkg in LowBatteryLock.KEPT_OPEN) assertFalse(pkg, pkg in body || pkg in LowBatteryLock.CALL_SURFACES)
     }
 
     /** A blocked word in a contact's name or the call log locked the phone app for six hours, and on
