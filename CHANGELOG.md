@@ -3,6 +3,11 @@
 All notable changes to AppBlocker, newest first. Versions map to `versionName` in
 `app/build.gradle.kts` and the `vX.Y` git tags / GitHub releases the in-app updater reads.
 
+## v1.218
+- WhatsApp, Uber Eats and Google Wallet open on a low battery.
+- At 5% battery or less they open next to calls and messages. Everything else still waits for the charger.
+- If you blocked one of them yourself, it stays blocked.
+
 ## v1.217
 - imo is no longer checked for blocked words.
 - imo is always skipped, also during Strict Mode. There is nothing to switch on.
